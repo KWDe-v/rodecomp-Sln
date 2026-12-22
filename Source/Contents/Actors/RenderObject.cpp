@@ -620,9 +620,8 @@ void CRenderObject::SetSequenceInterval(unsigned char interval) {
 // OFFSET: 0x00CC1EA0
 // FUNCTION: fn_21132
 void CRenderObject::SetAnimationSequence(
-  unsigned char animation0, unsigned char frame0, unsigned char animation1, unsigned char frame1,
-  unsigned char animation2, unsigned char frame2, unsigned char animation3, unsigned char frame3,
-  unsigned char animation4, unsigned char frame4, int timed, std::uint32_t duration, int loop
+  int animation0, int frame0, int animation1, int frame1, int animation2, int frame2, int animation3, int frame3, int animation4, int frame4,
+  int timed, std::uint32_t duration, int loop
 ) {
   this->render.sequenceAnimations[0] = animation0;
   this->render.sequenceFrames[0] = frame0;
@@ -1530,17 +1529,6 @@ void CGameActor::SetSprJob(int) {
 void CGameActor::SetSprWeapon(std::int64_t) {
 }
 
-// INLINED
-static bool HasEffectOfType(const std::list<CRagEffect*>& effects, int type) {
-  for (auto it = effects.begin(); it != effects.end(); ++it) {
-    if (*it && (*it)->type == type) {
-      return true;
-    }
-  }
-
-  return false;
-}
-
 // OFFSET: 0x00CC2E50
 // FUNCTION: fn_21153
 void CGameActor::SetState(int state, bool resetPosition) {
@@ -1625,19 +1613,22 @@ void CGameActor::SetState(int state, bool resetPosition) {
     }
   case ST_ATTACK:
   case ST_ATTACK2:
-    if (this->shapeShift == SHAPESHIFT_WEREWOLF) {
-      this->SetAction(action, 3, 2);
-    } else {
-      this->SetAction(action, 3, 1);
-    }
+    this->SetAction(action, 3, this->shapeShift == SHAPESHIFT_WEREWOLF ? 2 : 1);
     if (this->render.state != ST_ATTACK2 && this->render.state != ST_ATTACK) {
-      CWorld* scene = mode->scene;
+      CRenderObject* target;
+      bool faceTarget = false;
       if (this->hitTargetAid == g_session.m_aid) {
-        CRenderObject* player = scene->player;
+        target = mode->scene->player;
         if (this->render.accountId != this->hitTargetAid) {
-          this->Face(player->placement.position.x, player->placement.position.z);
+          faceTarget = true;
         }
-      } else if (CRenderObject* target = scene->GetGameActorByAID(this->hitTargetAid)) {
+      } else {
+        target = mode->scene->GetGameActorByAID(this->hitTargetAid);
+        if (target) {
+          faceTarget = true;
+        }
+      }
+      if (faceTarget) {
         this->Face(target->placement.position.x, target->placement.position.z);
       }
     }
@@ -1707,10 +1698,10 @@ void CGameActor::SetState(int state, bool resetPosition) {
     } else {
       this->render.sequenceInterval = 10;
       this->SetAnimationSequence(action, 0, action, 0, action, 0, action, 1, action, 1, 1, 3000, 0);
-      while (HasEffectOfType(this->effectList, EF_LANDBODY)) {
+      while (this->HasId(EF_LANDBODY)) {
         this->SendMsg(nullptr, AM_DELETE_EFFECT, EF_LANDBODY, 0, 0, 0, 0, 0);
       }
-      while (HasEffectOfType(this->effectList, EF_JUMPBODY)) {
+      while (this->HasId(EF_JUMPBODY)) {
         this->SendMsg(nullptr, AM_DELETE_EFFECT, EF_JUMPBODY, 0, 0, 0, 0, 0);
       }
       this->LaunchEffect(EF_JUMPBODY, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
@@ -1763,11 +1754,11 @@ void CGameActor::SetState(int state, bool resetPosition) {
     break;
   case ST_A_COUNTER: {
     this->render.sequenceInterval = 4;
-    int frame0 = 4;
-    int frame1 = 5;
-    int frame2 = 6;
-    int frame3 = 7;
-    int frame4 = 2;
+    int frame0;
+    int frame1;
+    int frame2;
+    int frame3;
+    int frame4;
     if (this->GetEffectiveJob(-1) != JT_LINKER && this->GetEffectiveJob(-1) != JT_LINKER_B && this->GetEffectiveJob(-1) != JT_SOUL_REAPER &&
         this->GetEffectiveJob(-1) != JT_SOUL_REAPER_B) {
       frame0 = 2;
@@ -1775,6 +1766,12 @@ void CGameActor::SetState(int state, bool resetPosition) {
       frame2 = 4;
       frame3 = 4;
       frame4 = 4;
+    } else {
+      frame0 = 4;
+      frame1 = 5;
+      frame2 = 6;
+      frame3 = 7;
+      frame4 = 2;
     }
     this->SetAnimationSequence(action, frame0, action, frame1, action, frame2, action, frame3, action, frame4, 1, 500, 0);
     break;
@@ -1861,10 +1858,10 @@ void CGameActor::SetState(int state, bool resetPosition) {
   case ST_RL_FALLEN_ANGEL:
     this->render.sequenceInterval = 20;
     this->SetAnimationSequence(action, 0, action, 0, action, 0, action, 1, action, 1, 1, 3000, 0);
-    while (HasEffectOfType(this->effectList, EF_LANDBODY)) {
+    while (this->HasId(EF_LANDBODY)) {
       this->SendMsg(nullptr, AM_DELETE_EFFECT, EF_LANDBODY, 0, 0, 0, 0, 0);
     }
-    while (HasEffectOfType(this->effectList, EF_JUMPBODY1)) {
+    while (this->HasId(EF_JUMPBODY1)) {
       this->SendMsg(nullptr, AM_DELETE_EFFECT, EF_JUMPBODY1, 0, 0, 0, 0, 0);
     }
     this->LaunchEffect(EF_JUMPBODY1, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
@@ -2422,6 +2419,18 @@ AiMessage* CGameActor::GetResMsg2AI(int index) {
 // FUNCTION: fn_21061
 bool CGameActor::HasShapeShift() {
   return this->shapeShift != SHAPESHIFT_NONE;
+}
+
+// OFFSET: 0x00CADBE0
+// FUNCTION: fn_21062
+bool EffectActor::HasId(int id) const {
+  for (auto it = this->effectList.begin(); it != this->effectList.end(); ++it) {
+    if (*it && (*it)->type == id) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 // OFFSET: 0x00CAE500
@@ -5467,7 +5476,7 @@ void CGameActor::SetStatusStates(int bodyState, std::uint32_t stateFlags, int ef
       this->SendMsg(nullptr, AM_DELETE_BURNING_EFFECT, 0, 0, 0, 0, 0, 0);
       break;
     case OPT1_IMPRISON:
-      while (HasEffectOfType(this->effectList, EF_BOTTOM_BASILICA2)) {
+      while (this->HasId(EF_BOTTOM_BASILICA2)) {
         this->SendMsg(nullptr, AM_DELETE_EFFECT, EF_BOTTOM_BASILICA2, 0, 0, 0, 0, 0);
       }
       break;
@@ -5552,7 +5561,7 @@ void CGameActor::SetStatusStates(int bodyState, std::uint32_t stateFlags, int ef
     if (this->render.accountId == g_session.m_aid) {
       g_playerPoisoned = 1;
     }
-    if (!HasEffectOfType(this->effectList, EF_BLACKBODY)) {
+    if (!this->HasId(EF_BLACKBODY)) {
       this->render.colorLocked = 1;
       color.green = 0x80;
       color.red = 0xFF;
