@@ -106,6 +106,21 @@ int CMergeItemWnd::ItemIdOf(int id) {
   return std::atoi(item.itemId.c_str());
 }
 
+// OFFSET: 0x007DF530
+// FUNCTION: fn_52180
+void CMergeItemWnd::HideItems() {
+  for (auto it = this->m_items.begin(); it != this->m_items.end(); ++it) {
+    (*it)->SetHidden(true);
+  }
+}
+
+// OFFSET: 0x007DF560
+// FUNCTION: fn_52184
+void CMergeItemWnd::Create() {
+  this->CreateControls();
+  this->FitToGrid(this->geometry.width, this->geometry.height);
+}
+
 // OFFSET: 0x007DF580
 // FUNCTION: fn_09664
 void CMergeItemWnd::CreateControls() {
@@ -137,6 +152,14 @@ void CMergeItemWnd::CreateControls() {
   this->m_scrollBar = new UIScrollBar();
   this->m_scrollBar->Configure(1, 1, 1, 1);
   this->AddChild(this->m_scrollBar);
+}
+
+// OFFSET: 0x007DF7E0
+// FUNCTION: fn_52187
+void CMergeItemWnd::BuildPacket(const std::vector<std::uint16_t>& ids, std::vector<char>& packet) {
+  MergeItemPacketHeader header{0x096E, 0};
+  packet.insert(packet.end(), reinterpret_cast<const char*>(&header), reinterpret_cast<const char*>(&header + 1));
+  packet.insert(packet.end(), reinterpret_cast<const char*>(ids.data()), reinterpret_cast<const char*>(ids.data() + ids.size()));
 }
 
 // OFFSET: 0x007DF830
@@ -464,7 +487,8 @@ int CMergeItemWnd::SendMsg(UIWindow*, int message, std::intptr_t argument1, std:
 // OFFSET: 0x007DF480
 // FUNCTION: fn_50847
 bool CMergeItemWnd::CollectSelected(std::vector<std::uint16_t>& ids) {
-  for (UICheckBox* item : this->m_items) {
+  for (auto it = this->m_items.begin(); it != this->m_items.end(); ++it) {
+    UICheckBox* item = *it;
     if (item != nullptr && item->geometry.state != CHECKBOX_UNCHECKED) {
       ids.push_back(static_cast<std::uint16_t>(item->m_message));
     }
@@ -481,15 +505,7 @@ bool CMergeItemWnd::CollectSelected(std::vector<std::uint16_t>& ids) {
 // FUNCTION: fn_09676
 bool CMergeItemWnd::RequestMerge() {
   std::vector<std::uint16_t> ids;
-  for (auto it = this->m_items.begin(); it != this->m_items.end(); ++it) {
-    UICheckBox* item = *it;
-    if (item != nullptr && item->geometry.state != CHECKBOX_UNCHECKED) {
-      ids.push_back(static_cast<std::uint16_t>(item->m_message));
-    }
-  }
-
-  if (ids.size() < this->m_minSelection) {
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_SELECT_ITEM_TO_MERGE)), 0xFF, 0, 0, 0);
+  if (!this->CollectSelected(ids)) {
     return false;
   }
 

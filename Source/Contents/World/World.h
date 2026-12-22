@@ -49,6 +49,7 @@ public:
   void WorldToCell(float x, float z, int& column, int& row) const;
   void Clear();
   void ClearChildren();
+  void MoveToCellEdge(vector3d& position);
   void OnExitFrame();
   void OnProcess();
   bool RemoveItem(std::uint32_t aid);
@@ -82,6 +83,8 @@ public:
   void SendObjectMessage(CGameObject* sender, std::uint64_t identity, int message, int a, int b, int c, int d);
   static unsigned long __stdcall LoadDeferredModels(void* parameter);
   void FinishModelLoading();
+  void AddModel(C3dActor* model);
+  void WorldCellCenter(const float& x, const float& z, float& centerX, float& centerZ) const;
 
   /* 0004 */ CGameMode* gameMode;
   /* 0008 */ std::list<CGameObject*> objects;

@@ -3759,7 +3759,7 @@
       <ObjectFileName>$(IntDir)Source_Utility_Text_StringUtil.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Utility\Text\TextEscapes.cpp">
-      <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Utility\Text\TextEscapes.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Utility_Text_TextEscapes.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Utility\Text\TextTokens.cpp">
@@ -4840,6 +4840,7 @@
     <ClInclude Include="Source\Linkage\Source\Utility\Text\FormatString.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Utility\Text\HexString.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Utility\Text\StringUtil.cpp.h" />
+    <ClInclude Include="Source\Linkage\Source\Utility\Text\TextEscapes.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Utility\Text\TextTokens.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Utility\Threading\ConcurrencyResourceManager.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Utility\Threading\NThread.cpp.h" />

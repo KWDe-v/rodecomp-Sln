@@ -809,6 +809,12 @@ public:
   void BroadcastMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4);
   void ClearBackgroundSurface(int unused);
   void BroadcastDelete();
+  bool IsFirstFocus(UIWindow* value);
+  bool HasNpcInputWindow();
+  bool OpensWhisperWindow(bool isFriend);
+  bool ProcessDialogCharacter(int character, int unused);
+  void BroadcastToggle(int argument);
+  void BroadcastMouseCheck(int x, int y);
 };
 
 extern UIWindowMgr g_windowMgr;

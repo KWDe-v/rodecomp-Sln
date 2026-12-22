@@ -1368,6 +1368,7 @@ public:
   void ClearStoreSearchResults();
   int GetRidingJob(int job);
   int GetChickenJob(int job);
+  int GetHighJobOf2nd(int job);
   int GetJobMountType(int job);
   void InitNpcLocationRadius();
   int GetSpriteJob(int job, int costumeJob, bool spriteIndex);
@@ -1448,7 +1449,9 @@ public:
   ITEM_INFO* FindInventoryItemByItemId(int itemId, bool identifiedOnly);
   ITEM_INFO* FindInventoryItem(int id);
   ITEM_INFO* LookupInventoryItemByItemId(int itemId, bool identifiedOnly);
+  int UnscrambleValue(int value, int key);
   int ScrambleValue(int value, int key);
+  int DecodeDigits(const std::string& text);
   ITEM_INFO* FindInventoryCategoryItem(int list, int itemId);
   int GetHpPercent() const;
   int GetSpPercent() const;

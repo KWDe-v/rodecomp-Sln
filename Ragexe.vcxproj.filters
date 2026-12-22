@@ -6305,6 +6305,9 @@
     <ClInclude Include="Source\Linkage\Source\Utility\Text\StringUtil.cpp.h">
       <Filter>Source\Linkage\Source\Utility\Text</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Linkage\Source\Utility\Text\TextEscapes.cpp.h">
+      <Filter>Source\Linkage\Source\Utility\Text</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Utility\Text\TextTokens.cpp.h">
       <Filter>Source\Linkage\Source\Utility\Text</Filter>
     </ClInclude>

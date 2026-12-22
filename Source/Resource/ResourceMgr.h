@@ -42,6 +42,7 @@ public:
   bool Exists(const char* name);
   bool Exists(std::string name);
   void UnloadAll();
+  void Clear();
   void ClearUnused(const char* extension);
   void ClearUnused();
   void ClearExpired();
@@ -52,6 +53,7 @@ public:
   std::string ResolveMapName(const char* name) const;
   std::string AddResourcePrefix(const char* name, const char* prefix) const;
   void LoadAliases(int option);
+  char* ToLower(char* text) const;
 
 private:
   /* 0000 */ std::map<const char*, int, ResourceExtensionLess> m_extensions;
@@ -78,6 +80,7 @@ private:
   /* 0088 */ std::uint32_t unknown_0088;
   /* 008C */ std::uint32_t unknown_008C;
   /* 0090 */ std::vector<CRes*> m_transient;
+  void ReleaseResources();
   void EraseTransient(CRes* resource);
   CRes* LoadNamed(const char* name);
   ResourceMgr(const ResourceMgr&) = delete;
