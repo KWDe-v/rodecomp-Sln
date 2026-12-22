@@ -324,6 +324,21 @@ unsigned short g_sboxLookup[0x10000];
 // GLOBAL: gl_25020
 unsigned char g_fealRotateTable[256];
 
+// GLOBAL: gl_30439
+unsigned int g_fealKeySchedule[16];
+
+// GLOBAL: gl_30440
+unsigned int g_fealWhiteningKey0;
+
+// GLOBAL: gl_30454
+unsigned int g_fealWhiteningKey1;
+
+// GLOBAL: gl_30455
+unsigned int g_fealWhiteningKey2;
+
+// GLOBAL: gl_30456
+unsigned int g_fealWhiteningKey3;
+
 // GLOBAL: gl_30425
 unsigned int g_snefruSboxes[4096] = {
   0x7D8EA231u, 0x8BB72ABAu, 0xD30A00E9u, 0x8D9F4CD6u, 0x927FF9ACu, 0x1CB42E53u, 0x3366E403u, 0xEF8F46A6u,
@@ -854,10 +869,7 @@ unsigned char g_saferLogTable[256];
 
 struct KeyedBoxContext {
   /* 0000 */ int blockSize;
-  /* 0004 */ int padding_0004;
-  /* 0008 */ int padding_0008;
-  /* 000C */ int padding_000C;
-  /* 0010 */ int startRound;
+  /* 0004 */ int startRounds[4];
   /* 0014 */ unsigned char boxes[1][256];
 };
 
@@ -878,6 +890,15 @@ struct CastKey {
 };
 
 static_assert(sizeof(CastKey) == 0x84);
+
+struct HareContext {
+  /* 0000 */ unsigned char box;
+  /* 0001 */ unsigned char position;
+  /* 0004 */ int bank;
+  /* 0008 */ unsigned char boxes[2][4][256];
+};
+
+static_assert(sizeof(HareContext) == 0x808);
 
 // GLOBAL: gl_25067
 static int g_keyedBoxRound;
@@ -1663,6 +1684,75 @@ unsigned int FealFK(unsigned int alpha, unsigned int beta) {
   return result.all;
 }
 
+// OFFSET: 0x00B11210
+// FUNCTION: fn_51896
+void FealSetKey(const unsigned char* key) {
+  union {
+    unsigned int all;
+    unsigned char bytes[4];
+  } a, b, d, next;
+  union {
+    unsigned int all;
+    unsigned char bytes[2];
+  } quarter;
+  int i;
+  unsigned int* out;
+
+  a.bytes[0] = *key++;
+  a.bytes[1] = *key++;
+  a.bytes[2] = *key++;
+  a.bytes[3] = *key++;
+  b.bytes[0] = *key++;
+  b.bytes[1] = *key++;
+  b.bytes[2] = *key++;
+  b.bytes[3] = *key;
+  d.all = 0;
+
+  for (i = 1, out = g_fealKeySchedule; i <= 8; ++i) {
+    next.all = FealFK(a.all, b.all ^ d.all);
+    d = a;
+    a = b;
+    b = next;
+    quarter.bytes[0] = b.bytes[0];
+    quarter.bytes[1] = b.bytes[1];
+    *out++ = quarter.all;
+    quarter.bytes[0] = b.bytes[2];
+    quarter.bytes[1] = b.bytes[3];
+    *out++ = quarter.all;
+  }
+
+  g_fealWhiteningKey0 = FealCombineSubkeys(g_fealKeySchedule + 8);
+  g_fealWhiteningKey1 = FealCombineSubkeys(g_fealKeySchedule + 10);
+  g_fealWhiteningKey2 = FealCombineSubkeys(g_fealKeySchedule + 12);
+  g_fealWhiteningKey3 = FealCombineSubkeys(g_fealKeySchedule + 14);
+}
+
+// OFFSET: 0x00B11170
+// FUNCTION: fn_51996
+void FealEncryptBlock(const unsigned char* plain, unsigned char* cipher) {
+  unsigned int l, r, next;
+  int round;
+
+  l = LoadLittleEndian32(plain);
+  r = LoadLittleEndian32(plain + 4);
+  l ^= g_fealWhiteningKey0;
+  r ^= g_fealWhiteningKey1;
+  r ^= l;
+
+  for (round = 0; round < 8; ++round) {
+    next = l ^ FealF(r, g_fealKeySchedule[round]);
+    l = r;
+    r = next;
+  }
+
+  l ^= r;
+  r ^= g_fealWhiteningKey2;
+  l ^= g_fealWhiteningKey3;
+
+  StoreLittleEndian32(r, cipher);
+  StoreLittleEndian32(l, cipher + 4);
+}
+
 // OFFSET: 0x00B113E0
 // FUNCTION: fn_48887
 unsigned int MistyFI(unsigned int input, unsigned int key) {
@@ -1903,6 +1993,52 @@ void BuildKeyedBoxes(unsigned char* boxes, const unsigned char* key, int keyLeng
       }
     }
   }
+}
+
+// OFFSET: 0x00B11A70
+// FUNCTION: fn_51938
+int HareSetKey(const unsigned char* key, int keyLength, HareContext* context) {
+  if (context && key) {
+    BuildKeyedBoxes(context->boxes[0][0], key, keyLength, 4);
+    BuildKeyedBoxes(context->boxes[1][0], key, keyLength, 4);
+    context->bank = 0;
+    context->box = 0;
+    context->position = 0;
+    return 0;
+  }
+
+  return -1;
+}
+
+// OFFSET: 0x00B11AC0
+// FUNCTION: fn_51939
+unsigned char HareNextByte(HareContext* context) {
+  int bank = context->bank;
+  int other = 1 - bank;
+  unsigned char left = context->box;
+  unsigned char right = context->position;
+  unsigned char swap;
+
+  left ^= context->boxes[bank][0][right];
+  right ^= context->boxes[bank][1][left];
+  left ^= context->boxes[bank][2][right];
+  right ^= context->boxes[bank][3][left];
+
+  swap = context->boxes[other][context->box][context->position];
+  context->boxes[other][context->box][context->position] = context->boxes[other][context->box][left];
+  context->boxes[other][context->box][left] = swap;
+
+  if (++context->position == 0) {
+    ++context->box;
+  }
+
+  if (context->box > 3) {
+    context->box = 0;
+    context->position = 0;
+    context->bank = other;
+  }
+
+  return right;
 }
 
 // OFFSET: 0x00B120B0
@@ -2540,4 +2676,165 @@ void SaferBuildTables() {
     g_saferLogTable[value] = static_cast<unsigned char>(i);
     x = x * 45 % 257;
   }
+}
+
+// OFFSET: 0x00B13B60
+// FUNCTION: fn_51913
+void SealRefillBuffer(SealContext* context) {
+  SealGenerate(context, context->counter, context->keystream);
+  context->counter++;
+  context->position = 0;
+}
+
+// OFFSET: 0x00B13770
+// FUNCTION: fn_51915
+void SealEncrypt(SealContext* context, unsigned int* data, int count) {
+  int i;
+
+  for (i = 0; i < count; i++) {
+    if (context->position >= 1024) {
+      SealRefillBuffer(context);
+    }
+    data[i] ^= context->keystream[context->position];
+    context->position++;
+  }
+}
+
+// OFFSET: 0x00B136F0
+// FUNCTION: fn_51918
+void SealDecrypt(SealContext* context, unsigned int* data, int count) {
+  SealEncrypt(context, data, count);
+}
+
+// OFFSET: 0x00B137F0
+// FUNCTION: fn_51921
+int SealInit(SealContext* context, const unsigned char* key) {
+  int i;
+  unsigned int digest[5];
+
+  for (i = 0; i < 510; i += 5) {
+    ShaTransform(key, i / 5, &context->t[i]);
+  }
+  ShaTransform(key, 510 / 5, digest);
+  for (i = 510; i < 512; i++) {
+    context->t[i] = digest[i - 510];
+  }
+
+  ShaTransform(key, (-1 + 0x1000) / 5, digest);
+  for (i = 0; i < 4; i++) {
+    context->s[i] = digest[i + 1];
+  }
+  for (i = 4; i < 254; i += 5) {
+    ShaTransform(key, (i + 0x1000) / 5, &context->s[i]);
+  }
+  ShaTransform(key, (254 + 0x1000) / 5, digest);
+  for (i = 254; i < 256; i++) {
+    context->s[i] = digest[i - 254];
+  }
+
+  ShaTransform(key, (-2 + 0x2000) / 5, digest);
+  for (i = 0; i < 3; i++) {
+    context->r[i] = digest[i + 2];
+  }
+  for (i = 3; i < 13; i += 5) {
+    ShaTransform(key, (i + 0x2000) / 5, &context->r[i]);
+  }
+  ShaTransform(key, (13 + 0x2000) / 5, digest);
+  for (i = 13; i < 16; i++) {
+    context->r[i] = digest[i - 13];
+  }
+
+  return 0;
+}
+
+// OFFSET: 0x00B139A0
+// FUNCTION: fn_51923
+void SealSetKey(SealContext* context, const unsigned char* key) {
+  SealInit(context, key);
+  context->counter = 0;
+  context->position = 1024;
+}
+
+// OFFSET: 0x00B13B90
+// FUNCTION: fn_51926
+void SealResynchronize(SealContext* context, unsigned int counter) {
+  context->counter = counter;
+  context->position = 1024;
+}
+
+// OFFSET: 0x00B14E40
+// FUNCTION: fn_51940
+int TurtleEncryptBlock(unsigned char* block, const KeyedBoxContext* context) {
+  int half;
+  int i;
+  unsigned char buffer[8];
+
+  if (!context || !block) {
+    return -1;
+  }
+
+  half = context->blockSize / 2;
+
+  g_keyedBoxRound = 0;
+  KeyedBoxFeistel(block, buffer, half, context);
+  for (i = 0; i < half; i++) {
+    block[half + i] ^= buffer[i];
+  }
+
+  KeyedBoxFeistel(block + half, buffer, half, context);
+  for (i = 0; i < half; i++) {
+    block[i] ^= buffer[i];
+  }
+
+  KeyedBoxFeistel(block, buffer, half, context);
+  for (i = 0; i < half; i++) {
+    block[half + i] ^= buffer[i];
+  }
+
+  KeyedBoxFeistel(block + half, buffer, half, context);
+  for (i = 0; i < half; i++) {
+    block[i] ^= buffer[i];
+  }
+
+  return 0;
+}
+
+// OFFSET: 0x00B149E0
+// FUNCTION: fn_51942
+int TurtleDecryptBlock(unsigned char* block, const KeyedBoxContext* context) {
+  int half;
+  int i;
+  unsigned char buffer[8];
+
+  if (!context || !block) {
+    return -1;
+  }
+
+  half = context->blockSize / 2;
+
+  g_keyedBoxRound = context->startRounds[3];
+  KeyedBoxFeistel(block + half, buffer, half, context);
+  for (i = 0; i < half; i++) {
+    block[i] ^= buffer[i];
+  }
+
+  g_keyedBoxRound = context->startRounds[2];
+  KeyedBoxFeistel(block, buffer, half, context);
+  for (i = 0; i < half; i++) {
+    block[half + i] ^= buffer[i];
+  }
+
+  g_keyedBoxRound = context->startRounds[1];
+  KeyedBoxFeistel(block + half, buffer, half, context);
+  for (i = 0; i < half; i++) {
+    block[i] ^= buffer[i];
+  }
+
+  g_keyedBoxRound = 0;
+  KeyedBoxFeistel(block, buffer, half, context);
+  for (i = 0; i < half; i++) {
+    block[half + i] ^= buffer[i];
+  }
+
+  return 0;
 }

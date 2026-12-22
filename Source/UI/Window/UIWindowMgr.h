@@ -640,6 +640,9 @@ public:
   void ResetUIRectInfo();
   UIWindow* LookupWindow(WindowId id);
   void Promote(UIWindow* window);
+  void SendToBack(UIWindow* window);
+  bool RaiseOverlays();
+  void RaiseCompanion(UIWindow* window);
   void NotifyAcceptWindow(int id);
   void InvalidateFrames();
   UIWindow* FindRenderedUid(std::uint32_t uid);
@@ -654,6 +657,7 @@ public:
   UIWindow* CreateLayoutWindow(int id);
   RECT GetMiniPartyUsableArea();
   __declspec(noinline) UIWindow* FindSnapExcludedWindow(int cell);
+  void BroadcastMsg3();
   void Schedule(UIWindow* window);
   __declspec(noinline) void AddRendered(UIWindow* window);
   void RegisterWindow(UIWindow* window);
@@ -684,6 +688,9 @@ public:
   CWebBrowser* CreateBrowser(int width, int height);
   CWebBrowser* EnsureSpecialBrowser(int width, int height);
   CWebBrowser* FindBrowser(HWND window);
+  SavedWindowRectangle* FindSavedRectangle(int id);
+  int FirstWindowInHistory();
+  UIWindow* FindNamedWindow(const char* name);
   void RemoveBrowser(HWND window);
   bool CloseWindow(int id);
   void CloseWindowExcept251(int id);
@@ -742,6 +749,7 @@ public:
   void FocusLast();
   void FocusNext();
   bool IsLastFocus(UIWindow* value);
+  bool IsBlockedByMacroCheck(const int& id);
   void FocusPrevious();
   void RefreshFocus(UIWindow* const& excludedRoot);
   void SetPressedWindowRoot(UIWindow* window);
@@ -750,6 +758,7 @@ public:
   void AddWhisperName(const char* name);
   int ShowWhisperFrom(const char* name, const char* text, int color, std::uint32_t accountId);
   void RefreshFrameSkins();
+  bool IsDropDownVisible();
   bool IsDropDownChild(const UIWindow* window);
   bool HasMiniPartyMember(std::uint32_t accountId);
   bool IsHoverParentVisible();
@@ -797,6 +806,9 @@ public:
   void ResetWindowStates();
   void SendEmotion(int index);
   void SendEmotionHotkey(int index);
+  void BroadcastMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4);
+  void ClearBackgroundSurface(int unused);
+  void BroadcastDelete();
 };
 
 extern UIWindowMgr g_windowMgr;

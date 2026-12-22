@@ -310,6 +310,7 @@ public:
   void SubD97780(int value);
   void SendKeepalive();
   void SendExecutableDigest();
+  void SendPcBangLogin();
   int ComputeExecutableDigest(unsigned char* digest);
   /* 0058 */ int charParams[6];
   /* 0070 */ int characterParameter7;
@@ -428,6 +429,7 @@ public:
   void ReceiveRecoverOverweightPenalty(const IntValuePacket* packet);
   void ReceiveRefuseZoneEnter(const unsigned char* packet);
   void PollNetworkStatus();
+  void ReportLoginError(int argument, int code);
   void SetKeycryptErrorInfo(const char* text);
   char* MakeTickText(char* output, int length);
 };

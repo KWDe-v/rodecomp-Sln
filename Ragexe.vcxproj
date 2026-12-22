@@ -126,6 +126,10 @@
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Client_Application_LaunchInfo.cpp.obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="Source\Client\Application\ReassemblySerialOutput.cpp">
+      <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)Source_Client_Application_ReassemblySerialOutput.cpp.obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="Source\Client\Application\Registry.cpp">
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Client_Application_Registry.cpp.obj</ObjectFileName>
@@ -237,6 +241,10 @@
     <ClCompile Include="Source\Client\Input\InputCharset.cpp">
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Client_Input_InputCharset.cpp.obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="Source\Client\Input\KeyboardSecurity.cpp">
+      <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)Source_Client_Input_KeyboardSecurity.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Client\Input\Language.cpp">
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
@@ -3642,6 +3650,10 @@
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Utility_Cipher_CipherPrimitives.cpp.obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="Source\Utility\Cipher\Rc4.cpp">
+      <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)Source_Utility_Cipher_Rc4.cpp.obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="Source\Utility\Cipher\Rijndael.cpp">
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Utility_Cipher_Rijndael.cpp.obj</ObjectFileName>
@@ -4043,6 +4055,7 @@
     <ClInclude Include="Source\Client\Application\ErrorDialog.h" />
     <ClInclude Include="Source\Client\Application\Launcher.h" />
     <ClInclude Include="Source\Client\Application\LaunchInfo.h" />
+    <ClInclude Include="Source\Client\Application\ReassemblySerialOutput.h" />
     <ClInclude Include="Source\Client\Application\Registry.h" />
     <ClInclude Include="Source\Client\Application\RegistryKey.h" />
     <ClInclude Include="Source\Client\Application\Timer.h" />
@@ -4056,6 +4069,7 @@
     <ClInclude Include="Source\Client\Browser\WebEventReceiver.h" />
     <ClInclude Include="Source\Client\Input\ImeHelper.h" />
     <ClInclude Include="Source\Client\Input\InputCharset.h" />
+    <ClInclude Include="Source\Client\Input\KeyboardSecurity.h" />
     <ClInclude Include="Source\Client\Input\Language.h" />
     <ClInclude Include="Source\Client\Input\LanguageTC.h" />
     <ClInclude Include="Source\Client\Input\Mouse.h" />
@@ -5317,6 +5331,7 @@
     <ClInclude Include="Source\Utility\Cipher\EncryptedName.h" />
     <ClInclude Include="Source\Utility\Cipher\LocalEncryptedName.h" />
     <ClInclude Include="Source\Utility\Cipher\Obfuscate.h" />
+    <ClInclude Include="Source\Utility\Cipher\Rc4.h" />
     <ClInclude Include="Source\Utility\Cipher\Rijndael.h" />
     <ClInclude Include="Source\Utility\Cipher\XorBytes.h" />
     <ClInclude Include="Source\Utility\Compression.h" />

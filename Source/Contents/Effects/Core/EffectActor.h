@@ -16,7 +16,9 @@ struct EffectActor : CRenderObject {
   bool EffectVisible() const;
   bool HasId(int id) const;
   bool Contains(const CRagEffect* effect) const;
+  CRagEffect* FindEffect(int id) const;
   void ReleaseEffects();
+  void ResetEffect(int id, bool launch, short red, short green, short blue, int destinationBlend);
   void ResetEffectState();
   CRagEffect* CreateEffect(int effectId);
   CRagEffect* LaunchEffect(int effectId, vector3d deltaPos, float rotation);

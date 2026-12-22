@@ -960,6 +960,9 @@
     <ClCompile Include="Source\Client\Application\LaunchInfo.cpp">
       <Filter>Source\Client\Application</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Client\Application\ReassemblySerialOutput.cpp">
+      <Filter>Source\Client\Application</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Client\Application\Registry.cpp">
       <Filter>Source\Client\Application</Filter>
     </ClCompile>
@@ -1042,6 +1045,9 @@
       <Filter>Source\Client\Input</Filter>
     </ClCompile>
     <ClCompile Include="Source\Client\Input\InputCharset.cpp">
+      <Filter>Source\Client\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Client\Input\KeyboardSecurity.cpp">
       <Filter>Source\Client\Input</Filter>
     </ClCompile>
     <ClCompile Include="Source\Client\Input\Language.cpp">
@@ -3597,6 +3603,9 @@
     <ClCompile Include="Source\Utility\Cipher\CipherPrimitives.cpp">
       <Filter>Source\Utility\Cipher</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Utility\Cipher\Rc4.cpp">
+      <Filter>Source\Utility\Cipher</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Utility\Cipher\Rijndael.cpp">
       <Filter>Source\Utility\Cipher</Filter>
     </ClCompile>
@@ -3941,6 +3950,9 @@
     <ClInclude Include="Source\Client\Application\LaunchInfo.h">
       <Filter>Source\Client\Application</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Client\Application\ReassemblySerialOutput.h">
+      <Filter>Source\Client\Application</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Client\Application\Registry.h">
       <Filter>Source\Client\Application</Filter>
     </ClInclude>
@@ -3978,6 +3990,9 @@
       <Filter>Source\Client\Input</Filter>
     </ClInclude>
     <ClInclude Include="Source\Client\Input\InputCharset.h">
+      <Filter>Source\Client\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Client\Input\KeyboardSecurity.h">
       <Filter>Source\Client\Input</Filter>
     </ClInclude>
     <ClInclude Include="Source\Client\Input\Language.h">
@@ -7761,6 +7776,9 @@
       <Filter>Source\Utility\Cipher</Filter>
     </ClInclude>
     <ClInclude Include="Source\Utility\Cipher\Obfuscate.h">
+      <Filter>Source\Utility\Cipher</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Cipher\Rc4.h">
       <Filter>Source\Utility\Cipher</Filter>
     </ClInclude>
     <ClInclude Include="Source\Utility\Cipher\Rijndael.h">

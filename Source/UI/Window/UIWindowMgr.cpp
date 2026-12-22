@@ -1357,6 +1357,13 @@ int UIWindowMgr::ShowWhisperFrom(const char* name, const char* text, int color, 
   return 0;
 }
 
+// OFFSET: 0x00A919E0
+// FUNCTION: fn_51978
+UIWindow* UIWindowMgr::FindNamedWindow(const char* name) {
+  const auto found = this->namedWindows.find(name);
+  return found != this->namedWindows.end() ? found->second : nullptr;
+}
+
 // OFFSET: 0x00A8B240
 // FUNCTION: fn_17122
 void UIWindowMgr::AddWhisperName(const char* name) {
@@ -1444,6 +1451,34 @@ void UIWindowMgr::AddOverlay(int id, UIFrameWnd* window) {
 // FUNCTION: fn_17126
 void UIWindowMgr::AddRenderedFront(UIWindow* window) {
   this->rendered.push_front(window);
+}
+
+// OFFSET: 0x00A8BA10
+// FUNCTION: fn_51980
+void UIWindowMgr::BroadcastMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) {
+  const auto end = this->rendered.end();
+  for (auto it = this->rendered.begin(); it != end; ++it) {
+    (*it)->PropagateMsg(sender, message, argument1, argument2, argument3, argument4);
+  }
+}
+
+// OFFSET: 0x00A8C2E0
+// FUNCTION: fn_51985
+void UIWindowMgr::ClearBackgroundSurface(int) {
+  if (this->backgroundSurface) {
+    delete this->backgroundSurface;
+    this->backgroundSurface = nullptr;
+  }
+}
+
+// OFFSET: 0x00A8CD20
+// FUNCTION: fn_51986
+void UIWindowMgr::BroadcastDelete() {
+  for (auto it = this->rendered.begin(); it != this->rendered.end(); ++it) {
+    if ((*it)->IsFrameWnd()) {
+      (*it)->SendMsg(nullptr, UM_DELETE, 0, 0, 0, 0);
+    }
+  }
 }
 
 // OFFSET: 0x00A8C150
