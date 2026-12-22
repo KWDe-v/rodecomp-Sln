@@ -122,6 +122,18 @@ bool RuneData::IsSame(const RuneData& other) const {
   return this->m_id == other.m_id && this->m_tagId == other.m_tagId;
 }
 
+// OFFSET: 0x00765AC0
+// FUNCTION: fn_51596
+bool RuneData::HasId(const int& id) const {
+  return this->m_id == id;
+}
+
+// OFFSET: 0x00765AE0
+// FUNCTION: fn_51597
+bool RuneData::operator==(const RuneData& other) const {
+  return this->m_id == other.m_id && this->m_tagId == other.m_tagId;
+}
+
 // OFFSET: 0x00768740
 // FUNCTION: fn_49251
 void RuneData::SetActive(std::uint8_t active) {
@@ -896,6 +908,37 @@ int CRuneSystemMgr::SetRuneGrade(int tagId, int type, std::int64_t id, int grade
   }
 
   return RUNE_GRADE_UPDATE_NO_INCREASE;
+}
+
+// OFFSET: 0x00766A90
+// FUNCTION: fn_51598
+RuneSetReward* CRuneSystemMgr::GetRuneSetReward(int tagId, int runeSetId) {
+  CTagData* tag = this->GetTag(tagId);
+  if (!tag) {
+    return nullptr;
+  }
+
+  RuneSetData* runeSet = static_cast<RuneSetData*>(tag->FindRune(0, runeSetId, nullptr));
+  if (!runeSet) {
+    return nullptr;
+  }
+
+  return &runeSet->m_reward;
+}
+
+// OFFSET: 0x00768100
+// FUNCTION: fn_51617
+bool RuneData::NameContains(std::string text) const {
+  if (this->m_name.find(text) != std::string::npos) {
+    return true;
+  }
+  return false;
+}
+
+// OFFSET: 0x00768230
+// FUNCTION: fn_51620
+bool RuneData::HasTagId(int tagId) const {
+  return this->m_tagId == tagId;
 }
 
 // OFFSET: 0x00768A00

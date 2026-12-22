@@ -175,10 +175,28 @@ void UIExpandedBartermarketWnd::DrawHoverRegion(int x, int y) {
   this->FillRegion(x + 32, y + 2, this->geometry.width - 90, 60, RGB(hoverRed, hoverGreen, hoverBlue));
 }
 
+// OFFSET: 0x008468A0
+// FUNCTION: fn_51581
+bool UIExpandedBarterItemPurchaseWnd::IsInEntryArea(int x, int y) {
+  return x >= 40 && x < this->geometry.width - 20 && y >= 17 && this->rowCount * 64 + 17 > y;
+}
+
+// OFFSET: 0x008468E0
+// FUNCTION: fn_51587
+bool UIExpandedBartermarketWnd::IsInEntryArea(int x, int y) {
+  return x >= 40 && x < this->geometry.width - 20 && y >= 17 && this->rowCount * 64 + 17 > y;
+}
+
+// OFFSET: 0x00846920
+// FUNCTION: fn_51589
+bool UIExpandedBarterItemPurchaseWnd::ExceedsItemLimit(int count, int added) {
+  return count + added > 30000;
+}
+
 // OFFSET: 0x00845F60
 // FUNCTION: fn_10578
 std::pair<bool, BarterMarketEntry> UIExpandedBarterItemPurchaseWnd::GetEntryAt(int x, int y) {
-  if (x < 40 || x >= this->geometry.width - 20 || y < 17 || this->rowCount * 64 + 17 <= y) {
+  if (!this->IsInEntryArea(x, y)) {
     return std::make_pair(false, BarterMarketEntry());
   }
 
@@ -199,7 +217,7 @@ std::pair<bool, BarterMarketEntry> UIExpandedBarterItemPurchaseWnd::GetEntryAt(i
 // OFFSET: 0x00846110
 // FUNCTION: fn_10579
 std::pair<bool, BarterMarketEntry> UIExpandedBartermarketWnd::GetEntryAt(int x, int y) {
-  if (x < 40 || x >= this->geometry.width - 20 || y < 17 || this->rowCount * 64 + 17 <= y) {
+  if (!this->IsInEntryArea(x, y)) {
     return std::make_pair(false, BarterMarketEntry());
   }
 
@@ -219,7 +237,7 @@ std::pair<bool, BarterMarketEntry> UIExpandedBartermarketWnd::GetEntryAt(int x, 
 // OFFSET: 0x008462C0
 // FUNCTION: fn_10580
 std::pair<bool, BarterMarketEntry> UIExpandedBarterItemPurchaseWnd::GetEntryOrChunkAt(int x, int y) {
-  if (x < 40 || x >= this->geometry.width - 20 || y < 17 || this->rowCount * 64 + 17 <= y) {
+  if (!this->IsInEntryArea(x, y)) {
     return std::make_pair(false, BarterMarketEntry());
   }
 
@@ -257,7 +275,7 @@ std::pair<bool, BarterMarketEntry> UIExpandedBarterItemPurchaseWnd::GetEntryOrCh
 // OFFSET: 0x00846590
 // FUNCTION: fn_10581
 std::pair<bool, BarterMarketEntry> UIExpandedBartermarketWnd::GetEntryOrChunkAt(int x, int y) {
-  if (x < 40 || x >= this->geometry.width - 20 || y < 17 || this->rowCount * 64 + 17 <= y) {
+  if (!this->IsInEntryArea(x, y)) {
     return std::make_pair(false, BarterMarketEntry());
   }
 
@@ -448,7 +466,7 @@ int UIExpandedBarterItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std:
     }
 
     const int value = g_expandedBarterMarketItemMgr->GetValueById(mode->drag.barterId);
-    if (mode->drag.quantity + value > 30000) {
+    if (this->ExceedsItemLimit(mode->drag.quantity, value)) {
       char buffer[200];
       std::memset(buffer, 0, sizeof(buffer));
       StringFormat(buffer, sizeof(buffer), static_cast<std::size_t>(-1), LookupMessage(MSI_EXCHANGE_ITEM_CNT), 30000);
@@ -659,15 +677,16 @@ int UIExpandedBartermarketWnd::SendMsg(UIWindow* sender, int message, std::intpt
   return 0;
 }
 
-// INLINED
+// OFFSET: 0x00845E80
+// FUNCTION: fn_51568
 __forceinline int UIExpandedBarterItemPurchaseWnd::GetEntryIndexAt(int x, int y) {
-  if (x < 40 || x >= this->geometry.width - 20 || y < 17 || this->rowCount * 64 + 17 <= y) {
+  if (!this->IsInEntryArea(x, y)) {
     return -1;
   }
 
   const int row = (y - 17) / 64;
-  int index = 0;
   int visible = 0;
+  int index = 0;
   for (std::list<BarterMarketEntry>::iterator it = this->entries.begin(); it != this->entries.end(); ++it, ++index) {
     if (index >= this->firstRow) {
       if (visible == row) {
@@ -700,15 +719,16 @@ void UIExpandedBarterItemPurchaseWnd::OnLBtnDown(int x, int y) {
   }
 }
 
-// INLINED
+// OFFSET: 0x00845EF0
+// FUNCTION: fn_51575
 __forceinline int UIExpandedBartermarketWnd::GetEntryIndexAt(int x, int y) {
-  if (x < 40 || x >= this->geometry.width - 20 || y < 17 || this->rowCount * 64 + 17 <= y) {
+  if (!this->IsInEntryArea(x, y)) {
     return -1;
   }
 
   const int row = (y - 17) / 64;
-  int index = 0;
   int visible = 0;
+  int index = 0;
   for (std::list<BarterMarketEntry>::iterator it = this->entries.begin(); it != this->entries.end(); ++it, ++index) {
     if (index >= this->firstRow) {
       if (visible == row) {
@@ -1002,7 +1022,7 @@ bool UIExpandedBarterItemPurchaseWnd::Purchase() {
   }
 
   for (std::map<std::string, int>::iterator it = totals.begin(); it != totals.end(); ++it) {
-    if (it->second + this->GetInventoryItemCount(std::atoi(it->first.c_str())) > 30000) {
+    if (this->ExceedsItemLimit(it->second, this->GetInventoryItemCount(std::atoi(it->first.c_str())))) {
       g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
       const std::string text = FormatOwnedString(LookupMessage(MSI_LIMIT_HAVE_ITEM_CNT), 30000);
       g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text.c_str()), 255, 0, 0, 0);

@@ -1574,6 +1574,20 @@ ITEM_INFO* CSession::FindInventoryItemByItemId(int itemId, bool identifiedOnly) 
   return FindItemInListByItemId(this->m_inventoryItems, itemId, identifiedOnly);
 }
 
+// OFFSET: 0x00DDD850
+// FUNCTION: fn_51674
+ITEM_INFO* CSession::LookupInventoryItemByItemId(int itemId, bool identifiedOnly) {
+  if (this->m_inventoryItems.size() != 0) {
+    for (ITEM_INFO& item : this->m_inventoryItems) {
+      if (std::atoi(item.itemId.c_str()) == itemId && (!identifiedOnly || item.identified != 0)) {
+        return &item;
+      }
+    }
+  }
+
+  return nullptr;
+}
+
 // OFFSET: 0x00DDD8B0
 // FUNCTION: fn_51076
 const char* CSession::GetItemIdText(std::uint32_t id) {
@@ -2533,6 +2547,20 @@ bool CSession::IsIndoorMapName(const char* name) const {
     return std::strcmp(left, right) < 0;
   });
   return found != this->m_indoorRswNames.end() && std::strcmp(*found, value.c_str()) == 0;
+}
+
+// OFFSET: 0x00DDB660
+// FUNCTION: fn_51675
+int CSession::ScrambleValue(int value, int key) {
+  const int rounds = key % 6 * 2 + 2;
+  for (int round = 0; round < rounds; ++round) {
+    const unsigned int mask = ((key & 0xF0000000) >> (round % 28 + 1)) + ((key & 0xF0000) >> (round % 16 + 1)) + ((key & 0xF000) << (round % 16 + 1)) +
+                              ((key & 0xF) << (round % 28 + 1)) + ((key & 0xF00000) >> (round % 20 + 1)) + ((key & 0xF00) << (round % 20 + 1)) +
+                              ((key & 0xF0) << (round % 24 + 1)) + ((key & 0xF000000) >> (round % 24 + 1));
+    value = (((value & 0xFF00) >> 8) + ((value & 0xFF000000) >> 8) + ((value & 0xFF0000) >> 8) + ((value & 0xFF) << 24)) ^ mask;
+  }
+
+  return value;
 }
 
 // OFFSET: 0x00DDB580

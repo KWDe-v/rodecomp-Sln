@@ -6284,6 +6284,9 @@
     <ClInclude Include="Source\Linkage\Source\Utility\Text\FormatString.cpp.h">
       <Filter>Source\Linkage\Source\Utility\Text</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Linkage\Source\Utility\Text\HexString.cpp.h">
+      <Filter>Source\Linkage\Source\Utility\Text</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Utility\Text\StringUtil.cpp.h">
       <Filter>Source\Linkage\Source\Utility\Text</Filter>
     </ClInclude>
@@ -7848,6 +7851,9 @@
       <Filter>Source\Utility\Text</Filter>
     </ClInclude>
     <ClInclude Include="Source\Utility\Text\LanguageCharset.h">
+      <Filter>Source\Utility\Text</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Text\SourceMessage.h">
       <Filter>Source\Utility\Text</Filter>
     </ClInclude>
     <ClInclude Include="Source\Utility\Text\StringUtil.h">

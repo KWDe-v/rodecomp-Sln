@@ -947,6 +947,7 @@ public:
   int IsNewMercenaryJob(int job) const;
   bool IsSuperNovice2Job(int job) const;
   bool IsExpandedJob(int job) const;
+  bool IsKagerouOboroClass(int job) const;
   int GetMaxBaseLevel(int job) const;
   int GetMaxJobLevel(int job) const;
   bool IsCostumeJob(int job) const;
@@ -1011,6 +1012,7 @@ public:
   int GetPetJobByEggItem(int eggItemId);
   const char* GetPetString(int id);
   int AddAchievementJobTitle(int id);
+  SessionRecord6144* FindOrRegisterAchievement(int id);
   bool ToggleTrackedAchievement(int id);
   void RefreshTrackedAchievement(int id);
   const char* GetPetTalkName(int job);
@@ -1315,6 +1317,7 @@ public:
   int GetRobeAlpha(int robeId);
   bool IsTopLayerRobe(int robe);
   int IsExchangeItemListFull();
+  int IsItemSlotListFull();
   // OFFSET: 0x00DDC8A0
   // FUNCTION: fn_46547
   int GetFilledExchangeItemList() {
@@ -1412,6 +1415,8 @@ public:
   std::uint32_t GetItemNameColor(const ITEM_INFO& item) const;
   ITEM_INFO* FindInventoryItemByItemId(int itemId, bool identifiedOnly);
   ITEM_INFO* FindInventoryItem(int id);
+  ITEM_INFO* LookupInventoryItemByItemId(int itemId, bool identifiedOnly);
+  int ScrambleValue(int value, int key);
   ITEM_INFO* FindInventoryCategoryItem(int list, int itemId);
   int GetHpPercent() const;
   int GetSpPercent() const;
