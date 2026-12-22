@@ -1,5 +1,6 @@
 #include "Utility/Math/ClientAngles.h"
 #include "Contents/Actors/Npc.h"
+#include "Contents/Movement/TerrainPathSearch.h"
 #include "Render/Projection/RenderProjection.h"
 #include "Contents/Effects/Primitives/EffectPrimitiveState.h"
 #include "Render/Projection/RenderProjection.h"
@@ -10,6 +11,7 @@
 #include "Contents/CombatTypes.h"
 #include "Contents/Skills/SkillId.h"
 #include "Network/Packets/NoticeEnums.h"
+#include "Contents/Actors/GrannyCorpse.h"
 #include "Contents/Actors/GrannyGameActor.h"
 #include "Contents/Actors/RenderObject.h"
 #include "Contents/Actors/ActorPickNode.h"
@@ -60,6 +62,7 @@
 #include "Render/Textures/Texture.h"
 #include "Render/Textures/TextureCache.h"
 #include "Resource/Models/GrannyModelResource.h"
+#include "Resource/Bitmap/PaletteResource.h"
 #include "Resource/Bitmap/EmblemResource.h"
 #include "Resource/ResourceMgr.h"
 #include "Resource/Sprites/ActionResource.h"
@@ -108,34 +111,6 @@ struct CharacterRenderDrawItem {
 // GLOBAL: gl_24798
 int g_multiHitInterval = 200;
 
-class CGrannyCorpse3d : public CGameObject {
-public:
-  explicit CGrannyCorpse3d(const char* name);
-  ~CGrannyCorpse3d() override;
-  bool OnProcess() override;
-  void Render(int argument) override;
-  bool UpdateAnimation();
-  void Load();
-  void Unload();
-
-  /* 0010 */ vector3d position;
-  /* 001C */ C3dGrannyModelRes* model;
-  /* 0020 */ granny_model_instance* instance;
-  /* 0024 */ granny_control* control;
-  /* 0028 */ RenderCommand* commands[30];
-  /* 00A0 */ RenderVertex* vertices[30];
-  /* 0118 */ granny_system_clock clock;
-  /* 0128 */ granny_system_clock startClock;
-  /* 0138 */ float animationTime;
-  /* 013C */ unsigned char padding_013C[4];
-  /* 0140 */ int tick;
-  /* 0144 */ float angle;
-  /* 0148 */ unsigned char alpha;
-  /* 0149 */ unsigned char padding_0149[3];
-  /* 014C */ unsigned brightness;
-  /* 0150 */ char name[0x108];
-};
-
 #if defined(_WIN32) && !defined(_WIN64)
 static_assert(offsetof(C3dGrannyGameActor, model) == 0x414);
 static_assert(offsetof(C3dGrannyGameActor, motionProgress) == 0x52C);
@@ -158,6 +133,57 @@ static_assert(offsetof(CGrannyCorpse3d, alpha) == 0x148);
 static_assert(offsetof(CGrannyCorpse3d, startClock) == 0x128);
 static_assert(sizeof(CGrannyCorpse3d) == 0x258);
 #endif
+
+// OFFSET: 0x00CAB610
+// FUNCTION: fn_21028
+bool CGameActor::FindRoute(int startX, int startY, int fractionX, int fractionY, int destX, int destY, int speed) {
+  float scaledSpeed = 0.0f;
+  MovementRouteInterpolation& route = this->route;
+  bool found;
+  if (g_replayAnimationScaling != 0) {
+    scaledSpeed = Replay::Instance().DelayScale() * static_cast<float>(speed);
+    found = g_pathFinder.FindPath(this->routeStartTick, startX, startY, fractionX, fractionY, destX, destY, static_cast<int>(scaledSpeed), route, this->objectType);
+  } else {
+    found = g_pathFinder.FindPath(this->routeStartTick, startX, startY, fractionX, fractionY, destX, destY, speed, route, this->objectType);
+  }
+
+  if (found) {
+    std::uint32_t endTick;
+    route.EndTick(&endTick);
+    const std::uint32_t now = g_session.GetServerTime();
+    if (endTick <= now) {
+      const int retrySpeed = g_replayAnimationScaling != 0 ? static_cast<int>(scaledSpeed) * 10 / 13 : speed * 10 / 13;
+      this->routeStartTick = now;
+      found = g_pathFinder.FindPath(now, startX, startY, fractionX, fractionY, destX, destY, retrySpeed, route, this->objectType);
+    }
+  }
+
+  return found;
+}
+
+// OFFSET: 0x00CACF20
+// FUNCTION: fn_21049
+std::uint32_t ResolveSkillId(std::uint32_t id) {
+  if (g_session.GetPlayerSkillMode() != 1 || (id != AT_PRIMAL_CLAW && id != AT_FERAL_CLAW)) {
+    return id;
+  }
+
+  if (g_session.HasSkillEffect(EFST_ALPHA_CLAW_READY)) {
+    const std::optional<CSkillInfo*> skill = g_session.m_skillBundle.FindIndexed(AT_ALPHA_CLAW);
+    if (skill && (*skill)->IsValid()) {
+      return AT_ALPHA_CLAW;
+    }
+  }
+
+  if (g_session.HasSkillEffect(EFST_FERAL_CLAW_READY)) {
+    const std::optional<CSkillInfo*> skill = g_session.m_skillBundle.FindIndexed(AT_FERAL_CLAW);
+    if (skill && (*skill)->IsValid()) {
+      return AT_FERAL_CLAW;
+    }
+  }
+
+  return id;
+}
 
 // OFFSET: 0x00CAFDC0
 // FUNCTION: fn_21089
@@ -767,6 +793,94 @@ void CRenderObject::DrawStatusOverlays(SpriteQuad quad, const std::uint32_t* pal
 
   if ((this->render.flags & 0x40000) != 0) {
     this->DrawTintedQuad(quad, 255, 5, 5, palette);
+  }
+}
+
+// OFFSET: 0x00CAB150
+// FUNCTION: fn_51329
+void CGameActor::CloseActorTitleWindow() {
+  if (this->actorTitleWindow) {
+    g_windowMgr.Schedule(this->actorTitleWindow);
+    this->actorTitleWindow = nullptr;
+  }
+}
+
+// OFFSET: 0x00CAF030
+// FUNCTION: fn_51330
+void CGameActor::OpenWordDisplay() {
+  g_modeMgr.GetGameMode()->OpenWordDisplay(this);
+}
+
+// OFFSET: 0x00CAFDD0
+// FUNCTION: fn_51331
+void CRenderObject::ConvertPaletteToGray(CPaletteRes* palette) {
+  std::uint8_t gray[1024];
+  for (int index = 0; index < 256; ++index) {
+    const int source = palette->palette[index];
+    const int color = ((source & 0x1F) << 3) + ((source & 0x3E0) << 6) + ((source & 0x7C00) << 9) - 0x01000000;
+    gray[index * 4 + 3] = static_cast<std::uint8_t>(color >> 24);
+    const std::uint8_t value = static_cast<std::uint8_t>(((color >> 16) % 256 + (color >> 8) % 256 + color % 256) / 3);
+    gray[index * 4] = value;
+    gray[index * 4 + 1] = value;
+    gray[index * 4 + 2] = value;
+  }
+
+  ConvertSpritePalette(palette->palette, gray, 256);
+}
+
+// OFFSET: 0x00CAFEC0
+// FUNCTION: fn_51332
+void CRenderObject::UpdateDirectionalAnimation() {
+  this->render.previousAnimation = this->render.animation + this->Get8Dir(this->render.angle);
+}
+
+// OFFSET: 0x00CC1580
+// FUNCTION: fn_51333
+void CRenderObject::ApplySpinAngle(float& angle) const {
+  if ((this->render.flags & 0x40) != 0) {
+    const short phase = this->render.effectPhase;
+    if (phase <= 36) {
+      angle = 180.0f - g_sinTable[90 + phase * 5] * 180.0f;
+      if (angle >= 360.0f) {
+        angle -= 360.0f;
+      }
+    } else {
+      angle = 0.0f;
+    }
+  }
+}
+
+// OFFSET: 0x00CC1AE0
+// FUNCTION: fn_51334
+void CRenderObject::ApplyStretch(float& top, float& bottom, float&, float&) const {
+  if ((this->render.flags & 0x80) != 0) {
+    const short phase = this->render.effectPhase;
+    float factor = 0.0f;
+    if (phase <= 18) {
+      factor = g_sinTable[phase * 5] * 0.3f;
+    } else if (phase <= 20) {
+      factor = 0.3f;
+    } else if (phase <= 23) {
+      factor = static_cast<float>(23 - phase) * 0.1f;
+    }
+    factor *= bottom - top;
+    top -= factor;
+    bottom -= factor;
+  }
+
+  if ((this->render.flags & 0x20) != 0) {
+    const short phase = this->render.effectPhase;
+    float factor = 1.0f;
+    if (phase <= 3) {
+      factor = (100.0f - static_cast<float>(phase) * 20.0f) * 0.01f;
+    } else if (phase <= 33) {
+      int remainder = std::rand() % 6;
+      if (remainder < 0) {
+        remainder = 0;
+      }
+      factor = 0.4f - static_cast<float>(remainder) * 0.01f;
+    }
+    top += (bottom - top) * (1.0f - factor);
   }
 }
 
@@ -1469,9 +1583,11 @@ void CGameActor::SetState(int state, bool resetPosition) {
   switch (state) {
   case ST_AUTOCOUNTER:
     if (g_session.IsPlayerJobId(this->GetEffectiveJob(-1))) {
-      const std::int64_t weapon = this->GetWeapon();
-      g_session.IsJobWeaponAllowed(this->GetEffectiveJob(-1), this->sex, weapon);
-      this->SetAction(action, 4, MT_ONETIME);
+      if (g_session.IsJobWeaponAllowed(this->GetEffectiveJob(-1), this->sex, this->GetWeapon())) {
+        this->SetAction(action, 4, MT_ONETIME);
+      } else {
+        this->SetAction(action, 4, MT_ONETIME);
+      }
       this->render.isMotionFreezed = true;
     } else {
       this->SetAction(MONSTER_SPRITE_ACTION_ATTACK, 4, MT_ONETIME);
@@ -1881,7 +1997,7 @@ void CGameActor::SetState(int state, bool resetPosition) {
     break;
   }
 
-  this->render.previousAnimation = this->Get8Dir(this->render.angle) + this->render.animation;
+  this->UpdateDirectionalAnimation();
   const int previous = this->render.state;
   if (previous == ST_STAND || previous == ST_SIT) {
     this->render.previousState = previous;
@@ -3760,17 +3876,6 @@ void CGrannyCorpse3d::Unload() {
   GrannyFreeModelInstance(this->instance);
 }
 
-// OFFSET: 0x00CD8E00
-// FUNCTION: fn_21305
-__declspec(noinline) void CGameMode::SpawnGrannyCorpse(float x, float y, float z, float angle, const char* name) {
-  CGrannyCorpse3d* corpse = new CGrannyCorpse3d(name);
-  corpse->position.x = x;
-  corpse->position.y = y;
-  corpse->position.z = z;
-  corpse->angle = angle;
-  this->scene->objects.push_back(corpse);
-}
-
 // OFFSET: 0x00CC8230
 // FUNCTION: fn_21193
 __declspec(safebuffers) void CGameActor::ProcessHitMessage(CGameObject*, const ActorHitInfo* info, int, int) {
@@ -5110,10 +5215,7 @@ void CGameActor::SetStatusStates(int bodyState, std::uint32_t stateFlags, int ef
       if (!g_session.IsGuildMemberAccount(this->render.accountId)) {
         this->ClearSiegeNameWindow();
       }
-      if (this->actorTitleWindow) {
-        g_windowMgr.Schedule(this->actorTitleWindow);
-        this->actorTitleWindow = nullptr;
-      }
+      this->CloseActorTitleWindow();
     } else {
       if (notify) {
         this->SendMsg(nullptr, AM_MAKE_SMOKE_FFECT, 0, 0, 0, 0, 0, 0);
@@ -5165,10 +5267,7 @@ void CGameActor::SetStatusStates(int bodyState, std::uint32_t stateFlags, int ef
       if (!g_session.IsGuildMemberAccount(this->render.accountId)) {
         this->ClearSiegeNameWindow();
       }
-      if (this->actorTitleWindow) {
-        g_windowMgr.Schedule(this->actorTitleWindow);
-        this->actorTitleWindow = nullptr;
-      }
+      this->CloseActorTitleWindow();
     } else {
       this->render.visible = 1;
       this->render.enabled = 1;
@@ -5297,10 +5396,7 @@ void CGameActor::SetStatusStates(int bodyState, std::uint32_t stateFlags, int ef
       if (!g_session.IsGuildMemberAccount(this->render.accountId)) {
         this->ClearSiegeNameWindow();
       }
-      if (this->actorTitleWindow) {
-        g_windowMgr.Schedule(this->actorTitleWindow);
-        this->actorTitleWindow = nullptr;
-      }
+      this->CloseActorTitleWindow();
     } else {
       this->render.visible = 1;
       this->render.shadowVisible = 1;
@@ -6272,9 +6368,9 @@ bool CGameActor::KeepsSkillMotion(int skillId, int type) {
   }
 }
 
-// OFFSET: 0x00CA8630
-// FUNCTION: fn_20990
-CMousePointer::CMousePointer() {
+// OFFSET: 0x00CAF8F0
+// FUNCTION: fn_51381
+void CMousePointer::Initialize() {
   this->m_remainingFrames = 0;
   this->render.flatDepth = 1;
   this->render.visible = 0;
@@ -6297,4 +6393,10 @@ CMousePointer::CMousePointer() {
   }
 
   static_cast<CRenderObject*>(this)->SetAction(CURSOR_ACTION_WORLD_POINTER, 2, MT_LOOP);
+}
+
+// OFFSET: 0x00CA8630
+// FUNCTION: fn_20990
+CMousePointer::CMousePointer() {
+  this->Initialize();
 }

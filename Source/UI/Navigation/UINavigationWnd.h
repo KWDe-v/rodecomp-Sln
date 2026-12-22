@@ -26,6 +26,7 @@ struct NavigationWindowInfo;
 class UINavigationWnd : public UIFrameWnd {
 public:
   UINavigationWnd();
+  ~UINavigationWnd() override;
   void StoreInfo() override;
   void OnCreate(int width, int height) override;
   void Paint() override;
@@ -39,6 +40,7 @@ public:
   void FillRouteList();
   bool LoadRoute(int index);
   bool ClearHistory();
+  void ResetRouteColors();
   void RestoreSearch();
 
 protected:

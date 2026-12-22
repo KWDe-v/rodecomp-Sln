@@ -55,6 +55,7 @@ class CUIPage;
 class CUISubTab : public CUIListItem {
 public:
   CUISubTab();
+  ~CUISubTab() override;
   void OnCreate(int width, int height) override;
   void OnInit() override;
 
@@ -248,6 +249,7 @@ public:
   void LoadSkin(bool resolveSkin) override;
 
   void SelectItem(CUIListItem* item);
+  bool SelectListItem(T* item);
   bool SelectFirstItem();
   T* CreateItem();
 

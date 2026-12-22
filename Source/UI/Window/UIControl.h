@@ -106,6 +106,11 @@ class CUITabButton;
 
 class CUITab : public CUIControl {
 public:
+  // OFFSET: 0x009F84A0
+  // FUNCTION: fn_51345
+  ~CUITab() override {
+  }
+
   CUITab();
 
   void Paint() override;
@@ -254,6 +259,7 @@ public:
 class CUITabButton : public CUIImageTextButton {
 public:
   CUITabButton();
+  ~CUITabButton() override;
   void OnLBtnDown(int x, int y) override;
   void OnLBtnUp(int x, int y) override;
   void OnMouseEnter() override;
@@ -297,6 +303,7 @@ public:
 
 class CUIStaticImage : public CUIControl {
 public:
+  ~CUIStaticImage() override;
   // OFFSET: 0x009BE0C0
   // FUNCTION: fn_13945
   explicit CUIStaticImage() : CUIControl(), image(), tooltip(), transparent(0), scale(100), imageName() {
@@ -321,6 +328,7 @@ public:
 
 class CUITitleBar : public CUIControl {
 public:
+  ~CUITitleBar() override;
   // INLINED
   explicit CUITitleBar()
       : CUIControl(), resizable(1), left(), middle(), right(), leftName(), middleName(), rightName(), savedParentHeight(), titleText(nullptr),
@@ -358,6 +366,7 @@ class CUIEditCtrl;
 
 class CUIEditBox : public CUIControl {
 public:
+  ~CUIEditBox() override;
   // INLINED
   explicit CUIEditBox()
       : CUIControl(), backgroundColor(0xF7F7F7), borderColor(0xC6C6C6), borderWidth(1), editLeft(0), editTop(0), editRight(0), editBottom(0),
@@ -395,6 +404,7 @@ public:
       : CUIControl(), minWidth(0), minHeight(0), maxWidth(0), maxHeight(0), stepX(1), stepY(1), startPosition{0, 0}, startSize{0, 0},
         deltaX(0), deltaY(0), imageName(), onResize(), image() {
   }
+  ~CUIResizer() override;
 
   void Paint() override;
   void OnLBtnDown(int x, int y) override;

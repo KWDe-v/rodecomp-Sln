@@ -154,7 +154,7 @@ public:
   std::vector<unsigned char> BuildMetadata();
   std::uint32_t ParseMetadata(const std::vector<unsigned char>& data);
   float AnimationScale() const;
-  __declspec(noinline) float DelayScale() const;
+  float DelayScale() const;
   bool SetState(int state);
   void UpdateDuration();
   bool WriteFinalSection();
@@ -177,6 +177,7 @@ public:
   void CachePacket(std::uint16_t id, std::uint16_t size, const unsigned char* data);
   bool ReadRecord(unsigned char* buffer, std::uint16_t& id, bool force);
   bool AllowsEvent(int event) const;
+  bool ReadHeader();
   unsigned char AllowsPacket(std::uint16_t id) const;
   void Rewind();
   bool SetHeaderInfo(

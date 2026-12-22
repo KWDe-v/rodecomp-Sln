@@ -1,4 +1,5 @@
 #include "Contents/Actors/ActorEnums.h"
+#include "Contents/Actors/EffectActors.h"
 #include "Render/Projection/RenderProjection.h"
 #include "Client/Mode/GameModeResultEnums.h"
 #include "Client/Mode/ModeDragState.h"
@@ -1346,6 +1347,13 @@ int CGameMode::TerrainWidth() const {
   }
 
   return this->scene->terrain->width;
+}
+
+// OFFSET: 0x00CD5510
+// FUNCTION: fn_21282
+void CGameMode::PlayerCell(int* column, int* row) const {
+  const auto* player = static_cast<const CRenderObject*>(this->scene->player);
+  this->WorldCell(player->placement.position.x, player->placement.position.z, *column, *row);
 }
 
 // OFFSET: 0x00CD5550
@@ -6922,33 +6930,6 @@ static_assert(sizeof(ShopEntryPacket) == 0x56);
 static_assert(sizeof(ProgressPacket) == 0xA);
 static_assert(sizeof(GameModeStoredRecord0191) == 0x1C);
 static_assert(sizeof(GameModeStoredRecord00DA) == 0x3F);
-// INLINED
-__forceinline std::vector<char> BuildStoredActorRecord(CGameActor* actor, CGameMode* mode) {
-  CPc* pc = static_cast<CPc*>(actor);
-  std::vector<char> record;
-  record.resize(sizeof(GameModeStoredRecord00DA), 0);
-  auto* stored = reinterpret_cast<GameModeStoredRecord00DA*>(record.data());
-  stored->aid = actor->render.accountId;
-  stored->job = actor->GetEffectiveJob(-1);
-  stored->sex = static_cast<unsigned char>(actor->sex);
-  stored->cellX = static_cast<std::uint16_t>(actor->movementState[5]);
-  stored->cellY = static_cast<std::uint16_t>(actor->destCellY);
-  stored->head = static_cast<std::uint16_t>(pc->head);
-  stored->weapon = actor->GetWeapon();
-  stored->accessory = static_cast<std::uint16_t>(pc->accessory);
-  stored->accessory2 = static_cast<std::uint16_t>(pc->accessory2);
-  stored->accessory3 = static_cast<std::uint16_t>(pc->accessory3);
-  stored->headPalette = static_cast<std::uint16_t>(pc->headPalette);
-  stored->bodyPalette = static_cast<std::uint16_t>(actor->render.bodyPalette);
-  stored->robe = static_cast<std::uint16_t>(pc->robe);
-  stored->bodyCostume = static_cast<std::uint16_t>(actor->GetBodyCostume());
-  {
-    std::string name = mode->nameCard.Name(actor->render.accountId);
-    std::memcpy(stored->text, name.c_str(), sizeof(stored->text));
-  }
-  return record;
-}
-
 // OFFSET: 0x00CEA510
 // FUNCTION: fn_21350
 std::vector<unsigned char> CGameMode::SaveActorStates() {
@@ -6987,7 +6968,7 @@ std::vector<unsigned char> CGameMode::SaveActorStates() {
 
     CGameActor* actor = *it;
     if (actor->storedActorEntry == 1) {
-      AppendChunk(data, MakeDataChunk(REPLAY_CHUNK_ACTORS_STANDING_PC, BuildStoredActorRecord(actor, this)));
+      AppendChunk(data, MakeDataChunk(REPLAY_CHUNK_ACTORS_STANDING_PC, this->BuildStoredActorRecord(actor, 0)));
     }
 
     UIMerchantShopTitle* shop = static_cast<UIMerchantShopTitle*>((*it)->actorWindows[2]);
@@ -8649,50 +8630,6 @@ struct CashItemSchedulePacket {
 
 static_assert(sizeof(CashItemSchedulePacket) == 2);
 // INLINED
-static unsigned ReadReplaySkillEffects(const std::vector<unsigned char>& data) {
-  if (data.empty()) {
-    return 0xFFFFFFFFu;
-  }
-
-  GameModeChunkHeader header;
-  g_activeSkillEffects.erase(g_activeSkillEffects.begin(), g_activeSkillEffects.end());
-  unsigned offset = 6;
-  header.Clear();
-  header = *reinterpret_cast<const GameModeChunkHeader*>(data.data());
-  if (REPLAY_CHUNK_ACTIVE_SKILL_EFFECTS_BEGIN != header.type) {
-    return 0xFFFFFFFFu;
-  }
-
-  while (data.size() > offset) {
-    header.Clear();
-    header = *reinterpret_cast<const GameModeChunkHeader*>(&*(data.begin() + offset));
-    offset += 6;
-
-    switch (header.type) {
-    case REPLAY_CHUNK_ACTIVE_SKILL_EFFECTS_END:
-      g_statusRefreshSuppressed = 1;
-      return offset;
-    case REPLAY_CHUNK_ACTIVE_SKILL_EFFECTS_EFFECT: {
-      ActiveSkillEffect effect;
-      std::memcpy(&effect, &*(data.begin() + offset), header.size);
-      offset += header.size;
-      if (effect.expiration != 999999) {
-        g_cooldownOwner->Register(effect.id, effect.totalDuration, effect.expiration - effect.remainingDuration, effect.totalDuration - effect.remainingDuration);
-      }
-      g_activeSkillEffects.push_back(effect);
-      break;
-    }
-    default:
-      offset += header.size;
-      break;
-    }
-  }
-
-  g_statusRefreshSuppressed = 1;
-  return offset;
-}
-
-// INLINED
 static unsigned ReadReplayQuestState(CGameMode* mode, const std::vector<unsigned char>& data) {
   if (data.empty()) {
     return 0xFFFFFFFFu;
@@ -8756,7 +8693,7 @@ void CGameMode::Initialize(const char* name) {
   this->bossAlarmAndCopyNameFlags[1] = 0;
 
   if (Replay::Instance().state == REPLAY_STATE_PLAYBACK_PAUSED) {
-    ReadReplaySkillEffects(Replay::Instance().ReadSection(0x12));
+    this->ReadReplaySkillEffects(Replay::Instance().ReadSection(0x12));
   }
 
   g_session.ClearPairValues(1, 0, 0);
@@ -11051,6 +10988,207 @@ void CGameMode::ProcessStatusIconTooltip(int x, int y) {
       std::string description(text);
       description = static_cast<const std::string&>(FormatOwnedString(description.c_str(), timeText.c_str()));
       this->statusIconTooltip->ChangeText(description.c_str(), limitLine - 1);
+    }
+  }
+}
+
+// OFFSET: 0x00CD3E90
+// FUNCTION: fn_51185
+std::vector<char> CGameMode::BuildStoredActorRecord(CGameActor* actor, int unused) {
+  CPc* pc = static_cast<CPc*>(actor);
+  std::vector<char> record;
+  record.resize(sizeof(GameModeStoredRecord00DA), 0);
+  auto* stored = reinterpret_cast<GameModeStoredRecord00DA*>(record.data());
+  stored->aid = actor->render.accountId;
+  stored->job = actor->GetEffectiveJob(-1);
+  stored->sex = static_cast<unsigned char>(actor->sex);
+  stored->cellX = static_cast<std::uint16_t>(actor->movementState[5]);
+  stored->cellY = static_cast<std::uint16_t>(actor->destCellY);
+  stored->head = static_cast<std::uint16_t>(pc->head);
+  stored->weapon = actor->GetWeapon();
+  stored->accessory = static_cast<std::uint16_t>(pc->accessory);
+  stored->accessory2 = static_cast<std::uint16_t>(pc->accessory2);
+  stored->accessory3 = static_cast<std::uint16_t>(pc->accessory3);
+  stored->headPalette = static_cast<std::uint16_t>(pc->headPalette);
+  stored->bodyPalette = static_cast<std::uint16_t>(actor->render.bodyPalette);
+  stored->robe = static_cast<std::uint16_t>(pc->robe);
+  stored->bodyCostume = static_cast<std::uint16_t>(actor->GetBodyCostume());
+  {
+    std::string name = this->nameCard.Name(actor->render.accountId);
+    std::memcpy(stored->text, name.c_str(), sizeof(stored->text));
+  }
+  return record;
+}
+
+// OFFSET: 0x00CEBA00
+// FUNCTION: fn_51189
+int CGameMode::ReadReplaySkillEffects(const std::vector<unsigned char>& data) {
+  if (data.empty()) {
+    return 0xFFFFFFFFu;
+  }
+
+  GameModeChunkHeader header;
+  g_activeSkillEffects.erase(g_activeSkillEffects.begin(), g_activeSkillEffects.end());
+  unsigned offset = 6;
+  header.Clear();
+  header = *reinterpret_cast<const GameModeChunkHeader*>(data.data());
+  if (REPLAY_CHUNK_ACTIVE_SKILL_EFFECTS_BEGIN != header.type) {
+    return 0xFFFFFFFFu;
+  }
+
+  while (data.size() > offset) {
+    header.Clear();
+    header = *reinterpret_cast<const GameModeChunkHeader*>(&*(data.begin() + offset));
+    offset += 6;
+
+    switch (header.type) {
+    case REPLAY_CHUNK_ACTIVE_SKILL_EFFECTS_END:
+      g_statusRefreshSuppressed = 1;
+      return offset;
+    case REPLAY_CHUNK_ACTIVE_SKILL_EFFECTS_EFFECT: {
+      ActiveSkillEffect effect;
+      std::memcpy(&effect, &*(data.begin() + offset), header.size);
+      offset += header.size;
+      if (effect.expiration != 999999) {
+        g_cooldownOwner->Register(effect.id, effect.totalDuration, effect.expiration - effect.remainingDuration, effect.totalDuration - effect.remainingDuration);
+      }
+      g_activeSkillEffects.push_back(effect);
+      break;
+    }
+    default:
+      offset += header.size;
+      break;
+    }
+  }
+
+  g_statusRefreshSuppressed = 1;
+  return offset;
+}
+
+// OFFSET: 0x00CEFBE0
+// FUNCTION: fn_51191
+int CGameMode::CanDropItem() {
+  if (this->isOnQuest == 0 && !g_windowMgr.LookupWindow(WID_EXCHANGEUI) && !g_windowMgr.equipWnd && !g_windowMgr.itemStoreWnd && !g_windowMgr.rodexComposeWnd &&
+      !g_windowMgr.LookupWindow(WID_LAPINEBOXWND) && !g_windowMgr.LookupWindow(WID_LAPINEUPGRADEBOXWND) && !g_windowMgr.LookupWindow(WID_REFININGWND) &&
+      !g_windowMgr.LookupWindow(WID_SWAPEQUIPMENTWND) && !g_windowMgr.LookupWindow(WID_BARTERMARKETWND) && !g_windowMgr.LookupWindow(WID_GRADEENCHANTWND)) {
+    return 1;
+  }
+
+  return 0;
+}
+
+// OFFSET: 0x00CDEE90
+// FUNCTION: fn_51187
+void CGameMode::QuitOnConnectionLoss(int connected) {
+  if (connected == 0 && this->connectionReady == 0 && !g_windowMgr.HasModalWindow()) {
+    g_windowMgr.Confirm(LookupMessage(MSI_SERVER_CONNECTION_FAILED), 0, true, false, 0, "메시지", 280, 120, 0);
+    this->SendMsg(MM_QUIT, 0, 0, 0, 0);
+  }
+}
+
+// OFFSET: 0x00D07890
+// FUNCTION: fn_51196
+void CGameMode::ShowMonsterTalk(CGameActor* actor, int job, int event, int skill, std::uint32_t aid) {
+  char text[256];
+  g_session.GetMonsterTalkText(job, event, skill, text, aid);
+  if (std::strcmp(text, "") != 0) {
+    actor->SendMsg(nullptr, AM_CHAT, reinterpret_cast<int>(text), 0, 0, 0, 0, 0);
+    if (!g_serviceOptions.Get(TT_NOTALKMSG_ON_OFF) && !g_serviceOptions.Get(TT_NOTALKMSG2_ON_OFF)) {
+      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFAFAFA, 0, 0, 0);
+    }
+  }
+}
+
+// OFFSET: 0x00CF0720
+// FUNCTION: fn_51192
+void PrintTimedChatTrace(const char* format, ...) {
+  SYSTEMTIME time;
+  GetLocalTime(&time);
+  char stamp[1024] = {};
+  StringFormat(stamp, sizeof(stamp), static_cast<std::size_t>(-1), "%02d:%04d %02d:%02d:%02d  %03d", 0, 0, time.wHour, time.wMinute, time.wSecond, time.wMilliseconds);
+  char message[1024] = {};
+  va_list arguments;
+  va_start(arguments, format);
+  _vsnprintf(message, sizeof(message), format, arguments);
+  va_end(arguments);
+  char text[1024] = {};
+  StringFormat(text, sizeof(text), static_cast<std::size_t>(-1), "%s %s", stamp, message);
+  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, 0, 0, 0);
+}
+
+// OFFSET: 0x00CF0DB0
+// FUNCTION: fn_51194
+void PrintChatTrace(const char* format, ...) {
+  char text[2049] = {};
+  va_list arguments;
+  va_start(arguments, format);
+  _vsnprintf_s(text, _TRUNCATE, format, arguments);
+  va_end(arguments);
+  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0x6E96FF, 0, 0, 0);
+}
+
+#pragma pack(push, 1)
+struct WindowCommandPacket {
+  /* 0000 */ std::uint16_t packetType;
+  /* 0002 */ std::uint32_t reserved;
+  /* 0006 */ WindowId windowId;
+  /* 000A */ int command;
+  /* 000E */ int argument1;
+  /* 0012 */ int argument2;
+  /* 0016 */ int argument3;
+};
+#pragma pack(pop)
+
+// OFFSET: 0x00CE8380
+// FUNCTION: fn_51335
+void CGameMode::ForwardWindowCommand(WindowCommandPacket* packet) {
+  if (packet->command == ID_OK && packet->windowId == WID_MERCHANTSHOPMAKEWND) {
+    packet->command = ID_CANCEL;
+  }
+  if (packet->command == ID_OK && packet->windowId == WID_MERCHANTSHOPMAKEWND_MODE_1) {
+    return;
+  }
+
+  if (UIWindow* window = g_windowMgr.LookupWindow(packet->windowId)) {
+    window->SendMsg(nullptr, UM_COMMAND, packet->command, packet->argument1, packet->argument2, packet->argument3);
+  }
+}
+
+// OFFSET: 0x00CDBC90
+// FUNCTION: fn_51370
+void CGameMode::LaunchNumberEffect(const vector3d& position, int value, std::uint32_t color, std::uint32_t masterGid) {
+  if (value > 9999) {
+    value = 9999;
+  }
+  if (value < 0) {
+    value = 0;
+  }
+
+  int digitCount = 1;
+  if (value > 999) {
+    digitCount = 4;
+  } else if (value > 99) {
+    digitCount = 3;
+  } else if (value > 9) {
+    digitCount = 2;
+  }
+
+  int digits[4];
+  digits[0] = value % 10;
+  value /= 10;
+  digits[1] = value % 10;
+  value /= 10;
+  digits[2] = value % 10;
+  value /= 10;
+  digits[3] = value;
+
+  for (int i = 0; i < digitCount; ++i) {
+    CNumEffect* effect = new CNumEffect;
+    if (effect) {
+      this->scene->objects.push_back(effect);
+      effect->SendMsg(nullptr, AM_SETPOS, reinterpret_cast<int>(&position), digits[i], (digitCount - 1) * 4 - i * 8, 0, 0, 0);
+      effect->render.color = color;
+      effect->SendMsg(nullptr, AM_SETMASTERGID, masterGid, 0, 0, 0, 0, 0);
     }
   }
 }

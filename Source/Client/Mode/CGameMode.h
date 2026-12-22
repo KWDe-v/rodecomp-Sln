@@ -40,6 +40,8 @@ class CWorld;
 struct RenewQuestOngoingInfo;
 struct ActorPickInfo;
 struct TextureRegion;
+struct MovementRouteInterpolation;
+struct WindowCommandPacket;
 struct vector3d;
 struct ItemCardSlots;
 struct ItemSlotOptions;
@@ -468,6 +470,20 @@ public:
   std::uint32_t FindChatRoomActorId(std::uint32_t key);
   std::string ActorName(std::uint32_t id);
   std::uint32_t ActorNameColor(int job, std::uint32_t aid);
+  void LaunchNumberEffect(const vector3d& position, int value, std::uint32_t color, std::uint32_t masterGid);
+  void AddGroundItem(
+    std::uint32_t aid, int itemId, unsigned char identified, std::int16_t count, std::int16_t column, std::int16_t row, unsigned char subColumn, unsigned char subRow
+  );
+  void ReceiveSkillInfoList3(const unsigned char* data);
+  void ForwardWindowCommand(WindowCommandPacket* packet);
+  void ShowMerchantItemShop(const std::vector<ITEM_INFO>& items, std::uint64_t value, std::uint64_t argument);
+  void SetMerchantPurchaseItems(const std::vector<ITEM_INFO>& items, std::uint64_t value);
+  std::vector<char> BuildStoredActorRecord(CGameActor* actor, int unused);
+  int ReadReplaySkillEffects(const std::vector<unsigned char>& data);
+  int CanDropItem();
+  void QuitOnConnectionLoss(int connected);
+  void ShowMonsterTalk(CGameActor* actor, int job, int event, int skill, std::uint32_t aid);
+  bool FindWalkPath(int startX, int startY, int fractionX, int fractionY, int destX, int destY, MovementRouteInterpolation* route);
   void SetNameBalloonColor(UINameBalloonText* balloon, CGameActor* actor);
   void SendActorInit();
   const CActorNameCard& LookupNameCard(std::uint32_t id);

@@ -4089,6 +4089,7 @@
     <ClInclude Include="Source\Contents\Actors\GameActor.h" />
     <ClInclude Include="Source\Contents\Actors\GameObject.h" />
     <ClInclude Include="Source\Contents\Actors\GndRiser.h" />
+    <ClInclude Include="Source\Contents\Actors\GrannyCorpse.h" />
     <ClInclude Include="Source\Contents\Actors\GrannyGameActor.h" />
     <ClInclude Include="Source\Contents\Actors\GroundScope.h" />
     <ClInclude Include="Source\Contents\Actors\Item.h" />

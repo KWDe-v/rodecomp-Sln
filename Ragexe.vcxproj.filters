@@ -4079,6 +4079,9 @@
     <ClInclude Include="Source\Contents\Actors\GndRiser.h">
       <Filter>Source\Contents\Actors</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Contents\Actors\GrannyCorpse.h">
+      <Filter>Source\Contents\Actors</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Contents\Actors\GrannyGameActor.h">
       <Filter>Source\Contents\Actors</Filter>
     </ClInclude>

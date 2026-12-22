@@ -239,6 +239,10 @@ UISkillListWnd::UISkillListWnd() : UIFrameWnd(0) {
   this->saved = nullptr;
 }
 
+// OFFSET: 0x00970050
+// FUNCTION: fn_51181
+UISkillListWnd::~UISkillListWnd() = default;
+
 // OFFSET: 0x0098A240
 // FUNCTION: fn_13408
 void UIEditCtrlWheel::OnWheel(int value) {
@@ -697,6 +701,10 @@ UIMerchantShopMakeWnd::UIMerchantShopMakeWnd(int mode) : UIFrameWnd(0), mode(mod
   this->actionButton = nullptr;
 }
 
+// OFFSET: 0x0096FF60
+// FUNCTION: fn_51197
+UIMerchantShopMakeWnd::~UIMerchantShopMakeWnd() = default;
+
 // OFFSET: 0x00990090
 // FUNCTION: fn_13427
 int UIMerchantItemMyShopWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intptr_t b, std::intptr_t c, std::intptr_t d) {
@@ -1036,26 +1044,27 @@ int UIItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
               return 0;
             }
           }
-
-          std::string confirm;
-          const int price = g_session.GetPurchaseItemTotalPrice();
-          if (amount > 0) {
-            const char* message = LookupMessage(MSI_BUY_RECONFIRM2_2019);
-            const int charged = price - amount;
-            confirm = static_cast<const std::string&>(FormatOwnedString(message, charged, amount));
-          } else {
-            const char* message = LookupMessage(MSI_BUY_RECONFIRM1_2019);
-            confirm = static_cast<const std::string&>(FormatOwnedString(message, price));
-          }
-
-          if (g_windowMgr.Confirm(confirm.c_str(), 2, true, true, 0, "메시지", 280, 120, 0) == ID_YES) {
-            g_windowMgr.SetFocus(this->quantityEdit);
-            this->quantityEdit->SetText("0");
-            mode->SendMsg(MM_REQ_BUY_CASH_POINT, amount, 0, 0, 0);
-            this->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
-          }
         } else {
           g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_BUY_CASH_FAIL_MONEY)), 0xFF, 0, 0, 0);
+          return 0;
+        }
+
+        std::string confirm;
+        const int price = g_session.GetPurchaseItemTotalPrice();
+        if (amount > 0) {
+          const char* message = LookupMessage(MSI_BUY_RECONFIRM2_2019);
+          const int charged = price - amount;
+          confirm = static_cast<const std::string&>(FormatOwnedString(message, charged, amount));
+        } else {
+          const char* message = LookupMessage(MSI_BUY_RECONFIRM1_2019);
+          confirm = static_cast<const std::string&>(FormatOwnedString(message, price));
+        }
+
+        if (g_windowMgr.Confirm(confirm.c_str(), 2, true, true, 0, "메시지", 280, 120, 0) == ID_YES) {
+          g_windowMgr.SetFocus(this->quantityEdit);
+          this->quantityEdit->SetText("0");
+          mode->SendMsg(MM_REQ_BUY_CASH_POINT, amount, 0, 0, 0);
+          this->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
         }
         return 0;
       } else {
@@ -6983,6 +6992,10 @@ UIItemSellWnd2::UIItemSellWnd2() : UIItemBaseWnd() {
   this->shopId = 0;
 }
 
+// OFFSET: 0x0096F810
+// FUNCTION: fn_51182
+UIItemSellWnd2::~UIItemSellWnd2() = default;
+
 // OFFSET: 0x0096E8B0
 // FUNCTION: fn_13218
 UIItemSellWnd::UIItemSellWnd() : UIItemBaseWnd() {
@@ -6990,6 +7003,10 @@ UIItemSellWnd::UIItemSellWnd() : UIItemBaseWnd() {
   this->alternateButtonBar = 1;
   this->saved = nullptr;
 }
+
+// OFFSET: 0x0096F890
+// FUNCTION: fn_51183
+UIItemSellWnd::~UIItemSellWnd() = default;
 
 // OFFSET: 0x0096E930
 // FUNCTION: fn_13219
@@ -7002,6 +7019,10 @@ UIItemShopWnd2::UIItemShopWnd2() : UIItemBaseWnd() {
   this->bottomBarHeight = 29;
   this->extraBottomHeight = 0;
 }
+
+// OFFSET: 0x0096F910
+// FUNCTION: fn_51184
+UIItemShopWnd2::~UIItemShopWnd2() = default;
 
 // OFFSET: 0x0096E9D0
 // FUNCTION: fn_13220
@@ -7028,6 +7049,10 @@ UIItemStoreFindWnd::UIItemStoreFindWnd() : UIItemBaseWnd() {
   this->unknown_0120 = 18;
 }
 
+// OFFSET: 0x0096FA10
+// FUNCTION: fn_51198
+UIItemStoreFindWnd::~UIItemStoreFindWnd() = default;
+
 // OFFSET: 0x0096EB70
 // FUNCTION: fn_13222
 UIItemStoreSubWnd::UIItemStoreSubWnd() : UIItemBaseWnd() {
@@ -7039,6 +7064,10 @@ UIItemStoreSubWnd::UIItemStoreSubWnd() : UIItemBaseWnd() {
   this->scrollOverflow = 0;
   this->unknown_011C = 18;
 }
+
+// OFFSET: 0x0096FAC0
+// FUNCTION: fn_51200
+UIItemStoreSubWnd::~UIItemStoreSubWnd() = default;
 
 // OFFSET: 0x0096EC60
 // FUNCTION: fn_13223
@@ -7287,6 +7316,10 @@ UIMerchantItemMyShopWnd::UIMerchantItemMyShopWnd(int value) : UIItemBaseWnd() {
   this->offlineStoreId = 0;
 }
 
+// OFFSET: 0x0096FC90
+// FUNCTION: fn_51186
+UIMerchantItemMyShopWnd::~UIMerchantItemMyShopWnd() = default;
+
 // OFFSET: 0x0096EF10
 // FUNCTION: fn_13226
 UIMerchantItemPurchaseMSGWnd::UIMerchantItemPurchaseMSGWnd()
@@ -7301,6 +7334,10 @@ UIMerchantItemPurchaseMSGWnd::UIMerchantItemPurchaseMSGWnd()
   this->purchaseAmount = 0;
 }
 
+// OFFSET: 0x0096FD10
+// FUNCTION: fn_51179
+UIMerchantItemPurchaseMSGWnd::~UIMerchantItemPurchaseMSGWnd() = default;
+
 // OFFSET: 0x0096EFC0
 // FUNCTION: fn_13227
 UIMerchantItemPurchaseWnd::UIMerchantItemPurchaseWnd(int value) : UIItemBaseWnd() {
@@ -7312,6 +7349,10 @@ UIMerchantItemPurchaseWnd::UIMerchantItemPurchaseWnd(int value) : UIItemBaseWnd(
   g_session.ClearMerchantHopeToSellItems();
   this->nonItemHeight = 0;
 }
+
+// OFFSET: 0x0096FD60
+// FUNCTION: fn_51188
+UIMerchantItemPurchaseWnd::~UIMerchantItemPurchaseWnd() = default;
 
 // OFFSET: 0x0096F060
 // FUNCTION: fn_13228
@@ -7327,12 +7368,20 @@ UIMerchantItemShopWnd::UIMerchantItemShopWnd(int value) : UIItemBaseWnd() {
   this->footerHeight = 21;
 }
 
+// OFFSET: 0x0096FDE0
+// FUNCTION: fn_51190
+UIMerchantItemShopWnd::~UIMerchantItemShopWnd() = default;
+
 // OFFSET: 0x0096F110
 // FUNCTION: fn_13229
 UIMerchantItemWnd::UIMerchantItemWnd() : UIItemBaseWnd() {
   this->alternateButtonBar = 1;
   this->saved = nullptr;
 }
+
+// OFFSET: 0x0096FE60
+// FUNCTION: fn_51193
+UIMerchantItemWnd::~UIMerchantItemWnd() = default;
 
 // OFFSET: 0x0096F180
 // FUNCTION: fn_13230
@@ -7342,12 +7391,20 @@ UIMerchantMirrorItemWnd::UIMerchantMirrorItemWnd(int value) : UIItemBaseWnd() {
   this->saved = nullptr;
 }
 
+// OFFSET: 0x0096FEE0
+// FUNCTION: fn_51195
+UIMerchantMirrorItemWnd::~UIMerchantMirrorItemWnd() = default;
+
 // OFFSET: 0x0096F3A0
 // FUNCTION: fn_13232
 UINoticeMessageBox_LockSellItem::UINoticeMessageBox_LockSellItem() : UIFrameWnd(0) {
   this->startTick = timeGetTime();
   this->duration = 2000;
 }
+
+// OFFSET: 0x00970000
+// FUNCTION: fn_51180
+UINoticeMessageBox_LockSellItem::~UINoticeMessageBox_LockSellItem() = default;
 
 // OFFSET: 0x0096F790
 // FUNCTION: fn_13236

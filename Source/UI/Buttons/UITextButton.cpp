@@ -89,6 +89,10 @@ UITextButton::UITextButton() : UIButton() {
 // FUNCTION: fn_11110
 UITextButton::~UITextButton() = default;
 
+// OFFSET: 0x00870B90
+// FUNCTION: fn_51354
+UIItemMoveInfo::~UIItemMoveInfo() = default;
+
 // OFFSET: 0x00870B20
 // FUNCTION: fn_49351
 // OFFSET: 0x00873130
@@ -563,12 +567,6 @@ void UIBasicSkillCtrl::OnMouseHover(int, int) {
   if (!text.empty()) {
     g_modeMgr.currentMode->ShowTooltip(text.c_str(), screenX, screenY, -1, false, true);
   }
-}
-
-// OFFSET: 0x00A8B9D0
-// FUNCTION: fn_17125
-void UIWindowMgr::AddRendered(UIWindow* window) {
-  this->rendered.push_back(window);
 }
 
 // OFFSET: 0x00891CC0

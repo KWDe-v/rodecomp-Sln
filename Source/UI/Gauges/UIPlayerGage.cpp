@@ -52,6 +52,10 @@ UIMonsterGage::UIMonsterGage() {
   this->displayMode = 1;
 }
 
+// OFFSET: 0x00871320
+// FUNCTION: fn_51328
+UIMonsterGage::~UIMonsterGage() = default;
+
 // OFFSET: 0x00882450
 // FUNCTION: fn_11304
 bool UIPlayerGage::NeedsFrameRefresh() {
@@ -71,6 +75,14 @@ void UIRechargeGage::SetValues(int current, int maximum) {
 void UIPlayerGage::SetFourthValues(std::function<std::int64_t()> current, std::function<std::int64_t()> maximum) {
   this->m_fourthCurrent = current;
   this->m_fourthMaximum = maximum;
+}
+
+// OFFSET: 0x0089BCC0
+// FUNCTION: fn_11577
+void UIPcGage::SetValues(int current, int maximum) {
+  this->current = current;
+  this->maximum = maximum;
+  this->Invalidate();
 }
 
 // OFFSET: 0x0089BCF0
@@ -208,4 +220,10 @@ void UIPlayerGage::Paint() {
       }
       return;
   }
+}
+
+// OFFSET: 0x0089CFD0
+// FUNCTION: fn_11596
+void UIGage::SetColor(std::uint32_t color) {
+  this->colors[1] = color;
 }

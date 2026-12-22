@@ -302,6 +302,48 @@ static const char g_windowManagerDiagnosticFile[] = "C:\\repositories\\RagnarokC
 // GLOBAL: gl_24696
 RenderDiagnostic g_renderDiagnostic = {0, ""};
 
+// OFFSET: 0x00A8B9D0
+// FUNCTION: fn_17125
+void UIWindowMgr::AddRendered(UIWindow* window) {
+  this->rendered.push_back(window);
+}
+
+// OFFSET: 0x00A8C200
+// FUNCTION: fn_17130
+__forceinline void UIWindowMgr::ForgetWindowReferences(UIWindow* removed) {
+  if (this->inputWindow && (this->inputWindow == removed || this->inputWindow->IsDescendantOf(removed))) {
+    this->inputWindow = nullptr;
+  }
+
+  if (this->hoverWindow && (this->hoverWindow == removed || this->hoverWindow->IsDescendantOf(removed))) {
+    this->hoverWindow = nullptr;
+  }
+
+  if (this->previousMouseWnd && (this->previousMouseWnd == removed || this->previousMouseWnd->IsDescendantOf(removed))) {
+    this->previousMouseWnd = nullptr;
+  }
+
+  if (this->dropDownBoxWnd && this->dropDownBoxWnd == removed) {
+    this->dropDownBoxWnd = nullptr;
+  }
+
+  if (this->keyboardCommandRootWnd && (this->keyboardCommandRootWnd == removed || this->keyboardCommandRootWnd->IsDescendantOf(removed))) {
+    this->keyboardCommandRootWnd = nullptr;
+  }
+}
+
+// OFFSET: 0x00AA5E90
+// FUNCTION: fn_17226
+void UIWindowMgr::DeferDeletion(UIWindow* window) {
+  if (!window) {
+    return;
+  }
+
+  this->ForgetWindowReferences(window);
+  this->deferredDeletion.insert(window);
+  window->Show(WINDOW_HIDDEN);
+}
+
 // OFFSET: 0x00AA73B0
 // FUNCTION: fn_17238
 void UIWindowMgr::DrawWindows() {
@@ -931,6 +973,44 @@ UIWindowMgr::UIWindowMgr()
 // FUNCTION: fn_07649
 __declspec(noinline) CMiniPartyWndAreaMgr::CMiniPartyWndAreaMgr() {
   SetRect(&this->area, 0, 0, g_windowMgr.screenWidth, g_windowMgr.screenHeight);
+}
+
+// OFFSET: 0x00AA9E90
+// FUNCTION: fn_17262
+void UIWindowMgr::RetireTransientWindow() {
+  UIDragMiniPartyWnd* transient = static_cast<UIDragMiniPartyWnd*>(this->transientWnd);
+  if (transient && transient->member.valid) {
+    transient->geometry.state = 1;
+    this->Schedule(this->transientWnd);
+    this->transientWnd = nullptr;
+  }
+}
+
+// OFFSET: 0x00AAB070
+// FUNCTION: fn_17277
+void UIWindowMgr::RefreshGameSettingOption(int option) {
+  CUIGameSettingsUI* settings = static_cast<CUIGameSettingsUI*>(this->LookupWindow(WID_GAMESETTINGSUI));
+  if (settings) {
+    settings->RefreshOption(option);
+  }
+}
+
+// OFFSET: 0x00AAB090
+// FUNCTION: fn_17278
+void UIWindowMgr::RefreshGameSettings() {
+  CUIGameSettingsUI* settings = static_cast<CUIGameSettingsUI*>(this->LookupWindow(WID_GAMESETTINGSUI));
+  if (settings) {
+    settings->RefreshOptions();
+  }
+}
+
+// OFFSET: 0x00AAB0B0
+// FUNCTION: fn_17279
+void UIWindowMgr::RefreshGameSettingHotkeys() {
+  CUIGameSettingsUI* settings = static_cast<CUIGameSettingsUI*>(this->LookupWindow(WID_GAMESETTINGSUI));
+  if (settings) {
+    settings->RefreshHotkeyLabels();
+  }
 }
 
 // OFFSET: 0x00AAB210
@@ -7811,5 +7891,53 @@ void UIWindowMgr::NotifyAcceptWindow(int id) {
   case WID_EXCHANGEACCEPTWND:
     this->SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_NOTIFY_EXCHANGE_ACCEPT_WND)), 0xFFFF00, 0, 0, 0);
     break;
+  }
+}
+
+// OFFSET: 0x00A8BA50
+// FUNCTION: fn_51151
+void UIWindowMgr::SendCancel() {
+  if (this->hoverWindow) {
+    this->hoverWindow->SendMsg(nullptr, UM_CANCELPUSH, 0, 0, 0, 0);
+    return;
+  }
+
+  if (!this->modalWindows.empty() && this->modalWindows.back()) {
+    this->Top()->SendMsg(nullptr, UM_CANCELPUSH, 0, 0, 0, 0);
+    return;
+  }
+
+  for (std::list<UIWindow*>::iterator it = this->rendered.begin(); it != this->rendered.end(); ++it) {
+    if ((*it)->IsFrameWnd()) {
+      (*it)->SendMsg(nullptr, UM_CANCELPUSH, 0, 0, 0, 0);
+    }
+  }
+}
+
+// OFFSET: 0x00A8F670
+// FUNCTION: fn_51152
+void UIWindowMgr::CloseLookedUpWindow(WindowId id) {
+  if (UIWindow* found = this->LookupWindow(id)) {
+    switch (id) {
+    case WID_HOTKEYWND:
+      this->Schedule(this->hotkeyWnd);
+      this->hotkeyWnd = nullptr;
+      break;
+    case WID_SEARCH_STORE_INFO:
+      this->Schedule(found);
+      g_session.ClearStoreSearchResults();
+      break;
+    case WID_JOINTO_BATTLEFIELDWND:
+    case WID_RELOADLUASCRIPTWND:
+    case WID_QUIKSLOTWND:
+    case WID_BATTLEFIELD_DESCRIBEWND:
+    case WID_BATTLEFIELD_STATUSWND:
+    case WID_BATTLEFIELD_HELPWND:
+    case WID_UNKNOWN_171:
+    case WID_SHOWINFO_TESTLAYER:
+    case WID_EXMACRO_SETUPWND:
+      this->Schedule(found);
+      break;
+    }
   }
 }

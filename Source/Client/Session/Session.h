@@ -1124,6 +1124,7 @@ public:
   CSkillInfo HomunSkillAt(int index) const;
   CSkillInfo MercSkillAt(int index) const;
   int CountProhibitionLog(std::uint32_t aid);
+  int CountProhibitionLog(const char* name) const;
   void DeleteProhibitionLog(std::uint32_t aid, std::uint32_t minutes);
   void AddProhibitionLog(std::uint32_t aid, std::uint32_t minutes);
   void LoadProhibitionLog();
@@ -1172,14 +1173,14 @@ public:
   bool IsSpecialMonsterJob(int job) const;
   bool IsRestrictedCharacterSlot(int value) const;
   bool ResetCharacterSlotState();
-  __declspec(noinline) bool IsSecondJob(int job);
+  bool IsSecondJob(int job);
   void UpdateBodyStyle(int job, int style, int renderJob);
   std::string GetBodyJobName(int job);
   char* ConvertTooltipText(const char* source, char* output) const;
   void SetCompressedEmblemImage(const void* data, std::size_t size, std::uint32_t guildId, int version);
   int MercSkillLevel(int skillId) const;
   __declspec(noinline) int HomunSkillLevel(int skillId) const;
-  __declspec(noinline) int UseLevel(int id) const;
+  int UseLevel(int id) const;
   int SkillLevel(int id) const;
   CGameActor* FindGameActor(std::uint32_t aid) const;
   int GetPetTargetAid() const;
@@ -1410,6 +1411,11 @@ public:
   __declspec(noinline) ITEM_INFO GetInventoryItemAt(int index) const;
   std::uint32_t GetItemNameColor(const ITEM_INFO& item) const;
   ITEM_INFO* FindInventoryItemByItemId(int itemId, bool identifiedOnly);
+  ITEM_INFO* FindInventoryItem(int id);
+  ITEM_INFO* FindInventoryCategoryItem(int list, int itemId);
+  int GetHpPercent() const;
+  int GetSpPercent() const;
+  bool IsMapObjectLightEnabled(const char* name) const;
   int GetInventoryItemCount(int itemId) const;
   ITEM_INFO GetInventoryCategoryItemInfoBySequence(int list, int index) const;
   void AddInventoryCategoryItem(const ITEM_INFO& item, int list);

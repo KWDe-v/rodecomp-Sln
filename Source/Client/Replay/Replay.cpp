@@ -101,6 +101,33 @@ static_assert(sizeof(ReplayMetadataTag) == 6);
 static_assert(sizeof(ReplayRecordHeader) == 10);
 static_assert(sizeof(ReplayStatusPacket) == 29);
 static_assert(offsetof(ReplayStatusPacket, mode) == 17);
+// OFFSET: 0x00B84570
+// FUNCTION: fn_19317
+float Replay::DelayScale() const {
+  if (0.25f == this->speed) {
+    return 4.0f;
+  }
+  if (0.5f == this->speed) {
+    return 2.0f;
+  }
+  if (1.0f == this->speed) {
+    return 1.0f;
+  }
+  if (2.0f == this->speed) {
+    return 0.5f;
+  }
+  if (4.0f == this->speed) {
+    return 0.25f;
+  }
+  if (8.0f == this->speed) {
+    return 0.125f;
+  }
+  if (16.0f == this->speed) {
+    return 0.0625f;
+  }
+  return 1.0f;
+}
+
 // OFFSET: 0x00E3DBA0
 // FUNCTION: fn_24195
 std::vector<unsigned char> CSession::BuildEntryQueueReplayRecords() {
@@ -420,6 +447,44 @@ void Replay::CloseFile() {
     std::fclose(this->file);
     this->file = nullptr;
   }
+}
+
+// OFFSET: 0x00B83F60
+// FUNCTION: fn_51369
+__forceinline bool Replay::ReadHeader() {
+  if (!this->file) {
+    return false;
+  }
+
+  std::fseek(this->file, 100, SEEK_SET);
+  std::memset(&this->header, 0, 0xC);
+  std::fread(&this->header, 0xC, 1, this->file);
+  if (this->header.signature != 0x52414705u && this->header.signature != 0x51404605u) {
+    return false;
+  }
+
+  ReplaySection section;
+  bool reading = true;
+  for (int index = 0; reading && index <= 0x1A; ++index) {
+    std::fread(&section, sizeof(section), 1, this->file);
+    if (section.id < 0 || section.id > 0x1A) {
+      reading = false;
+    } else {
+      this->sections[section.id].id = section.id;
+      this->sections[section.id].bytes = section.bytes;
+      this->sections[section.id].fileOffset = section.fileOffset;
+      section.id = 0;
+      section.bytes = 0;
+      section.fileOffset = 0;
+    }
+  }
+
+  if (this->ParseMetadata(this->ReadSection(2)) == 0xFFFFFFFFu) {
+    std::memset(&this->header, 0, sizeof(this->header));
+    return false;
+  }
+
+  return true;
 }
 
 // OFFSET: 0x00B84340
@@ -869,33 +934,8 @@ __forceinline bool Replay::OpenFile(const char* path, int mode, int, int) {
     return false;
   }
 
-  std::fseek(this->file, 100, SEEK_SET);
-  std::memset(&this->header, 0, 0xC);
-  std::fread(&this->header, 0xC, 1, this->file);
-  if (this->header.signature == 0x52414705u || this->header.signature == 0x51404605u) {
-    ReplaySection section;
-
-    bool reading = true;
-
-    for (int index = 0; reading && index <= 0x1A; ++index) {
-      std::fread(&section, sizeof(section), 1, this->file);
-      if (section.id < 0 || section.id > 0x1A) {
-        reading = false;
-      } else {
-        this->sections[section.id].id = section.id;
-        this->sections[section.id].bytes = section.bytes;
-        this->sections[section.id].fileOffset = section.fileOffset;
-        section.id = 0;
-        section.bytes = 0;
-        section.fileOffset = 0;
-      }
-    }
-
-    if (this->ParseMetadata(this->ReadSection(2)) == 0xFFFFFFFFu) {
-      std::memset(&this->header, 0, sizeof(this->header));
-    } else {
-      return true;
-    }
+  if (this->ReadHeader()) {
+    return true;
   }
 
   if (this->file) {

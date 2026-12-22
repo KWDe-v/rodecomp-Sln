@@ -2952,6 +2952,50 @@ __declspec(safebuffers) void CGameMode::ReceiveShopItemList(
   this->isOnQuest = 1;
 }
 
+// OFFSET: 0x00D5ADA0
+// FUNCTION: fn_51336
+__declspec(safebuffers) void CGameMode::ShowMerchantItemShop(const std::vector<ITEM_INFO>& items, std::uint64_t value, std::uint64_t argument) {
+  CSession* lists = &g_session;
+  lists->ClearMerchantMirrorItems();
+  lists->ClearMerchantHopeToSellItems();
+  std::for_each(items.begin(), items.end(), [lists](ITEM_INFO item) {
+    lists->AddMerchantMirrorItem(item);
+  });
+
+  if (UIWindow* window = g_windowMgr.EnsureWindow(WID_MERCHANTITEMSHOPWND)) {
+    window->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
+    window->SendMsg(nullptr, UM_SETNAID, static_cast<std::intptr_t>(value), 0, 0, 0);
+  }
+
+  if (UIWindow* window = g_windowMgr.EnsureWindow(WID_MERCHANTITEMPURCHASEWND)) {
+    window->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
+    window->SendMsg(nullptr, UM_SETNAID, static_cast<std::intptr_t>(value), static_cast<std::intptr_t>(argument), 0, 0);
+  }
+
+  this->isOnQuest = 1;
+}
+
+// OFFSET: 0x00D5AEF0
+// FUNCTION: fn_51337
+__declspec(safebuffers) void CGameMode::SetMerchantPurchaseItems(const std::vector<ITEM_INFO>& items, std::uint64_t value) {
+  if (g_replayAnimationScaling != 0) {
+    g_modeMgr.GetGameMode()->SendMsg(MM_REQ_OPENSTORE, 0, 0, 0, 0);
+  }
+
+  g_session.ClearMerchantPurchaseItems();
+  if (items.size() == 0) {
+    this->SendMsg(MM_RELEASE_QUEST, 0, 0, 0, 0);
+    g_windowMgr.CloseWindow(WID_MERCHANTITEMSHOPWND);
+    g_windowMgr.CloseWindow(WID_MERCHANTITEMPURCHASEWND);
+    g_session.ClearItems1760And1748();
+    return;
+  }
+
+  for (ITEM_INFO item : items) {
+    g_session.AddMerchantPurchaseItem(item);
+  }
+}
+
 // OFFSET: 0x00D79AF0
 // FUNCTION: fn_22177
 __declspec(noinline) void CGameMode::ReceiveGuildAgitMoveResult(short result) {
@@ -12813,6 +12857,9 @@ void LaunchSkillCastEffect(CGameMode* mode, CGameActor* source, CGameActor* targ
   CEffect* effect;
   if (skillId == CD_FRAMEN) {
     effect = g_effectMgr->Spawn(target->render.accountId, EF_NEW_PRAMEN_CAST, 0.0f, 0.0f, 0.0f, 0, -1, 0, 0);
+    if (effect) {
+      effect->SetLifeTime(delay);
+    }
   } else {
     const int delayFrames = delay / 16;
     target->SendMsg(nullptr, AM_MAKE_MAGIC_TARGET, 0x3C, delayFrames, 0, 0, 0, 0);
@@ -12825,16 +12872,15 @@ void LaunchSkillCastEffect(CGameMode* mode, CGameActor* source, CGameActor* targ
       const float speed = target->render.speed;
       EffectLists* effects = g_effectMgr;
       effect = effects->Spawn(target->render.accountId, EF_NEW_SOULEXPANSION_LOOP, vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
-      const int lifeTime = static_cast<int>(speed * 150.0f + 200.0f) + delay;
+      const int extraTime = static_cast<int>(speed * 150.0f + 200.0f);
       if (effect) {
-        effect->SetLifeTime(lifeTime);
+        effect->SetLifeTime(extraTime + delay);
       }
       effects = g_effectMgr;
       effect = effects->Spawn(target->render.accountId, EF_NEW_SOULEXPANSION_LOOP_BOTTOM, vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
-      if (!effect) {
-        return;
+      if (effect) {
+        effect->SetLifeTime(extraTime + delay);
       }
-      delay = lifeTime;
       break;
     }
     case WL_JACKFROST:
@@ -12848,6 +12894,9 @@ void LaunchSkillCastEffect(CGameMode* mode, CGameActor* source, CGameActor* targ
     case RA_AIMEDBOLT:
       target->SendMsg(nullptr, AM_DELETE_MAGIC_TARGET, 0, 0, 0, 0, 0, 0);
       effect = g_effectMgr->Spawn(target->render.accountId, EF_NEW_AIMEDBOLT_TARGET_LOOP, 0.0f, 0.0f, 0.0f, 0, -1, 0, 0);
+      if (effect) {
+        effect->SetLifeTime(delay);
+      }
       break;
     case NC_FLAMELAUNCHER:
       if (CRagEffect* ragEffect = source->LaunchEffect(EF_FIRETHROW, vector3d{0.0f, 0.0f, 0.0f}, 0.0f)) {
@@ -12858,10 +12907,6 @@ void LaunchSkillCastEffect(CGameMode* mode, CGameActor* source, CGameActor* targ
     default:
       return;
     }
-  }
-
-  if (effect) {
-    effect->SetLifeTime(delay);
   }
 }
 
@@ -13833,23 +13878,7 @@ void CGameMode::ReceiveItem1748List2(const unsigned char* packet) {
     items.push_back(item);
   }
 
-  const std::int32_t value8 = p->venderId;
-  const std::int32_t value4 = p->aid;
-  g_session.ClearMerchantMirrorItems();
-  g_session.ClearMerchantHopeToSellItems();
-  for (ITEM_INFO item : items) {
-    g_session.AddMerchantMirrorItem(item);
-  }
-
-  if (UIWindow* window = g_windowMgr.EnsureWindow(WID_MERCHANTITEMSHOPWND)) {
-    window->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
-    window->SendMsg(nullptr, UM_SETNAID, value4, 0, 0, 0);
-  }
-  if (UIWindow* window = g_windowMgr.EnsureWindow(WID_MERCHANTITEMPURCHASEWND)) {
-    window->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
-    window->SendMsg(nullptr, UM_SETNAID, value4, value8, 0, 0);
-  }
-  this->isOnQuest = 1;
+  this->ShowMerchantItemShop(items, p->aid, p->venderId);
 }
 
 #pragma pack(push, 1)
@@ -13971,21 +14000,7 @@ void CGameMode::ReceiveItem1758StoreList(const unsigned char* packet) {
     items.push_back(item);
   }
 
-  if (g_replayAnimationScaling != 0) {
-    g_modeMgr.GetGameMode()->SendMsg(MM_REQ_OPENSTORE, 0, 0, 0, 0);
-  }
-
-  g_session.ClearMerchantPurchaseItems();
-  if (items.size() == 0) {
-    this->SendMsg(MM_RELEASE_QUEST, 0, 0, 0, 0);
-    g_windowMgr.CloseWindow(WID_MERCHANTITEMSHOPWND);
-    g_windowMgr.CloseWindow(WID_MERCHANTITEMPURCHASEWND);
-    g_session.ClearItems1760And1748();
-  } else {
-    for (ITEM_INFO item : items) {
-      g_session.AddMerchantPurchaseItem(item);
-    }
-  }
+  this->SetMerchantPurchaseItems(items, p->aid);
 }
 
 #pragma pack(push, 1)
@@ -17005,10 +17020,11 @@ void CGameMode::SpawnStateActor(
 
   CGameActor* actor = this->scene->GetGameActorByAID(entry.aid);
   if (actor) {
+    const int value = reinterpret_cast<int>(&entry);
     if (objectType == PC_TYPE) {
-      actor->SendMsg(nullptr, AM_STANDENTRY2, reinterpret_cast<int>(&entry), 0, 0, 0, 0, 0);
+      actor->SendMsg(nullptr, AM_STANDENTRY2, value, 0, 0, 0, 0, 0);
     } else {
-      actor->SendMsg(nullptr, AM_STANDENTRY, reinterpret_cast<int>(&entry), 0, 0, 0, 0, 0);
+      actor->SendMsg(nullptr, AM_STANDENTRY, value, 0, 0, 0, 0, 0);
     }
   } else {
     CGameActor* created;
@@ -17056,7 +17072,8 @@ void CGameMode::SpawnStateActor(
       g_session.petAccessory = entry.accessory;
     }
     if (entry.accessory && !actor->GetGdid()) {
-      actor->SetActionName(g_session.GetPetAccActName(entry.accessory));
+      const char* actName = g_session.GetPetAccActName(entry.accessory);
+      actor->SetActionName(actName);
     }
   } else if (objectType == NPC_HO_TYPE && g_session.IsHomunAid(aid)) {
     g_session.homunAlive = 1;
@@ -17087,7 +17104,9 @@ void CGameMode::SpawnStateActor(
   }
   this->ApplyActorStatusEffects(aid, effectState, level, virtue);
   if (objectType == PC_TYPE) {
-    int cell[2] = {entry.cellX, entry.cellY};
+    const int cellX = entry.cellX;
+    const int cellY = entry.cellY;
+    int cell[2] = {cellX, cellY};
     this->scene->AddPcPosFromCell(aid, cell);
   }
 }
@@ -30760,5 +30779,43 @@ void CGameMode::ReceiveExchangeCancel(const unsigned char* data) {
   g_session.ResetSlots();
   g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
   g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_DEAL_IS_CANCELED)), 0xFF, 0, 0, 0);
+}
+
+// OFFSET: 0x00D075D0
+// FUNCTION: fn_51371
+void CGameMode::AddGroundItem(
+  std::uint32_t aid, int itemId, unsigned char identified, std::int16_t count, std::int16_t column, std::int16_t row, unsigned char subColumn, unsigned char subRow
+) {
+  ItemFallEntry entry = {};
+  entry.count = count;
+  entry.aid = aid;
+  entry.column = column;
+  entry.row = row;
+  entry.subColumn = subColumn;
+  entry.subRow = subRow;
+  _itoa(itemId, entry.itemId, 10);
+  entry.falling = 1;
+  entry.identified = identified;
+
+  CItem* item = this->scene->GetItemByAID(aid);
+  if (!item) {
+    item = new CItem;
+    this->scene->objects.push_back(item);
+    this->scene->items.push_back(item);
+  }
+
+  item->SendMsg(nullptr, AM_INITSTANDENTRY, reinterpret_cast<int>(&entry), 0, 0, 0, 0, 0);
+}
+
+// OFFSET: 0x00D19F40
+// FUNCTION: fn_51372
+void CGameMode::ReceiveSkillInfoList3(const unsigned char* data) {
+  const auto* packet = reinterpret_cast<const PacketLengthHeader*>(data);
+  const int count = (static_cast<std::uint16_t>(packet->length) - 4u) / sizeof(SkillListEntry);
+  std::vector<SkillListEntry> skills;
+  for (int i = 0; i < count; ++i) {
+    skills.push_back(reinterpret_cast<const SkillListEntry*>(packet + 1)[i]);
+  }
+  this->ReceiveSkillList(static_cast<std::int16_t>(packet->packetType), skills);
 }
 
