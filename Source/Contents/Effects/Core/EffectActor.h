@@ -16,11 +16,13 @@ struct EffectActor : CRenderObject {
   bool EffectVisible() const;
   bool HasId(int id) const;
   bool Contains(const CRagEffect* effect) const;
+  void ReleaseEffects();
   void ResetEffectState();
   CRagEffect* CreateEffect(int effectId);
   CRagEffect* LaunchEffect(int effectId, vector3d deltaPos, float rotation);
   CRagEffect* LaunchEffect(int effectId, int duration);
   CRagEffect* LaunchTaggedEffect(int effectId, std::uint32_t tag);
+  void LaunchGreenCasting();
 
   /* 0138 */ int launchEffectId;
   /* 013C */ int launchSkillLevel;
