@@ -267,6 +267,33 @@ __declspec(noinline) void CUIListBoxExItemSelector<AdventureGuide::CUITabInfo, G
   }
 }
 
+// OFFSET: 0x009EEB00
+// FUNCTION: fn_51446
+void CUIControl::DrawSkinFrame(int x, int y, int width, int height, unsigned short alpha, const std::string& imagePrefix) {
+  const std::string prefix = imagePrefix.empty() ? "유저인터페이스\\sysbox_" : imagePrefix;
+  const int frameWidth = std::clamp(width, 0, this->geometry.width - x);
+  const int frameHeight = std::clamp(height, 0, this->geometry.height - y);
+  const int bottom = y + frameHeight - 14;
+  for (int top = y + 14; top < bottom; top += 14) {
+    this->DrawBitmap(x, top, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve((prefix + "lm.bmp").c_str()))), true);
+    this->DrawBitmap(x + frameWidth - 14, top, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve((prefix + "rm.bmp").c_str()))), true);
+  }
+
+  const int right = x + frameWidth - 14;
+  for (int left = x + 14; left < right; left += 14) {
+    this->DrawBitmap(left, y, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve((prefix + "mu.bmp").c_str()))), true);
+    this->DrawBitmap(left, bottom, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve((prefix + "md.bmp").c_str()))), true);
+  }
+
+  this->DrawBitmap(x, y, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve((prefix + "lu.bmp").c_str()))), true);
+  this->DrawBitmap(x, bottom, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve((prefix + "ld.bmp").c_str()))), true);
+  this->DrawBitmap(right, y, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve((prefix + "ru.bmp").c_str()))), true);
+  this->DrawBitmap(right, bottom, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve((prefix + "rd.bmp").c_str()))), true);
+
+  const std::uint32_t color = g_skinInfo.PaletteColor({0, 0}, true) & 0xFFFFFF;
+  this->FillRegion(x + 14, y + 14, frameWidth - 28, frameHeight - 28, color | alpha << 24);
+}
+
 // OFFSET: 0x009EF520
 // FUNCTION: fn_14635
 CBitmapRes* CUIControl::LoadBitmapResource(const std::string& name, bool resolveSkin) {
@@ -1355,6 +1382,12 @@ void CUITitleBar::SetSecondButton(CUIButton* button) {
   }
 }
 
+// OFFSET: 0x009F1960
+// FUNCTION: fn_51449
+void CUITitleBar::CloseParent() {
+  g_windowMgr.CloseWindow(this->parent->geometry.id);
+}
+
 // OFFSET: 0x009ED680
 // FUNCTION: fn_14581
 void CUIEditBox::Paint() {
@@ -1389,6 +1422,12 @@ int CUIEditBox::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::int
 void CUIEditBox::SetBackgroundColor(std::uint32_t color) {
   this->backgroundColor = color;
   this->Invalidate();
+}
+
+// OFFSET: 0x009ED7B0
+// FUNCTION: fn_51444
+void CUIEditBox::SetEditFocus() {
+  g_windowMgr.SetFocus(this->edit);
 }
 
 // OFFSET: 0x009ED7D0
@@ -2014,6 +2053,13 @@ void CUITextViewer::SetScrollBarThumbImage(const std::string& name) {
 // FUNCTION: fn_14535
 void CUITextViewer::SetScrollBarBackground(const std::string& name) {
   this->scrollBar->SetBackground(name);
+}
+
+// OFFSET: 0x009EA970
+// FUNCTION: fn_51442
+void CUITextViewer::SetShadow(bool enabled, std::uint32_t value) {
+  this->shadow = enabled;
+  this->shadowColor = value;
 }
 
 // OFFSET: 0x009E9DD0

@@ -96,6 +96,7 @@ public:
   void ApplySkin(bool value) override;
   virtual void LoadSkin(bool value);
 
+  void DrawSkinFrame(int x, int y, int width, int height, unsigned short alpha, const std::string& imagePrefix);
   bool IsPointInside(int x, int y);
   UIWindow* FindChildById(int id);
 
@@ -342,6 +343,7 @@ public:
   void SetImages(const std::string& left, const std::string& middle, const std::string& right);
   void SetImage(const std::string& name);
   void SetSecondButton(CUIButton* button);
+  void CloseParent();
   void ToggleParentHeight();
   void SetTitle(std::string_view title);
   // INLINED
@@ -378,6 +380,7 @@ public:
   void Paint() override;
   int SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intptr_t b, std::intptr_t c, std::intptr_t d) override;
   void SetBackgroundColor(std::uint32_t color);
+  void SetEditFocus();
   void SetBorderColor(std::uint32_t color);
   void SetBorderWidth(int width);
   void SetMaximum(int value);

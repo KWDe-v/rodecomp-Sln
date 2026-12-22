@@ -144,6 +144,15 @@ void CNavigationManager::DrawLocationMarker(const float* matrix, int x, int y, s
   }
 }
 
+// OFFSET: 0x00B887D0
+// FUNCTION: fn_51515
+CNaviInfo* CNaviData::GetDestination(unsigned int index) const {
+  if (this->destinations.empty()) {
+    return nullptr;
+  }
+  return index >= this->destinations.size() ? nullptr : this->destinations[index];
+}
+
 // OFFSET: 0x00B88800
 // FUNCTION: fn_19376
 __declspec(noinline) CNaviInfo* CNavigationManager::FindObject(const char* name) const {
@@ -163,6 +172,18 @@ static T* FindNaviObjectWithId(std::vector<T*>& objects, unsigned int id) {
       return *it;
     }
   }
+  return nullptr;
+}
+
+// OFFSET: 0x00B888B0
+// FUNCTION: fn_51433
+CNavi_Link* CNaviData::FindLinkByName(const char* name) {
+  for (std::vector<CNavi_Link*>::iterator it = this->objects.begin(); it != this->objects.end(); ++it) {
+    if ((*it)->IsNamed(name)) {
+      return *it;
+    }
+  }
+
   return nullptr;
 }
 
@@ -208,7 +229,7 @@ void CNaviData::ClearAll() {
 
 // OFFSET: 0x00B8D0D0
 // FUNCTION: fn_19433
-bool CNavi_Object::IsNamed(const char* name) const {
+__declspec(noinline) bool CNavi_Object::IsNamed(const char* name) const {
   if (name == nullptr) {
     return false;
   }
@@ -615,6 +636,32 @@ static bool IsSameInstanceMap(std::string player, std::string target) {
     target.erase(position - 4, 3);
   }
   return player == target;
+}
+
+// OFFSET: 0x00B9C2F0
+// FUNCTION: fn_51518
+int CNavigationManager::RecordRoute(std::string name, int type, unsigned char mode, bool flag, int x, int y, int id) {
+  if (Replay::Instance().state != REPLAY_STATE_RECORDING) {
+    return 0;
+  }
+
+  {
+    char packet[400] = {};
+    NavigationRouteRecord record = {};
+    record.header = ReplayUiRecordHeader(REPLAY_UI_START_NAVIGATION);
+    record.length = sizeof(record);
+    std::memcpy(record.mapName, name.c_str(), name.size());
+    record.type = type;
+    record.mode = mode;
+    record.flag = flag;
+    record.x = x;
+    record.y = y;
+    record.id = id;
+    std::memcpy(packet, &record, sizeof(record));
+
+    Replay::Instance().Record(static_cast<std::uint16_t>(record.length), packet, 0x29, 0);
+    return sizeof(record);
+  }
 }
 
 // OFFSET: 0x00B99030
@@ -1086,6 +1133,14 @@ void NaviDataEntry::Init() {
   this->cost = 0;
 }
 
+// OFFSET: 0x00B88A80
+// FUNCTION: fn_51516
+void CNaviData::ClearVisited() {
+  for (CNaviInfo* destination : this->destinations) {
+    destination->SetVisited(false);
+  }
+}
+
 // OFFSET: 0x00B88AB0
 // FUNCTION: fn_19383
 __declspec(noinline) bool CNaviData::Search(std::string query, int type, std::vector<NavigationTarget>& out) {
@@ -1301,17 +1356,23 @@ bool CNavigationManager::SetSavedDestination(std::pair<int, int> cell) {
   return true;
 }
 
+// OFFSET: 0x00B99830
+// FUNCTION: fn_51517
+int CNavigationManager::GetSelectedPathState(int index) const {
+  const int path = this->selectedPath;
+  if (path >= 0 && static_cast<unsigned int>(path) < this->nodePaths.size() && index >= 0 &&
+      static_cast<unsigned int>(index) < this->nodePaths[path].size()) {
+    return this->nodePaths[path][index];
+  }
+  return -1;
+}
+
 // OFFSET: 0x00B9DBD0
 // FUNCTION: fn_19625
 bool CNavigationManager::SelectNodeState() {
-  const int path = this->selectedPath;
-  const int node = this->selectedPathNode;
-  if (path >= 0 && static_cast<unsigned int>(path) < this->nodePaths.size() && node >= 0 &&
-      static_cast<unsigned int>(node) < this->nodePaths[path].size()) {
-    const int state = this->nodePaths[path][node];
-    if (state != -1) {
-      return this->SelectState(state);
-    }
+  const int state = this->GetSelectedPathState(this->selectedPathNode);
+  if (state != -1) {
+    return this->SelectState(state);
   }
 
   this->currentTarget = NavigationTarget();
