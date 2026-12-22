@@ -1,5 +1,10 @@
 #pragma once
 
+#include <map>
+
+template <>
+inline std::map<int, long>::_Mybase::~_Tree() noexcept;
+
 #include <string>
 #include "UI/Window/WindowId.h"
 #include "UI/Window/UIEnums.h"
@@ -20,7 +25,6 @@
 #include <algorithm>
 #include <cstring>
 #include <iterator>
-#include <map>
 #include <vector>
 #include "Resource/MSGSTRINGID.h"
 #include "Utility/Cipher/LocalEncryptedName.h"
@@ -40,10 +44,12 @@ inline std::function<void __cdecl(SkillDelayInfo::CUIDelayItem *,SkillDelayInfo:
 }
 
 extern template std::string std::operator+(std::string&&, const char* const);
-template void std::_List_node<SkillDelayInfo::CDelayItemData, void*>::_Free_non_head(
-  std::allocator<std::_List_node<SkillDelayInfo::CDelayItemData, void*>>&, std::_List_node<SkillDelayInfo::CDelayItemData, void*>*) noexcept;
+template __declspec(noinline) void std::_List_node<SkillDelayInfo::CDelayItemData, void*>::_Free_non_head(
+  std::allocator<std::_List_node<SkillDelayInfo::CDelayItemData, void*>>&, std::_List_node<SkillDelayInfo::CDelayItemData, void*>*
+) noexcept;
 template __declspec(noinline) std::list<SkillDelayInfo::CDelayItemData>::~list() noexcept;
 template std::vector<std::string>::~vector() noexcept;
+
 
 // OFFSET: 0x00A715F0
 // FUNCTION: fn_16802
@@ -64,14 +70,12 @@ constexpr auto std::vector<SkillDelayInfo::CUITime *,std::allocator<SkillDelayIn
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -112,7 +116,6 @@ constexpr void std::vector<SkillDelayInfo::CUIDelayItem *,std::allocator<SkillDe
 
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Getal().allocate(_Newcapacity);
   const pointer _Appended_first = _Newvec + _Oldsize;
   pointer _Appended_last = _Appended_first;
@@ -153,11 +156,26 @@ constexpr std::_Vector_iterator<std::_Vector_val<std::_Simple_types<SkillDelayIn
   return _First;
 }
 
+// INLINED
+template <class Allocator, class Node>
+static __forceinline void FreeDelayListNodes(Allocator& _Al, Node* _Head) noexcept {
+  _Head->_Prev->_Next = nullptr;
+  auto _Pnode = _Head->_Next;
+  for (Node* _Pnext; _Pnode; _Pnode = _Pnext) {
+    _Pnext = _Pnode->_Next;
+    Node::_Freenode(_Al, _Pnode);
+  }
+}
+
 template <>
 // OFFSET: 0x00A71500
 // FUNCTION: fn_16801
 inline std::list<SkillDelayInfo::CDelayItemData,std::allocator<SkillDelayInfo::CDelayItemData> >::~list() noexcept {
-  this->_Tidy();
+  auto& _Al = this->_Getal();
+  auto& _My_data = this->_Mypair._Myval2;
+  _My_data._Orphan_all();
+  FreeDelayListNodes(_Al, _My_data._Myhead);
+  _Node::_Freenode0(_Al, _My_data._Myhead);
 }
 
 template <>
@@ -168,6 +186,14 @@ inline void std::_Tree_val<std::_Tree_simple_types<std::pair<int const ,long> > 
   this->_Orphan_all();
   _Erase_tree(_Al, _Myhead->_Parent);
   std::allocator<std::_Tree_node<std::pair<int const ,long>,void *> >::value_type::_Freenode0(_Al, _Myhead);
+}
+
+template <>
+// OFFSET: 0x00A71490
+// FUNCTION: fn_49435
+inline std::map<int, long>::_Mybase::~_Tree() noexcept {
+  const auto scary = this->_Get_scary();
+  scary->_Erase_head(this->_Getal());
 }
 
 template <>
@@ -198,3 +224,5 @@ inline auto std::_Tree<std::_Tmap_traits<int,long,std::less<int>,std::allocator<
 
   return _Newroot;
 }
+
+template void CUIListBoxEx<SkillDelayInfo::CUIDelayItem, SkillDelayInfo::CDelayItemData>::ClearItems();

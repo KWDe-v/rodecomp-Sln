@@ -11,12 +11,7 @@
 
 class CFile;
 
-enum WorldObjectType : int {
-  WORLD_OBJECT_MODEL = 1,
-  WORLD_OBJECT_LIGHT = 2,
-  WORLD_OBJECT_SOUND = 3,
-  WORLD_OBJECT_EFFECT = 4
-};
+enum WorldObjectType : int { WORLD_OBJECT_MODEL = 1, WORLD_OBJECT_LIGHT = 2, WORLD_OBJECT_SOUND = 3, WORLD_OBJECT_EFFECT = 4 };
 
 struct WorldModelRecord {
   WorldModelRecord() : position{0.0f, 0.0f, 0.0f}, rotation{0.0f, 0.0f, 0.0f}, scale{0.0f, 0.0f, 0.0f} {}
@@ -59,13 +54,6 @@ struct WorldEffectRecord {
   /* 0064 */ float parameters[4];
 };
 
-struct WorldLighting {
-  /* 0000 */ float diffuse[3];
-  /* 000C */ float secondaryDiffuse[3];
-  /* 0018 */ float ambient[3];
-};
-extern WorldLighting g_worldLighting;
-
 unsigned char IsUnsupportedWorldVersion(unsigned major, unsigned minor, unsigned build, char* message, unsigned capacity);
 
 class C3dWorldRes : public CRes {
@@ -78,7 +66,6 @@ public:
   C3dWorldRes* Create() override;
   bool Load(const char* name) override;
   void Unload() override;
-
   /* 0110 */ std::list<WorldModelRecord*> models;
   /* 0118 */ std::list<WorldEffectRecord*> effects;
   /* 0120 */ std::list<WorldSoundRecord*> sounds;
@@ -131,7 +118,6 @@ static_assert(offsetof(C3dWorldRes, diffuse) == 0x01A0);
 static_assert(offsetof(C3dWorldRes, ambient) == 0x01AC);
 static_assert(offsetof(C3dWorldRes, flag) == 0x01CC);
 static_assert(sizeof(C3dWorldRes) == 0x01D0);
-static_assert(sizeof(WorldLighting) == 0x24);
 #endif
 
 #endif

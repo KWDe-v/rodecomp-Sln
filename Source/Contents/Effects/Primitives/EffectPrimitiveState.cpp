@@ -11,7 +11,7 @@
 // INLINED
 CEffectPrim::~CEffectPrim() {
   if (this->state.master) {
-    this->state.master->SendMsg(this, AM_CHILD_DEAD, 0, 0, 0, 0, 0, 0);
+    this->state.master->SendMsg(this, AM_CHILD_DEAD, 0, 0, 0);
   }
 
   if (this->state.textures) {
@@ -22,38 +22,17 @@ CEffectPrim::~CEffectPrim() {
 // OFFSET: 0x00BAE460
 // FUNCTION: fn_19765
 void CEffectPrim::GetColorOverride(unsigned char* red, unsigned char* green, unsigned char* blue) {
-  if (this->state.master->scene.colorChannels[0] != -1) {
-    *red = static_cast<unsigned char>(this->state.master->scene.colorChannels[0]);
+  if (this->state.master->colorChannels[0] != -1) {
+    *red = static_cast<unsigned char>(this->state.master->colorChannels[0]);
   }
 
-  if (this->state.master->scene.colorChannels[1] != -1) {
-    *green = static_cast<unsigned char>(this->state.master->scene.colorChannels[1]);
+  if (this->state.master->colorChannels[1] != -1) {
+    *green = static_cast<unsigned char>(this->state.master->colorChannels[1]);
   }
 
-  if (this->state.master->scene.colorChannels[2] != -1) {
-    *blue = static_cast<unsigned char>(this->state.master->scene.colorChannels[2]);
+  if (this->state.master->colorChannels[2] != -1) {
+    *blue = static_cast<unsigned char>(this->state.master->colorChannels[2]);
   }
-}
-
-// OFFSET: 0x00BAE4B0
-// FUNCTION: fn_19766
-void CEffectPrim::Get_Angle(float x, float y, std::int16_t* angle) {
-  const float length = SquareRoot(x * x + y * y);
-  const float normalY = y / length;
-  const float normalX = x / length;
-
-  for (std::int16_t index = 0; index <= 180; ++index) {
-    if (normalX >= g_cosTable[index]) {
-      if (normalY >= 0.0f) {
-        *angle = index;
-      } else {
-        *angle = 360 - index;
-      }
-      return;
-    }
-  }
-
-  *angle = 180;
 }
 
 // OFFSET: 0x00BAE5D0

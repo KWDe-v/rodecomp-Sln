@@ -137,6 +137,8 @@ public:
   }
 
   void ClearGroups();
+  void Create(int tabWidth, int groupHeight, int subHeight, unsigned char tabState, std::uint32_t selectedGroupColor, std::uint32_t groupColor,
+              std::uint32_t selectedSubColor, std::uint32_t subColor);
   void DrawGroup(int group);
   void NotifySelection(int group, int sub);
   std::string Label(int group, int sub);
@@ -182,6 +184,7 @@ public:
   /* 00B4 */ int iconX;
   /* 00B8 */ int iconY;
 
+  __forceinline void DrawItem(int itemId, int x, int y);
   void Paint() override;
   void OnMouseHover(int x, int y) override;
   void OnRBtnDown(int x, int y) override;
@@ -247,6 +250,7 @@ public:
 class UIAchSummaryWnd : public UIWindow {
 public:
   UIAchSummaryWnd();
+  ~UIAchSummaryWnd() override;
 
   /* 007C */ int visibleCount;
   /* 0080 */ std::vector<UICustomGageBar*> gauges;
@@ -280,25 +284,9 @@ public:
   int SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) override;
 
   void CreateTab();
+  void SetTabLabel(int messageId, int group, int sub, bool always);
   void SelectAchievement(int id);
   __declspec(noinline) void SelectTab(int group, int sub);
-};
-
-struct AchTracingCondition {
-  /* 0000 */ std::string text;
-  /* 0018 */ unsigned char completed;
-};
-
-struct AchTracingEntry {
-  /* 0000 */ unsigned char expanded;
-  /* 0001 */ unsigned char pinned;
-  /* 0004 */ int id;
-  /* 0008 */ std::string name;
-  /* 0020 */ std::vector<AchTracingCondition> conditions;
-
-  // OFFSET: 0x007BA340
-  // FUNCTION: fn_48595
-  ~AchTracingEntry() = default;
 };
 
 struct AchTracingWndInfo;
@@ -317,7 +305,5 @@ public:
   void Paint() override;
   int SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) override;
 };
-
-extern std::vector<AchTracingEntry> g_achievementTracking;
 
 #endif

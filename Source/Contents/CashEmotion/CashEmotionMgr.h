@@ -95,7 +95,10 @@ struct CashEmotionPack {
     if (now >= this->startTime && end == 0) {
       return true;
     }
-    return (this->startTime == 0 && now < end) || (now >= this->startTime && now < end);
+    if (this->startTime <= 0 && now < end) {
+      return true;
+    }
+    return now >= this->startTime && now < end;
   }
 
   /* 0000 */ std::string name;
@@ -121,11 +124,6 @@ struct CashEmotionSpecialHash {
   std::size_t operator()(CashEmotionSpecial key) const {
     return static_cast<std::size_t>(key);
   }
-};
-
-struct CashEmotionPackRefresh {
-  /* 0000 */ bool changed;
-  /* 0004 */ int nextTime;
 };
 
 using CashEmotionTable = std::unordered_map<int, CashEmotionData, CashEmotionKeyHash>;
@@ -158,6 +156,7 @@ public:
   __declspec(noinline) void HideSuggestions();
   __declspec(noinline) int FindEmotionId(const char* name);
   int FindEmotionIdByKey(const std::string& name);
+  void AddSearchKey(int packId, int emotionId, const char* key);
   void ProcessChatCommand(const char* command);
   __declspec(noinline) const char* GetPackName(int packId);
   std::vector<int> FindBaseEmotions(const char* filter);
@@ -211,7 +210,7 @@ public:
   bool IsOwnedPack(int packId);
   bool IsUnownedPack(int packId);
   void RemoveOwnedPack(int packId, bool refresh, bool clearExpiry);
-  CashEmotionPackRefresh RefreshUnownedPacks();
+  std::pair<bool, int> RefreshUnownedPacks();
   void SetServerTime(int param);
   void SetServerTimeZone(short serverBias);
   bool RemoveExpiredPacks();
@@ -232,6 +231,9 @@ public:
   void RefreshCommands();
   int GetActFilePath(const char* name, bool add);
   int GetSprFilePath(const char* name, bool add);
+  void AddName(CashEmotionFileNames& names, int id, const char* key);
+  int AddFileName(std::string& lowered, std::unordered_map<std::string, int>& ids, CashEmotionFileNames& names, std::function<int()> generator);
+  void SetPackExpiry(int packId, unsigned int expiry);
   int RegisterFileName(std::unordered_map<std::string, int>& ids, CashEmotionFileNames& names, std::function<int()> nextId, const char* name, bool add);
   bool AddEmotion(int packId, int emotionId, const char* name, int actionIndex, int frameIndex, const char* actFile, const char* sprFile);
   void LoadScripts();

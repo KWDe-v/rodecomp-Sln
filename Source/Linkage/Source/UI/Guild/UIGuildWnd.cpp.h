@@ -41,6 +41,26 @@
 #include "Contents/Guild/GuildInfo.h"
 #include "Resource/MSGSTRINGID.h"
 #include <map>
+#include <list>
+#include "Contents/Skills/SkillInfo.h"
+
+template <>
+// OFFSET: 0x0076FF30
+// FUNCTION: fn_49456
+constexpr std::_Alloc_construct_ptr<std::allocator<std::_List_node<CSkillInfo, void*>>>::~_Alloc_construct_ptr() {
+  if (_Ptr) {
+    _Al.deallocate(_Ptr, 1);
+  }
+}
+
+template <>
+// OFFSET: 0x007701E0
+// FUNCTION: fn_48931
+inline std::_List_node_emplace_op2<std::allocator<std::_List_node<CSkillInfo, void*>>>::~_List_node_emplace_op2() {
+  if (this->_Ptr != pointer{}) {
+    _Alnode_traits::destroy(this->_Al, std::addressof(this->_Ptr->_Myval));
+  }
+}
 
 extern template std::_Tree_node<std::pair<int const ,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,void *> * std::_Tree_val<std::_Tree_simple_types<std::pair<int const ,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >::_Insert_node(std::_Tree_id<std::_Tree_node<std::pair<int const ,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,void *> *>,std::_Tree_node<std::pair<int const ,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,void *> * const) noexcept;
 template <>
@@ -53,7 +73,7 @@ inline GuildPositionEntry & std::map<int,GuildPositionEntry,std::less<int>,std::
 template <>
 // OFFSET: 0x00955710
 // FUNCTION: fn_13018
-inline unsigned long & std::map<int,unsigned long,std::less<int>,std::allocator<std::pair<int const ,unsigned long> > >::operator[](int const & _Keyval) {
+inline unsigned long& std::map<int, unsigned long, std::less<int>, std::allocator<std::pair<int const, unsigned long>>>::operator[](int const& _Keyval) {
   return _Try_emplace(_Keyval).first->_Myval.second;
 }
 
@@ -69,7 +89,6 @@ constexpr std::vector<MiniPartyInfoEntry>::iterator std::vector<MiniPartyInfoEnt
 
   if (_Firstptr != _Lastptr) {
     _Orphan_range(_Firstptr, _Mylast);
-
     const pointer _Newlast = std::_Move_unchecked(_Lastptr, _Mylast, _Firstptr);
     _Destroy(_Newlast, _Mylast);
     _Mylast = _Newlast;
@@ -172,6 +191,9 @@ std::_Tree_val<std::_Tree_simple_types<std::pair<const int,unsigned long>>>::_No
   return _Newnode;
 }
 
+// OFFSET: 0x00954940
+// FUNCTION: fn_49219
+template std::map<int, GuildMemberManageEntry>::~map() noexcept;
 template <>
 // OFFSET: 0x00965E10
 // FUNCTION: fn_13146

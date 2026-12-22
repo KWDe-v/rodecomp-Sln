@@ -3,7 +3,9 @@
 
 #include "Script/LuaScript.h"
 #include "Utility/Math/Vector3d.h"
+#include "Utility/Singleton.h"
 
+#include <new>
 #include <string>
 #include <utility>
 #include <vector>
@@ -71,7 +73,7 @@ public:
   /* 0058 */ int counter;
 };
 
-class CMapSkyMgr {
+class CMapSkyMgr : public Singleton<CMapSkyMgr> {
 public:
   __declspec(noinline) CMapSkyMgr();
   virtual ~CMapSkyMgr();
@@ -82,6 +84,8 @@ public:
   void Unused();
   void CreateClouds(const std::string& mapName);
   void Apply(const std::string& mapName);
+  void ApplyOldClouds(const std::string& mapName);
+  void ApplyStars(const std::string& mapName);
 
 private:
   /* 0004 */ LuaScript* m_script;
@@ -91,7 +95,16 @@ extern CWeatherEffect g_weatherEffect;
 extern float g_depthAverageHalf;
 extern CMapSkyMgr* g_mapSkyMgr;
 
-CMapSkyMgr* GetMapSkyMgr();
+// OFFSET: 0x00E5CFB0
+// FUNCTION: fn_24375
+inline CMapSkyMgr* GetMapSkyMgr() {
+  if (!g_mapSkyMgr) {
+    g_mapSkyMgr = new (std::nothrow) CMapSkyMgr;
+  }
+
+  return g_mapSkyMgr;
+}
+
 void IgnoreNull();
 
 #endif

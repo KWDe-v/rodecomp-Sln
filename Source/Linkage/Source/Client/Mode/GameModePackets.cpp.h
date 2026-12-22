@@ -122,8 +122,11 @@ inline auto std::map<__int64,__int64,std::less<__int64>,std::allocator<std::pair
 #include "Contents/Items/ItemReformMgr.h"
 #include "Contents/Repute/ReputeMgr.h"
 #include "Contents/Quest/RenewQuestMgr.h"
+template <>
+__declspec(noinline) inline std::pair<unsigned int const ,RenewQuestOngoingInfo>::~pair();
 #include "Contents/Items/BarterMarketItemMgr.h"
 #include "Contents/Skills/SkillInfo.h"
+#include "Contents/Schedule/CheckGDISchedule.h"
 #include "Contents/Schedule/EmotionSchedule.h"
 #include "Contents/Schedule/TimeScheduler.h"
 #include "Contents/Messenger/WhisperBlockMgr.h"
@@ -152,6 +155,7 @@ inline auto std::map<__int64,__int64,std::less<__int64>,std::allocator<std::pair
 #include "Contents/RuneSystem/RuneSystem.h"
 #include "Contents/Tables/SimpleStringMgr.h"
 #include "Contents/Party/PartyJoinResult.h"
+#include "Security/NProtectGameGuardMgr.h"
 #include "Contents/EntryQueue/EntryQueueMgr.h"
 #include "UI/Buttons/UIBalloonOpenBtn.h"
 #include "UI/Login/UINewSelectCharWnd.h"
@@ -214,6 +218,8 @@ inline auto std::map<__int64,__int64,std::less<__int64>,std::allocator<std::pair
 #include "Contents/Items/ItemDescriptionCopy.h"
 #include "Render/Projection/RenderProjection.h"
 #include "UI/Dialogs/AccountLimitedOperation.h"
+template __declspec(noinline) unsigned int* std::allocator<unsigned int>::allocate(const std::size_t);
+template __declspec(noinline) void std::vector<unsigned int>::_Change_array(unsigned int* const, const std::size_t, const std::size_t);
 
 extern template std::_Tree_node<std::pair<int const ,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,void *> * std::_Tree_val<std::_Tree_simple_types<std::pair<int const ,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >::_Insert_node(std::_Tree_id<std::_Tree_node<std::pair<int const ,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,void *> *>,std::_Tree_node<std::pair<int const ,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,void *> * const) noexcept;
 extern template std::vector<int>::vector(const std::vector<int>&);
@@ -235,8 +241,15 @@ __declspec(noinline) std::list<BroadcastBalloonLine>::_Nodeptr std::list<Broadca
   return _Op._Transfer_before(_Where);
 }
 template __declspec(noinline) void std::list<CSkillInfo>::clear() noexcept;
+template __declspec(noinline) void std::vector<ActiveSkillEffect>::push_back(const ActiveSkillEffect&);
 template void std::list<BarterMarketItem>::push_back(const BarterMarketItem&);
 template bool std::operator==<char, std::char_traits<char>, std::allocator<char>>(const std::string&, const std::string&) noexcept;
+template <>
+// OFFSET: 0x00D52A00
+// FUNCTION: fn_21899
+__declspec(noinline) constexpr std::vector<SkillListEntry>::pointer std::vector<SkillListEntry>::_Umove(pointer _First, pointer _Last, pointer _Dest) {
+  return std::_Uninitialized_move(_First, _Last, _Dest, _Getal());
+}
 template <>
 // OFFSET: 0x00D01A90
 // FUNCTION: fn_21529
@@ -262,7 +275,7 @@ constexpr std::vector<SkillListEntry>::pointer std::vector<SkillListEntry>::_Emp
   pointer _Constructed_first = _Constructed_last;
 
   _TRY_BEGIN
-  _Alty_traits::construct(_Al, _Unfancy(_Newvec + _Whereoff), _Val);
+  _Alty_traits::construct(_Al, std::_Unfancy(_Newvec + _Whereoff), std::forward<const SkillListEntry&>(_Val));
   _Constructed_first = _Newvec + _Whereoff;
 
   if (_Whereptr == _Mylast) {
@@ -450,7 +463,7 @@ constexpr void std::vector<ITEM_INFO,std::allocator<ITEM_INFO> >::_Reallocate_ex
 template <>
 // OFFSET: 0x00D8B090
 // FUNCTION: fn_22237
-constexpr __declspec(allocator) std::_List_node<BroadcastBalloonLine,void *>* std::allocator<std::_List_node<BroadcastBalloonLine,void *> >::allocate(const size_t _Count) {
+__forceinline constexpr __declspec(allocator) std::_List_node<BroadcastBalloonLine,void *>* std::allocator<std::_List_node<BroadcastBalloonLine,void *> >::allocate(const size_t _Count) {
   return static_cast<std::_List_node<BroadcastBalloonLine,void *>*>(std::_Allocate<std::_New_alignof<value_type>>(std::_Get_size_of_n<sizeof(value_type)>(_Count)));
 }
 
@@ -692,7 +705,7 @@ inline auto std::map<unsigned int,unsigned int,std::less<unsigned int>,std::allo
 template <>
 // OFFSET: 0x00D52FC0
 // FUNCTION: fn_21915
-inline void std::list<CSkill *,std::allocator<CSkill *> >::push_back(value_type&& _Val) {
+inline __declspec(noinline) void std::list<CSkill *,std::allocator<CSkill *> >::push_back(value_type&& _Val) {
   _Emplace(_Mypair._Myval2._Myhead, std::move(_Val));
 }
 
@@ -781,3 +794,7 @@ template <>
 inline auto std::_Tree<std::_Tmap_traits<__int64,__int64,std::less<__int64>,std::allocator<std::pair<__int64 const ,__int64> >,0>>::find(const key_type& _Keyval) -> iterator {
   return iterator(_Find(_Keyval), _Get_scary());
 }
+
+#include <cstdint>
+#include <functional>
+template std::function<std::int64_t()>::function(std::int64_t (*)());

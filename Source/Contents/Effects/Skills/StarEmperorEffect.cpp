@@ -23,22 +23,22 @@ CStarEmperorEffect::CStarEmperorEffect() : CEffect(EF_NONE), sphere(), rings() {
 
 // OFFSET: 0x0072BC80
 // FUNCTION: fn_46128
-__declspec(noinline) CStarEmperorEffect::~CStarEmperorEffect() {
+CStarEmperorEffect::~CStarEmperorEffect() {
 }
 
 // INLINED
-static vector3d TransformPoint(const matrix& transform, const vector3d& point) {
-  vector3d result;
-  result.x = point.x * transform.values[0] + point.y * transform.values[3] + point.z * transform.values[6] + transform.values[9];
-  result.y = point.x * transform.values[1] + point.y * transform.values[4] + point.z * transform.values[7] + transform.values[10];
-  result.z = point.x * transform.values[2] + point.y * transform.values[5] + point.z * transform.values[8] + transform.values[11];
-  return result;
+static void MatrixMult(vector3d& result, vector3d v, const matrix& m) {
+  result.x = v.y * m.values[3] + v.x * m.values[0] + v.z * m.values[6] + m.values[9];
+  result.y = v.y * m.values[4] + v.x * m.values[1] + v.z * m.values[7] + m.values[10];
+  result.z = v.y * m.values[5] + v.x * m.values[2] + v.z * m.values[8] + m.values[11];
 }
 
 // OFFSET: 0x0072BD80
 // FUNCTION: fn_46129
 __forceinline void CStarEmperorEffect::BuildRings() {
-  for (int i = 0; i < 10; ++i) {
+  int index[1] = {0};
+  int& i = index[0];
+  for (; i < 10; ++i) {
     CParticle* particle = CreateParticle(&this->positionVector, 0x201);
     particle->effectId = this->id;
     SetParticleIndices(*particle, 1, i, 0);
@@ -51,13 +51,15 @@ __forceinline void CStarEmperorEffect::BuildRings() {
 // OFFSET: 0x0072BE20
 // FUNCTION: fn_07476
 void CStarEmperorEffect::BuildSphere() {
+  int column = 0;
   for (int row = 0; row < 6; ++row) {
+    column = 0;
     const float top = static_cast<float>(row) * 0.16666667f;
     const float bottom = static_cast<float>(row + 1) * 0.16666667f;
     const float topPitch = (static_cast<float>(row) * 30.0f - g_cameraYawOffset) / 180.0f * 3.141592f;
     const float bottomPitch = (static_cast<float>(row + 1) * 30.0f - g_cameraYawOffset) / 180.0f * 3.141592f;
 
-    for (int column = 0; column < 12; ++column) {
+    do {
       CParticle* particle = CreateParticle(&this->positionVector, 1);
       particle->SetTexture("effect\\star_emperor\\boom.tga");
 
@@ -128,15 +130,14 @@ void CStarEmperorEffect::BuildSphere() {
         u3 = right;
       }
       particle->vertices[3].u = u3;
-      float v3 = bottom;
-      if (v3 < 0.0f) {
-        v3 = 0.0f;
-      } else if (v3 > 1.0f) {
-        v3 = 1.0f;
+      auto& vertex3 = particle->vertices[3];
+      if (bottom < 0.0f) {
+        vertex3.v = 0.0f;
+      } else if (bottom > 1.0f) {
+        vertex3.v = 1.0f;
       } else {
-        v3 = bottom;
+        vertex3.v = bottom;
       }
-      particle->vertices[3].v = v3;
 
       matrix corners[4];
       corners[0].MakeXRotation(topPitch);
@@ -152,14 +153,16 @@ void CStarEmperorEffect::BuildSphere() {
 
       const vector3d point = {0.0f, 0.0f, -1.0f};
       for (int i = 0; i < 4; ++i) {
-        const vector3d position = TransformPoint(corners[i], point);
+        vector3d position;
+        MatrixMult(position, point, corners[i]);
         particle->vertices[i].x = position.x;
         particle->vertices[i].y = position.y;
         particle->vertices[i].z = position.z;
       }
 
       this->sphere.push_back(particle);
-    }
+      ++column;
+    } while (column < 12);
   }
 }
 

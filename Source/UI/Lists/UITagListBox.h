@@ -9,12 +9,13 @@
 #include <vector>
 
 struct ITEM_INFO;
+struct TextSpan;
 class UITagButton;
 
 class UITagListBox : public UIListBox {
 public:
   UITagListBox();
-  __declspec(noinline) ~UITagListBox() override;
+  ~UITagListBox() override;
 
   struct STagInfoV2 {
     /* 0004 */ int type;
@@ -50,6 +51,7 @@ public:
   void AppendTaggedText(const char* text, int width);
   int WrappedLineLength(const char* text, int length, int width) const;
   std::pair<unsigned int, int> FindTagPosition(int offset, int lineCount);
+  std::string StripColorTokens(TextSpan text);
 
 protected:
   /* 00D4 */ std::vector<UITagButton*> m_tagWindows;

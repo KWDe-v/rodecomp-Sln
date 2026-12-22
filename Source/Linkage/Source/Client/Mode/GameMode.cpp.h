@@ -127,6 +127,7 @@ std::string std::format<int&, const char*, int&>(const std::_Fmt_string<int&, co
 #include "UI/Replay/UIReplayControlWnd.h"
 #include "UI/Replay/UIReplayRECControlWnd.h"
 #include <map>
+template __declspec(noinline) const char** std::allocator<const char*>::allocate(const std::size_t);
 
 template int std::_Traits_compare<std::char_traits<char>>(const char* const, const std::size_t, const char* const, const std::size_t) noexcept;
 template __declspec(noinline) std::vector<char>::vector(const std::size_t, const char&, const std::allocator<char>&);
@@ -136,7 +137,6 @@ template void std::_Tree<std::_Tmap_traits<std::uint32_t, std::pair<int, int>, s
 template __forceinline void std::_Tree<std::_Tmap_traits<std::uint32_t, MiniMapMember, std::less<std::uint32_t>, std::allocator<std::pair<const std::uint32_t, MiniMapMember>>, false>>::clear() noexcept;
 template __declspec(noinline) std::_Tree_node<std::pair<const int, MiniMapTooltip>, void*>* std::allocator<std::_Tree_node<std::pair<const int, MiniMapTooltip>, void*>>::allocate(const std::size_t);
 template __forceinline std::_List_node<UIWindow*, void*>* std::allocator<std::_List_node<UIWindow*, void*>>::allocate(const std::size_t);
-template __declspec(noinline) BarterChunk16* std::allocator<BarterChunk16>::allocate(const std::size_t);
 
 template <>
 // OFFSET: 0x00CEE8D0
@@ -448,14 +448,6 @@ std::string std::format<int&, const char*, int&>(const std::_Fmt_string<int&, co
 }
 
 template <>
-// OFFSET: 0x005EEE30
-// FUNCTION: fn_04002
-constexpr std::vector<unsigned char,std::allocator<unsigned char> >::vector(const size_type _Count, const allocator_type& _Al)
-    : _Mypair(std::_One_then_variadic_args_t{}, _Al) {
-  _Construct_n_copies_of_ty(_Count, std::_Value_init_tag{});
-}
-
-template <>
 // OFFSET: 0x00CEDEE0
 // FUNCTION: fn_21372
 inline auto std::_Tree_val<std::_Tree_simple_types<std::pair<unsigned int const ,int> > >::_Extract(_Unchecked_const_iterator _Where) noexcept -> _Nodeptr {
@@ -645,4 +637,13 @@ inline auto std::_Hash<std::_Uset_traits<unsigned int,std::_Uhash_compare<unsign
   }
 
   return {_List._Make_iter(_Insert_new_node_before(_Hashval, _Target._Insert_before, _Newnode._Release())), true};
+}
+
+template <>
+// OFFSET: 0x004EFFE0
+// FUNCTION: fn_49428
+constexpr std::_Tidy_guard<std::vector<char>>::~_Tidy_guard() {
+  if (_Target) {
+    _Target->_Tidy();
+  }
 }

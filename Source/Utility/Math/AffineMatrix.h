@@ -4,10 +4,10 @@
 #include <cstddef>
 #include <cstring>
 
-extern const float g_identityMatrix[12];
+extern float g_identityMatrix[12];
 extern float g_radTable[722];
 extern float g_sinTable[];
-extern float g_cosTable[722];
+extern float g_cosTable[];
 
 void CreateTrigonometricTable();
 
@@ -24,7 +24,16 @@ struct ModelRotationKey;
 struct vector3d;
 
 struct matrix {
-  /* 0000 */ float values[12];
+  union {
+    /* 0000 */ float values[12];
+    /* 0000 */ float m[4][3];
+    struct {
+      /* 0000 */ float v11, v12, v13;
+      /* 000C */ float v21, v22, v23;
+      /* 0018 */ float v31, v32, v33;
+      /* 0024 */ float v41, v42, v43;
+    };
+  };
 
   void Identity();
   int IsIdentity() const;
@@ -56,7 +65,7 @@ struct RotationQuaternion {
   /* 000C */ float z;
 };
 
-void SlerpQuaternion(RotationQuaternion& result, double amount, const RotationQuaternion& first, const RotationQuaternion& second);
+RotationQuaternion SlerpQuaternion(double amount, const RotationQuaternion& first, const RotationQuaternion& second);
 void MatrixToQuaternion(RotationQuaternion& result, const matrix& rotation);
 void QuaternionToMatrix(matrix& result, const RotationQuaternion& quaternion);
 

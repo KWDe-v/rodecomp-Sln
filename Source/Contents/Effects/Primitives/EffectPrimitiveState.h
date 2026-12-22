@@ -419,7 +419,7 @@ struct EffectPrimitiveState {
   /* 01C8 */ unsigned char useRenderFlag[4];
   /* 01CC */ std::uint32_t type;
   /* 01D0 */ int count;
-  /* 01D4 */ std::uint32_t chCnt;
+  /* 01D4 */ int chCnt;
   /* 01D8 */ int colorCycleIndex;
   /* 01DC */ std::uint32_t pattern;
   /* 01E0 */ int stateCnt;
@@ -431,7 +431,7 @@ struct EffectPrimitiveState {
   /* 01F8 */ int validAngle;
   /* 01FC */ std::uint32_t RGBCycleCnt;
   /* 0200 */ int changePoint;
-  /* 0204 */ unsigned totalTexture;
+  /* 0204 */ int totalTexture;
   /* 0208 */ std::uint32_t playWaveType;
   /* 020C */ unsigned char notifyCounts[40];
   /* 0234 */ std::uint32_t RGBCycleDelay;
@@ -502,8 +502,8 @@ struct EffectPrimitiveState {
   /* 036C */ float maxHeightSize;
   /* 0370 */ ZeroVector3d speed3d;
   /* 037C */ ZeroVector3d orgPos;
-  /* 0388 */ vector3d deltaPos;
-  /* 0394 */ vector3d deltaPos2;
+  /* 0388 */ vector3d deltaPos{0, 0, 0};
+  /* 0394 */ vector3d deltaPos2{0, 0, 0};
   /* 03A0 */ ZeroVector3d deltaPos3;
   /* 03AC */ ZeroVector3d deltaPosAccel;
   /* 03B8 */ ZeroVector3d segPos[4];

@@ -26,9 +26,13 @@
 #include <windows.h>
 #include <timeapi.h>
 
+// OFFSET: 0x00480320
+// FUNCTION: fn_48956
 // GLOBAL: gl_24878
 static const std::string s_itemLinkOpening = "<ITEML>";
 
+// OFFSET: 0x004802C0
+// FUNCTION: fn_48957
 // GLOBAL: gl_24879
 static const std::string s_itemLinkClosing = "</ITEML>";
 
@@ -55,6 +59,16 @@ UIGuildLeaveReasonDescWnd::UIGuildLeaveReasonDescWnd()
 // FUNCTION: fn_12994
 UIGuildBanReasonDescWnd::UIGuildBanReasonDescWnd() {
 }
+
+// OFFSET: 0x00954CD0
+// FUNCTION: fn_49355
+// OFFSET: 0x00955890
+// FUNCTION: fn_13020
+UICreateGuildWnd::~UICreateGuildWnd() = default;
+
+// OFFSET: 0x00954D30
+// FUNCTION: fn_49356
+UIGuildBanReasonDescWnd::~UIGuildBanReasonDescWnd() = default;
 
 // OFFSET: 0x0095DB20
 // FUNCTION: fn_13071

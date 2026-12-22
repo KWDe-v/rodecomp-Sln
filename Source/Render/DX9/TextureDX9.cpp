@@ -12,6 +12,7 @@
 #include <atlbase.h>
 #include <cstring>
 #include <memory>
+#include <tuple>
 #include <wrl/client.h>
 
 namespace {
@@ -116,7 +117,7 @@ CTextureDX9::CTextureDX9(DeviceOwnerDX9& owner, IDirect3DTexture9* texture) : CT
 
 // OFFSET: 0x00572810
 // FUNCTION: fn_46356
-__declspec(noinline) CTextureDX9::~CTextureDX9() {
+CTextureDX9::~CTextureDX9() {
   if (this->m_surface) {
     this->m_surface->Release();
     this->m_surface = nullptr;
@@ -182,36 +183,28 @@ bool CTextureDX9::Create(int width, int height, int format) {
 
   const bool renderTarget = this->m_renderTarget;
   DWORD usage = renderTarget ? 0 : D3DUSAGE_DYNAMIC;
-  UINT size[2];
-  const UINT* adjusted = this->m_owner->AdjustTextureDimensions(size, width, height);
-  this->m_textureWidth = adjusted[0];
-  this->m_textureHeight = adjusted[1];
-  width = this->m_textureWidth;
-  height = this->m_textureHeight;
+  std::tie(this->m_textureWidth, this->m_textureHeight) = this->m_owner->AdjustTextureDimensions(width, height);
   this->m_format = format;
   UINT levels;
 
   if (this->m_allowDynamic && this->m_owner->dynamicTextures) {
-    const bool dynamic = this->m_owner->CanAutoGenerateMipmaps(nativeFormat);
-    width = this->m_textureWidth;
-    height = this->m_textureHeight;
+    this->m_dynamic = this->m_owner->CanAutoGenerateMipmaps(nativeFormat);
     levels = 0;
-    this->m_dynamic = dynamic;
-    if (dynamic) {
-      usage = (renderTarget ? 0 : D3DUSAGE_DYNAMIC) | D3DUSAGE_AUTOGENMIPMAP;
-    }
   } else {
     this->m_dynamic = false;
     levels = 1;
   }
 
-  if (FAILED(device->CreateTexture(width, height, levels, usage, nativeFormat, D3DPOOL_DEFAULT, &this->m_texture, nullptr)) ||
+  if (this->m_dynamic) {
+    usage = renderTarget ? D3DUSAGE_AUTOGENMIPMAP : (D3DUSAGE_DYNAMIC | D3DUSAGE_AUTOGENMIPMAP);
+  }
+
+  if (FAILED(device->CreateTexture(this->m_textureWidth, this->m_textureHeight, levels, usage, nativeFormat, D3DPOOL_DEFAULT, &this->m_texture, nullptr)) ||
       FAILED(this->m_texture->GetSurfaceLevel(0, &this->m_surface)) || FAILED(this->m_surface->GetDesc(&this->m_description))) {
     return false;
   }
 
   this->ClearTextureLevels();
-
   return true;
 }
 
@@ -472,10 +465,9 @@ void CTextureDX9::Upload(int x, int y, int width, int height, const std::uint32_
 
   if (this->m_renderTarget) {
     const UINT levels = !this->m_owner->dynamicTextures;
-    if (FAILED(device->CreateTexture(
-          this->m_textureWidth, this->m_textureHeight, levels, 0, this->m_description.Format, D3DPOOL_SYSTEMMEM,
-          &temporary, nullptr
-        ))) {
+    if (FAILED(
+          device->CreateTexture(this->m_textureWidth, this->m_textureHeight, levels, 0, this->m_description.Format, D3DPOOL_SYSTEMMEM, &temporary, nullptr)
+        )) {
       return;
     }
 
@@ -527,7 +519,6 @@ void CTextureDX9::UploadSprite(int x, int y, int width, int height, const Sprite
   }
 
   DecodeSprite(*rawImage, palette, locked.pBits, locked.Pitch);
-
   if (SUCCEEDED(this->m_surface->UnlockRect())) {
     this->Filter();
   }
@@ -538,9 +529,7 @@ void CTextureDX9::UploadSprite(int x, int y, int width, int height, const Sprite
 bool CTextureDX9::CopyTexture(CTexture* source, int sourceX, int sourceY, int sourceWidth, int sourceHeight, int x, int y, int width, int height) {
   RECT src{sourceX, sourceY, sourceX + sourceWidth, sourceY + sourceHeight};
   RECT dst{x, y, x + width, y + height};
-  if (FAILED(
-        D3DXLoadSurfaceFromSurface(this->m_surface, nullptr, &dst, static_cast<CTextureDX9*>(source)->m_surface, nullptr, &src, 3, 0)
-      )) {
+  if (FAILED(D3DXLoadSurfaceFromSurface(this->m_surface, nullptr, &dst, static_cast<CTextureDX9*>(source)->m_surface, nullptr, &src, 3, 0))) {
     return false;
   }
 

@@ -18,15 +18,23 @@
 #include <string>
 #include <vector>
 
+// OFFSET: 0x0047DCF0
+// FUNCTION: fn_48968
 // GLOBAL: gl_24664
 static const std::string g_viewerItemTagBegin = "<ITEM>";
 
+// OFFSET: 0x0047DCC0
+// FUNCTION: fn_48966
 // GLOBAL: gl_24665
 static const std::string g_viewerItemTagEnd = "</ITEM>";
 
+// OFFSET: 0x0047DF10
+// FUNCTION: fn_49132
 // GLOBAL: gl_24666
 static const std::string g_viewerQuestTagBegin = "<QUEST>";
 
+// OFFSET: 0x0047DEE0
+// FUNCTION: fn_49133
 // GLOBAL: gl_24667
 static const std::string g_viewerQuestTagEnd = "</QUEST>";
 
@@ -262,7 +270,7 @@ void UITextViewer::AddTipLinks(std::string text, unsigned addedLines) {
     for (unsigned index = 0; index < extracted.size(); ++index) {
 
       if (this->splitTipLinks == 1) {
-        const std::uint32_t firstWidth = 32u - extracted[index].position;
+        const std::uint32_t firstWidth = [this, &extracted, index]() { return 32u - extracted.begin()[index].position; }();
         std::vector<std::string> labels;
         const char* begin = extracted[index].display.c_str();
         const char* current = begin;
@@ -309,7 +317,7 @@ void UITextViewer::AddTipLinks(std::string text, unsigned addedLines) {
           this->SplitTextLinkArguments(extracted[index].metadata, button);
           std::pair<int, int> position;
           if (fragment == 0) {
-            position = this->LinkPosition(extracted[index].position, addedLines - fragment);
+            position = this->LinkPosition(extracted.begin()[index].position, addedLines - fragment);
           } else {
             position = this->LinkPosition(0, addedLines - fragment);
           }
@@ -327,7 +335,7 @@ void UITextViewer::AddTipLinks(std::string text, unsigned addedLines) {
         button->m_hoverColor = 0x00FF7864;
         button->SetId(LINK_BUTTON_TIP);
         this->SplitTextLinkArguments(extracted[index].metadata, button);
-        const auto position = this->LinkPosition(extracted[index].position, addedLines);
+        const auto position = this->LinkPosition(extracted.begin()[index].position, addedLines);
         button->m_value = position.first;
         button->Move(position.second, -100);
         this->AddChild(button);

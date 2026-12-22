@@ -61,6 +61,19 @@ static_assert(sizeof(CharacterGidPacket) == 6);
 static_assert(sizeof(CharacterMovePacket) == 8);
 
 
+template <>
+template <>
+// OFFSET: 0x007D3D80
+// FUNCTION: fn_09574
+inline void std::_Tree_val<std::_Tree_simple_types<std::pair<const int, CharacterResource>>>::_Erase_tree(
+  std::allocator<std::_Tree_node<std::pair<const int, CharacterResource>, void*>>& _Al, _Nodeptr _Rootnode
+) noexcept {
+  while (!_Rootnode->_Isnil) {
+    _Erase_tree(_Al, _Rootnode->_Right);
+    std::_Tree_node<std::pair<const int, CharacterResource>, void*>::_Freenode(_Al, std::exchange(_Rootnode, _Rootnode->_Left));
+  }
+}
+
 // OFFSET: 0x007D4190
 // FUNCTION: fn_09577
 UINewSelectCharWnd::UINewSelectCharWnd() : UIFrameWnd(0) {
@@ -100,7 +113,19 @@ UINewSelectCharWnd::UINewSelectCharWnd() : UIFrameWnd(0) {
   this->m_slotMoveSource = -1;
 }
 
-UINewSelectCharWnd::~UINewSelectCharWnd() = default;
+// OFFSET: 0x007D4900
+// FUNCTION: fn_51101
+UINewSelectCharWnd::~UINewSelectCharWnd() {
+  if (this->m_charSlotInfos != nullptr) {
+    delete[] this->m_charSlotInfos;
+  }
+  if (this->m_slotStatus != nullptr) {
+    delete[] this->m_slotStatus;
+  }
+  if (this->m_slotShorts != nullptr) {
+    delete[] this->m_slotShorts;
+  }
+}
 
 // OFFSET: 0x007D4840
 // FUNCTION: fn_09582
@@ -110,9 +135,100 @@ FuncDrawWNDChar::~FuncDrawWNDChar() = default;
 // FUNCTION: fn_09583
 CharSlotInfo::~CharSlotInfo() = default;
 
+// OFFSET: 0x007D4C90
+// FUNCTION: fn_48723
+void UINewSelectCharWnd::UpdateDeleteButton() {
+  const CharacterInfo* selected = reinterpret_cast<const CharacterInfo*>(g_modeMgr.currentMode->SendMsg(MM_QUERYCHARICTORINFO, g_charInfo.slot, 0, 0, 0));
+  if (selected && selected->deleteDate > 0) {
+    Timestamp deleteDate(selected->deleteDate);
+    if (deleteDate.IsBeforeNow() == 1) {
+      auto* const window = this->m_window100;
+      window->SetDisabled(0);
+      window->Invalidate();
+    } else {
+      auto* const window = this->m_window100;
+      window->SetDisabled(1);
+      window->Invalidate();
+    }
+  }
+}
+
+// OFFSET: 0x007D4D40
+// FUNCTION: fn_48724
+void UINewSelectCharWnd::DrawCharacter(const CharacterInfo* info, const CharSlotInfo& slotInfo) {
+  const int sex = info->sex == 99 ? g_session.m_sex : info->sex;
+  FuncDrawWNDChar(
+    this, slotInfo.x, slotInfo.y, sex, info->job, info->job, info->bodyCostume, info->head, info->accessory, info->accessory2, info->accessory3, info->robe,
+    0, 0, info->bodyStyle, info->headPalette, slotInfo.action, slotInfo.frame, this->m_lastTick
+  )
+    .Draw(true);
+}
+
+// OFFSET: 0x007D4E30
+// FUNCTION: fn_48725
+void UINewSelectCharWnd::UpdateSlotButton(int slot) {
+  int buttonIndex = slot;
+  const int page = slot / this->m_slotsPerPage;
+  if (page != 0) {
+    buttonIndex %= page * this->m_slotsPerPage;
+  }
+  if (buttonIndex >= this->m_slotsPerPage || slot >= this->m_totalSlots) {
+    return;
+  }
+
+  static_cast<UIButton*>(this->m_slotButtons2[buttonIndex])->Enable(1);
+  if (slot >= g_session.m_producibleSlotCount) {
+    if (this->m_slotStatus[slot] == 1) {
+      auto* button = static_cast<UIButton*>(this->m_slotButtons2[buttonIndex]);
+      button->SetDisabled(1);
+      button->Invalidate();
+    }
+  } else {
+    if (this->m_slotStatus[slot] == 1 && slot >= g_session.m_validSlotCount) {
+      auto* button = static_cast<UIButton*>(this->m_slotButtons2[buttonIndex]);
+      button->SetDisabled(1);
+      button->Invalidate();
+    }
+  }
+}
+
+// OFFSET: 0x007D4ED0
+// FUNCTION: fn_48726
+bool UINewSelectCharWnd::UpdateDeleteState(const CharacterInfo* info, int slot) {
+  if (slot >= this->m_totalSlots || !info) {
+    return false;
+  }
+
+  if (info->deleteDate != 0) {
+    Timestamp deleteDate(info->deleteDate);
+    if (slot == this->m_pageSlot && deleteDate.IsBeforeNow() == 1 && this->m_window100->Disabled() == 1) {
+      this->m_window100->Enable(1);
+    }
+    this->m_charSlotInfos[slot].actionBase = 16;
+    this->m_charSlotInfos[slot].action = 16;
+  } else {
+    this->m_charSlotInfos[slot].actionBase = 0;
+    this->m_charSlotInfos[slot].action = 0;
+  }
+  return true;
+}
+
 // OFFSET: 0x007D5000
 // FUNCTION: fn_09586
 void Nullsub243() {
+}
+
+// OFFSET: 0x007D5010
+// FUNCTION: fn_48727
+void UINewSelectCharWnd::DrawServiceText(int slot) {
+  const int column = slot % this->m_slotsPerPage;
+  if (g_session.m_premiumSlotCount > 0 && slot >= g_session.m_normalSlotCount && slot < g_session.m_normalSlotCount + g_session.m_premiumSlotCount) {
+    this->DrawTextAt(column * 163 + 136, 50, "Premium ", 0, 1, 15, 0xFF, 0, 0);
+    this->DrawTextAt(column * 163 + 142, 63, "Service", 0, 1, 15, 0xFF, 0, 0);
+  } else if (g_session.m_billingSlotCount > 0 && slot >= g_session.m_normalSlotCount + g_session.m_premiumSlotCount && slot < g_session.m_billingSlotCount + g_session.m_normalSlotCount + g_session.m_premiumSlotCount) {
+    this->DrawTextAt(column * 163 + 136, 50, "Billing ", 0, 1, 15, 0xFF, 0, 0);
+    this->DrawTextAt(column * 163 + 142, 63, "Service", 0, 1, 15, 0xFF, 0, 0);
+  }
 }
 
 // OFFSET: 0x007D5130
@@ -128,9 +244,9 @@ void UINewSelectCharWnd::DisableButtonById(int id) {
   }
 }
 
-// OFFSET: 0x007D52B0
-// FUNCTION: fn_09590
-void UINewSelectCharWnd::OnCreate(int width, int height) {
+// OFFSET: 0x007D5180
+// FUNCTION: fn_48728
+void UINewSelectCharWnd::LoadCurrentSlot() {
   HKEY key;
   const LSTATUS opened = RegOpenKeyExA(HKEY_LOCAL_MACHINE, g_subKey, 0, KEY_QUERY_VALUE, &key);
   this->m_page = 0;
@@ -151,6 +267,12 @@ void UINewSelectCharWnd::OnCreate(int width, int height) {
       }
     }
   }
+}
+
+// OFFSET: 0x007D52B0
+// FUNCTION: fn_09590
+void UINewSelectCharWnd::OnCreate(int width, int height) {
+  this->LoadCurrentSlot();
 
   g_session.m_options.Values()[6] = 1;
   g_charInfo.slot = static_cast<unsigned char>(this->m_slotsPerPage * this->m_page + this->m_pageSlot);
@@ -162,8 +284,8 @@ void UINewSelectCharWnd::OnCreate(int width, int height) {
     button->SetBitmap("유저인터페이스\\select_character_ver3\\img_slot2_over.bmp", 1, 0);
     button->SetBitmap("유저인터페이스\\select_character_ver3\\img_slot2_press.bmp", 2, 0);
     button->SetBitmap("유저인터페이스\\select_character_ver3\\img_slot_lock.bmp", 3, 0);
-    button->SetSize(0xA1, 0xC5);
-    button->Move((index % 5) * 0x9D + 10, (index / 5) * 0xC3 + 0x15);
+    button->SetSize(161, 197);
+    button->Move((index % 5) * 157 + 10, (index / 5) * 195 + 21);
     button->SetId(ID_SLOT);
     button->SetSlot(slot, -1);
     this->AddChild(button);
@@ -174,7 +296,7 @@ void UINewSelectCharWnd::OnCreate(int width, int height) {
   UIStaticBitmap* info = new UIStaticBitmap();
   info->SetBitmap("유저인터페이스\\select_character_ver3\\img_info.bmp");
   info->SetSize(info->geometry.width, info->geometry.height);
-  info->Move(0x329, 0x1A);
+  info->Move(809, 26);
   this->AddChild(info);
 
   UIBitmapButton* closeButton = new UIBitmapButton();
@@ -182,7 +304,7 @@ void UINewSelectCharWnd::OnCreate(int width, int height) {
   closeButton->SetBitmap("유저인터페이스\\select_character_ver3\\bt_close2_over.bmp", 1, 0);
   closeButton->SetBitmap("유저인터페이스\\select_character_ver3\\bt_close2_press.bmp", 2, 0);
   closeButton->SetSize(closeButton->BitmapWidth(), closeButton->BitmapHeight());
-  closeButton->Move(this->geometry.width - 0x34, 5);
+  closeButton->Move(this->geometry.width - 52, 5);
   closeButton->SetId(ID_CANCEL);
   this->AddChild(closeButton);
 
@@ -191,11 +313,11 @@ void UINewSelectCharWnd::OnCreate(int width, int height) {
   this->m_textButton->SetBitmap("유저인터페이스\\select_character_ver3\\bt_info_over.bmp", 1, 0);
   this->m_textButton->SetBitmap("유저인터페이스\\select_character_ver3\\bt_info_press.bmp", 2, 0);
   this->m_textButton->SetSize(this->m_textButton->BitmapWidth(), this->m_textButton->BitmapHeight());
-  this->m_textButton->Move(0x33E, 0x15F);
+  this->m_textButton->Move(830, 351);
   this->m_textButton->SetText(LookupMessage(MSI_SELECTCHARWND_NOTICE));
-  this->m_textButton->AddTextStyle(0, 0xC, 0x313131, 0, 1, -1000, -1000);
-  this->m_textButton->AddTextStyle(1, 0xC, 0x313131, 0, 1, -1000, -1000);
-  this->m_textButton->AddTextStyle(2, 0xC, 0x313131, 0, 1, -1000, -1000);
+  this->m_textButton->AddTextStyle(0, 12, 0x313131, 0, 1, -1000, -1000);
+  this->m_textButton->AddTextStyle(1, 12, 0x313131, 0, 1, -1000, -1000);
+  this->m_textButton->AddTextStyle(2, 12, 0x313131, 0, 1, -1000, -1000);
   this->m_textButton->SetId(ID_NOTICE);
   this->m_textButton->Enable(0);
   this->AddChild(this->m_textButton);
@@ -206,15 +328,16 @@ void UINewSelectCharWnd::OnCreate(int width, int height) {
   this->m_windowC0->SetBitmap("유저인터페이스\\select_character_ver3\\bt_info_press.bmp", 2, 0);
   this->m_windowC0->SetBitmap("유저인터페이스\\select_character_ver3\\bt_info_normal.bmp", 3, 0);
   this->m_windowC0->SetSize(this->m_windowC0->BitmapWidth(), this->m_windowC0->BitmapHeight());
-  this->m_windowC0->Move(0x33E, 0x142);
+  this->m_windowC0->Move(830, 322);
   this->m_windowC0->SetText(LookupMessage(MSI_SELECTCHARWND_RESERVE_TO_DEL_CHAR));
-  this->m_windowC0->AddTextStyle(0, 0xC, 0x313131, 0, 1, -1000, -1000);
-  this->m_windowC0->AddTextStyle(1, 0xC, 0x313131, 0, 1, -1000, -1000);
-  this->m_windowC0->AddTextStyle(2, 0xC, 0x313131, 0, 1, -1000, -1000);
-  this->m_windowC0->AddTextStyle(3, 0xC, 0x909090, 0, 0, -1000, -1000);
+  this->m_windowC0->AddTextStyle(0, 12, 0x313131, 0, 1, -1000, -1000);
+  this->m_windowC0->AddTextStyle(1, 12, 0x313131, 0, 1, -1000, -1000);
+  this->m_windowC0->AddTextStyle(2, 12, 0x313131, 0, 1, -1000, -1000);
+  this->m_windowC0->AddTextStyle(3, 12, 0x909090, 0, 0, -1000, -1000);
   this->m_windowC0->SetId(SELECTCHAR_BUTTON_DELETE);
   this->AddChild(this->m_windowC0);
-  if (this->m_slotStatus[this->m_slotsPerPage * this->m_page + this->m_pageSlot] == 1) {
+  const char* pageStatus = &this->m_slotStatus[this->m_slotsPerPage * this->m_page];
+  if (pageStatus[this->m_pageSlot] == 1) {
     auto* button = this->m_windowC0;
     button->SetDisabled(1);
     button->Invalidate();
@@ -225,11 +348,11 @@ void UINewSelectCharWnd::OnCreate(int width, int height) {
   this->m_windowC4->SetBitmap("유저인터페이스\\select_character_ver3\\bt_info_over.bmp", 1, 0);
   this->m_windowC4->SetBitmap("유저인터페이스\\select_character_ver3\\bt_info_press.bmp", 2, 0);
   this->m_windowC4->SetSize(this->m_windowC4->BitmapWidth(), this->m_windowC4->BitmapHeight());
-  this->m_windowC4->Move(0x33E, 0x142);
+  this->m_windowC4->Move(830, 322);
   this->m_windowC4->SetText(LookupMessage(MSI_SELECTCHARWND_CANCEL_TO_RESERVE_CHAR));
-  this->m_windowC4->AddTextStyle(0, 0xC, 0x313131, 0, 1, -1000, -1000);
-  this->m_windowC4->AddTextStyle(1, 0xC, 0x313131, 0, 1, -1000, -1000);
-  this->m_windowC4->AddTextStyle(2, 0xC, 0x313131, 0, 1, -1000, -1000);
+  this->m_windowC4->AddTextStyle(0, 12, 0x313131, 0, 1, -1000, -1000);
+  this->m_windowC4->AddTextStyle(1, 12, 0x313131, 0, 1, -1000, -1000);
+  this->m_windowC4->AddTextStyle(2, 12, 0x313131, 0, 1, -1000, -1000);
   this->m_windowC4->SetId(SELECTCHAR_BUTTON_CANCEL_DELETE);
   this->m_windowC4->Enable(0);
   this->AddChild(this->m_windowC4);
@@ -240,13 +363,13 @@ void UINewSelectCharWnd::OnCreate(int width, int height) {
   this->m_windowFC->SetBitmap("유저인터페이스\\select_character_ver3\\bt_gameStart_press.bmp", 2, 0);
   this->m_windowFC->SetBitmap("유저인터페이스\\select_character_ver3\\bt_gameStart_off.bmp", 3, 0);
   this->m_windowFC->SetSize(this->m_windowFC->BitmapWidth(), this->m_windowFC->BitmapHeight());
-  this->m_windowFC->Move(0x330, 0x197);
+  this->m_windowFC->Move(816, 407);
   this->m_windowFC->SetId(ID_OK);
   this->m_windowFC->SetText(LookupMessage(MSI_SELECTCHARWND_START_GAME));
-  this->m_windowFC->AddTextStyle(0, 0x12, 0xFFFFFF, 1, 1, -1000, 0x39);
-  this->m_windowFC->AddTextStyle(1, 0x12, 0xFFFFFF, 1, 1, -1000, 0x39);
-  this->m_windowFC->AddTextStyle(2, 0x12, 0xFFFFFF, 1, 1, -1000, 0x39);
-  this->m_windowFC->AddTextStyle(3, 0x12, 0x7F74DC, 1, 0, -1000, 0x39);
+  this->m_windowFC->AddTextStyle(0, 18, 0xFFFFFF, 1, 1, -1000, 57);
+  this->m_windowFC->AddTextStyle(1, 18, 0xFFFFFF, 1, 1, -1000, 57);
+  this->m_windowFC->AddTextStyle(2, 18, 0xFFFFFF, 1, 1, -1000, 57);
+  this->m_windowFC->AddTextStyle(3, 18, 0x7F74DC, 1, 0, -1000, 57);
   this->AddChild(this->m_windowFC);
 
   this->m_window100 = new UIBmpTextButton();
@@ -254,11 +377,11 @@ void UINewSelectCharWnd::OnCreate(int width, int height) {
   this->m_window100->SetBitmap("유저인터페이스\\select_character_ver3\\bt_info_over.bmp", 1, 0);
   this->m_window100->SetBitmap("유저인터페이스\\select_character_ver3\\bt_info_press.bmp", 2, 0);
   this->m_window100->SetSize(this->m_window100->BitmapWidth(), this->m_window100->BitmapHeight());
-  this->m_window100->Move(0x33E, 0x15F);
+  this->m_window100->Move(830, 351);
   this->m_window100->SetText(LookupMessage(MSI_SELECTCHARWND_DELETE));
-  this->m_window100->AddTextStyle(0, 0xC, 0x313131, 0, 1, -1000, -1000);
-  this->m_window100->AddTextStyle(1, 0xC, 0x313131, 0, 1, -1000, -1000);
-  this->m_window100->AddTextStyle(2, 0xC, 0x313131, 0, 1, -1000, -1000);
+  this->m_window100->AddTextStyle(0, 12, 0x313131, 0, 1, -1000, -1000);
+  this->m_window100->AddTextStyle(1, 12, 0x313131, 0, 1, -1000, -1000);
+  this->m_window100->AddTextStyle(2, 12, 0x313131, 0, 1, -1000, -1000);
   this->m_window100->SetId(ID_DELETE);
   this->m_window100->Enable(0);
   this->AddChild(this->m_window100);
@@ -268,7 +391,7 @@ void UINewSelectCharWnd::OnCreate(int width, int height) {
   this->m_button416->SetBitmap("유저인터페이스\\btn_make_a.bmp", 1, 0);
   this->m_button416->SetBitmap("유저인터페이스\\btn_make_b.bmp", 2, 0);
   this->m_button416->SetSize(this->m_button416->BitmapWidth(), this->m_button416->BitmapHeight());
-  this->m_button416->Move(200, 0x14E);
+  this->m_button416->Move(200, 334);
   this->m_button416->SetId(SELECTCHAR_BUTTON_CHANGE_SECOND_PASSWORD);
   this->m_button416->Enable(0);
   this->AddChild(this->m_button416);
@@ -278,7 +401,7 @@ void UINewSelectCharWnd::OnCreate(int width, int height) {
   this->m_button417->SetBitmap("유저인터페이스\\btn_del_a.bmp", 1, 0);
   this->m_button417->SetBitmap("유저인터페이스\\btn_del_b.bmp", 2, 0);
   this->m_button417->SetSize(this->m_button417->BitmapWidth(), this->m_button417->BitmapHeight());
-  this->m_button417->Move(200, 0x14E);
+  this->m_button417->Move(200, 334);
   this->m_button417->SetId(SELECTCHAR_BUTTON_EDIT_SECOND_PASSWORD);
   this->m_button417->Enable(0);
   this->AddChild(this->m_button417);
@@ -296,7 +419,7 @@ void UINewSelectCharWnd::OnCreate(int width, int height) {
     this->m_prevPageButton->SetBitmap("유저인터페이스\\select_character_ver3\\bt_left_press.bmp", 2, 0);
   }
   this->m_prevPageButton->SetSize(this->m_prevPageButton->BitmapWidth(), this->m_prevPageButton->BitmapHeight());
-  this->m_prevPageButton->Move(0x33E, 0x22E);
+  this->m_prevPageButton->Move(830, 558);
   this->m_prevPageButton->SetId(ID_PREV_PAGE);
   this->AddChild(this->m_prevPageButton);
 
@@ -311,107 +434,105 @@ void UINewSelectCharWnd::OnCreate(int width, int height) {
     this->m_nextPageButton->SetBitmap("유저인터페이스\\select_character_ver3\\bt_right_press.bmp", 2, 0);
   }
   this->m_nextPageButton->SetSize(this->m_nextPageButton->BitmapWidth(), this->m_nextPageButton->BitmapHeight());
-  this->m_nextPageButton->Move(0x3AB, 0x22E);
+  this->m_nextPageButton->Move(939, 558);
   this->m_nextPageButton->SetId(ID_NEXT_PAGE);
   this->AddChild(this->m_nextPageButton);
 
   UIStaticText* pageTitle = new UIStaticText();
-  const int titleWidth = this->TextWidth(LookupMessage(MSI_SELECTCHARWND_CHARACTER_LIST), 0, 0, 0xC, 1, 0);
-  pageTitle->SetSize(titleWidth, this->TextHeight(LookupMessage(MSI_SELECTCHARWND_CHARACTER_LIST), 0, 0, 0xC, 1, 0));
+  const int titleWidth = this->TextWidth(LookupMessage(MSI_SELECTCHARWND_CHARACTER_LIST), 0, 0, 12, 1, 0);
+  pageTitle->SetSize(titleWidth, this->TextHeight(LookupMessage(MSI_SELECTCHARWND_CHARACTER_LIST), 0, 0, 12, 1, 0));
   pageTitle->SetText(LookupMessage(MSI_SELECTCHARWND_CHARACTER_LIST), 0);
   pageTitle->SetColor(0x57, 0x66, 0x91);
-  pageTitle->Move(0x380 - titleWidth / 2, 0x21A);
+  pageTitle->Move(896 - titleWidth / 2, 538);
   this->AddChild(pageTitle);
 
   char pageText[16] = {};
   std::sprintf(pageText, "%d / %d", this->m_page + 1, this->m_pageCount);
   this->m_pageText = new UIStaticText();
-  const int pageWidth = this->TextWidth(pageText, 0, 0, 0x12, 1, 0);
-  this->m_pageText->SetSize(pageWidth, this->TextHeight(pageText, 0, 0, 0x12, 1, 0));
+  const int pageWidth = this->TextWidth(pageText, 0, 0, 18, 1, 0);
+  this->m_pageText->SetSize(pageWidth, this->TextHeight(pageText, 0, 0, 18, 1, 0));
   this->m_pageText->SetText(pageText, 0);
-  this->m_pageText->SetFont(0, 0x12, 1, 0);
+  this->m_pageText->SetFont(0, 18, 1, 0);
   this->m_pageText->SetColor(0xFF, 0xFF, 0xFF);
-  this->m_pageText->Move(0x380 - pageWidth / 2, 0x234);
+  this->m_pageText->Move(896 - pageWidth / 2, 564);
   this->AddChild(this->m_pageText);
 
   for (int index = 0; index < 12; ++index) {
     this->m_slotButtons[index] = new UIStaticText();
-    this->m_slotButtons[index]->SetFont(0, 0xB, 0, 0);
-    this->m_slotButtons[index]->SetSize(0x6B, 0xF);
+    this->m_slotButtons[index]->SetFont(0, 11, 0, 0);
+    this->m_slotButtons[index]->SetSize(107, 15);
     if (index == 11) {
-      this->m_slotButtons[index]->Move(0x364, 0x74);
+      this->m_slotButtons[index]->Move(868, 116);
     } else {
-      this->m_slotButtons[index]->Move(0x364, index * 0x11 + 0x85);
+      this->m_slotButtons[index]->Move(868, index * 17 + 133);
     }
     this->AddChild(this->m_slotButtons[index]);
   }
 
-  int index = 0;
-  for (; index < this->m_totalSlots; ++index) {
+  for (int index = 0; index < this->m_totalSlots; ++index) {
     CharacterInfo* character = reinterpret_cast<CharacterInfo*>(g_modeMgr.currentMode->SendMsg(MM_QUERYCHARICTORINFO, index, 0, 0, 0));
-    if (character == nullptr) {
-      continue;
+    if (character != nullptr) {
+      if (character->sex == 'c') {
+        character->sex = static_cast<unsigned char>(g_session.m_sex);
+      }
+
+      if (g_session.IsListedId(character->job, character->sex) == 1) {
+        char message[260];
+        std::memset(message, 0, sizeof(message));
+        std::sprintf(message, LookupMessage(MSI_CHARACTERERROR_JOB), index, 0x9C41);
+        g_windowMgr.Confirm(message, 0, true, false, 0, "메시지", 280, 120, 0);
+        g_modeMgr.currentMode->SendMsg(MM_QUIT, 0, 0, 0, 0);
+        break;
+      }
+
+      this->m_slotMap[index] = character->gid;
+      const int slot = character->slot;
+      if (slot < this->m_totalSlots) {
+        this->m_slotStatus[slot] = 0;
+        int column = slot;
+        if (slot / this->m_slotsPerPage != 0) {
+          column = index % ((slot / this->m_slotsPerPage) * this->m_slotsPerPage);
+        }
+        this->m_charSlotInfos[slot].x = (column % 5) * 157 + 90;
+        this->m_charSlotInfos[slot].y = (column / 5) * 195 + 158;
+        this->m_charSlotInfos[slot].job = character->job;
+        this->m_charSlotInfos[slot].robe = character->robe;
+        if (character->deleteDate > 0) {
+          this->m_charSlotInfos[slot].actionBase = 0x10;
+          this->m_charSlotInfos[slot].action = 0x10;
+        } else {
+          this->m_charSlotInfos[slot].actionBase = 0;
+          this->m_charSlotInfos[slot].action = 0;
+        }
+        this->m_charSlotInfos[slot].frame = 0;
+
+        this->m_charSlotInfos[slot].actionNames[0] = static_cast<const std::string&>(g_session.GetBodyActionResourceName(character->job, character->sex, character->bodyCostume, 0));
+        this->m_charSlotInfos[slot].spriteNames[0] = static_cast<const std::string&>(g_session.GetBodySprName(character->job, character->sex, character->bodyCostume, 0));
+        int head = character->head;
+        this->m_charSlotInfos[slot].actionNames[1] = static_cast<const std::string&>(g_session.GetHeadActName(character->job, character->sex, &head));
+        this->m_charSlotInfos[slot].spriteNames[1] = static_cast<const std::string&>(g_session.GetHeadSprName(character->job, character->sex, &head));
+        this->m_charSlotInfos[slot].actionNames[2] = static_cast<const std::string&>(g_session.GetAccessoryActName(character->job, character->sex, head, character->accessory3));
+        this->m_charSlotInfos[slot].spriteNames[2] = static_cast<const std::string&>(g_session.GetAccessorySprName(character->job, character->sex, head, character->accessory3));
+        character->head = static_cast<std::int16_t>(head);
+        this->m_charSlotInfos[slot].actionNames[3] = static_cast<const std::string&>(g_session.GetAccessoryActName(character->job, character->sex, head, character->accessory2));
+        this->m_charSlotInfos[slot].spriteNames[3] = static_cast<const std::string&>(g_session.GetAccessorySprName(character->job, character->sex, head, character->accessory2));
+        this->m_slotShorts[slot] = character->accessory2;
+        this->m_charSlotInfos[slot].actionNames[4] = static_cast<const std::string&>(g_session.GetAccessoryActName(character->job, character->sex, head, character->accessory));
+        this->m_charSlotInfos[slot].spriteNames[4] = static_cast<const std::string&>(g_session.GetAccessorySprName(character->job, character->sex, head, character->accessory));
+
+        this->m_charSlotInfos[slot].bodyPalette = g_session.GetBodyStyle(character->job, character->bodyStyle, character->bodyCostume);
+        if (this->m_charSlotInfos[slot].bodyPalette != 0) {
+          this->m_charSlotInfos[slot].bodyPaletteName = static_cast<const std::string&>(g_session.GetBodyPalName(character->job, character->sex, this->m_charSlotInfos[slot].bodyPalette, character->bodyCostume, 0, 0));
+        }
+
+        this->m_charSlotInfos[slot].headPalette = character->headPalette;
+        if (this->m_charSlotInfos[slot].headPalette != 0) {
+          this->m_charSlotInfos[slot].headPaletteName = static_cast<const std::string&>(g_session.GetHeadPalName(head, character->job, character->sex, this->m_charSlotInfos[slot].headPalette));
+        }
+
+        this->m_charSlotInfos[slot].imfName = g_session.GetBodyImfName(character->job, character->sex, character->head, character->bodyCostume);
+      }
     }
-
-    if (character->sex == 'c') {
-      character->sex = static_cast<unsigned char>(g_session.m_sex);
-    }
-
-    if (g_session.IsListedId(character->job, character->sex) == 1) {
-      char message[260];
-      std::memset(message, 0, sizeof(message));
-      std::sprintf(message, LookupMessage(MSI_CHARACTERERROR_JOB), index, 0x9C41);
-      g_windowMgr.Confirm(message, 0, true, false, 0, "메시지", 0x118, 0x78, 0);
-      g_modeMgr.currentMode->SendMsg(MM_QUIT, 0, 0, 0, 0);
-      break;
-    }
-
-    this->m_slotMap[index] = character->gid;
-    const int slot = character->slot;
-    if (slot >= this->m_totalSlots) {
-      continue;
-    }
-
-    this->m_slotStatus[slot] = 0;
-    const int page = slot / this->m_slotsPerPage;
-    int column = slot;
-    if (page != 0) {
-      column = index % (page * this->m_slotsPerPage);
-    }
-    this->m_charSlotInfos[slot].x = (column % 5) * 0x9D + 0x5A;
-    this->m_charSlotInfos[slot].y = (column / 5) * 0xC3 + 0x9E;
-    this->m_charSlotInfos[slot].job = character->job;
-    this->m_charSlotInfos[slot].robe = character->robe;
-    const int action = character->deleteDate > 0 ? 0x10 : 0;
-    this->m_charSlotInfos[slot].actionBase = action;
-    this->m_charSlotInfos[slot].frame = 0;
-    this->m_charSlotInfos[slot].action = action;
-
-    this->m_charSlotInfos[slot].actionNames[0] = static_cast<const std::string&>(g_session.GetBodyActionResourceName(character->job, character->sex, character->bodyCostume, 0));
-    this->m_charSlotInfos[slot].spriteNames[0] = static_cast<const std::string&>(g_session.GetBodySprName(character->job, character->sex, character->bodyCostume, 0));
-    int head = character->head;
-    this->m_charSlotInfos[slot].actionNames[1] = static_cast<const std::string&>(g_session.GetHeadActName(character->job, character->sex, &head));
-    this->m_charSlotInfos[slot].spriteNames[1] = static_cast<const std::string&>(g_session.GetHeadSprName(character->job, character->sex, &head));
-    this->m_charSlotInfos[slot].actionNames[2] = static_cast<const std::string&>(g_session.GetAccessoryActName(character->job, character->sex, head, character->accessory3));
-    this->m_charSlotInfos[slot].spriteNames[2] = static_cast<const std::string&>(g_session.GetAccessorySprName(character->job, character->sex, head, character->accessory3));
-    character->head = static_cast<std::int16_t>(head);
-    this->m_charSlotInfos[slot].actionNames[3] = static_cast<const std::string&>(g_session.GetAccessoryActName(character->job, character->sex, head, character->accessory2));
-    this->m_charSlotInfos[slot].spriteNames[3] = static_cast<const std::string&>(g_session.GetAccessorySprName(character->job, character->sex, head, character->accessory2));
-    this->m_slotShorts[slot] = character->accessory2;
-    this->m_charSlotInfos[slot].actionNames[4] = static_cast<const std::string&>(g_session.GetAccessoryActName(character->job, character->sex, head, character->accessory));
-    this->m_charSlotInfos[slot].spriteNames[4] = static_cast<const std::string&>(g_session.GetAccessorySprName(character->job, character->sex, head, character->accessory));
-
-    this->m_charSlotInfos[slot].bodyPalette = g_session.GetBodyStyle(character->job, character->bodyStyle, character->bodyCostume);
-    if (this->m_charSlotInfos[slot].bodyPalette != 0) {
-      this->m_charSlotInfos[slot].bodyPaletteName = static_cast<const std::string&>(g_session.GetBodyPalName(character->job, character->sex, this->m_charSlotInfos[slot].bodyPalette, character->bodyCostume, 0, 0));
-    }
-
-    this->m_charSlotInfos[slot].headPalette = character->headPalette;
-    if (this->m_charSlotInfos[slot].headPalette != 0) {
-      this->m_charSlotInfos[slot].headPaletteName = static_cast<const std::string&>(g_session.GetHeadPalName(head, character->job, character->sex, this->m_charSlotInfos[slot].headPalette));
-    }
-
-    this->m_charSlotInfos[slot].imfName = g_session.GetBodyImfName(character->job, character->sex, character->head, character->bodyCostume);
   }
 
   for (int index = 0; index < this->m_totalSlots; ++index) {
@@ -424,11 +545,9 @@ void UINewSelectCharWnd::OnCreate(int width, int height) {
       column = index % (this->m_page * this->m_slotsPerPage);
     }
     UIStaticText* name = new UIStaticText();
-    name->SetSize(100, 0x14);
-    const int centerX = (column % 5) * 0x9D + 0x58;
-    const int rowY = (column / 5) * 0xC3;
-    name->Move(centerX, rowY + 0x15);
-    name->SetFont(0, 0xB, 1, 0);
+    name->SetSize(100, 20);
+    name->Move((column % 5) * 157 + 88, (column / 5) * 195 + 21);
+    name->SetFont(0, 11, 1, 0);
     name->SetColor(0x37, 0x41, 0x77);
     this->AddChild(name);
     this->m_characterWindows[column] = name;
@@ -436,7 +555,7 @@ void UINewSelectCharWnd::OnCreate(int width, int height) {
     const CharacterInfo* character = reinterpret_cast<const CharacterInfo*>(g_modeMgr.currentMode->SendMsg(MM_QUERYCHARICTORINFO, index, 0, 0, 0));
     if (character != nullptr) {
       name->SetTextFitted(character->name);
-      name->Move(centerX - this->TextWidth(name->GetText().c_str(), 0, 0, 0xC, 0, 0) / 2, rowY + 0xBD);
+      name->Move((column % 5) * 157 + 88 - this->TextWidth(name->GetText().c_str(), 0, 0, 12, 0, 0) / 2, (column / 5) * 195 + 189);
     }
   }
 
@@ -456,78 +575,22 @@ void UINewSelectCharWnd::Paint() {
     }
 
     const CharacterInfo* info = reinterpret_cast<const CharacterInfo*>(g_modeMgr.currentMode->SendMsg(MM_QUERYCHARICTORINFO, slot, 0, 0, 0));
-    const int column = slot % this->m_slotsPerPage;
-    if (g_session.m_premiumSlotCount > 0 && slot >= g_session.m_normalSlotCount && slot < g_session.m_normalSlotCount + g_session.m_premiumSlotCount) {
-      this->DrawTextAt(column * 163 + 136, 50, "Premium ", 0, 1, 15, 0xFF, 0, 0);
-      this->DrawTextAt(column * 163 + 142, 63, "Service", 0, 1, 15, 0xFF, 0, 0);
-    } else if (g_session.m_billingSlotCount > 0 && slot >= g_session.m_normalSlotCount + g_session.m_premiumSlotCount && slot < g_session.m_billingSlotCount + g_session.m_normalSlotCount + g_session.m_premiumSlotCount) {
-      this->DrawTextAt(column * 163 + 136, 50, "Billing ", 0, 1, 15, 0xFF, 0, 0);
-      this->DrawTextAt(column * 163 + 142, 63, "Service", 0, 1, 15, 0xFF, 0, 0);
-    }
+    this->DrawServiceText(slot);
 
     if (this->m_slotStatus[slot] == 0 && info) {
-      const CharSlotInfo& slotInfo = this->m_charSlotInfos[slot];
-      const int sex = info->sex == 99 ? static_cast<int>(g_session.m_sex) : info->sex;
-      FuncDrawWNDChar(
-        this, slotInfo.x, slotInfo.y, sex, info->job, info->job, info->bodyCostume, info->head, info->accessory, info->accessory2, info->accessory3, info->robe,
-        0, 0, info->bodyStyle, info->headPalette, slotInfo.action, slotInfo.frame, this->m_lastTick
-      )
-        .Draw(true);
+      this->DrawCharacter(info, this->m_charSlotInfos[slot]);
     }
 
-    int buttonIndex = slot;
-    const int page = slot / this->m_slotsPerPage;
-    if (page != 0) {
-      buttonIndex %= page * this->m_slotsPerPage;
-    }
-    if (buttonIndex < this->m_slotsPerPage) {
-      if (slot >= this->m_totalSlots) {
-        continue;
-      }
-
-      static_cast<UIButton*>(this->m_slotButtons2[buttonIndex])->Enable(1);
-      if (slot >= g_session.m_producibleSlotCount ? this->m_slotStatus[slot] == 1 : this->m_slotStatus[slot] == 1 && slot >= g_session.m_validSlotCount) {
-        auto* button = static_cast<UIButton*>(this->m_slotButtons2[buttonIndex]);
-        button->SetDisabled(1);
-        button->Invalidate();
-      }
-    }
-
-    if (slot >= this->m_totalSlots || !info) {
-      continue;
-    }
-
-    if (info->deleteDate != 0) {
-      Timestamp deleteDate(info->deleteDate);
-      if (slot == this->m_pageSlot && deleteDate.IsBeforeNow() == 1 && this->m_window100->Disabled() == 1) {
-        this->m_window100->Enable(1);
-      }
-      this->m_charSlotInfos[slot].actionBase = 16;
-      this->m_charSlotInfos[slot].action = 16;
-    } else {
-      this->m_charSlotInfos[slot].actionBase = 0;
-      this->m_charSlotInfos[slot].action = 0;
-    }
+    this->UpdateSlotButton(slot);
+    this->UpdateDeleteState(info, slot);
   }
 
-  const CharacterInfo* selected = reinterpret_cast<const CharacterInfo*>(g_modeMgr.currentMode->SendMsg(MM_QUERYCHARICTORINFO, g_charInfo.slot, 0, 0, 0));
-  if (selected && selected->deleteDate > 0) {
-    Timestamp deleteDate(selected->deleteDate);
-    if (deleteDate.IsBeforeNow() == 1) {
-      auto* const window = this->m_window100;
-      window->SetDisabled(0);
-      window->Invalidate();
-    } else {
-      auto* const window = this->m_window100;
-      window->SetDisabled(1);
-      window->Invalidate();
-    }
-  }
+  this->UpdateDeleteButton();
 }
 
 // OFFSET: 0x007D7740
 // FUNCTION: fn_09592
-void __stdcall Nullsub244(int, int) {
+void UINewSelectCharWnd::OnLBtnDown(int, int) {
 }
 
 // OFFSET: 0x007D7750
@@ -588,7 +651,7 @@ int UINewSelectCharWnd::SendMsg(UIWindow* sender, int message, std::intptr_t arg
             char text[260];
             std::memset(text, 0, sizeof(text));
             std::sprintf(text, LookupMessage(MSI_BLOCKED), blocked[index].expireDate);
-            g_windowMgr.Confirm(text, 0, true, true, 0, "메시지", 0x118, 0x78, 0);
+            g_windowMgr.Confirm(text, 0, true, true, 0, "메시지", 280, 120, 0);
             this->m_navigationBlocked = false;
             return 0;
           }
@@ -650,12 +713,12 @@ int UINewSelectCharWnd::SendMsg(UIWindow* sender, int message, std::intptr_t arg
           char text[260];
           std::memset(text, 0, sizeof(text));
           std::sprintf(text, LookupMessage(MSI_BLOCKED), blocked[index].expireDate);
-          g_windowMgr.Confirm(text, 0, true, true, 0, "메시지", 0x118, 0x78, 0);
+          g_windowMgr.Confirm(text, 0, true, true, 0, "메시지", 280, 120, 0);
           return 0;
         }
       }
 
-      if (g_windowMgr.Confirm(LookupMessage(MSI_DELETE_CHARACTER), 2, false, false, 0, "메시지", 0x118, 0x78, 0) == ID_YES) {
+      if (g_windowMgr.Confirm(LookupMessage(MSI_DELETE_CHARACTER), 2, false, false, 0, "메시지", 280, 120, 0) == ID_YES) {
         this->m_navigationBlocked = true;
         if (g_windowMgr.RunEmailAddress() == ID_OK) {
           g_modeMgr.currentMode->SendMsg(MM_COMMAND, LMM_DELETE_CHARACTER, 0, 0, 0);
@@ -668,10 +731,10 @@ int UINewSelectCharWnd::SendMsg(UIWindow* sender, int message, std::intptr_t arg
     case ID_CANCEL:
       g_accountLinkedUserDataMgr->Save();
       if (g_session.m_loginModeFlag == 1) {
-        if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_WANT_TO_BACK_LOGINWND), 2, true, false, 0, "메시지", 0x118, 0x78, 0) == ID_YES) {
+        if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_WANT_TO_BACK_LOGINWND), 2, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
           g_modeMgr.currentMode->SendMsg(LMM_GOTO_LOGIN, 0, 0, 0, 0);
         }
-      } else if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_TO_QUIT), 2, true, false, 0, "메시지", 0x118, 0x78, 0) == ID_YES) {
+      } else if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_TO_QUIT), 2, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
         g_modeMgr.currentMode->SendMsg(MM_QUIT, 0, 0, 0, 0);
         g_windowMgr.Schedule(this);
       }
@@ -727,7 +790,7 @@ int UINewSelectCharWnd::SendMsg(UIWindow* sender, int message, std::intptr_t arg
       char text[260];
       std::memset(text, 0, sizeof(text));
       g_modeMgr.currentMode->SendMsg(LMM_GET_BILLING_INFO, reinterpret_cast<std::intptr_t>(text), 0, 0, 0);
-      g_windowMgr.Confirm(text, 0, true, false, 0, "메시지", 0x118, 0x78, 0);
+      g_windowMgr.Confirm(text, 0, true, false, 0, "메시지", 280, 120, 0);
       break;
     }
     case ID_CHANGE_NAME: {
@@ -753,8 +816,8 @@ int UINewSelectCharWnd::SendMsg(UIWindow* sender, int message, std::intptr_t arg
       this->m_characterWindows[column]->SetTextFitted(info->name);
       UIStaticText* name = this->m_characterWindows[column];
       name->Move(
-        (column % 5) * 0x9D - this->TextWidth(name->GetText().c_str(), 0, 0, 0xC, 0, 0) / 2 + 0x58,
-        (column / 5) * 0xC3 + 0xBD
+        (column % 5) * 157 - this->TextWidth(name->GetText().c_str(), 0, 0, 12, 0, 0) / 2 + 88,
+        (column / 5) * 195 + 189
       );
       break;
     }
@@ -790,7 +853,7 @@ int UINewSelectCharWnd::SendMsg(UIWindow* sender, int message, std::intptr_t arg
       break;
     case SELECTCHAR_BUTTON_SLOT_MOVE_CONFIRM: {
       const int selected = g_charInfo.slot;
-      if (g_windowMgr.Confirm(LookupMessage(MSI_CHANGE_CHARACTER_SLOT), 2, false, false, 0, "메시지", 0x118, 0x78, 0) == ID_YES) {
+      if (g_windowMgr.Confirm(LookupMessage(MSI_CHANGE_CHARACTER_SLOT), 2, false, false, 0, "메시지", 280, 120, 0) == ID_YES) {
         const CharacterInfo* info = reinterpret_cast<const CharacterInfo*>(g_modeMgr.currentMode->SendMsg(MM_QUERYCHARICTORINFO, this->m_slotMoveSource, 0, 0, 0));
         if (info != nullptr) {
           CharacterMovePacket packet;
@@ -858,8 +921,8 @@ int UINewSelectCharWnd::SendMsg(UIWindow* sender, int message, std::intptr_t arg
           this->m_characterWindows[column]->SetTextFitted(characterName);
           UIStaticText* name = this->m_characterWindows[column];
           name->Move(
-            (column % 5) * 0x9D - this->TextWidth(name->GetText().c_str(), 0, 0, 0xC, 0, 0) / 2 + 0x58,
-            (column / 5) * 0xC3 + 0xBD
+            (column % 5) * 157 - this->TextWidth(name->GetText().c_str(), 0, 0, 12, 0, 0) / 2 + 88,
+            (column / 5) * 195 + 189
           );
         }
       }
@@ -922,8 +985,8 @@ int UINewSelectCharWnd::SendMsg(UIWindow* sender, int message, std::intptr_t arg
           this->m_characterWindows[column]->SetTextFitted(characterName);
           UIStaticText* name = this->m_characterWindows[column];
           name->Move(
-            (column % 5) * 0x9D - this->TextWidth(name->GetText().c_str(), 0, 0, 0xC, 0, 0) / 2 + 0x58,
-            (column / 5) * 0xC3 + 0xBD
+            (column % 5) * 157 - this->TextWidth(name->GetText().c_str(), 0, 0, 12, 0, 0) / 2 + 88,
+            (column / 5) * 195 + 189
           );
         }
       }
@@ -1182,39 +1245,38 @@ void UINewSelectCharWnd::UpdateCharacterInfo() {
     }
   }
 
-  if (this->m_slotStatus[current] == 1) {
-    this->m_windowFC->SetDisabled(1);
-    this->m_windowFC->Invalidate();
+  UIButton* button = this->m_windowFC;
+  const char status = this->m_slotStatus[current];
+  if (status == 1) {
+    button->SetDisabled(status);
+    button->Invalidate();
   } else {
-    this->m_windowFC->SetDisabled(0);
-    this->m_windowFC->Invalidate();
+    button = this->m_windowFC;
+    button->SetDisabled(0);
+    button->Invalidate();
   }
 
-  struct UpdateSlotButtonsInlined {
-    // INLINED
-    __forceinline static void Run(UINewSelectCharWnd* self) {
-      for (int index = 0; index < self->m_slotsPerPage; ++index) {
-        const int slot = self->m_page * self->m_slotsPerPage + index;
-        if (slot >= self->m_totalSlots) {
-          continue;
-        }
-
-        static_cast<UISlotBmpButton*>(self->m_slotButtons2[index])->SetSlot(self->m_slotStatus[slot] ? -1 : slot, slot);
-        if (slot >= g_session.m_producibleSlotCount) {
-          self->m_slotButtons2[index]->SendMsg(nullptr, UM_SET_CHARACTER_SLOT_STYLE, 1, 0, 0, 0);
-        } else if (self->m_slotStatus[slot] != 1) {
-          self->m_slotButtons2[index]->SendMsg(nullptr, UM_SET_CHARACTER_SLOT_STYLE, 1, 0, 0, 0);
-        } else if (slot < g_session.m_validSlotCount) {
-          self->m_slotButtons2[index]->SendMsg(nullptr, UM_SET_CHARACTER_SLOT_STYLE, 0, 0, 0, 0);
-        } else {
-          self->m_slotButtons2[index]->SendMsg(nullptr, UM_SET_CHARACTER_SLOT_STYLE, 1, 0, 0, 0);
-        }
-      }
-
-      self->InvalidateChildren();
+  for (int index = 0; index < this->m_slotsPerPage; ++index) {
+    const int slot = this->m_page * this->m_slotsPerPage + index;
+    if (slot >= this->m_totalSlots) {
+      continue;
     }
-  };
-  UpdateSlotButtonsInlined::Run(this);
+
+    static_cast<UISlotBmpButton*>(this->m_slotButtons2[index])->SetSlot(this->m_slotStatus[slot] ? -1 : slot, slot);
+    if (slot >= g_session.m_producibleSlotCount) {
+      this->m_slotButtons2[index]->SendMsg(nullptr, UM_SET_CHARACTER_SLOT_STYLE, 1, 0, 0, 0);
+    } else if (this->m_slotStatus[slot] == 1) {
+      if (slot < g_session.m_validSlotCount) {
+        this->m_slotButtons2[index]->SendMsg(nullptr, UM_SET_CHARACTER_SLOT_STYLE, 0, 0, 0, 0);
+      } else {
+        this->m_slotButtons2[index]->SendMsg(nullptr, UM_SET_CHARACTER_SLOT_STYLE, 1, 0, 0, 0);
+      }
+    } else {
+      this->m_slotButtons2[index]->SendMsg(nullptr, UM_SET_CHARACTER_SLOT_STYLE, 1, 0, 0, 0);
+    }
+  }
+
+  this->InvalidateChildren();
   this->UpdateDeleteButtons();
 }
 

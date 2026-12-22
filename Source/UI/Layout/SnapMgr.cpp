@@ -8,7 +8,7 @@
 
 // STATIC: 0x01334698
 // GLOBAL: gl_21916
-const int g_snapOppositeSide[4] = {2, 3, 0, 1};
+int g_snapOppositeSide[4] = {2, 3, 0, 1};
 // STATIC: 0x013346A8
 // GLOBAL: gl_21918
 bool g_snapEnabled = true;
@@ -161,6 +161,28 @@ bool CSnapMgr::Connected(UIWindow* from, UIWindow* to) {
   return first->Connected(second);
 }
 
+// OFFSET: 0x007E2E00
+// FUNCTION: fn_50867
+bool CSnapMgr::RootContainsAbove(SnapObject* target) {
+  return this->root->ContainsAbove(target);
+}
+
+// OFFSET: 0x007E2E70
+// FUNCTION: fn_50868
+bool SnapObject::ContainsAbove(SnapObject* target) {
+  if (this == target) {
+    return false;
+  }
+
+  for (auto next = this->edges[1].begin(); next != this->edges[1].end(); ++next) {
+    if ((*next)->ContainsUpward(target)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 // OFFSET: 0x007E2F60
 // FUNCTION: fn_09715
 bool CSnapMgr::ConnectedToRoot(UIWindow* window) {
@@ -173,12 +195,50 @@ bool CSnapMgr::ConnectedToRoot(UIWindow* window) {
   return object && object->Connected(this->root);
 }
 
+namespace {
+  // INLINED
+  bool Overlaps(int a, int b, int c, int d) {
+    return (b >= c && b <= d) || (d >= a && d <= b) || (a >= c && a <= d) || (c >= a && c <= b);
+  }
+}
+
+// OFFSET: 0x007E2770
+// FUNCTION: fn_09703
+int SnapObject::AdjacentSide(const SnapObject& other) const {
+  const int width = this->window->geometry.width;
+  const int height = this->window->geometry.height;
+  const int x = this->window->geometry.x;
+  const int y = this->window->geometry.y;
+  const int otherWidth = other.window->geometry.width;
+  const int otherHeight = other.window->geometry.height;
+  const int otherX = other.window->geometry.x;
+  const int otherY = other.window->geometry.y;
+
+  if (x == otherX + otherWidth && Overlaps(y, y + height, otherY, otherY + otherHeight)) {
+    return 0;
+  }
+
+  if (otherX == x + width && Overlaps(otherY, otherY + otherHeight, y, y + height)) {
+    return 2;
+  }
+
+  if (y == otherY + otherHeight && Overlaps(x, x + width, otherX, otherX + otherWidth)) {
+    return 1;
+  }
+
+  if (otherY == y + height && Overlaps(otherX, otherX + otherWidth, x, x + width)) {
+    return 3;
+  }
+
+  return -1;
+}
+
 // OFFSET: 0x007E34C0
 // FUNCTION: fn_09719
 void CSnapMgr::UpdateLinks(SnapObject* object) {
   for (auto entry = this->objects.begin(); entry != this->objects.end(); ++entry) {
+    const int side = object->AdjacentSide(**entry);
     SnapObject* existing = *entry;
-    const int side = object->AdjacentSide(*existing);
     RemoveLink(*object, existing);
     RemoveLink(*existing, object);
 
@@ -291,21 +351,6 @@ void SnapObject::MoveBranch(int dx, int dy, int side) {
 }
 
 // INLINED
-static __forceinline bool ContainsAbove(SnapObject* self, SnapObject* target) {
-  if (self == target) {
-    return false;
-  }
-
-  for (auto next = self->edges[1].begin(); next != self->edges[1].end(); ++next) {
-    if ((*next)->ContainsUpward(target)) {
-      return true;
-    }
-  }
-
-  return false;
-}
-
-// INLINED
 static __forceinline bool AtTop(SnapObject* object) {
   int up = 0;
   object->AccumulateHeight(up, 1);
@@ -317,6 +362,37 @@ static __forceinline bool AtBottom(SnapObject* object, int dy) {
   int down = 0;
   object->AccumulateHeight(down, 3);
   return object->window->geometry.y - dy + down == g_renderer->viewport.height;
+}
+
+// OFFSET: 0x007E3230
+// FUNCTION: fn_48975
+void SnapObject::MoveEdge(int dx, int dy, int side) {
+  if (side == -1 || this->visited == 1) {
+    return;
+  }
+
+  this->visited = 1;
+  const bool top = AtTop(this);
+  const bool bottom = AtBottom(this, dy);
+  if (!top) {
+    SnapObject* root = g_snapMgr.root;
+    if (!root || root != this || bottom) {
+      if (side == 3 && (g_snapMgr.RootContainsAbove(this) || bottom)) {
+        side = g_snapDirection;
+        dy = -dy;
+      }
+
+      if (side == 1 && this->window) {
+        this->window->geometry.x += dx;
+        this->window->geometry.y = (this->window->geometry.y + dy);
+        g_windowMgr.StoreSnapRectangle(this->window);
+      }
+    }
+  }
+
+  for (auto next = this->edges[side].begin(); next != this->edges[side].end(); ++next) {
+    (*next)->MoveBranch(dx, dy, side);
+  }
 }
 
 // OFFSET: 0x007E2FD0
@@ -334,31 +410,7 @@ void CSnapMgr::MoveEdge(UIWindow* window, int dx, int dy, int side) {
     return;
   }
 
-  if (side != -1 && object->visited != 1) {
-    object->visited = 1;
-    const bool top = AtTop(object);
-    const bool bottom = AtBottom(object, dy);
-    if (!top) {
-      SnapObject* root = g_snapMgr.root;
-      if (!root || root != object || bottom) {
-        if (side == 3 && (ContainsAbove(root, object) || bottom)) {
-          side = g_snapDirection;
-          dy = -dy;
-        }
-
-        if (side == 1 && object->window) {
-          object->window->geometry.x += dx;
-          object->window->geometry.y = (object->window->geometry.y + dy);
-          g_windowMgr.StoreSnapRectangle(object->window);
-        }
-      }
-    }
-
-    for (auto next = object->edges[side].begin(); next != object->edges[side].end(); ++next) {
-      (*next)->MoveBranch(dx, dy, side);
-    }
-  }
-
+  object->MoveEdge(dx, dy, side);
   this->Refresh(window);
 }
 

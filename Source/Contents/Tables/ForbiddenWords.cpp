@@ -1,6 +1,7 @@
 #include "Contents/Tables/ForbiddenWords.h"
 #include "File/CommonObject.h"
 #include "Network/TextEncoding.h"
+#include "UI/Window/UIWindowMgr.h"
 
 #include <atlconv.h>
 #include <atlexcept.h>
@@ -13,11 +14,13 @@
 // GLOBAL: gl_24641
 ForbiddenWords g_forbiddenWords;
 
+// OFFSET: 0x004A94F0
+// FUNCTION: fn_49056
 // GLOBAL: gl_24642
 static CCommonObject g_forbiddenWordsObject;
 
-// OFFSET: 0x00AE5E50
-// FUNCTION: fn_18060
+// OFFSET: 0x00AE5EE0
+// FUNCTION: fn_48711
 ForbiddenWords::~ForbiddenWords() {
 }
 
@@ -43,6 +46,14 @@ namespace {
     }
 
     return text;
+  }
+
+  // INLINED
+  bool StartsWithWord(const char* text, const char* word) {
+    if (std::strncmp(word, text, std::strlen(word)) == 0) {
+      return true;
+    }
+    return false;
   }
 }
 
@@ -79,8 +90,12 @@ bool ForbiddenWords::Load(const char* name) {
 
 // GLOBAL: gl_24643
 static int g_forbiddenWordCloseTagLength = 8;
+// OFFSET: 0x004A8F80
+// FUNCTION: fn_49101
 // GLOBAL: gl_24644
 static const std::string g_forbiddenWordOpenTag = "<iteml>";
+// OFFSET: 0x004A8F20
+// FUNCTION: fn_49102
 // GLOBAL: gl_24645
 static const std::string g_forbiddenWordCloseTag = "</iteml>";
 
@@ -107,7 +122,7 @@ bool ForbiddenWords::Allows(const char* text) const {
       }
     }
     for (auto it = this->words.begin(); it != this->words.end(); ++it) {
-      if (std::strncmp(*it, current, std::strlen(*it)) == 0) {
+      if (StartsWithWord(current, it->text)) {
         _freea(storage);
         return false;
       }
@@ -123,6 +138,19 @@ bool ForbiddenWords::Allows(const char* text) const {
 // FUNCTION: fn_18062
 bool ForbiddenWords::Contains(const char* text) const {
   return !this->Allows(text);
+}
+
+// OFFSET: 0x00AE5F30
+// FUNCTION: fn_48928
+bool ForbiddenWords::CheckAndMask(char* text) const {
+  if (!g_forbiddenWords.Allows(text)) {
+    {
+      std::string masked = "";
+      g_forbiddenWords.Mask(text, &masked);
+    }
+    g_windowMgr.chatInputText = text;
+  }
+  return true;
 }
 
 // OFFSET: 0x00AE6050
@@ -147,12 +175,16 @@ void ForbiddenWords::Mask(char* text, std::string* value) const {
 
   std::string lowercase(text);
 
-  for (char& byte : lowercase) {
-    byte = static_cast<char>(std::tolower(static_cast<unsigned char>(byte)));
-  }
+  std::transform(lowercase.begin(), lowercase.end(), lowercase.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 
   strcpy_s(scanBuffer, sizeof(scanBuffer), text);
   char* current = Lowercase(scanBuffer);
+  const auto skipCharacters = [&current](int count) {
+    for (int index = 0; index < count; ++index) {
+      current = CharNextExA(static_cast<WORD>(g_textCodePage), current, 0);
+    }
+  };
+  int advance = 1;
 
   while (std::strlen(current) != 0) {
     const auto* open = _mbsstr(reinterpret_cast<const unsigned char*>(current), reinterpret_cast<const unsigned char*>(g_forbiddenWordOpenTag.c_str()));
@@ -160,31 +192,27 @@ void ForbiddenWords::Mask(char* text, std::string* value) const {
 
     if (open && close && std::strlen(current) != 0 && std::strlen(current) <= std::strlen(reinterpret_cast<const char*>(open))) {
       const auto skip = reinterpret_cast<const char*>(close) + g_forbiddenWordCloseTagLength - reinterpret_cast<const char*>(open);
-
-      for (std::ptrdiff_t index = 0; index < skip; ++index) {
-        current = CharNextExA(static_cast<WORD>(g_textCodePage), current, 0);
-      }
+      skipCharacters(skip);
     }
 
-    int advance = 1;
-
     for (auto it = this->words.begin(); it != this->words.end(); ++it) {
-      if (std::strncmp(*it, current, std::strlen(*it)) == 0) {
-        std::strcpy(matchedWord, *it);
+      if (StartsWithWord(current, it->text)) {
+        std::strcpy(matchedWord, it->text);
         LowercaseMatchedWord(matchedWord);
-        advance = 0;
-        const char* end = matchedWord + std::strlen(matchedWord);
+        const char* character = matchedWord;
+        const char* end = character + std::strlen(character);
+        int length = 0;
 
-        for (const char* character = matchedWord; character < end; character = CharNextExA(static_cast<WORD>(g_textCodePage), character, 0)) {
-          ++advance;
+        while (character < end) {
+          character = CharNextExA(static_cast<WORD>(g_textCodePage), character, 0);
+          ++length;
         }
 
         std::wstring wide(ATL::CA2WEX<128>(lowercase.c_str(), CP_THREAD_ACP));
-        const std::wstring wordWide(ATL::CA2WEX<128>(*it, CP_THREAD_ACP));
+        const std::wstring wordWide(ATL::CA2WEX<128>(it->text, CP_THREAD_ACP));
         const std::size_t position = wide.find(wordWide, wide.size() - std::wstring(ATL::CA2WEX<128>(current, CP_THREAD_ACP)).size());
 
         if (position == std::wstring::npos) {
-          advance = 1;
           break;
         }
 
@@ -192,19 +220,19 @@ void ForbiddenWords::Mask(char* text, std::string* value) const {
         const std::wstring prefix = wide.substr(0, position);
         const std::wstring suffix = wide.substr(position + std::wcslen(wordWide.c_str()));
         wide = prefix;
-        for (int index = 0; index < advance; ++index) {
+        for (int index = 0; index < length; ++index) {
           wide += L"*";
         }
         wide += suffix;
         const std::string converted(ATL::CW2AEX<128>(wide.c_str(), CP_THREAD_ACP));
         strcpy_s(text, std::strlen(text) + 1, converted.c_str());
+        advance = length;
         break;
       }
     }
 
-    for (; advance > 0; --advance) {
-      current = CharNextExA(static_cast<WORD>(g_textCodePage), current, 0);
-    }
+    skipCharacters(advance);
+    advance = 1;
   }
 
   if (fromString) {

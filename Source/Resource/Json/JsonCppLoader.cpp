@@ -1,14 +1,16 @@
 #include "Resource/Json/JsonCppLoader.h"
+#include "Contents/Effects/EffectResourceSwitcher.h"
 
 #include <jsoncons_ext/bson/bson.hpp>
 
 #include <cstdarg>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 
 namespace {
-// INLINED
+  // INLINED
   jsoncons::json_type NormalizeValueType(const jsoncons::json& value) {
     const jsoncons::json_type type = value.type();
     if (type == jsoncons::json_type::uint64_value) {
@@ -64,7 +66,7 @@ bool JsonCppLoader::GetMapStringBoolValue(const jsoncons::json& node, const std:
       return false;
     }
 
-    const auto inserted = out->insert(std::pair<std::string, bool>(name, element.as<bool>()));
+    const auto inserted = out->insert(std::map<std::string, bool>::value_type(name, element.as<bool>()));
     if (!inserted.second) {
       this->Fail("중복키가 입력되었습니다. (keyName : %s)", key.c_str());
       return false;
@@ -204,12 +206,10 @@ JsonCppLoader::~JsonCppLoader() {
 void JsonCppLoader::Fail(const char* format, ...) {
   char buffer[0x800];
   std::memset(buffer, 0, sizeof(buffer));
-
   va_list arguments;
   va_start(arguments, format);
   vsnprintf_s(buffer, sizeof(buffer), _TRUNCATE, format, arguments);
   va_end(arguments);
-
   this->error.assign(buffer, std::strlen(buffer));
   this->succeeded = false;
 }
@@ -308,7 +308,7 @@ bool JsonCppLoader::GetMapStringIntVectorValue(const jsoncons::json& node, const
       values.push_back(item.as<int>());
     }
 
-    const auto inserted = out->insert(std::pair<std::string, std::vector<int> >(name, values));
+    const auto inserted = out->insert(std::map<std::string, std::vector<int>>::value_type(name, values));
     if (!inserted.second) {
       this->Fail("중복키가 입력되었습니다. (keyName : %s)", key.c_str());
       return false;
@@ -344,13 +344,14 @@ __declspec(noinline) bool JsonCppLoader::GetIntVectorValue(const jsoncons::json&
 // OFFSET: 0x00509E50
 // FUNCTION: fn_48564
 bool JsonCppLoader::GetDoubleVectorValue(const jsoncons::json& node, const std::string& key, std::vector<double>* out) {
-  const jsoncons::json value = this->GetValue(key, node, jsoncons::json_type::array_value);
+  jsoncons::json value = this->GetValue(key, node, jsoncons::json_type::array_value);
   if (value.is_null() == true) {
     this->Fail("key 에 해당하는 데이터를 찾지 못했습니다. (keyName : %s)", key.c_str());
     return false;
   }
 
-  for (const jsoncons::json& item : value.array_range()) {
+  auto range = value.array_range();
+  for (const jsoncons::json& item : range) {
     if (this->GetValueType(item) != jsoncons::json_type::double_value) {
       this->Fail("잘못된 데이터가 입력되었습니다. doubleValue 가 입력되어야 합니다. (keyName : %s)", key.c_str());
       return false;
@@ -395,7 +396,6 @@ bool JsonCppLoader::GetReputeGroupData(std::map<int, ReputeGroupRecord>* out) {
     this->GetStringValue(node, "ID", &record.id);
     this->GetStringValue(node, "Name", &record.name);
     this->GetIntVectorValue(node, "ReputeList", &record.reputes);
-
     if (!out->insert({std::stoi(name), record}).second) {
       this->Fail("중복키가 입력되었습니다. (name : %s)", name.c_str());
       return false;
@@ -426,11 +426,114 @@ bool JsonCppLoader::GetReputeInfoData(std::map<int, ReputeInfoRecord>* out) {
     this->GetIntValue(node, "MaxPoint_Positive", &record.maxPointPositive);
     this->GetIntValue(node, "MaxPoint_Negative", &record.maxPointNegative);
     this->GetStringValue(node, "Invisible", &record.invisible);
-
     if (!out->insert(std::pair<int, ReputeInfoRecord>(std::stoi(name), record)).second) {
       this->Fail("중복키가 입력되었습니다. (key : %s)", name.c_str());
       return false;
     }
+  }
+
+  return this->succeeded;
+}
+
+// INLINED
+static __forceinline bool GetDoubleValue(JsonCppLoader* loader, const jsoncons::json& node, const std::string& key, double* out) {
+  const jsoncons::json value = loader->GetValue(key, node, jsoncons::json_type::double_value);
+  if (value.is_null() == true) {
+    loader->Fail("key 에 해당하는 데이터를 찾지 못했습니다. (keyName : %s)", key.c_str());
+    return false;
+  }
+
+  *out = value.as<double>();
+  return true;
+}
+
+// OFFSET: 0x0050C2A0
+// FUNCTION: fn_00896
+bool JsonCppLoader::GetEZ2STREffect(std::map<std::string, EZ2STREffectRecord>* out) {
+  if (!this->loaded) {
+    this->Fail("초기화가 되어야 합니다.");
+    return false;
+  }
+
+  if (this->document.object_range().end() == this->document.find("EZ2STREffect")) {
+    this->Fail("키에 해당하는 데이터가 없습니다. (key : %s)", "EZ2STREffect");
+    return false;
+  }
+
+  for (const auto& member : this->document["EZ2STREffect"].object_range()) {
+    const std::string name = member.key();
+    const jsoncons::json node = member.value();
+    EZ2STREffectRecord record;
+    this->GetStringValue(node, "FilePath", &record.name);
+    GetDoubleValue(this, node, "PosX", &record.offsetX);
+    GetDoubleValue(this, node, "PosY", &record.offsetY);
+    this->GetBoolValue(node, "IsInfinite", &record.infinite);
+    this->GetBoolValue(node, "IsFloor", &record.floor);
+    this->GetBoolValue(node, "IsAboveUI", &record.aboveUi);
+    this->GetStringValue(node, "SoundPath", &record.soundPath);
+    this->GetBoolValue(node, "IsSoundLoop", &record.soundLoop);
+    this->GetIntValue(node, "QuakeDelay", &record.quakeDelay);
+    this->GetIntValue(node, "StartDelayTime", &record.startDelayTime);
+    this->GetBoolValue(node, "IsToGround", &record.toGround);
+
+    if (!out->insert(std::pair<const std::string, EZ2STREffectRecord>(name, record)).second) {
+      this->Fail("중복키가 입력되었습니다. (key : %s)", name.c_str());
+      return false;
+    }
+  }
+
+  return this->succeeded;
+}
+
+// OFFSET: 0x0050EBF0
+// FUNCTION: fn_49001
+bool JsonCppLoader::GetSelectPackageItemData(std::map<std::string, std::vector<std::vector<SelectPackageItemRecord>>>* out) {
+  if (!this->loaded) {
+    this->Fail("초기화가 되어야 합니다.");
+    return false;
+  }
+
+  if (this->document.object_range().end() == this->document.find("SelectPackageItemData")) {
+    this->Fail("키에 해당하는 데이터가 없습니다. (key : %s)", "SelectPackageItemData");
+    return false;
+  }
+
+  for (const auto& member : this->document["SelectPackageItemData"].object_range()) {
+    const std::string name = member.key();
+    jsoncons::json node = member.value();
+
+    std::vector<std::vector<SelectPackageItemRecord>> groups;
+    std::size_t count = node.size();
+    for (const auto& item : node.object_range()) {
+      jsoncons::json value = item.value();
+      if (!value.is_array()) {
+        --count;
+        continue;
+      }
+    }
+    groups.resize(count);
+
+    for (const auto& item : node.object_range()) {
+      const std::string key = item.key();
+      jsoncons::json value = item.value();
+      if (!value.is_array()) {
+        continue;
+      }
+
+      std::vector<SelectPackageItemRecord> items;
+      SelectPackageItemRecord record;
+      for (const auto& element : value.array_range()) {
+        this->GetStringValue(element, "item", &record.item);
+        this->GetIntValue(element, "cnt", &record.cnt);
+        this->GetIntValue(element, "hour", &record.hour);
+        this->GetBoolValue(element, "guid", &record.guid);
+        this->GetIntValue(element, "refine", &record.refine);
+        this->GetStringValue(element, "randomOption", &record.randomOption);
+        items.push_back(record);
+      }
+      groups[atoi(key.c_str())] = items;
+    }
+    out->insert(std::map<std::string, std::vector<std::vector<SelectPackageItemRecord>>>::value_type(name, groups));
   }
 
   return this->succeeded;

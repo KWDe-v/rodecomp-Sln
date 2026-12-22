@@ -126,7 +126,7 @@ vector3d CWeatherEffect::GetWindDirection() const {
 // FUNCTION: fn_20367
 __declspec(noinline) void CWeatherEffect::Play(char kind) {
   if (this->effect) {
-    if (this->effect->GetDuration() - this->effect->state.stateCnt <= 300) {
+    if (this->effect->GetDuration() - this->effect->stateCnt <= 300) {
       return;
     }
   }
@@ -183,7 +183,7 @@ void CWeatherEffect::Fireworks() {
 // FUNCTION: fn_45933
 void CWeatherEffect::Maple() {
   if (this->effect) {
-    if (this->effect->GetDuration() - this->effect->state.stateCnt <= 300) {
+    if (this->effect->GetDuration() - this->effect->stateCnt <= 300) {
       return;
     }
   }
@@ -197,7 +197,7 @@ void CWeatherEffect::Maple() {
 // FUNCTION: fn_45581
 void CWeatherEffect::Sakura() {
   if (this->effect) {
-    if (this->effect->GetDuration() - this->effect->state.stateCnt <= 300) {
+    if (this->effect->GetDuration() - this->effect->stateCnt <= 300) {
       return;
     }
   }
@@ -211,7 +211,7 @@ void CWeatherEffect::Sakura() {
 // FUNCTION: fn_20370
 void CWeatherEffect::Snow() {
   if (this->effect) {
-    if (this->effect->GetDuration() - this->effect->state.stateCnt <= 300) {
+    if (this->effect->GetDuration() - this->effect->stateCnt <= 300) {
       return;
     }
   }
@@ -310,7 +310,7 @@ void CWeatherEffect::StopDarken() {
 // FUNCTION: fn_20377
 void CWeatherEffect::ExtendEffect() {
   if (this->effect) {
-    this->effect->SetStateDuration(this->effect->state.stateCnt + 300);
+    this->effect->SetStateDuration(this->effect->stateCnt + 300);
   }
 }
 
@@ -322,19 +322,18 @@ void CWeatherEffect::StopLightning() {
 
 // INLINED
 static int ClampedRandom(int range) {
-  int result = 0;
-  if (range != 0) {
-    const int value = rand() % range;
-    result = value >= 0 ? value : 0;
+  if (range == 0) {
+    return 0;
   }
-  return result;
+  const int value = rand() % range;
+  return value >= 0 ? value : 0;
 }
 
 // INLINED
 static void SetCloudColor(CCloud* cloud, unsigned char red, unsigned char green, unsigned char blue) {
   cloud->red = red;
-  cloud->blue = blue;
   cloud->green = green;
+  cloud->blue = blue;
 }
 
 // INLINED
@@ -345,30 +344,35 @@ static void SetCloudVelocity(CCloud* cloud, float x, float y, float z) {
 }
 
 // INLINED
-static void SetCloudScriptParameters(CCloud* cloud, int integerA, int integerB, float floatA, int integerC, int integerD, float floatB) {
-  cloud->fadeInBase = integerA;
-  cloud->fadeInRange = integerB;
-  cloud->fadeOutRange = integerD;
-  cloud->fadeOutBase = integerC;
-  cloud->fadeInStep = floatA;
-  cloud->fadeOutStep = floatB;
+static void SetCloudScriptParameters(CCloud* cloud, int fadeInBase, float fadeInStep, int fadeInRange, int fadeOutBase, float fadeOutStep, int fadeOutRange) {
+  cloud->fadeInStep = fadeInStep;
+  cloud->fadeInBase = fadeInBase;
+  cloud->fadeInRange = fadeInRange;
+  cloud->fadeOutStep = fadeOutStep;
+  cloud->fadeOutBase = fadeOutBase;
+  cloud->fadeOutRange = fadeOutRange;
+}
+
+// INLINED
+static void SetCloudSpan(CCloud* cloud, float x, float z) {
+  cloud->offsetRangeX = x;
+  cloud->offsetRangeZ = z;
 }
 
 // OFFSET: 0x005B90F0
 // FUNCTION: fn_03436
 void CMapSkyMgr::CreateClouds(const std::string& mapName) {
   int typeCount = 0;
-  auto& script = this->m_script;
-  script->Call("GetCloudTypeNum", "s>d", mapName.c_str(), &typeCount);
+  this->m_script->Call("GetCloudTypeNum", "s>d", mapName.c_str(), &typeCount);
 
-  const int mapWidth =
-    g_modeMgr.GetGameMode()->scene->terrain->width * g_modeMgr.GetGameMode()->scene->terrain->cellSize;
-  const int mapHeight =
-    g_modeMgr.GetGameMode()->scene->terrain->height * g_modeMgr.GetGameMode()->scene->terrain->cellSize;
+  const float mapWidth = static_cast<float>(
+    g_modeMgr.GetGameMode()->scene->terrain->width * g_modeMgr.GetGameMode()->scene->terrain->cellSize);
+  const float mapHeight = static_cast<float>(
+    g_modeMgr.GetGameMode()->scene->terrain->height * g_modeMgr.GetGameMode()->scene->terrain->cellSize);
 
   for (int type = 1; type <= typeCount; ++type) {
     int count = 0;
-    int range = 0x82;
+    int range = 130;
     int red = 0;
     int green = 0;
     int blue = 0;
@@ -385,7 +389,7 @@ void CMapSkyMgr::CreateClouds(const std::string& mapName) {
     double param7 = 0.0;
     unsigned char flag = 1;
 
-    script->Call(
+    this->m_script->Call(
       "GetCloudInfo",
       "sd>dddddlllddlddlllb",
       mapName.c_str(),
@@ -409,15 +413,15 @@ void CMapSkyMgr::CreateClouds(const std::string& mapName) {
       &flag
     );
 
-    const float spanZ = static_cast<float>(mapHeight) / static_cast<float>(count + 1);
-    const float spanX = static_cast<float>(mapWidth) / static_cast<float>(count + 1);
+    const float spanX = mapWidth / static_cast<float>(count + 1);
+    const float spanZ = mapHeight / static_cast<float>(count + 1);
     for (int index = 0; index < count; ++index) {
       const int signX = ClampedRandom(2);
-      const int offsetX = ClampedRandom(static_cast<int>(static_cast<float>(mapWidth) * 0.5f));
+      const int offsetX = ClampedRandom(static_cast<int>(mapWidth * 0.5f));
       const float x = static_cast<float>((1 - 2 * signX) * offsetX);
 
       const int signZ = ClampedRandom(2);
-      const int offsetZ = ClampedRandom(static_cast<int>(static_cast<float>(mapHeight) * 0.5f));
+      const int offsetZ = ClampedRandom(static_cast<int>(mapHeight * 0.5f));
       const float z = static_cast<float>((1 - 2 * signZ) * offsetZ);
       const float y = static_cast<float>(posY);
 
@@ -430,10 +434,9 @@ void CMapSkyMgr::CreateClouds(const std::string& mapName) {
       cloud->range = range;
       SetCloudColor(cloud, static_cast<unsigned char>(red), static_cast<unsigned char>(green), static_cast<unsigned char>(blue));
       SetCloudVelocity(cloud, static_cast<float>(velX), static_cast<float>(velY), static_cast<float>(velZ));
-      SetCloudScriptParameters(cloud, param0, param1, static_cast<float>(param2), param3, param4, static_cast<float>(param5));
+      SetCloudScriptParameters(cloud, param0, static_cast<float>(param2), param1, param3, static_cast<float>(param5), param4);
       cloud->offsetRangeY = static_cast<float>(param7);
-      cloud->offsetRangeX = spanX;
-      cloud->offsetRangeZ = spanZ;
+      SetCloudSpan(cloud, spanX, spanZ);
       cloud->renderFlag = flag;
       cloud->ResetParticles();
     }
@@ -453,43 +456,38 @@ void CMapSkyMgr::Apply(const std::string& mapName) {
 
   this->ApplyBackgroundColor(sky);
 
-  {
-    unsigned char drawStar = 0;
-    this->m_script->Call("IsDrawStar", "s>b", sky.c_str(), &drawStar);
-    if (drawStar == 1) {
-      g_weatherEffect.Play(WEATHER_EFFECT_STARS);
-    }
-  }
-
+  this->ApplyStars(sky);
   this->CreateClouds(sky);
+  this->ApplyOldClouds(sky);
+  this->ApplyBackgroundFog(sky);
+}
 
-  {
-    int oldCount = 0;
-    this->m_script->Call("GetOldCloudTypeNum", "s>d", sky.c_str(), &oldCount);
-    for (int index = 1; index <= oldCount; ++index) {
-      int info = -1;
-      this->m_script->Call("GetOldCloudInfo", "sd>d", sky.c_str(), index, &info);
-      if (info != -1) {
-        g_weatherEffect.Play(static_cast<char>(info));
-      }
+// OFFSET: 0x005B9A80
+// FUNCTION: fn_48981
+void CMapSkyMgr::ApplyOldClouds(const std::string& mapName) {
+  int oldCount = 0;
+  this->m_script->Call("GetOldCloudTypeNum", "s>d", mapName.c_str(), &oldCount);
+  for (int index = 1; index <= oldCount; ++index) {
+    int info = -1;
+    this->m_script->Call("GetOldCloudInfo", "sd>d", mapName.c_str(), index, &info);
+    if (info != -1) {
+      g_weatherEffect.Play(static_cast<char>(info));
     }
   }
+}
 
-  this->ApplyBackgroundFog(sky);
+// OFFSET: 0x005B9BF0
+// FUNCTION: fn_48982
+void CMapSkyMgr::ApplyStars(const std::string& mapName) {
+  unsigned char drawStar = 0;
+  this->m_script->Call("IsDrawStar", "s>b", mapName.c_str(), &drawStar);
+  if (drawStar == 1) {
+    g_weatherEffect.Play(WEATHER_EFFECT_STARS);
+  }
 }
 
 // GLOBAL: gl_24480
 CMapSkyMgr* g_mapSkyMgr;
-
-// OFFSET: 0x00E5CFB0
-// FUNCTION: fn_24375
-CMapSkyMgr* GetMapSkyMgr() {
-  if (!g_mapSkyMgr) {
-    g_mapSkyMgr = new (std::nothrow) CMapSkyMgr;
-  }
-
-  return g_mapSkyMgr;
-}
 
 // OFFSET: 0x00E5D100
 // FUNCTION: fn_24378
@@ -498,7 +496,7 @@ void IgnoreNull() {
 
 // OFFSET: 0x00E5D110
 // FUNCTION: fn_24379
-void RegisterLowercaseName(const char* name) {
+extern "C" void RegisterLowercaseName(const char* name) {
   if (!name) {
     return;
   }

@@ -114,6 +114,12 @@ C3dAnimModelRes::~C3dAnimModelRes() {
   this->Unload();
 }
 
+// OFFSET: 0x00756D60
+// FUNCTION: fn_07997
+AnimatedModelRecord::~AnimatedModelRecord() {
+  delete[] this->names;
+}
+
 // OFFSET: 0x007521F0
 // FUNCTION: fn_07956
 C3dAnimModelRes* C3dAnimModelRes::Create() {
@@ -233,7 +239,7 @@ bool C3dAnimModelRes::Load(const char* name) {
     }
 
     file.Read(&node->faceCount, 4);
-    node->faceColors = new std::array<std::uint32_t, 3>[node->faceCount];
+    node->faceColors = new AnimatedModelFaceLight[node->faceCount];
     node->faces = new AnimatedModelFace[node->faceCount];
     file.Read(node->faces, node->faceCount * 24);
     this->nodes.push_back(node);
@@ -312,7 +318,7 @@ C3dGrannyModelRes::C3dGrannyModelRes() {
 
 // OFFSET: 0x00756740
 // FUNCTION: fn_45857
-__declspec(noinline) C3dGrannyModelRes::~C3dGrannyModelRes() {
+C3dGrannyModelRes::~C3dGrannyModelRes() {
   if (this->instance) {
     this->Release();
   }
@@ -439,17 +445,24 @@ bool C3dGrannyModelRes::Load(const char* name) {
 }
 
 // INLINED
-C3dAnimModelRes::C3dAnimModelRes(const char* extension, const char* prefix) {
+C3dAnimModelRes::C3dAnimModelRes(const char* extension, const char* prefix) : origin{0.0f, 0.0f, 0.0f} {
   ResourceMgr::Instance().Register(extension, prefix, this);
 }
 
+// OFFSET: 0x0044CEC0
+// FUNCTION: fn_49183
 // GLOBAL: gl_25558
 C3dAnimModelRes g_rsxPrototype("rsx", "model\\");
 
 // INLINED
 C3dGrannyModelRes::C3dGrannyModelRes(const char* extension, const char* prefix) {
+  this->position[0] = 0.0f;
+  this->position[1] = 0.0f;
+  this->position[2] = 0.0f;
   ResourceMgr::Instance().Register(extension, prefix, this);
 }
 
+// OFFSET: 0x0044CFF0
+// FUNCTION: fn_49142
 // GLOBAL: gl_25559
 C3dGrannyModelRes g_gr2Prototype("gr2", "model\\3dmob\\");

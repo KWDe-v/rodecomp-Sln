@@ -27,7 +27,6 @@ bool CGndRes::Load(const char* name) {
 
   char magic[4];
   this->m_file.Read(magic, sizeof(magic));
-
   if (std::memcmp(magic, "GRGN", 4) != 0) {
     return false;
   }
@@ -41,7 +40,6 @@ bool CGndRes::Load(const char* name) {
 bool CGndRes::Parse() {
   this->m_file.Read(&this->major, 1);
   this->m_file.Read(&this->minor, 1);
-
   if (this->major != 1 || this->minor <= 6) {
     return false;
   }
@@ -53,7 +51,6 @@ bool CGndRes::Parse() {
   std::uint32_t nameBytes;
   this->m_file.Read(&nameBytes, sizeof(nameBytes));
   this->textureNames.resize(static_cast<std::uint32_t>(this->textureCount));
-
   for (int index = 0; index < this->textureCount; ++index) {
     this->textureNames[index] = static_cast<const char*>(this->m_file.ReadPtr(nameBytes));
   }
@@ -66,9 +63,9 @@ bool CGndRes::Parse() {
   this->m_file.Read(&lightmapHeight, sizeof(lightmapHeight));
   this->m_file.Read(&lightmapCells, sizeof(lightmapCells));
   if (this->minor >= 7) {
-    this->lightmaps = static_cast<const unsigned char*>(this->m_file.ReadPtr(static_cast<std::uint32_t>(this->lightmapCount) << 8));
+    this->lightmaps = static_cast<const GroundLightmapInfo*>(this->m_file.ReadPtr(static_cast<std::uint32_t>(this->lightmapCount) << 8));
   } else {
-    this->legacyLightmapIndices = static_cast<const std::uint32_t*>(this->m_file.ReadPtr(static_cast<std::uint32_t>(this->lightmapCount) << 4));
+    this->legacyLightmapIndices = static_cast<const GroundLightmapIndex*>(this->m_file.ReadPtr(static_cast<std::uint32_t>(this->lightmapCount) << 4));
     std::uint32_t count;
     this->m_file.Read(&count, sizeof(count));
     this->legacyLightmaps = static_cast<const GroundLegacyLightmap*>(this->m_file.ReadPtr(40u * count));
@@ -95,7 +92,6 @@ void CGndRes::ReadWater() {
   const float count = static_cast<float>(this->waterWidth * this->waterHeight);
   this->waterHeights.reserve(static_cast<std::uint32_t>(count));
   this->water.reserve(static_cast<std::uint32_t>(count));
-
   if (this->major != 1) {
     return;
   }
@@ -164,7 +160,6 @@ void GroundLegacyLightmap::Decode(unsigned char* output) const {
 void GroundLegacyLightmap::SetSample(int index, unsigned char value) {
   const int shift = (index * 5) % 8;
   const int offset = (index * 5) / 8;
-
   if (shift < 4) {
     this->bits[offset] = static_cast<unsigned char>((this->bits[offset] & (0xFFFFFF07 >> shift)) | ((value & 0xF8) >> shift));
   } else {
@@ -184,29 +179,27 @@ void GroundLegacyLightmap::Encode(const unsigned char* input) {
 // OFFSET: 0x0074E540
 // FUNCTION: fn_07910
 void CGndRes::Lightmap(int index, unsigned char* output) const {
+  GroundLightmapInfo* info = reinterpret_cast<GroundLightmapInfo*>(output);
   if (this->minor >= 7) {
-    std::memcpy(output, this->lightmaps + index * 256, 256);
+    *info = this->lightmaps[index];
     return;
   }
 
+  const GroundLightmapIndex* indices = this->legacyLightmapIndices;
   const GroundLegacyLightmap* lightmaps = this->legacyLightmaps;
-  const std::uint32_t* indices = this->legacyLightmapIndices + 4 * index;
-  unsigned char brightness[64];
+  unsigned char intensity[64];
   unsigned char red[64];
   unsigned char green[64];
   unsigned char blue[64];
-  lightmaps[indices[0]].Decode(brightness);
-  lightmaps[indices[1]].Decode(red);
-  lightmaps[indices[2]].Decode(green);
-  lightmaps[indices[3]].Decode(blue);
-
-  for (int pixel = 0; pixel < 64; ++pixel) {
-    const unsigned transposed = static_cast<unsigned>(pixel) / 8 + 8 * (pixel & 7);
-    output[transposed] = brightness[pixel];
-    unsigned char* color = output + 3 * transposed;
-    color[64] = red[pixel];
-    color[65] = green[pixel];
-    color[66] = blue[pixel];
+  lightmaps[indices[index].intensity].Decode(intensity);
+  lightmaps[indices[index].red].Decode(red);
+  lightmaps[indices[index].green].Decode(green);
+  lightmaps[indices[index].blue].Decode(blue);
+  for (int i = 0; i < 64; ++i) {
+    info->intensity[i % 8][i / 8] = intensity[i];
+    info->specular[i % 8][i / 8][0] = red[i];
+    info->specular[i % 8][i / 8][1] = green[i];
+    info->specular[i % 8][i / 8][2] = blue[i];
   }
 }
 
@@ -215,5 +208,7 @@ CGndRes::CGndRes(const char* extension, const char* prefix) {
   ResourceMgr::Instance().Register(extension, prefix, this);
 }
 
+// OFFSET: 0x0044CAC0
+// FUNCTION: fn_49159
 // GLOBAL: gl_25556
 CGndRes g_gndPrototype("gnd", "");

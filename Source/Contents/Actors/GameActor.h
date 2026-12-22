@@ -54,6 +54,25 @@ struct ActorSkillInfo {
 
 struct ActorDamageMessage {
   ActorDamageMessage() {}
+  ActorDamageMessage(
+    int action, int damage, std::uint32_t time, std::uint32_t targetAid, std::uint32_t attackerAid, int cellX, int cellY, int hitEffect, int effectId,
+    int monsterValue, float motionSpeed, int skillId
+  ) {
+    this->targetAid = targetAid;
+    this->action = action;
+    this->damage = damage;
+    this->time = time;
+    this->attackerAid = attackerAid;
+    this->cellX = cellX;
+    this->cellY = cellY;
+    this->hitEffect = hitEffect;
+    this->effectId = effectId;
+    this->monsterValue = monsterValue;
+    this->motionSpeed = motionSpeed;
+    this->blueDamage = 0;
+    this->skillTarget = 0;
+    this->skillId = skillId;
+  }
 
   /* 0000 */ std::uint32_t targetAid;
   /* 0004 */ int action;
@@ -102,7 +121,7 @@ public:
   /* 0188 */ UIWindow* sceneNameWindow;
   /* 018C */ UIWindow* actorTitleWindow;
   /* 0190 */ char hitWaveName[0x80];
-  /* 0210 */ std::uint16_t characterLevel;
+  /* 0210 */ std::int16_t characterLevel;
   /* 0212 */ unsigned char padding_0212[0x02];
   /* 0214 */ vector3d accel;
   /* 0220 */ MovementRouteInterpolation route;
@@ -119,8 +138,8 @@ public:
   /* 025C */ int job;
   /* 0260 */ int sex;
   /* 0264 */ UIWindow* actorWindows[5];
-  /* 0278 */ int freezeEndTick;
-  /* 027C */ int petEmotionStartTick;
+  /* 0278 */ std::uint32_t freezeEndTick;
+  /* 027C */ std::uint32_t petEmotionStartTick;
   /* 0280 */ std::uint32_t skillRechargeEndTick;
   /* 0284 */ std::uint32_t skillRechargeStartTick;
   /* 0288 */ int chatWidth;
@@ -141,10 +160,10 @@ public:
   /* 02C8 */ int healthState;
   /* 02CC */ unsigned char isRiding;
   /* 02CD */ unsigned char padding_02CD[0x03];
-  /* 02D0 */ float damageDestX;
-  /* 02D4 */ float damageDestZ;
-  /* 02D8 */ int effectLaunchCnt;
-  /* 02DC */ int vanishTime;
+  struct DamageDestPair { float x; float z; };
+  /* 02D0 */ DamageDestPair damageDest;
+  /* 02D8 */ std::uint32_t effectLaunchCnt;
+  /* 02DC */ std::uint32_t vanishTime;
   /* 02E0 */ int actorType;
   /* 02E4 */ int isGroupMemberVisible;
   /* 02E8 */ int guildId;
@@ -154,7 +173,7 @@ public:
   /* 02F8 */ int hasHp;
   /* 02FC */ int maxHp;
   /* 0300 */ UIMonsterGage* hpGaugeWindow;
-  /* 0304 */ unsigned char hpGaugeFlags;
+  /* 0304 */ unsigned char isBoss;
   /* 0305 */ unsigned char hasSp;
   /* 0306 */ unsigned char padding_0306[2];
   /* 0308 */ int spGaugeValue;
@@ -192,7 +211,7 @@ public:
 
   std::uint32_t GetStateFlags() override;
   virtual bool ProcessState();
-  virtual void SetState(int first, int second);
+  virtual void SetState(int first, bool second);
   virtual void RegisterPos();
   virtual void UnRegisterPos();
   virtual void SetSprAct(int first, int second, int third);
@@ -200,7 +219,7 @@ public:
   virtual void SetSprAct2(int first, int second, int third, std::int64_t weapon, int sixth, int seventh, int eighth, int ninth, int tenth, int eleventh);
   virtual void SetSprJob(int value);
   virtual void SetSprHead(int value);
-  virtual void SetSprWeapon(int first, int second);
+  virtual void SetSprWeapon(std::int64_t weapon);
   virtual void SetSprWeapon2(std::int64_t weapon);
   virtual void SetSprAccessory(int value);
   virtual void SetSprAccessory2(int value);
@@ -262,7 +281,12 @@ public:
   int GetShapeShiftJob() const;
   void SetTransformJob(int value, int slot);
   void SetTetraBall(int index, int on, int value);
+  void RemoveTotalDamageNumbers();
+  bool SendSplashSkillDamage(CGameActor* target, int skillId, int motionSpeed, int damage, int cellX, int cellY, int level);
+  bool SendSplashEndureSkillDamage(CGameActor* target, int skillId, int motionSpeed, int damage, int cellX, int cellY, int level);
+  bool KeepsSkillMotion(int skillId, int type);
   bool IsSkillWithoutAction(int skillId);
+  bool KeepsSkillAttackSpeed(int skillId);
   bool HasActiveHomunculusAI();
   bool HasActiveMercenaryAI();
   void SetCharm(int type, int count);
@@ -282,6 +306,7 @@ public:
   void ClearStatusEffectInstance(CGameObject* value);
   void SpawnDamageDigits(int unused, int damage, std::uint32_t color, int type);
   __declspec(noinline) int WeaponActionBase(int weaponType);
+  void GetGroundLighting(float& red, float& green, float& blue);
   int GetShapeShift();
   int MountHeightOffset();
   void ResetState();
@@ -355,11 +380,11 @@ static_assert(offsetof(CGameActor, ySize) == 0x298);
 static_assert(offsetof(CGameActor, willBeAttackList) == 0x2A0);
 static_assert(offsetof(CGameActor, willBeAttackedList) == 0x2A8);
 static_assert(offsetof(CGameActor, levelAuraType) == 0x2B8);
-static_assert(offsetof(CGameActor, damageDestX) == 0x2D0);
-static_assert(offsetof(CGameActor, damageDestZ) == 0x2D4);
+static_assert(offsetof(CGameActor, damageDest.x) == 0x2D0);
+static_assert(offsetof(CGameActor, damageDest.z) == 0x2D4);
 static_assert(offsetof(CGameActor, effectLaunchCnt) == 0x2D8);
 static_assert(offsetof(CGameActor, emblemVersion) == 0x2EC);
-static_assert(offsetof(CGameActor, hpGaugeFlags) == 0x304);
+static_assert(offsetof(CGameActor, isBoss) == 0x304);
 static_assert(offsetof(CGameActor, homunAI) == 0x30C);
 static_assert(offsetof(CGameActor, statusEffects) == 0x37C);
 static_assert(offsetof(CGameActor, msgEffectList) == 0x3B0);

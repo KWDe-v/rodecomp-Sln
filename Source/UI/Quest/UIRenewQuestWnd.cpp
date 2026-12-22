@@ -77,6 +77,14 @@ UINpcSprWnd::UINpcSprWnd()
   this->m_mapName.clear();
 }
 
+// OFFSET: 0x007F9130
+// FUNCTION: fn_49268
+// OFFSET: 0x007F91B0
+// FUNCTION: fn_09932
+UINpcSprWnd::~UINpcSprWnd() {
+  this->m_mapName.clear();
+}
+
 // OFFSET: 0x007F9240
 // FUNCTION: fn_09933
 void UINpcSprWnd::SetSprite(int width, int height, std::string name) {
@@ -219,7 +227,8 @@ void UIOngoingQuestScrollWnd::OnWheel(int delta) {
 // OFFSET: 0x007F9CB0
 // FUNCTION: fn_09946
 void UIOngoingQuestScrollWnd::RefreshHuntTexts() {
-  const RenewQuestOngoingInfo& quest = g_renewQuestMgr->GetOngoingQuest(this->m_questId);
+  CRenewQuestMgr* manager = g_renewQuestMgr;
+  const RenewQuestOngoingInfo& quest = manager->GetOngoingQuest(this->m_questId);
   TextContext context(*this->geometry.surface);
   context.SetFont(0, 12, 1, 0);
 
@@ -237,8 +246,11 @@ void UIOngoingQuestScrollWnd::RefreshHuntTexts() {
         text = static_cast<const std::string&>(FormatOwnedString("%s Lv.%d~Lv.%d", name, quest.m_huntMinLevel[index], quest.m_huntMaxLevel[index]));
       }
     } else {
+      const int maxLevel = quest.m_huntMaxLevel[index];
+      const int minLevel = quest.m_huntMinLevel[index];
+      manager = g_renewQuestMgr;
       text = static_cast<const std::string&>(
-        g_renewQuestMgr->GetMonsterConditionText(quest.m_huntConditionFlags[index], quest.m_huntMinLevel[index], quest.m_huntMaxLevel[index]));
+        manager->GetMonsterConditionText(quest.m_huntConditionFlags[index], minLevel, maxLevel));
     }
 
     if (quest.m_huntMaxCount[index] > 0) {
@@ -601,6 +613,12 @@ UIRenewDetailQuestInfoWnd::UIRenewDetailQuestInfoWnd()
       m_recommended(false) {
 }
 
+// OFFSET: 0x007FB5C0
+// FUNCTION: fn_49349
+// OFFSET: 0x007FB630
+// FUNCTION: fn_09958
+UIRenewDetailQuestInfoWnd::~UIRenewDetailQuestInfoWnd() = default;
+
 // OFFSET: 0x007FB6C0
 // FUNCTION: fn_09959
 void UIRenewDetailQuestInfoWnd::OnCreate(int, int) {
@@ -731,6 +749,12 @@ UIRenewQuestScrollBar::UIRenewQuestScrollBar() : UIScrollBar() {
   this->thickness = 7;
 }
 
+// OFFSET: 0x007FC0D0
+// FUNCTION: fn_49354
+// OFFSET: 0x007FC320
+// FUNCTION: fn_09970
+UIRenewQuestScrollBar::~UIRenewQuestScrollBar() = default;
+
 // OFFSET: 0x007FBFD0
 // FUNCTION: fn_09967
 UIRenewQuestWnd::UIRenewQuestWnd()
@@ -740,6 +764,12 @@ UIRenewQuestWnd::UIRenewQuestWnd()
   this->m_questIds[0].clear();
   this->m_questIds[1].clear();
   this->m_questIds[2].clear();
+}
+
+// OFFSET: 0x007FC120
+// FUNCTION: fn_48995
+__declspec(noinline) UIRenewQuestWnd::~UIRenewQuestWnd() {
+  g_windowMgr.CloseWindow(WID_RENEWDETAILQUESTINFOWND);
 }
 
 // OFFSET: 0x007FC4A0
@@ -872,6 +902,19 @@ void UIRenewQuestWnd::Paint() {
   }
 }
 
+// OFFSET: 0x007FC430
+// FUNCTION: fn_48994
+bool UIRenewQuestWnd::RowAt(int x, int y, unsigned int& row) {
+  if (x >= 38 && x <= 368 && y >= 24 && y <= 438) {
+    row = (y - 24) / 46 + this->m_scroll;
+    if (this->m_questIds[this->m_tab].size() > row) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 // OFFSET: 0x007FCC90
 // FUNCTION: fn_09975
 void UIRenewQuestWnd::OnLBtnDown(int x, int y) {
@@ -880,18 +923,16 @@ void UIRenewQuestWnd::OnLBtnDown(int x, int y) {
     return;
   }
 
-  if (x >= 38 && x <= 368 && y >= 24 && y <= 438) {
-    const unsigned int row = (y - 24) / 46 + this->m_scroll;
-    if (this->m_questIds[this->m_tab].size() > row) {
-      this->m_pressed = 1;
-      this->m_selected = row;
-      this->Invalidate();
-      UIRenewDetailQuestInfoWnd* detail = static_cast<UIRenewDetailQuestInfoWnd*>(g_windowMgr.EnsureWindow(WID_RENEWDETAILQUESTINFOWND));
-      if (detail) {
-        const std::vector<unsigned int>& ids = this->m_questIds[this->m_tab];
-        const bool recommended = this->m_tab == RENEW_QUEST_TAB_RECOMMENDED;
-        detail->SetQuest(ids.empty() ? 0 : ids[this->m_selected], recommended);
-      }
+  unsigned int row;
+  if (this->RowAt(x, y, row)) {
+    this->m_pressed = 1;
+    this->m_selected = row;
+    this->Invalidate();
+    UIRenewDetailQuestInfoWnd* detail = static_cast<UIRenewDetailQuestInfoWnd*>(g_windowMgr.EnsureWindow(WID_RENEWDETAILQUESTINFOWND));
+    if (detail) {
+      const std::vector<unsigned int>& ids = this->m_questIds[this->m_tab];
+      const bool recommended = this->m_tab == RENEW_QUEST_TAB_RECOMMENDED;
+      detail->SetQuest(ids.empty() ? 0 : ids[this->m_selected], recommended);
     }
   }
 }
@@ -925,13 +966,15 @@ void UIRenewQuestWnd::RefreshRows() {
       const std::vector<unsigned int>& ids = this->m_questIds[1];
       if (index < ids.size()) {
         const RenewQuestRecommendedInfo& quest = g_renewQuestMgr->GetRecommendedQuest(ids[index]);
-        this->m_rows.lockBoxes[i]->geometry.state = quest.m_state;
-        this->m_rows.lockBoxes[i]->Invalidate();
+        UICheckBox* lock = this->m_rows.lockBoxes[i];
+        lock->geometry.state = quest.m_state;
+        lock->Invalidate();
         this->m_rows.lockBoxes[i]->SetTooltip(LookupMessage(MSI_RENEW_QUEST_CHECK_TOOTIP2_ITEM));
         this->m_rows.lockBoxes[i]->SetHidden(false);
         this->m_rows.checkBoxes[i]->SetHidden(true);
         std::string bitmap = quest.m_icon.empty() ? std::string("유저인터페이스\\renew_questui\\ico_nq.bmp") : "유저인터페이스\\renew_questui\\" + quest.m_icon;
-        this->m_rows.icons[i]->SetBitmap(bitmap.c_str());
+        auto& icons = this->m_rows.icons;
+        icons[i]->SetBitmap(bitmap.c_str());
         this->m_rows.icons[i]->SetTooltip(quest.m_iconTooltip.c_str());
         this->m_rows.icons[i]->Show(WINDOW_VISIBLE);
         this->m_rows.icons[i]->Invalidate();
@@ -1044,16 +1087,10 @@ void UIRenewQuestWnd::RefreshQuestLists(int type, unsigned int questId) {
 
   const std::vector<unsigned int>& ids = this->m_questIds[this->m_tab];
   unsigned int index = 0;
-  const unsigned int count = static_cast<unsigned int>(ids.size());
-  if (count != 0) {
-    const unsigned int* id = ids.data();
-    do {
-      if (questId == *id) {
-        break;
-      }
-      ++index;
-      ++id;
-    } while (index < count);
+  for (; index < ids.size(); ++index) {
+    if (questId == ids[index]) {
+      break;
+    }
   }
 
   this->m_selected = index;

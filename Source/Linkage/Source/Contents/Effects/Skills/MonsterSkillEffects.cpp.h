@@ -84,9 +84,7 @@ constexpr void std::vector<CEZ2STRParticle *,std::allocator<CEZ2STRParticle *> >
   pointer& _Mylast = _My_data._Mylast;
 
   const auto _Size = static_cast<size_type>(_Mylast - _Myfirst);
-
   const pointer _Newvec = _Getal().allocate(_Newcapacity);
-
   _TRY_BEGIN
   _Umove_if_noexcept(_Myfirst, _Mylast, _Newvec);
   _CATCH_ALL
@@ -105,7 +103,6 @@ inline void std::list<CParticle *,std::allocator<CParticle *> >::push_back(const
 }
 
 extern template std::string::basic_string(std::_String_constructor_concat_tag, const std::string&, const char*, std::size_t, const char*, std::size_t);
-
 template <>
 // OFFSET: 0x007163E0
 // FUNCTION: fn_07272
@@ -234,6 +231,7 @@ inline auto std::_Tree<std::_Tmap_traits<__int64,CFromTheAbyssEffect::AbyssParti
 
 template __forceinline void std::vector<CEZ2STRParticle*>::_Change_array(CEZ2STRParticle** const, const std::size_t, const std::size_t);
 
+
 template <>
 template <>
 // OFFSET: 0x005A2710
@@ -246,14 +244,12 @@ constexpr auto std::vector<CEZ2STRParticle *,std::allocator<CEZ2STRParticle *> >
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -291,14 +287,12 @@ constexpr auto std::vector<CParticle *,std::allocator<CParticle *> >::_Emplace_r
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -413,4 +407,22 @@ inline auto std::_Tree_val<std::_Tree_simple_types<std::pair<__int64 const ,CFro
 
   _Head->_Parent->_Color = _Black;
   return _Newnode;
+}
+
+template <>
+// OFFSET: 0x007120B0
+// FUNCTION: fn_49400
+constexpr std::_Alloc_construct_ptr<std::allocator<std::_List_node<CParticle*, void*>>>::~_Alloc_construct_ptr() {
+  if (_Ptr) {
+    _Al.deallocate(_Ptr, 1);
+  }
+}
+
+template <>
+// OFFSET: 0x00712100
+// FUNCTION: fn_49401
+inline std::_List_node_emplace_op2<std::allocator<std::_List_node<CParticle*, void*>>>::~_List_node_emplace_op2() {
+  if (this->_Ptr != pointer{}) {
+    _Alnode_traits::destroy(this->_Al, std::addressof(this->_Ptr->_Myval));
+  }
 }

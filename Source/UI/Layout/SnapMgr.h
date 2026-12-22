@@ -22,6 +22,7 @@ public:
   void Refresh(UIWindow* window);
   void CaptureOrigins(UIWindow* window);
   void ConstrainGroup(UIWindow* window, int& dx, int& dy);
+  __forceinline bool RootContainsAbove(SnapObject* target);
   void MoveConnected(UIWindow* window, int dx, int dy);
   void MoveEdge(UIWindow* window, int dx, int dy, int side);
 
@@ -35,7 +36,7 @@ private:
   CSnapMgr& operator=(const CSnapMgr&) = delete;
 };
 
-extern const int g_snapOppositeSide[4];
+extern int g_snapOppositeSide[4];
 extern bool g_snapEnabled;
 extern int g_snapDirection;
 extern CSnapMgr g_snapMgr;

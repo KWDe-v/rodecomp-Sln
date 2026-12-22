@@ -10,7 +10,7 @@
 // OFFSET: 0x00897C20
 // FUNCTION: fn_11543
 int UIComboBox::SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) {
-  const int value = static_cast<int>(argument1);
+  const int value = argument1;
 
   switch (message) {
   case UM_DEFPUSH:
@@ -22,7 +22,7 @@ int UIComboBox::SendMsg(UIWindow* sender, int message, std::intptr_t argument1, 
       g_windowMgr.CloseWindow(WID_COMBOBOXWND);
     }
 
-    break;
+    return 0;
   case UM_UPPUSH:
     if (this->lines.size() == 0) {
       break;
@@ -42,7 +42,7 @@ int UIComboBox::SendMsg(UIWindow* sender, int message, std::intptr_t argument1, 
     break;
   case UM_DOWNPUSH:
     if (this->lines.size() == 0) {
-      break;
+      return 0;
     }
 
     ++this->selected;
@@ -60,10 +60,10 @@ int UIComboBox::SendMsg(UIWindow* sender, int message, std::intptr_t argument1, 
   case UM_ADDITEM:
     this->AddLine(reinterpret_cast<const char*>(argument1));
     this->Invalidate();
-    return 0;
+    break;
   case UM_SET_CALLER_WID:
     this->targetId = value;
-    return 0;
+    break;
   case UM_SETCURITEM:
     this->selected = value;
     if (value < 0) {
@@ -87,7 +87,7 @@ int UIComboBox::SendMsg(UIWindow* sender, int message, std::intptr_t argument1, 
 // OFFSET: 0x00898280
 // FUNCTION: fn_11546
 int UIComboBoxID::SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) {
-  const int value = static_cast<int>(argument1);
+  const int value = argument1;
 
   switch (message) {
   case UM_DEFPUSH:
@@ -140,7 +140,7 @@ int UIComboBoxID::SendMsg(UIWindow* sender, int message, std::intptr_t argument1
     this->Invalidate();
     break;
   case UM_ADDITEM:
-    this->AddLine(reinterpret_cast<const char*>(argument1), static_cast<int>(argument2), static_cast<int>(argument3));
+    this->AddLine(reinterpret_cast<const char*>(argument1), argument2, argument3);
     this->Invalidate();
     return 0;
   case UM_SET_CALLER_WID:

@@ -25,6 +25,36 @@
 #include <format>
 #include <string>
 
+// OFFSET: 0x00A55140
+// FUNCTION: fn_49365
+// OFFSET: 0x00A55300
+// FUNCTION: fn_16294
+OngoingQuestInfo::CUIContents::~CUIContents() = default;
+
+// OFFSET: 0x00A551F0
+// FUNCTION: fn_49366
+// OFFSET: 0x00A553E0
+// FUNCTION: fn_16296
+OngoingQuestInfo::CUIRewardItem::~CUIRewardItem() = default;
+
+// OFFSET: 0x00A551A0
+// FUNCTION: fn_49367
+// OFFSET: 0x00A55370
+// FUNCTION: fn_16295
+CUIOngoingQuestInfo::~CUIOngoingQuestInfo() = default;
+
+// OFFSET: 0x00A55240
+// FUNCTION: fn_49368
+// OFFSET: 0x00A55450
+// FUNCTION: fn_16297
+OngoingQuestInfo::CUIRewards::~CUIRewards() = default;
+
+// OFFSET: 0x00A552A0
+// FUNCTION: fn_49369
+// OFFSET: 0x00A554C0
+// FUNCTION: fn_16298
+OngoingQuestInfo::CUIScrollWindow::~CUIScrollWindow() = default;
+
 // OFFSET: 0x00A4F580
 // FUNCTION: fn_16213
 bool UnusedTrueA4F580() {
@@ -51,12 +81,6 @@ CUIListBoxEx<OngoingQuestInfo::CUIRewardItem, OngoingQuestInfo::CRewardItemData>
       selectionFlag(1), rebind(0) {
 }
 
-// OFFSET: 0x00A4F7F0
-// FUNCTION: fn_16218
-template <>
-CUIListBoxEx<OngoingQuestInfo::CUIRewardItem, OngoingQuestInfo::CRewardItemData>::~CUIListBoxEx() {
-}
-
 // OFFSET: 0x00A4FD60
 // FUNCTION: fn_16222
 CUIOngoingQuestInfo* CreateOngoingQuestInfo() {
@@ -73,18 +97,6 @@ struct UIRegistration {
 // OFFSET: 0x00497950
 // FUNCTION: fn_45552
 static UIRegistration s_ongoingQuestRegistered(10009, CreateOngoingQuestInfo);
-
-// OFFSET: 0x00A4FDE0
-// FUNCTION: fn_16223
-template <>
-void CUIListBoxEx<OngoingQuestInfo::CUIRewardItem, OngoingQuestInfo::CRewardItemData>::ClearItems() {
-  for (OngoingQuestInfo::CUIRewardItem* item : this->items) {
-    this->RemoveChild(item, 1);
-  }
-
-  this->items.clear();
-  this->selected = static_cast<unsigned int>(-1);
-}
 
 // OFFSET: 0x00A4FE70
 // FUNCTION: fn_16224
@@ -106,82 +118,6 @@ void CUIListBoxEx<OngoingQuestInfo::CUIRewardItem, OngoingQuestInfo::CRewardItem
   this->scrollBar->Show(WINDOW_HIDDEN);
   this->scrollBar->SetOnChange([this](int position) { this->OnScroll(position); });
   this->AddChild(this->scrollBar);
-}
-
-// OFFSET: 0x00A539F0
-// FUNCTION: fn_16231
-template <>
-void CUIListBoxEx<OngoingQuestInfo::CUIRewardItem, OngoingQuestInfo::CRewardItemData>::Paint() {
-  this->ClearSurface(0xFFFF00FF);
-}
-
-// OFFSET: 0x00A53A00
-// FUNCTION: fn_16232
-template <>
-void CUIListBoxEx<OngoingQuestInfo::CUIRewardItem, OngoingQuestInfo::CRewardItemData>::OnWheel(int value) {
-  if (!this->scrollBar->dragging && this->scrollBar->total > this->scrollBar->visible) {
-    this->scrollBar->OnWheel(value);
-  } else if (this->parent) {
-    this->parent->OnWheel(value);
-  }
-}
-
-// OFFSET: 0x00A53F80
-// FUNCTION: fn_16236
-template <>
-void CUIListBoxEx<OngoingQuestInfo::CUIRewardItem, OngoingQuestInfo::CRewardItemData>::OnScroll(int position) {
-  if (this->items.empty()) {
-    return;
-  }
-  if (this->data.size() == 0) {
-    for (OngoingQuestInfo::CUIRewardItem* item : this->items) {
-      item->index = -1;
-      item->Show(WINDOW_HIDDEN);
-    }
-    return;
-  }
-
-  const int first = this->items.front()->index;
-  unsigned int row = position / this->rowHeight;
-  if (first != -1) {
-    if (first < static_cast<int>(row)) {
-      if (row - first < static_cast<unsigned int>(this->items.size())) {
-        std::rotate(this->items.begin(), this->items.begin() + (row - first), this->items.end());
-      }
-    } else if (first > static_cast<int>(row)) {
-      const unsigned int distance = first - row;
-      if (distance < static_cast<unsigned int>(this->items.size())) {
-        std::rotate(this->items.begin(), this->items.end() - distance, this->items.end());
-      }
-    }
-  }
-
-  auto it = this->items.begin();
-  for (int y = this->itemY - position % this->rowHeight; y < this->geometry.height; y += this->rowHeight, ++it, ++row) {
-    if (it == this->items.end() || row >= this->data.size()) {
-      break;
-    }
-    OngoingQuestInfo::CUIRewardItem* item = *it;
-    if (item) {
-      if (this->rebind || row != static_cast<unsigned int>(item->index)) {
-        item->index = row;
-        if (this->binder) {
-          auto node = this->data.begin();
-          std::advance(node, static_cast<int>(row));
-          this->binder(item, *node);
-        }
-      }
-      item->SetSelected(row == this->selected);
-      item->Move(this->itemX, y);
-      item->Show(WINDOW_VISIBLE);
-    }
-  }
-
-  for (const auto end = this->items.end(); it != end; ++it) {
-    OngoingQuestInfo::CUIRewardItem* item = *it;
-    item->index = -1;
-    item->Show(WINDOW_HIDDEN);
-  }
 }
 
 // OFFSET: 0x00A55650
@@ -430,8 +366,8 @@ void CUIScrollWindow::SetQuest(unsigned int id) {
     }
     this->rewards->firstText->SetText(quest.baseExpReward);
     this->rewards->secondText->SetText(quest.jobExpReward);
-    for (const auto& reward : quest.m_rewards) {
-      const CRewardItemData data{static_cast<int>(reward.first), static_cast<int>(reward.second)};
+    for (const auto [itemId, count] : quest.m_rewards) {
+      const CRewardItemData data{static_cast<int>(itemId), static_cast<int>(count)};
       this->rewards->rewardList->AddData(data, false);
     }
     this->rewards->rewardList->UpdateScrollBar();
@@ -716,102 +652,6 @@ CUIRewards::CUIRewards()
 CUIScrollWindow::CUIScrollWindow()
     : CUIControl(), firstContents(nullptr), firstLine(nullptr), secondContents(nullptr), secondLine(nullptr), rewards(nullptr), scrollBar(nullptr) {
 }
-}
-
-// INLINED
-template <>
-void CUIListBoxEx<OngoingQuestInfo::CUIRewardItem, OngoingQuestInfo::CRewardItemData>::SelectItem(CUIListItem* item) {
-  if (this->layoutFlag) {
-    return;
-  }
-  for (OngoingQuestInfo::CUIRewardItem* other : this->items) {
-    if (item != other) {
-      other->SetSelected(0);
-    }
-  }
-  item->SetSelected(1);
-  if (item->index == static_cast<int>(this->selected) && this->selectionFlag) {
-    return;
-  }
-  OngoingQuestInfo::CUIRewardItem* selectedItem = dynamic_cast<OngoingQuestInfo::CUIRewardItem*>(item);
-  if (!selectedItem) {
-    return;
-  }
-  this->selected = selectedItem->index;
-  if (this->onSelect && static_cast<int>(this->selected) >= 0 && this->selected < this->data.size()) {
-    auto node = this->data.begin();
-    std::advance(node, static_cast<int>(this->selected));
-    this->onSelect(selectedItem, *node);
-  }
-}
-
-// OFFSET: 0x00A53A90
-// FUNCTION: fn_16233
-template <>
-void CUIListBoxEx<OngoingQuestInfo::CUIRewardItem, OngoingQuestInfo::CRewardItemData>::AddNewItem() {
-  if (this->itemWidth <= 0 || this->rowHeight <= 0) {
-    return;
-  }
-
-  const auto end = this->items.end();
-  for (auto it = this->items.begin(); it != end; ++it) {
-    this->RemoveChild(*it, 1);
-  }
-  this->items.clear();
-  this->selected = static_cast<unsigned int>(-1);
-
-  if (this->geometry.height >= this->rowHeight) {
-    unsigned count = static_cast<unsigned>(this->geometry.height / this->rowHeight) + 1;
-    if (this->geometry.height % this->rowHeight >= 2) {
-      ++count;
-    }
-    this->items.resize(count);
-    for (OngoingQuestInfo::CUIRewardItem*& slot : this->items) {
-      OngoingQuestInfo::CUIRewardItem* item = new OngoingQuestInfo::CUIRewardItem();
-      item->SetSize(this->itemWidth, this->rowHeight);
-      item->Show(WINDOW_HIDDEN);
-      item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-      item->SetOnHover([this](CUIListItem* listItem) {
-        for (OngoingQuestInfo::CUIRewardItem* other : this->items) {
-          other->SetHighlighted(other == listItem);
-        }
-      });
-      item->SetOnPress([this](CUIListItem* listItem) {
-        this->SelectItem(listItem);
-      });
-      this->AddChild(item);
-      slot = item;
-    }
-  }
-
-  this->scrollBar->SetTotal(this->geometry.height);
-  this->scrollBar->SetVisible(this->geometry.height);
-}
-
-// OFFSET: 0x00A53CF0
-// FUNCTION: fn_16234
-template <>
-void CUIListBoxEx<OngoingQuestInfo::CUIRewardItem, OngoingQuestInfo::CRewardItemData>::LoadSkin(bool resolveSkin) {
-  this->normalImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[0], resolveSkin));
-  this->hoverImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[1], resolveSkin));
-  this->pressedImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[2], resolveSkin));
-  this->disabledImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->disabledName, resolveSkin));
-  for (OngoingQuestInfo::CUIRewardItem* item : this->items) {
-    item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-  }
-}
-
-// OFFSET: 0x00A53F00
-// FUNCTION: fn_16235
-template <>
-void CUIListBoxEx<OngoingQuestInfo::CUIRewardItem, OngoingQuestInfo::CRewardItemData>::Resize(int width, int height) {
-  UIWindow::Resize(width, height);
-  this->AddNewItem();
-  this->scrollBar->Resize(this->scrollBar->geometry.width, height);
-  this->scrollBar->SetTotal(static_cast<int>(this->data.size()) * this->rowHeight + this->itemY);
-  this->scrollBar->SetVisible(this->geometry.height);
-  this->scrollBar->SetPosition(this->scrollBar->position);
-  this->rebind = 1;
 }
 
 namespace OngoingQuestInfo {

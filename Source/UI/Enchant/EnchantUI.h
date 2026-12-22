@@ -66,11 +66,13 @@ public:
   // INLINED
   CUIEnchantItem() : itemIcon(nullptr), name(nullptr) {
   }
+  ~CUIEnchantItem() override;
 
   /* 00E8 */ CUIGameItem* itemIcon;
   /* 00EC */ CUIStaticText* name;
 
   int GetItemId() const;
+  __forceinline void SetItemId(int itemId);
   void OnCreate(int width, int height) override;
   void OnMouseHover(int x, int y) override;
   void OnRBtnDown(int x, int y) override;
@@ -82,6 +84,7 @@ public:
   // INLINED
   CUITargetItem() : itemIcon(nullptr), targetIcon(nullptr), targetText(nullptr) {
   }
+  ~CUITargetItem() override;
 
   /* 00E8 */ CUIGameItem* itemIcon;
   /* 00EC */ CUIStaticImage* targetIcon;
@@ -101,6 +104,7 @@ public:
   explicit CUIIngredient()
       : CUIControl(), backgroundImage(nullptr), sufficientMaterialImage(nullptr), itemIcon(nullptr), ownedText(nullptr), requiredText(nullptr) {
   }
+  ~CUIIngredient() override;
 
   /* 0080 */ CUIStaticImage* backgroundImage;
   /* 0084 */ CUIStaticImage* sufficientMaterialImage;
@@ -143,15 +147,7 @@ public:
   void ResetSlots();
   bool SetItem(const ITEM_INFO& item);
 
-  // INLINED
-  void LoadTarget(EnchantInfo* info, uint64_t targetGroup, const ITEM_INFO& item) {
-    this->ResetSlots();
-    if (info && this->SetItem(item)) {
-      this->group = targetGroup;
-      this->enchantInfo = info;
-      this->UpdateEnchantInfo();
-    }
-  }
+  __forceinline void LoadTarget(uint64_t targetGroup, EnchantInfo* info, const ITEM_INFO& item);
 
   __declspec(noinline) int FindEmptySlot();
   __declspec(noinline) std::optional<EnchantOptionInfo*> FindOption(uint32_t key);
@@ -162,6 +158,7 @@ public:
 class CUINormalRandom : public CUIEnchantPage {
 public:
   using CUIEnchantPage::CUIEnchantPage;
+  ~CUINormalRandom() override;
 
   void OnCreate(int width, int height) override;
   void OnInit() override;
@@ -172,6 +169,7 @@ public:
 class CUINormalPerfect : public CUIEnchantPage {
 public:
   using CUIEnchantPage::CUIEnchantPage;
+  ~CUINormalPerfect() override;
 
   void OnCreate(int width, int height) override;
   void OnInit() override;
@@ -183,6 +181,7 @@ public:
 class CUIReset : public CUIEnchantPage {
 public:
   using CUIEnchantPage::CUIEnchantPage;
+  ~CUIReset() override;
 
   void OnCreate(int width, int height) override;
   void OnInit() override;
@@ -225,6 +224,7 @@ public:
 class CUIMainPage : public CUIControl {
 public:
   __declspec(noinline) CUIMainPage();
+  ~CUIMainPage() override;
 
   /* 0080 */ CUIEnchantPage* firstPage;
   /* 0084 */ CUIEnchantPage* secondPage;
@@ -232,16 +232,13 @@ public:
 
   void OnInit() override;
 
-  // INLINED
-  void LoadTarget(EnchantInfo* info, uint64_t targetGroup, const ITEM_INFO& item) {
-    this->firstPage->LoadTarget(info, targetGroup, item);
-    this->secondPage->LoadTarget(info, targetGroup, item);
-  }
+  __forceinline void LoadTarget(uint64_t targetGroup, EnchantInfo* info, const ITEM_INFO& item);
 };
 
 class CUINormal : public CUIMainPage {
 public:
   using CUIMainPage::CUIMainPage;
+  ~CUINormal() override;
 
   void OnCreate(int width, int height) override;
 };
@@ -249,6 +246,7 @@ public:
 class CUIUpgrade : public CUIMainPage {
 public:
   using CUIMainPage::CUIMainPage;
+  ~CUIUpgrade() override;
 
   void OnCreate(int width, int height) override;
 };
@@ -277,11 +275,14 @@ public:
   void OnRBtnDown(int x, int y) override;
 
   void SelectSlot(UIWindow* button);
+  void SetSelected(bool selected);
+  void SetCard(int card);
 };
 
 class CUISlot0 : public CUISlot {
 public:
   using CUISlot::CUISlot;
+  ~CUISlot0() override;
 
   void OnCreate(int width, int height) override;
   void OnInit() override;
@@ -290,6 +291,7 @@ public:
 class CUISlot1 : public CUISlot {
 public:
   using CUISlot::CUISlot;
+  ~CUISlot1() override;
 
   void OnCreate(int width, int height) override;
   void OnInit() override;
@@ -298,6 +300,7 @@ public:
 class CUISlot2 : public CUISlot {
 public:
   using CUISlot::CUISlot;
+  ~CUISlot2() override;
 
   void OnCreate(int width, int height) override;
   void OnInit() override;
@@ -306,6 +309,7 @@ public:
 class CUISlot3 : public CUISlot {
 public:
   using CUISlot::CUISlot;
+  ~CUISlot3() override;
 
   void OnCreate(int width, int height) override;
   void OnInit() override;

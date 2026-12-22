@@ -42,6 +42,8 @@ enum FlyingShipRouteType : int {
   FLYING_SHIP_ROUTE_EINBROCH = 1,
 };
 
+// OFFSET: 0x0041DD10
+// FUNCTION: fn_48941
 // GLOBAL: gl_24799
 CWorldViewMgr g_worldViewMgr;
 
@@ -133,6 +135,12 @@ bool UIRoMapWnd::PopulateFieldNames(int x, int y) {
   return !this->fieldNames.empty();
 }
 
+// OFFSET: 0x00917070
+// FUNCTION: fn_51100
+int UIRoMapWnd::CenteredTextX(std::string text, int fontHeight, int bold, int left, int right) {
+  return std::abs(static_cast<int>(static_cast<float>(this->TextWidth(text.c_str(), 0, 0, fontHeight, bold, 0) - left - right) * g_depthAverageHalf));
+}
+
 // OFFSET: 0x00919B50
 // FUNCTION: fn_12598
 void UIRoMapWnd::DrawHoverTooltip() {
@@ -194,11 +202,6 @@ void UIRoMapWnd::DrawHoverTooltip() {
   this->DrawRoundedOutline(x, y, maxWidth, height, 0xFFFFFF);
 }
 
-// INLINED
-static int CenteredTextX(UIWindow& window, std::string text, int left, int right, int fontHeight, unsigned char bold) {
-  return std::abs(static_cast<int>(static_cast<float>(window.TextWidth(text.c_str(), 0, 0, fontHeight, bold, 0) - right - left) * g_depthAverageHalf));
-}
-
 // OFFSET: 0x00919E00
 // FUNCTION: fn_12599
 void UIRoMapWnd::DrawMapNames() {
@@ -220,7 +223,7 @@ void UIRoMapWnd::DrawMapNames() {
       continue;
     }
 
-    const int x = CenteredTextX(*this, name, area[0], area[2], fontHeight, 0);
+    const int x = this->CenteredTextX(name, fontHeight, 0, area[0], area[2]);
     const int y = area[1] + 2;
     this->DrawTextAt(x + 1, y + 1, name.c_str(), 0, 0, fontHeight, outline, 0, 0);
     this->DrawTextAt(x, y, name.c_str(), 0, 0, fontHeight, color, 0, 0);
@@ -261,7 +264,7 @@ void UIRoMapWnd::DrawFieldLabels() {
         continue;
       }
 
-      const int x = CenteredTextX(*this, name, area[0], area[2], townHeight, 0);
+      const int x = this->CenteredTextX(name, townHeight, 0, area[0], area[2]);
       const int y = townHeight + 2 + area[1];
       this->DrawTextAt(x + 1, y + 1, name.c_str(), 0, 0, townHeight, townOutline, 0, 0);
       this->DrawTextAt(x, y, name.c_str(), 0, 0, townHeight, townColor, 0, 0);
@@ -292,7 +295,7 @@ void UIRoMapWnd::DrawFieldLabels() {
         levelY = y - levelHeight - 3;
       }
 
-      const int x = CenteredTextX(*this, name, field->left, field->right, fieldHeight, 0);
+      const int x = this->CenteredTextX(name, fieldHeight, 0, field->left, field->right);
       this->DrawTextAt(x + 1, y + 1, name.c_str(), 0, 0, fieldHeight, fieldShadow, 0, 0);
       this->DrawTextAt(x - 1, y - 1, name.c_str(), 0, 0, fieldHeight, fieldShadow, 0, 0);
       this->DrawTextAt(x, y, name.c_str(), 0, 0, fieldHeight, fieldColor, 0, 0);
@@ -301,7 +304,7 @@ void UIRoMapWnd::DrawFieldLabels() {
         continue;
       }
 
-      const int levelX = CenteredTextX(*this, name, field->left, field->right, levelHeight, 1);
+      const int levelX = this->CenteredTextX(name, levelHeight, 1, field->left, field->right);
       this->DrawOutlinedText(levelX, levelY, name.c_str(), 0, levelColor, levelOutline, 0, levelHeight, 1, 0);
     }
   }
@@ -348,43 +351,54 @@ void UIRoMapWnd::DrawDungeonLinks() {
     int width;
     int height;
     if (!map->fields.empty()) {
-      const WorldViewRecord* selected = this->selectedRecord;
       const CWorldViewField* field = map->fields.front();
-      isSelected = selected != nullptr && field->left == selected->area.left && field->right == selected->area.right && field->top == selected->area.top &&
-                   field->bottom == selected->area.bottom;
+      const WorldViewRecord* selected = this->selectedRecord;
+      const int fieldLeft = field->left;
+      if (selected != nullptr) {
+        isSelected = fieldLeft == selected->area.left && field->right == selected->area.right &&
+                     field->top == selected->area.top && field->bottom == selected->area.bottom;
+      } else {
+        isSelected = false;
+      }
+
       width = field->right - field->left;
       height = field->bottom - field->top;
       const int mapWidth = map->right - map->left;
-      const float startX = static_cast<float>(width) * 0.5f + static_cast<float>(field->left);
       const int mapHeight = map->bottom - map->top;
-      const float endX = static_cast<float>(mapWidth) * 0.5f + static_cast<float>(map->left);
+      const float startX = static_cast<float>(width) * 0.5f + static_cast<float>(fieldLeft);
       const float startY = static_cast<float>(height) * 0.5f + static_cast<float>(field->top);
+      const float endX = static_cast<float>(mapWidth) * 0.5f + static_cast<float>(map->left);
       const float endY = static_cast<float>(mapHeight) * 0.5f + static_cast<float>(map->top) + 1.0f;
-      CTexture* const lineTexture = g_texMgr.Default();
-      std::uint32_t color;
+
       if (isSelected) {
+        CTexture* const lineTexture = g_texMgr.Default();
         const alignas(8) ScreenPoint end{endX, endY};
         const alignas(8) ScreenPoint start{startX, startY};
         DrawScreenLine(start, end, 1, lineTexture, (selectColor & 0xFFFFFF) - 0x1000000);
-        color = 0xFFFFFFFF;
+        DrawTexturedRectangle(map->left, map->top, mapWidth, mapHeight, 0xFFFFFFFF, positionTexture);
       } else {
+        CTexture* const lineTexture = g_texMgr.Default();
         const alignas(8) ScreenPoint end{endX, endY};
         const alignas(8) ScreenPoint start{startX, startY};
         DrawScreenLine(start, end, 1, lineTexture, lineColor);
-        color = rectColor;
+        DrawTexturedRectangle(map->left, map->top, mapWidth, mapHeight, rectColor, positionTexture);
       }
 
-      DrawTexturedRectangle(map->left, map->top, mapWidth, mapHeight, color, positionTexture);
       y = field->top;
       x = field->left;
     } else {
       const WorldViewRecord* selected = this->selectedRecord;
       x = map->left;
-      isSelected = selected != nullptr && x == selected->area.left && map->right == selected->area.right && map->top == selected->area.top &&
-                   map->bottom == selected->area.bottom;
+      if (selected != nullptr) {
+        isSelected = x == selected->area.left && map->right == selected->area.right &&
+                     map->top == selected->area.top && map->bottom == selected->area.bottom;
+      } else {
+        isSelected = false;
+      }
+
+      width = map->right - map->left;
+      height = map->bottom - map->top;
       y = map->top;
-      width = map->right - x;
-      height = map->bottom - y;
     }
 
     if (isSelected) {
@@ -417,21 +431,20 @@ void UIRoMapWnd::DrawMarks() {
     if (index != 0) {
       const int* previous = g_worldViewMgr.MarkAreaAt(index - 1, true);
       if (previous != nullptr) {
-        const ScreenPoint start{
+        const ScreenPoint start(
           static_cast<float>(previous[2] - previous[0]) * g_depthAverageHalf + static_cast<float>(previous[0]),
           static_cast<float>(previous[3] - previous[1]) * g_depthAverageHalf + static_cast<float>(previous[1])
-        };
-        const ScreenPoint end{
+        );
+        const ScreenPoint end(
           static_cast<float>(area[2] - area[0]) * g_depthAverageHalf + static_cast<float>(area[0]),
           static_cast<float>(area[3] - area[1]) * g_depthAverageHalf + static_cast<float>(area[1])
-        };
-        CTexture* const texture = g_texMgr.Load("유저인터페이스\\worldview_interface\\wv_Airf2.bmp", 0, false, true, false);
-        DrawScreenLine(start, end, 5, texture, 0x99FFFFFF);
+        );
+        DrawScreenLine(start, end, 5, g_texMgr.Load("유저인터페이스\\worldview_interface\\wv_Airf2.bmp", 0, false, true, false), 0x99FFFFFF);
       }
     }
 
     const int lastIndex = count - 1;
-    if (index == lastIndex) {
+    if (lastIndex == index) {
       const WorldViewRecord* mark = g_worldViewMgr.MarkAt(lastIndex, true);
       if (mark != nullptr) {
         std::string destination = g_navigationManager.GetDestinationInfo()->GetName();
@@ -460,6 +473,7 @@ void UIRoMapWnd::DrawMarks() {
 void UIRoMapWnd::DrawRecordFaces(int) {
   const std::string mapName = reinterpret_cast<const char*>(g_modeMgr.GetGameMode()->SendMsg(MM_QUERYRSWNAME, 0, 0, 0, 0));
   const int faceSize = g_worldViewMgr.screenScale * 2 + 8;
+  const int diameter = faceSize * 2;
   std::string image = "유저인터페이스\\worldview_interface\\wv_face1.bmp";
   for (std::list<WorldViewRecord>::const_iterator it = this->m_records.begin(); it != this->m_records.end(); ++it) {
     if (g_worldViewMgr.currentWorld != it->worldIndex) {
@@ -477,7 +491,7 @@ void UIRoMapWnd::DrawRecordFaces(int) {
     }
 
     CTexture* texture = g_texMgr.Load(image.c_str(), 0, false, true, false);
-    DrawTexturedRectangle(x, y, faceSize * 2, faceSize * 2, 0xEEFFFFFF, texture);
+    DrawTexturedRectangle(x, y, diameter, diameter, 0xEEFFFFFF, texture);
   }
 }
 
@@ -640,6 +654,52 @@ void CKafraMoveMapServiceInfo::Update(UIRoMapWnd* wnd, float elapsed) {
   this->markers.clear();
 }
 
+// OFFSET: 0x0092B380
+// FUNCTION: fn_49038
+void CKafraMoveMapServiceInfo::Draw(UIRoMapWnd* wnd) {
+  if (!wnd) {
+    return;
+  }
+
+  wnd->m_kafraBounds.top = 0;
+  wnd->m_kafraBounds.bottom = 0;
+  wnd->m_kafraBounds.left = 0;
+  wnd->m_kafraBounds.right = 0;
+  if (this->markers.empty()) {
+    return;
+  }
+
+  std::map<std::string, RoMapMarker> targets;
+  const int count = static_cast<int>(this->markers.size());
+  for (int i = 0; i < count; ++i) {
+    RoMapMarker from = this->current;
+    RoMapMarker to = this->markers[i];
+    targets.insert(std::pair<const std::string, RoMapMarker>(to.name, to));
+    if (to.name == "izlude.rsw") {
+      from.center.x = static_cast<float>(from.area.right);
+      to.center.x = to.width * 0.8f + static_cast<float>(to.area.left);
+      to.center.y = static_cast<float>(to.area.top);
+    }
+
+    const ScreenPoint fromMin(static_cast<float>(from.area.left), static_cast<float>(from.area.top));
+    const ScreenPoint fromMax(static_cast<float>(from.area.right), static_cast<float>(from.area.bottom));
+    const ScreenPoint toMin(static_cast<float>(to.area.left), static_cast<float>(to.area.top));
+    const ScreenPoint toMax(static_cast<float>(to.area.right), static_cast<float>(to.area.bottom));
+    wnd->DrawArrow(
+      from.center, to.center, fromMin, fromMax, toMin, toMax, 10,
+      g_texMgr.Load("mapArrow_body.bmp", 1, true, true, false), 20, g_texMgr.Load("mapArrow_head.bmp", 0, true, true, false), this->blend,
+      0xAAFFFFFF
+    );
+  }
+
+  wnd->DrawKafraIcon(
+    ScreenPoint{static_cast<float>(this->current.area.right), static_cast<float>(this->current.area.top)}
+  );
+  for (std::map<std::string, RoMapMarker>::iterator it = targets.begin(); it != targets.end(); ++it) {
+    wnd->DrawMapMarker(it->second, 1);
+  }
+}
+
 // OFFSET: 0x00940510
 // FUNCTION: fn_12778
 void UIRoMapWnd::DrawKafraMarkers(float elapsed) {
@@ -661,7 +721,7 @@ void UIRoMapWnd::DrawKafraMarkers(float elapsed) {
   for (int i = 0; i < count; ++i) {
     RoMapMarker from = this->m_kafraMarkers.current;
     RoMapMarker to = this->m_kafraMarkers.markers[i];
-    targets.insert(std::pair<std::string, RoMapMarker>(to.name, to));
+    targets.insert(std::pair<const std::string, RoMapMarker>(to.name, to));
     if (to.name == "izlude.rsw") {
       from.center.x = static_cast<float>(from.area.right);
       to.center.x = to.width * 0.8f + static_cast<float>(to.area.left);
@@ -718,13 +778,15 @@ UIRoMapWnd::UIRoMapWnd() : UIFrameWnd(0), previewTexture(nullptr) {
   this->m_showLabels = 0;
   this->m_lastTime = 0;
   this->m_resetTime = 1;
-  this->m_flyingShipRoute.lineTextureName = "유저인터페이스\\worldview_interface\\wv_Airf3.bmp";
-  this->m_flyingShipRoute.lineColor = 0xAAFFFFFF;
-  this->m_flyingShipRoute.routeType = FLYING_SHIP_ROUTE_EINBROCH;
-  this->m_flyingShipRoute2.lineTextureName = "유저인터페이스\\worldview_interface\\wv_Airf3.bmp";
-  this->m_flyingShipRoute2.lineColor = 0xAAFFFFFF;
-  this->m_flyingShipRoute2.routeType = FLYING_SHIP_ROUTE_IZLUDE;
-  this->m_comboHeight = 0x12;
+  auto& einbrochRoute = this->m_flyingShipRoute;
+  einbrochRoute.lineTextureName = "유저인터페이스\\worldview_interface\\wv_Airf3.bmp";
+  einbrochRoute.lineColor = 0xAAFFFFFF;
+  einbrochRoute.routeType = FLYING_SHIP_ROUTE_EINBROCH;
+  auto& izludeRoute = this->m_flyingShipRoute2;
+  izludeRoute.lineTextureName = "유저인터페이스\\worldview_interface\\wv_Airf3.bmp";
+  izludeRoute.lineColor = 0xAAFFFFFF;
+  izludeRoute.routeType = FLYING_SHIP_ROUTE_IZLUDE;
+  this->m_comboHeight = 18;
   this->m_mouseX = 0;
   this->m_mouseY = 0;
   this->m_kafraBounds.top = 0;
@@ -957,7 +1019,8 @@ bool CFlyingShipRouteInfo::UpdateRoute(WorldViewRecord* record) {
     this->routeReset = 1;
     this->segmentIndex = 0;
     this->travelledDistance = 0.0f;
-    this->routeState = 0;
+    this->m_moving = 0;
+    this->m_routeBuilt = 0;
   }
   return false;
 }
@@ -1071,13 +1134,17 @@ void UIRoMapWnd::DrawRecordLabels() {
       continue;
     }
 
-    this->DrawRoundedOutline(it->area.left, it->area.top, it->area.right - it->area.left, it->area.bottom - it->area.top, 0xFFFFFF);
+    const int left = it->area.left;
+    const int right = it->area.right;
+    const int top = it->area.top;
+    const int bottom = it->area.bottom;
+    this->DrawRoundedOutline(left, top, right - left, bottom - top, 0xFFFFFF);
     std::string name = it->name;
     if (name.size() > 4) {
       name.resize(name.size() - 4);
     }
 
-    const int textOffset = this->TextWidth(name.c_str(), 0, 0, 12, 1, 0) - it->area.left - it->area.right;
+    const int textOffset = this->TextWidth(name.c_str(), 0, 0, 12, 1, 0) - it->area.right - it->area.left;
     int x = textOffset / 2;
     if (x < 0) {
       x = -(textOffset / 2);
@@ -1086,7 +1153,7 @@ void UIRoMapWnd::DrawRecordLabels() {
     const std::string mapName = reinterpret_cast<const char*>(g_modeMgr.GetGameMode()->SendMsg(MM_QUERYRSWNAME, 0, 0, 0, 0));
     if (mapName == it->name) {
       const std::string mark = "\xA1\xDA";
-      const int markOffset = this->TextWidth(mark.c_str(), 0, 0, 12, 1, 0) - it->area.left - it->area.right;
+      const int markOffset = this->TextWidth(mark.c_str(), 0, 0, 12, 1, 0) - it->area.right - it->area.left;
       int markX = markOffset / 2;
       if (markX < 0) {
         markX = -(markOffset / 2);

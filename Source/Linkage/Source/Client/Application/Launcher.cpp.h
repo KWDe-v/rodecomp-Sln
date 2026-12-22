@@ -1,5 +1,18 @@
 #pragma once
 
+#include <list>
+
+template <>
+// OFFSET: 0x006573A0
+// FUNCTION: fn_49397
+inline std::list<unsigned long>::~list() noexcept {
+  this->_Tidy();
+}
+
+#include <vector>
+template __declspec(noinline) void std::vector<unsigned int>::_Change_array(unsigned int* const, const std::size_t, const std::size_t);
+template __declspec(noinline) unsigned int* std::allocator<unsigned int>::allocate(const std::size_t);
+
 #include "Client/Application/Launcher.h"
 #include "Utility/Cipher/EncryptedName.h"
 #include "Utility/Cipher/XorBytes.h"
@@ -46,6 +59,7 @@
 #include "Contents/UserData/AccountLinkedUserDataMgr.h"
 #include "Contents/UserData/CharacterLinkedUserDataMgr.h"
 #include "Network/Http/CURLMgr.h"
+#include "Security/NProtectGameGuardMgr.h"
 #include "Security/ProcessSecurity.h"
 #include "Security/ReassemblyPacketMgr.h"
 #include "Security/ThemidaMgr.h"
@@ -55,6 +69,7 @@
 #include "UI/Window/UIRegisterMgr.h"
 #include "UI/Window/UIWindowMgr.h"
 #include "Utility/Async/NMessageMgr.h"
+#include "Utility/Hash/GGHashMgr.h"
 #include "Archive/GPakUpdate.h"
 #include "Archive/PakRegistry.h"
 #include "Client/Application/ApplicationWindow.h"
@@ -106,5 +121,10 @@
 #include "Utility/Cipher/CryptName.h"
 #include "Utility/Cipher/Obfuscate.h"
 
+using ThreadIdIterator = std::_List_unchecked_const_iterator<std::_List_val<std::_List_simple_types<DWORD>>, std::_Iterator_base0>;
+template __forceinline void std::fill(ThreadIdIterator* const, ThreadIdIterator* const, const ThreadIdIterator&);
+template __declspec(noinline) bool std::_Traits_equal<std::char_traits<char>>(const char* const, const std::size_t, const char* const, const std::size_t) noexcept;
+
 template NEO_PACKAGEITEM::CNeoPackageItemMgr* Singleton<NEO_PACKAGEITEM::CNeoPackageItemMgr>::GetInstance();
 template NEO_PACKAGEITEM::CPaidPackageItemMgr* Singleton<NEO_PACKAGEITEM::CPaidPackageItemMgr>::GetInstance();
+extern template CSelectPackageItemMgr* Singleton<CSelectPackageItemMgr>::GetInstance();

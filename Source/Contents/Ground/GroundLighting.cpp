@@ -52,16 +52,17 @@ void GroundGeometry::DrawLightmapped(const float* matrix, const GroundQuad& quad
 
   if (g_overrideColor) {
     for (int corner = 0; corner < 4; ++corner) {
-      vertices[corner].u = quad.vertices[corner].u;
-      vertices[corner].v = quad.vertices[corner].v;
-      lightUV[corner][0] = quad.vertices[corner].lightU;
-      lightUV[corner][1] = quad.vertices[corner].lightV;
+      int slot = corner;
+      vertices[slot].u = quad.vertices[slot].u;
+      vertices[slot].v = quad.vertices[slot].v;
+      lightUV[slot][0] = quad.vertices[slot].lightU;
+      lightUV[slot][1] = quad.vertices[slot].lightV;
 
-      SpriteColor channels = quad.vertices[corner].colorChannels;
+      SpriteColor channels = quad.vertices[slot].colorChannels;
       channels.red = static_cast<std::uint8_t>(channels.red * scales[0]);
       channels.green = static_cast<std::uint8_t>(channels.green * scales[1]);
       channels.blue = static_cast<std::uint8_t>(channels.blue * scales[2]);
-      vertices[corner].diffuseChannels = channels;
+      vertices[slot].diffuseChannels = channels;
     }
   } else if (quad.selected != 0) {
     for (int corner = 0; corner < 4; ++corner) {
@@ -92,11 +93,29 @@ void GroundGeometry::DrawLightmapped(const float* matrix, const GroundQuad& quad
   if (g_multitexture && enabled) {
     LightmappedPrimitive* primitive = g_renderer->lightmapped.Acquire();
 
-    for (unsigned corner = 0; corner < 4; ++corner) {
-      std::memcpy(&primitive->vertices[corner], &vertices[corner], sizeof(RenderVertex));
-      LightmappedVertex& vertex = primitive->vertices[corner];
-      vertex.lightU = lightUV[corner][0];
-      primitive->vertices[corner].lightV = lightUV[corner][1];
+    {
+      std::memcpy(&primitive->vertices[0], &vertices[0], sizeof(RenderVertex));
+      LightmappedVertex& vertex = primitive->vertices[0];
+      vertex.lightU = lightUV[0][0];
+      primitive->vertices[0].lightV = lightUV[0][1];
+    }
+    {
+      std::memcpy(&primitive->vertices[1], &vertices[1], sizeof(RenderVertex));
+      LightmappedVertex& vertex = primitive->vertices[1];
+      vertex.lightU = lightUV[1][0];
+      primitive->vertices[1].lightV = lightUV[1][1];
+    }
+    {
+      std::memcpy(&primitive->vertices[2], &vertices[2], sizeof(RenderVertex));
+      LightmappedVertex& vertex = primitive->vertices[2];
+      vertex.lightU = lightUV[2][0];
+      primitive->vertices[2].lightV = lightUV[2][1];
+    }
+    {
+      std::memcpy(&primitive->vertices[3], &vertices[3], sizeof(RenderVertex));
+      LightmappedVertex& vertex = primitive->vertices[3];
+      vertex.lightU = lightUV[3][0];
+      primitive->vertices[3].lightV = lightUV[3][1];
     }
 
     primitive->texture = quad.texture;
@@ -131,7 +150,7 @@ void GroundGeometry::DrawLightmapped(const float* matrix, const GroundQuad& quad
 void GroundGeometry::DrawLit(const float* matrix, const int* rectangle, bool clip) {
   vector3d ambient;
   EffectPoint corners[4];
-  std::memcpy(&ambient, g_worldLighting.ambient, sizeof(ambient));
+  std::memcpy(&ambient, g_weatherEffect.fog, sizeof(ambient));
   int row = rectangle[1];
 
   while (row <= rectangle[3]) {

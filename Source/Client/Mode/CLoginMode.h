@@ -28,6 +28,18 @@ struct NotifyZoneServer2Packet;
 struct PasswordModePacket;
 struct AcceptEnterPositionPacket;
 struct AcceptLoginPacket;
+struct AcceptEnterNeoUnionPacket;
+struct BlockedCharacterPacket;
+struct CharacterSlotCountsPacket;
+struct IntValuePacket;
+struct LoginErrorCodePacket;
+struct LoginErrorTimePacket;
+struct LoginMessagePacket;
+struct ResultPacket;
+struct SecondPasswordResultPacket;
+struct SecondPasswordStatePacket;
+struct ShortResultPacket;
+struct ShutdownNoticePacket;
 struct ConnectionEndpoint;
 
 enum CharacterRenameResult : int {
@@ -279,7 +291,7 @@ struct ServerAddress {
   /* 0004 */ std::int16_t port;
   /* 0006 */ char name[20];
   /* 001A */ std::uint16_t userCount;
-  /* 001C */ std::int16_t state;
+  /* 001C */ std::uint16_t state;
   /* 001E */ std::int16_t property;
 };
 
@@ -298,6 +310,7 @@ public:
   void SubD97780(int value);
   void SendKeepalive();
   void SendExecutableDigest();
+  int ComputeExecutableDigest(unsigned char* digest);
   /* 0058 */ int charParams[6];
   /* 0070 */ int characterParameter7;
   /* 0074 */ int characterParameter8;
@@ -384,6 +397,35 @@ public:
   void Zc_Accept_Enter2(const AcceptEnterPositionPacket* packet);
   void ShowLoginError(int code, int argument);
   void ReceiveAcceptLogin(const AcceptLoginPacket* packet, int version);
+  void ReceiveAskGameRoom(const unsigned char* packet);
+  void ReceiveEventResult(const unsigned char* packet);
+  void ReceiveNotifyError(const LoginMessagePacket* packet);
+  void ReceiveShutdownNotify(const ShutdownNoticePacket* packet);
+  void ReceiveAcceptDeleteCharacter();
+  void ReceiveCharacterSlotCounts(const CharacterSlotCountsPacket* packet);
+  void ReceiveAcceptMakeCharacter(const CharacterInfo* info);
+  void ReceiveChangeCharacterSlot(const SecondPasswordStatePacket* packet);
+  void ReceiveChangeCharacterSlot2(const SecondPasswordStatePacket* packet);
+  void ReceiveValidCharacterName(const ShortResultPacket* packet);
+  void ReceiveAvailableSecondPassword(const SecondPasswordResultPacket* packet);
+  void ReceiveBlockedCharacters(const BlockedCharacterPacket* packet);
+  void ReceiveCharacterNotSelected(const AcceptEnterNeoUnionPacket* packet);
+  void ReceiveDeleteSecondPassword(const SecondPasswordResultPacket* packet);
+  void ReceiveEditSecondPassword(const SecondPasswordResultPacket* packet);
+  void ReceiveMakeSecondPassword(const SecondPasswordResultPacket* packet);
+  void ReceiveNotAvailableSecondPassword(const SecondPasswordResultPacket* packet);
+  void ReceiveRefuseDeleteCharacter(const ResultPacket* packet);
+  void ReceiveRefuseEnter(const ResultPacket* packet);
+  void ReceiveRefuseMakeCharacter(const ResultPacket* packet);
+  void ReceiveRefuseSelectCharacter(const ResultPacket* packet);
+  void ReceiveUpdateCharacterInfo(const CharacterInfo* info);
+  void ReceiveTarenRefuseLogin(const ResultPacket* packet);
+  void ReceiveRefuseLogin3(const LoginErrorTimePacket* packet);
+  void ReceiveRefuseLoginEx(const LoginErrorCodePacket* packet);
+  void ReceiveAckEncryption(const unsigned char* packet);
+  void ReceiveExtendInventorySize(const ShortResultPacket* packet);
+  void ReceiveRecoverOverweightPenalty(const IntValuePacket* packet);
+  void ReceiveRefuseZoneEnter(const unsigned char* packet);
   void PollNetworkStatus();
 };
 

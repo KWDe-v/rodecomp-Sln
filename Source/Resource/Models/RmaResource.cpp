@@ -16,7 +16,7 @@ struct RmaNameTag {
 
 // OFFSET: 0x007461C0
 // FUNCTION: fn_07770
-CRmaRes::CRmaRes() {
+CRmaRes::CRmaRes() : interiorZoom(1.0f), interiorOffsetX(0), interiorOffsetY(0), interiorFrameStart(0), interiorFrameEnd(0) {
   this->shadowZoom = 1.0f;
 }
 
@@ -52,8 +52,7 @@ bool CRmaRes::Load(const char* name) {
       continue;
     }
 
-    if (const auto& token = tokenizer[0];
-        [&] {
+    if (const auto& token = tokenizer[0]; [&] {
           const auto size = token.size();
           const auto* tag = reinterpret_cast<const RmaNameTag*>(token.data());
           return size == 8 && tag->first == 0x78737223u && tag->second == 0x656d616eu;
@@ -175,5 +174,7 @@ CRmaRes::CRmaRes(const char* extension, const char* prefix) {
   ResourceMgr::Instance().Register(extension, prefix, this);
 }
 
+// OFFSET: 0x0044BFB0
+// FUNCTION: fn_48930
 // GLOBAL: gl_25547
 CRmaRes g_rmaPrototype("rma", "model\\");

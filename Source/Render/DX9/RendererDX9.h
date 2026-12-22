@@ -44,11 +44,16 @@ public:
   void DrawAdditiveQueue();
   void DrawNoDepthAdditiveQueue();
   void DrawTopmostAlphaQueue();
+  void DrawTopmostCustomBlendQueue();
+  void DrawCustomBlendQueue();
+  void DrawBlendCommand(RenderCommand* const& command);
   void DrawOpaqueQueues();
   void DrawGroundQueues();
   void DrawAlphaQueues();
   void DrawAuxiliaryQueue();
   void DrawBaseQueue();
+  void DrawLightmapOverlayQueue();
+  void DrawLightmappedQueue();
   void DrawQueues();
   void ApplyFog();
   bool SaveScreenshot(const char* filename, int format, CTexture* overlay, const tagRECT* rectangle);

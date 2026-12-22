@@ -68,17 +68,15 @@ void ModelMesh::CalculateNormals() {
 
   for (int index = 0; index < this->faceCount; ++index) {
     auto& normal = this->faceNormals[index];
-    const ModelFace& face = this->faces[index];
-    const auto& first = this->vertices[face.vertices[0]];
-    const auto& third = this->vertices[face.vertices[2]];
-    const float y1 = first[1] - third[1];
-    const auto& second = this->vertices[face.vertices[1]];
-    const float z1 = first[2] - third[2];
+    const auto& third = this->vertices[this->faces[index].vertices[2]];
+    const auto& first = this->vertices[this->faces[index].vertices[0]];
     const float x1 = first[0] - third[0];
+    const float y1 = first[1] - third[1];
+    const float z1 = first[2] - third[2];
+    const auto& second = this->vertices[this->faces[index].vertices[1]];
     const float x2 = second[0] - third[0];
     const float y2 = second[1] - third[1];
     const float z2 = second[2] - third[2];
-
     normal.x = y2 * z1 - z2 * y1;
     normal.y = z2 * x1 - x2 * z1;
     normal.z = x2 * y1 - y2 * x1;
@@ -101,11 +99,12 @@ void ModelMesh::CalculateNormals() {
     const ModelFace& face = this->faces[index];
 
     for (int corner = 0; corner < 3; ++corner) {
-      auto& neighbors = adjacent[face.vertices[corner]];
+      int vertex = face.vertices[corner];
+      auto& neighbors = adjacent[std::move(vertex)];
       for (auto it = neighbors.begin(); it != neighbors.end(); ++it) {
         const ModelFace& other = this->faces[*it];
         for (auto group = face.smoothing.begin(); group != face.smoothing.end(); ++group) {
-          if (std::find(other.smoothing.begin(), other.smoothing.end(), *group) != other.smoothing.end()) {
+          if (other.smoothing.end() != std::find(other.smoothing.begin(), other.smoothing.end(), *group)) {
             const ShadeVector& faceNormal = this->faceNormals[*it];
             ShadeVector& normal = this->vertexNormals[index * 3 + corner];
             normal.x = normal.x + faceNormal.x;

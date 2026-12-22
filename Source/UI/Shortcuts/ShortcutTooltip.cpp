@@ -73,27 +73,27 @@ void UIShortCutWnd::OnMouseHover(int x, int y) {
 
   std::string text = "";
   auto& slots = this->m_slots;
-  if (slots[index]->itemId != ITEMID_NONE) {
-    if (slots[index]->enabled != 0) {
-      CSkillInfo skill = g_session.LookupSkill(slots[index]->itemId);
-      if (!this->MatchesShortcut(skill, slots[index])) {
+  if (slots[static_cast<long long>(index)]->itemId != ITEMID_NONE) {
+    if (slots[static_cast<long long>(index)]->enabled != 0) {
+      CSkillInfo skill = g_session.LookupSkill(slots[static_cast<long long>(index)]->itemId);
+      if (!this->MatchesShortcut(skill, slots[static_cast<long long>(index)])) {
         text = shortcut;
       } else {
-        int level = slots[index]->value;
-        if (IsIndexedSkill(static_cast<int>(skill.id)) && skill.level < level) {
+        int level = slots[static_cast<long long>(index)]->value;
+        if (IsIndexedSkill(skill.id) && skill.level < level) {
           level = skill.level;
         }
 
         const int sp = skill.UseSpAmount(level);
         const int ap = skill.UseApAmount(level);
-        if (g_session.SkillUsesPercentSp(static_cast<int>(skill.id))) {
+        if (g_session.SkillUsesPercentSp(skill.id)) {
           text = SkillTooltipPercent(shortcut.c_str(), skill.DisplayName(), level, sp, ap);
         } else {
           text = SkillTooltipFlat(shortcut.c_str(), skill.DisplayName(), level, sp, ap);
         }
       }
     } else {
-      ITEM_INFO item = g_session.LookupClientItem(static_cast<int>(slots[index]->itemId), 1);
+      ITEM_INFO item = g_session.LookupClientItem(static_cast<int>(slots[static_cast<long long>(index)]->itemId), 1);
       if (item.quantity == 0) {
         text = shortcut;
       } else {
@@ -101,7 +101,8 @@ void UIShortCutWnd::OnMouseHover(int x, int y) {
       }
     }
   } else {
-    text = shortcut;
+    auto setText = [&text](const std::string& value) { text = value; };
+    setText(shortcut);
   }
 
   g_modeMgr.currentMode->ShowTooltip(text.c_str(), tooltipX, tooltipY, -1, 0, 1);

@@ -12,9 +12,7 @@
 #include "Utility/Text/TextTokens.h"
 #include "UI/Chat/UINewChatWnd.h"
 #include "UI/Lists/UIMemberListBox.h"
-#include "UI/Macro/UICaptchaPreviewWnd.h"
 #include "UI/Text/UIRoundBoxTooltipWnd.h"
-#include "UI/Macro/UIMacroDetectorWnd.h"
 #include "UI/Login/UINewMakeCharWnd.h"
 #include "UI/Window/UIWindowMgr.h"
 #include "UI/Window/UIWindow.h"
@@ -30,7 +28,6 @@
 // FUNCTION: fn_17794
 void CLanguageBase::ResetInput() {
   HIMC context = ImmGetContext(hWnd);
-
   if (context) {
     ImmNotifyIME(context, NI_COMPOSITIONSTR, CPS_CANCEL, 0);
     ImmReleaseContext(hWnd, context);
@@ -65,8 +62,6 @@ void CLanguageBase::Insert(const char* value) {
   this->DeleteSelection();
   this->AppendInput(value);
 }
-
-
 
 // OFFSET: 0x00ACF590
 // FUNCTION: fn_17797
@@ -174,9 +169,8 @@ void CLanguageBase::MoveBack() {
     if (this->cursor < 0) {
       this->cursor = 0;
     } else {
-      this->cursor = static_cast<int>(
-        CharPrevExA(static_cast<WORD>(this->codePage), this->text.c_str(), this->text.c_str() + this->cursor, 0) - this->text.c_str()
-      );
+      this->cursor =
+        static_cast<int>(CharPrevExA(static_cast<WORD>(this->codePage), this->text.c_str(), this->text.c_str() + this->cursor, 0) - this->text.c_str());
     }
   }
 }
@@ -408,12 +402,6 @@ int SubACFCE0() {
   return 0;
 }
 
-// OFFSET: 0x007ECEC0
-// FUNCTION: fn_09804
-UICaptchaPreviewWnd::UICaptchaPreviewWnd() : UIFrameWnd(0), m_image(nullptr), m_imageData(nullptr), m_imageSize(0), m_imageReceived(0) {
-  std::memset(this->m_captchaKey, 0, sizeof(this->m_captchaKey));
-}
-
 // OFFSET: 0x0086C7B0
 // FUNCTION: fn_11030
 UIChatHisBox2::UIChatHisBox2()
@@ -435,15 +423,6 @@ UIChatHisBox3::UIChatHisBox3() : UIChatHisBox2(), autoScroll(1), fontHeight(12) 
 UIMemberListBox::UIMemberListBox() : UIChatHisBox2() {
 }
 
-// OFFSET: 0x007ECF50
-// FUNCTION: fn_09805
-UIMacroDetectorWnd::UIMacroDetectorWnd()
-    : UIFrameWnd(0), m_button(nullptr), m_imageData(nullptr), m_imageSize(0), m_imageReceived(0), remainingAttempts(0), totalDuration(0),
-      startTick(0), messageDuration(0), m_lastAnswer(), message(), lastCountdownTick(0), messageTick(3000), m_image(nullptr), m_editCtrl(nullptr) {
-  std::memset(this->m_captchaKey, 0, sizeof(this->m_captchaKey));
-  g_windowMgr.CloseWindow(WID_ESCOPTIONWND);
-  g_windowMgr.CloseWindow(WID_CHOOSEWARPWND);
-}
 // OFFSET: 0x0099A060
 // FUNCTION: fn_13537
 UIRoundBoxTooltipWnd::UIRoundBoxTooltipWnd() : UIFrameWnd(0), viewer(nullptr) {
@@ -457,7 +436,6 @@ CLanguageBase::CLanguageBase()
       language(static_cast<std::uint16_t>(reinterpret_cast<std::uintptr_t>(GetKeyboardLayout(0)))), underlineStart(0),
       underlineEnd(0), servicePrefix("") {
   this->codePage = g_inlineCharset ? LanguageCodePage(this->language) : g_textCodePage;
-
   switch (static_cast<std::uint16_t>(GetUserDefaultLangID() & 0x3FF)) {
   case LANG_ITALIAN:
     this->alternateLanguage = 16;
@@ -491,6 +469,8 @@ CLanguageBase::CLanguageBase()
 CLanguageArabic::CLanguageArabic() : arabicInput(false) {
 }
 
+// OFFSET: 0x004A4CD0
+// FUNCTION: fn_49181
 // GLOBAL: gl_25168
 LexiconBoundary g_lexiconBoundary;
 
@@ -502,7 +482,6 @@ CLanguageTH::CLanguageTH() : lexiconLoaded(g_lexiconBoundary.InitializeLexicon()
 // OFFSET: 0x00ACD140
 // FUNCTION: fn_17755
 CLanguageBase::~CLanguageBase() = default;
-
 // OFFSET: 0x00ACDD20
 // FUNCTION: fn_17775
 void CLanguageBase::RefreshComposition() {
@@ -518,8 +497,6 @@ void CLanguageBase::RefreshComposition() {
   const unsigned size = WideCharToMultiByte(this->codePage, 0, wide, bytes >> 1, converted, sizeof(converted), nullptr, nullptr);
   ImmReleaseContext(hWnd, context);
   this->candidate.assign(converted, size);
-
   *fmt::format_to_n(converted, sizeof(converted) - 1, "{}{}", this->text, this->candidate).out = 0;
-
   this->SuggestChatCommand(converted);
 }

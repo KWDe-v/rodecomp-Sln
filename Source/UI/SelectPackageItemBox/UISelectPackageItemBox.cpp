@@ -30,6 +30,27 @@
 #include <iterator>
 #include <new>
 
+// OFFSET: 0x00A6F700
+// FUNCTION: fn_49374
+// OFFSET: 0x00A6F7F0
+// FUNCTION: fn_16774
+SelectPackageItemBox::CUIItemInfo::~CUIItemInfo() {
+}
+
+// OFFSET: 0x00A6F750
+// FUNCTION: fn_49376
+// OFFSET: 0x00A6F860
+// FUNCTION: fn_16775
+CUISelectPackageItemBox::~CUISelectPackageItemBox() {
+}
+
+// OFFSET: 0x00A6F7A0
+// FUNCTION: fn_49377
+// OFFSET: 0x00A6F8D0
+// FUNCTION: fn_16776
+SelectPackageItemBox::CUITabInfo::~CUITabInfo() {
+}
+
 // OFFSET: 0x00A684E0
 // FUNCTION: fn_16646
 template <>
@@ -56,30 +77,6 @@ CUIListBoxEx<SelectPackageItemBox::CUIItemInfo, ITEM_INFO>::~CUIListBoxEx() {
 // FUNCTION: fn_16649
 template <>
 CUIListBoxEx<SelectPackageItemBox::CUITabInfo, SelectPackageItemBox::CTabInfoData>::~CUIListBoxEx() {
-}
-
-// OFFSET: 0x00A693D0
-// FUNCTION: fn_16659
-template <>
-void CUIListBoxEx<SelectPackageItemBox::CUIItemInfo, ITEM_INFO>::ClearItems() {
-  for (SelectPackageItemBox::CUIItemInfo* item : this->items) {
-    this->RemoveChild(item, 1);
-  }
-
-  this->items.clear();
-  this->selected = static_cast<unsigned int>(-1);
-}
-
-// OFFSET: 0x00A69430
-// FUNCTION: fn_16660
-template <>
-void CUIListBoxEx<SelectPackageItemBox::CUITabInfo, SelectPackageItemBox::CTabInfoData>::ClearItems() {
-  for (SelectPackageItemBox::CUITabInfo* item : this->items) {
-    this->RemoveChild(item, 1);
-  }
-
-  this->items.clear();
-  this->selected = static_cast<unsigned int>(-1);
 }
 
 // OFFSET: 0x00A694F0
@@ -113,350 +110,6 @@ void CUIListBoxEx<SelectPackageItemBox::CUITabInfo, SelectPackageItemBox::CTabIn
   this->scrollBar->Show(WINDOW_HIDDEN);
   this->scrollBar->SetOnChange([this](int position) { this->OnScroll(position); });
   this->AddChild(this->scrollBar);
-}
-
-// OFFSET: 0x00A6D060
-// FUNCTION: fn_16666
-template <>
-void CUIListBoxEx<SelectPackageItemBox::CUIItemInfo, ITEM_INFO>::Paint() {
-  this->ClearSurface(0xFFFF00FF);
-}
-
-// OFFSET: 0x00A6D070
-// FUNCTION: fn_16667
-template <>
-void CUIListBoxEx<SelectPackageItemBox::CUITabInfo, SelectPackageItemBox::CTabInfoData>::Paint() {
-  this->ClearSurface(0xFFFF00FF);
-}
-
-// OFFSET: 0x00A6D080
-// FUNCTION: fn_16668
-template <>
-void CUIListBoxEx<SelectPackageItemBox::CUIItemInfo, ITEM_INFO>::OnWheel(int value) {
-  if (!this->scrollBar->dragging && this->scrollBar->total > this->scrollBar->visible) {
-    this->scrollBar->OnWheel(value);
-  } else if (this->parent) {
-    this->parent->OnWheel(value);
-  }
-}
-
-// OFFSET: 0x00A6D0C0
-// FUNCTION: fn_16669
-template <>
-void CUIListBoxEx<SelectPackageItemBox::CUITabInfo, SelectPackageItemBox::CTabInfoData>::OnWheel(int value) {
-  if (!this->scrollBar->dragging && this->scrollBar->total > this->scrollBar->visible) {
-    this->scrollBar->OnWheel(value);
-  } else if (this->parent) {
-    this->parent->OnWheel(value);
-  }
-}
-
-// INLINED
-template <>
-void CUIListBoxEx<SelectPackageItemBox::CUIItemInfo, ITEM_INFO>::SelectItem(CUIListItem* item) {
-  if (this->layoutFlag) {
-    return;
-  }
-  for (SelectPackageItemBox::CUIItemInfo* other : this->items) {
-    if (item != other) {
-      other->SetSelected(0);
-    }
-  }
-  item->SetSelected(1);
-  if (item->index == static_cast<int>(this->selected) && this->selectionFlag) {
-    return;
-  }
-  SelectPackageItemBox::CUIItemInfo* selectedItem = dynamic_cast<SelectPackageItemBox::CUIItemInfo*>(item);
-  if (!selectedItem) {
-    return;
-  }
-  this->selected = selectedItem->index;
-  if (this->onSelect && static_cast<int>(this->selected) >= 0 && this->selected < this->data.size()) {
-    auto node = this->data.begin();
-    std::advance(node, static_cast<int>(this->selected));
-    this->onSelect(selectedItem, *node);
-  }
-}
-
-// INLINED
-template <>
-void CUIListBoxEx<SelectPackageItemBox::CUITabInfo, SelectPackageItemBox::CTabInfoData>::SelectItem(CUIListItem* item) {
-  if (this->layoutFlag) {
-    return;
-  }
-  for (SelectPackageItemBox::CUITabInfo* other : this->items) {
-    if (item != other) {
-      other->SetSelected(0);
-    }
-  }
-  item->SetSelected(1);
-  if (item->index == static_cast<int>(this->selected) && this->selectionFlag) {
-    return;
-  }
-  SelectPackageItemBox::CUITabInfo* selectedTab = dynamic_cast<SelectPackageItemBox::CUITabInfo*>(item);
-  if (!selectedTab) {
-    return;
-  }
-  this->selected = selectedTab->index;
-  if (this->onSelect && static_cast<int>(this->selected) >= 0 && this->selected < this->data.size()) {
-    auto node = this->data.begin();
-    std::advance(node, static_cast<int>(this->selected));
-    this->onSelect(selectedTab, *node);
-  }
-}
-
-// OFFSET: 0x00A6D1A0
-// FUNCTION: fn_16670
-template <>
-void CUIListBoxEx<SelectPackageItemBox::CUIItemInfo, ITEM_INFO>::AddNewItem() {
-  if (this->itemWidth <= 0 || this->rowHeight <= 0) {
-    return;
-  }
-
-  const auto end = this->items.end();
-  for (auto it = this->items.begin(); it != end; ++it) {
-    this->RemoveChild(*it, 1);
-  }
-  this->items.clear();
-  this->selected = static_cast<unsigned int>(-1);
-
-  if (this->geometry.height >= this->rowHeight) {
-    unsigned count = static_cast<unsigned>(this->geometry.height / this->rowHeight) + 1;
-    if (this->geometry.height % this->rowHeight >= 2) {
-      ++count;
-    }
-    this->items.resize(count);
-    for (SelectPackageItemBox::CUIItemInfo*& slot : this->items) {
-      SelectPackageItemBox::CUIItemInfo* item = new SelectPackageItemBox::CUIItemInfo();
-      item->SetSize(this->itemWidth, this->rowHeight);
-      item->Show(WINDOW_HIDDEN);
-      item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-      item->SetOnHover([this](CUIListItem* listItem) {
-        for (SelectPackageItemBox::CUIItemInfo* other : this->items) {
-          other->SetHighlighted(other == listItem);
-        }
-      });
-      item->SetOnPress([this](CUIListItem* listItem) {
-        this->SelectItem(listItem);
-      });
-      this->AddChild(item);
-      slot = item;
-    }
-  }
-
-  this->scrollBar->SetTotal(this->geometry.height);
-  this->scrollBar->SetVisible(this->geometry.height);
-}
-
-// OFFSET: 0x00A6D400
-// FUNCTION: fn_16671
-template <>
-void CUIListBoxEx<SelectPackageItemBox::CUITabInfo, SelectPackageItemBox::CTabInfoData>::AddNewItem() {
-  if (this->itemWidth <= 0 || this->rowHeight <= 0) {
-    return;
-  }
-
-  const auto end = this->items.end();
-  for (auto it = this->items.begin(); it != end; ++it) {
-    this->RemoveChild(*it, 1);
-  }
-  this->items.clear();
-  this->selected = static_cast<unsigned int>(-1);
-
-  if (this->geometry.height >= this->rowHeight) {
-    unsigned count = static_cast<unsigned>(this->geometry.height / this->rowHeight) + 1;
-    if (this->geometry.height % this->rowHeight >= 2) {
-      ++count;
-    }
-    this->items.resize(count);
-    for (SelectPackageItemBox::CUITabInfo*& slot : this->items) {
-      SelectPackageItemBox::CUITabInfo* item = new SelectPackageItemBox::CUITabInfo();
-      item->SetSize(this->itemWidth, this->rowHeight);
-      item->Show(WINDOW_HIDDEN);
-      item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-      item->SetOnHover([this](CUIListItem* listItem) {
-        for (SelectPackageItemBox::CUITabInfo* other : this->items) {
-          other->SetHighlighted(other == listItem);
-        }
-      });
-      item->SetOnPress([this](CUIListItem* listItem) {
-        this->SelectItem(listItem);
-      });
-      this->AddChild(item);
-      slot = item;
-    }
-  }
-
-  this->scrollBar->SetTotal(this->geometry.height);
-  this->scrollBar->SetVisible(this->geometry.height);
-}
-
-// OFFSET: 0x00A6D660
-// FUNCTION: fn_16672
-template <>
-void CUIListBoxEx<SelectPackageItemBox::CUIItemInfo, ITEM_INFO>::LoadSkin(bool resolveSkin) {
-  this->normalImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[0], resolveSkin));
-  this->hoverImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[1], resolveSkin));
-  this->pressedImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[2], resolveSkin));
-  this->disabledImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->disabledName, resolveSkin));
-  for (SelectPackageItemBox::CUIItemInfo* item : this->items) {
-    item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-  }
-}
-
-// OFFSET: 0x00A6D870
-// FUNCTION: fn_16673
-template <>
-void CUIListBoxEx<SelectPackageItemBox::CUITabInfo, SelectPackageItemBox::CTabInfoData>::LoadSkin(bool resolveSkin) {
-  this->normalImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[0], resolveSkin));
-  this->hoverImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[1], resolveSkin));
-  this->pressedImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[2], resolveSkin));
-  this->disabledImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->disabledName, resolveSkin));
-  for (SelectPackageItemBox::CUITabInfo* item : this->items) {
-    item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-  }
-}
-
-// OFFSET: 0x00A6DA80
-// FUNCTION: fn_16674
-template <>
-void CUIListBoxEx<SelectPackageItemBox::CUIItemInfo, ITEM_INFO>::Resize(int width, int height) {
-  UIWindow::Resize(width, height);
-  this->AddNewItem();
-  this->scrollBar->Resize(this->scrollBar->geometry.width, height);
-  this->scrollBar->SetTotal(static_cast<int>(this->data.size()) * this->rowHeight + this->itemY);
-  this->scrollBar->SetVisible(this->geometry.height);
-  this->scrollBar->SetPosition(this->scrollBar->position);
-  this->rebind = 1;
-}
-
-// OFFSET: 0x00A6DB00
-// FUNCTION: fn_16675
-template <>
-void CUIListBoxEx<SelectPackageItemBox::CUITabInfo, SelectPackageItemBox::CTabInfoData>::Resize(int width, int height) {
-  UIWindow::Resize(width, height);
-  this->AddNewItem();
-  this->scrollBar->Resize(this->scrollBar->geometry.width, height);
-  this->scrollBar->SetTotal(static_cast<int>(this->data.size()) * this->rowHeight + this->itemY);
-  this->scrollBar->SetVisible(this->geometry.height);
-  this->scrollBar->SetPosition(this->scrollBar->position);
-  this->rebind = 1;
-}
-
-// OFFSET: 0x00A6DB80
-// FUNCTION: fn_16676
-template <>
-void CUIListBoxEx<SelectPackageItemBox::CUIItemInfo, ITEM_INFO>::OnScroll(int position) {
-  if (this->items.empty()) {
-    return;
-  }
-  if (this->data.size() == 0) {
-    for (auto* item : this->items) {
-      item->index = -1;
-      item->Show(WINDOW_HIDDEN);
-    }
-    return;
-  }
-
-  const int first = this->items.front()->index;
-  unsigned int row = position / this->rowHeight;
-  if (first != -1) {
-    if (first < static_cast<int>(row)) {
-      if (row - first < static_cast<unsigned int>(this->items.size())) {
-        std::rotate(this->items.begin(), this->items.begin() + (row - first), this->items.end());
-      }
-    } else if (first > static_cast<int>(row)) {
-      const unsigned int shift = first - row;
-      if (shift < static_cast<unsigned int>(this->items.size())) {
-        std::rotate(this->items.begin(), this->items.end() - shift, this->items.end());
-      }
-    }
-  }
-
-  auto it = this->items.begin();
-  for (int y = this->itemY - position % this->rowHeight; y < this->geometry.height; y += this->rowHeight, ++it, ++row) {
-    if (it == this->items.end() || row >= this->data.size()) {
-      break;
-    }
-    SelectPackageItemBox::CUIItemInfo* item = *it;
-    if (item) {
-      if (this->rebind || row != static_cast<unsigned int>(item->index)) {
-        item->index = row;
-        if (this->binder) {
-          auto node = this->data.begin();
-          std::advance(node, static_cast<int>(row));
-          this->binder(item, *node);
-        }
-      }
-      item->SetSelected(row == this->selected);
-      item->Move(this->itemX, y);
-      item->Show(WINDOW_VISIBLE);
-    }
-  }
-
-  for (const auto end = this->items.end(); it != end; ++it) {
-    auto* const item = *it;
-    item->index = -1;
-    item->Show(WINDOW_HIDDEN);
-  }
-}
-
-// OFFSET: 0x00A6DD80
-// FUNCTION: fn_16677
-template <>
-void CUIListBoxEx<SelectPackageItemBox::CUITabInfo, SelectPackageItemBox::CTabInfoData>::OnScroll(int position) {
-  if (this->items.empty()) {
-    return;
-  }
-  if (this->data.size() == 0) {
-    for (auto* item : this->items) {
-      item->index = -1;
-      item->Show(WINDOW_HIDDEN);
-    }
-    return;
-  }
-
-  const int first = this->items.front()->index;
-  unsigned int row = position / this->rowHeight;
-  if (first != -1) {
-    if (first < static_cast<int>(row)) {
-      if (row - first < static_cast<unsigned int>(this->items.size())) {
-        std::rotate(this->items.begin(), this->items.begin() + (row - first), this->items.end());
-      }
-    } else if (first > static_cast<int>(row)) {
-      const unsigned int shift = first - row;
-      if (shift < static_cast<unsigned int>(this->items.size())) {
-        std::rotate(this->items.begin(), this->items.end() - shift, this->items.end());
-      }
-    }
-  }
-
-  auto it = this->items.begin();
-  for (int y = this->itemY - position % this->rowHeight; y < this->geometry.height; y += this->rowHeight, ++it, ++row) {
-    if (it == this->items.end() || row >= this->data.size()) {
-      break;
-    }
-    SelectPackageItemBox::CUITabInfo* item = *it;
-    if (item) {
-      if (this->rebind || row != static_cast<unsigned int>(item->index)) {
-        item->index = row;
-        if (this->binder) {
-          auto node = this->data.begin();
-          std::advance(node, static_cast<int>(row));
-          this->binder(item, *node);
-        }
-      }
-      item->SetSelected(row == this->selected);
-      item->Move(this->itemX, y);
-      item->Show(WINDOW_VISIBLE);
-    }
-  }
-
-  for (const auto end = this->items.end(); it != end; ++it) {
-    auto* const item = *it;
-    item->index = -1;
-    item->Show(WINDOW_HIDDEN);
-  }
 }
 
 template <class T, class D> struct ListHighlightCallback {
@@ -613,15 +266,6 @@ void CUISelectPackageItemBox::OnOk() {
   }
 }
 
-// OFFSET: 0x00A6FD00
-// FUNCTION: fn_16781
-template <>
-__declspec(noinline) void CUIListBoxEx<SelectPackageItemBox::CUIItemInfo, ITEM_INFO>::ClearData() {
-  this->data.clear();
-  this->selected = static_cast<unsigned int>(-1);
-  this->UpdateScrollBar();
-}
-
 // OFFSET: 0x00A6FE00
 // FUNCTION: fn_45493
 void CUISelectPackageItemBox::OnClose() {
@@ -716,7 +360,7 @@ void CUISelectPackageItemBox::OnCreate(int width, int height) {
   title->SetSize(387, 17);
   title->Move(0, 0);
   title->SetImages(
-    OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\titlebar_left.bmp", 0xF14F79170939C7F1ULL),
+    OBFUSCATE_DECRYPT(0xF14F79170939C7F1ULL, OBFUSCATE_SOURCE_ARRAY_CHAR("유저인터페이스\\basic_interface\\titlebar_left.bmp", 0xF14F79170939C7F1ULL)),
     OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\titlebar_mid.bmp", 0xA5FD29D7AB6DC59FULL),
     OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\titlebar_right.bmp", 0xDD3913D5D7F97BE1ULL)
   );
@@ -745,7 +389,7 @@ void CUISelectPackageItemBox::OnCreate(int width, int height) {
   systemButton->disabled = 0;
   systemButton->Invalidate();
   systemButton->SetImages(
-    OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\sys_base_off.bmp", 0x83EFBFBB37EDBDBDULL),
+    OBFUSCATE_SOURCE_TEXT("유저인터페이스\\basic_interface\\sys_base_off.bmp", 0x83EFBFBB37EDBDBDULL),
     OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\sys_base_on.bmp", 0xBF2B4B31397FF5A7ULL),
     OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\sys_base_on.bmp", 0x23BBD58F8B5FF5C9ULL),
     OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\sys_base_off.bmp", 0xC517FB932D95BB6DULL)
@@ -921,7 +565,7 @@ void CUISelectPackageItemBox::Open(int sourceIndex) {
   this->title->SetTitle("");
   this->sourceIndex = sourceIndex;
   const ITEM_INFO item = g_session.LookupClientItemByIdentity(this->sourceIndex);
-  if (item.identity[1] <= 0) {
+  if (item.itemIndex <= 0) {
     return;
   }
 

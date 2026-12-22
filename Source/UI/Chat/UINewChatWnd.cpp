@@ -44,11 +44,15 @@ enum ChatMenuMode : int {
   CHAT_MENU_TARGET = 1,
 };
 
+// OFFSET: 0x0047F6F0
+// FUNCTION: fn_49104
 // GLOBAL: gl_25380
 const std::string s_chatItemLinkOpening = "<ITEML>";
 
+// OFFSET: 0x0047F690
+// FUNCTION: fn_49105
 // GLOBAL: gl_25450
-static const std::string s_itemLinkClosing = "</ITEML>";
+static const std::string s_chatItemLinkClosing = "</ITEML>";
 
 // OFFSET: 0x00940D80
 // FUNCTION: fn_45679
@@ -67,6 +71,20 @@ void UINewChatWnd::SetStickOn(unsigned char enabled) {
   this->Invalidate();
 }
 
+// INLINED
+__forceinline int UINewChatWnd::HandleCase_detachdrag(UIWindow* sender, std::intptr_t a, UIWindow* window) {
+    if (sender != this) {
+      int x = 0;
+      int y = 0;
+      this->ToScreen(x, y);
+      g_windowMgr.ReleaseCapture();
+      window->Move(x, y);
+      window->OnLBtnDown(g_mouse.x - this->m_tabWidth * a - x, g_mouse.y - y);
+    }
+    this->ApplyHeaderLayout();
+  return 0;
+}
+
 // OFFSET: 0x00936360
 // FUNCTION: fn_12750
 int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intptr_t b, std::intptr_t c, std::intptr_t d) {
@@ -80,7 +98,8 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
   switch (message) {
   case UM_RESOLVE_PLAYER_TAGS:
     for (std::map<int, SubChatWndInfo>::iterator it = g_session.m_noSubChatWnds.begin(); it != g_session.m_noSubChatWnds.end(); ++it) {
-      static_cast<UIChatHisBox*>(this->m_tabs[it->first])->ResolvePlayerTags(reinterpret_cast<const char*>(a));
+      const char* textArr[1] = {reinterpret_cast<const char*>(a)};
+      static_cast<UIChatHisBox*>((*(&this->m_tabs))[it->first])->ResolvePlayerTags(textArr[0]);
     }
     return 0;
   case UM_DETACH_CHAT_TAB: {
@@ -94,14 +113,15 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
     }
     int detached = static_cast<int>(g_session.m_subChatWnds.size());
     g_session.m_subChatWnds[detached] = found->second;
-    const int key = found->first;
+    int keyArr[1] = {found->first};
+    const int& key = keyArr[0];
     names.erase(found);
     if (key != names.size()) {
       std::map<int, SubChatWndInfo> saved(names);
       names.clear();
       int index = 0;
-      for (std::map<int, SubChatWndInfo>::iterator it = saved.begin(); it != saved.end(); ++it, ++index) {
-        names[index] = it->second;
+      for (found = saved.begin(); found != saved.end(); ++found, ++index) {
+        names[index] = found->second;
       }
     }
 
@@ -131,19 +151,11 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
     }
     this->RefreshTabs(true);
 
-    if (sender != this) {
-      int x = 0;
-      int y = 0;
-      this->ToScreen(x, y);
-      g_windowMgr.ReleaseCapture();
-      window->Move(x, y);
-      window->OnLBtnDown(g_mouse.x - this->m_tabWidth * a - x, g_mouse.y - y);
-    }
-    this->ApplyHeaderLayout();
+    this->HandleCase_detachdrag(sender, a, window);
     return 0;
   }
   case UM_ATTACH_CHAT_TAB: {
-    if (!g_session.m_canDragWnd || this->m_tabControl->geometry.width + this->m_tabWidth > this->geometry.width - 0x5A) {
+    if (!g_session.m_canDragWnd || this->m_tabControl->geometry.width + this->m_tabWidth > this->geometry.width - 90) {
       return 0;
     }
     int index = static_cast<UISubChatHisWnd*>(sender)->m_index;
@@ -155,7 +167,7 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
 
     int count = static_cast<int>(g_session.m_noSubChatWnds.size());
     if (this->TextWidth(found->second.name.c_str(), 0, 0, 12, 0, 0) * (count + 1)
-        > this->geometry.width - 0x5A) {
+        > this->geometry.width - 90) {
       g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
       g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_OVER_TABSIZE)), 0xFF, 0, 0, 0);
       g_windowMgr.Promote(sender);
@@ -171,8 +183,8 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
       std::map<int, SubChatWndInfo> saved(windows);
       windows.clear();
       int renumbered = 0;
-      for (std::map<int, SubChatWndInfo>::iterator it = saved.begin(); it != saved.end(); ++it, ++renumbered) {
-        windows[renumbered] = it->second;
+      for (found = saved.begin(); found != saved.end(); ++found, ++renumbered) {
+        windows[renumbered] = found->second;
       }
     }
 
@@ -250,11 +262,17 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
     return 0;
   case UM_DELETE_WHISPER_NAME: {
     std::string name(reinterpret_cast<const char*>(a));
-    const int count = static_cast<int>(this->m_whisperEdit->history.size());
-    int index = 0;
-    for (std::vector<std::string>::iterator it = this->m_whisperEdit->history.begin(); it != this->m_whisperEdit->history.end(); ++it, ++index) {
+    int countIndex[2] = {static_cast<int>(this->m_whisperEdit->history.size()), 0};
+    const int& count = countIndex[0];
+    int& index = countIndex[1];
+    auto it = this->m_whisperEdit->history.begin();
+    if (it == this->m_whisperEdit->history.end()) {
+      return 0;
+    }
+    do {
       if (*it == name) {
-        UIWhisperEditCtrl* whisper = this->m_whisperEdit;
+        UIWhisperEditCtrl* whisperArr[1] = {this->m_whisperEdit};
+        UIWhisperEditCtrl*& whisper = whisperArr[0];
         whisper->history.erase(it);
         if (this->m_whisperEdit->historyIndex == index) {
           this->m_whisperEdit->historyIndex = count - 1;
@@ -263,8 +281,10 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
         }
         return 0;
       }
-    }
-    return 0;
+      ++it;
+      ++index;
+    } while (it != this->m_whisperEdit->history.end());
+    break;
   }
   case UM_COMBOBOX_SELECTED:
     switch (this->m_menuMode) {
@@ -287,13 +307,20 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
       this->Invalidate();
       return 0;
     case CHAT_MENU_WHISPER_HISTORY: {
-      const int count = static_cast<int>(this->m_whisperEdit->history.size());
+      std::vector<std::string>* historyPtr = &this->m_whisperEdit->history;
+      int countArr[1] = {static_cast<int>(historyPtr->size())};
+      const int& count = countArr[0];
       if (a >= 0 && a <= count) {
-        this->m_whisperEdit->SetText(a == count ? "" : this->m_whisperEdit->history[a].c_str());
+        if (a == count) {
+          this->m_whisperEdit->SetText("");
+        } else {
+          this->m_whisperEdit->SetText((*historyPtr)[a].c_str());
+        }
         this->m_whisperEdit->historyIndex = a;
       }
       g_windowMgr.SetFocus(this->m_whisperEdit);
-      break;
+      g_windowMgr.SetFocus(this->m_chatEdit);
+      return 0;
     }
     default:
       return 0;
@@ -304,8 +331,8 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
   case UM_ADDCHAT:
   case UM_ADDCHAT2:
     if (message != UM_ADDCHAT2) {
-      char name[25] = {};
       std::vector<std::string> lines;
+      char name[25] = {};
       if (d != 0) {
         std::strcpy(name, reinterpret_cast<const char*>(d));
       }
@@ -324,6 +351,19 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
         }
         break;
       }
+      case CHAT_MESSAGE_PARTY_ITEM_PICKUP:
+      case CHAT_MESSAGE_PARTY_STATUS_CHANGE: {
+        const int length = static_cast<int>(std::strlen(reinterpret_cast<const char*>(a)));
+        break;
+      }
+      }
+
+      if (g_serviceType == ServiceGermany && std::strlen(name) > 24) {
+        return 0;
+      }
+
+      if (std::strcmp(name, g_session.DecodePlayerName()) == 0) {
+        name[0] = '\0';
       }
 
       bool hasLink = false;
@@ -336,14 +376,6 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
         WrapPlainText(
           RemoveTextColors(reinterpret_cast<const char*>(a)).c_str(), lines, 0x5E
         );
-      }
-
-      if (g_serviceType == ServiceGermany && std::strlen(name) > 24) {
-        return 0;
-      }
-
-      if (std::strcmp(name, g_session.DecodePlayerName()) == 0) {
-        name[0] = '\0';
       }
 
       bool everyTab = false;
@@ -364,10 +396,10 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
         }
       }
 
-      index = 0;
-      for (std::map<int, SubChatWndInfo>::iterator it = g_session.m_subChatWnds.begin(); it != g_session.m_subChatWnds.end(); ++it, ++index) {
+      std::map<int, SubChatWndInfo>::iterator it = g_session.m_subChatWnds.begin();
+      for (int subIndex = 0; it != g_session.m_subChatWnds.end(); ++it, ++subIndex) {
         if (it->second.options[c] || everyTab) {
-          g_windowMgr.retainedWindows[index]->SendMsg(this, UM_ADDCHAT, a, b, reinterpret_cast<std::intptr_t>(name), 0);
+          g_windowMgr.retainedWindows[subIndex]->SendMsg(this, UM_ADDCHAT, a, b, reinterpret_cast<std::intptr_t>(name), 0);
         }
       }
     }
@@ -424,12 +456,12 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
       menu->SendMsg(nullptr, UM_ADDITEM, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_SEND_TO_CLAN)), 0, 0, 0);
       menu->SendMsg(nullptr, UM_ADDITEM, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_SEND_TO_ALLY)), 0, 0, 0);
       menu->SendMsg(nullptr, UM_SETCURITEM, g_session.m_chatTarget, 0, 0, 0);
-      menu->Resize(0x70, 0x30);
+      menu->Resize(112, 48);
       menu->SendMsg(nullptr, UM_SET_CALLER_WID, 1, 0, 0, 0);
+      int x = this->geometry.width - 115;
       int y = this->geometry.height - this->m_inputAreaHeight;
-      int x = this->geometry.width - 0x73;
       this->ToScreen(x, y);
-      menu->Move(x + 1, y - 0x2F);
+      menu->Move(x + 1, y - 47);
       return 0;
     }
     case ID_WHISPERCOMBO: {
@@ -445,11 +477,11 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
         }
         menu->SendMsg(nullptr, UM_ADDITEM, reinterpret_cast<std::intptr_t>(""), 0, 0, 0);
         int height = (count + 1) * 16;
-        if (height > 0x50) {
-          height = 0x50;
+        if (height > 80) {
+          height = 80;
         }
         menu->SendMsg(nullptr, UM_SETCURITEM, this->m_whisperEdit->historyIndex, 0, 0, 0);
-        menu->Resize(0x70, height);
+        menu->Resize(112, height);
         menu->SendMsg(nullptr, UM_SET_CALLER_WID, 1, 0, 0, 0);
         int x = 0;
         int y = this->geometry.height - this->m_inputAreaHeight;
@@ -463,22 +495,23 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
     }
     case ID_OK: {
       if (!g_windowMgr.inputSuggestionsEnabled && g_windowMgr.chatModeChanged) {
-        return 0;
+        break;
       }
 
       char buffer[0x16A];
       std::memset(buffer, 0, sizeof(buffer));
       std::string text(this->m_chatEdit->Text());
-      const std::size_t lineEnd = text.find('\n', 0);
+      std::size_t lineEndArr[1] = {text.find(10, 0)};
+      const std::size_t& lineEnd = lineEndArr[0];
       if (lineEnd != std::string::npos) {
         text = text.substr(0, lineEnd);
       }
 
       UIChatEditCtrl* edit = this->m_chatEdit;
-      if (edit->HasItemLinkTag(std::string(edit->Text())) == 1) {
+      if (edit->HasItemLinkTag(edit->Text()) == 1) {
         this->m_chatEdit->SetText("");
         g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_MSG_IS_ILLEGAL_MSG)), 0xFF, 0, 0, 0);
-        return 0;
+        break;
       }
 
       UIItemTagOnChat* tags = this->m_chatEdit->itemTags;
@@ -489,19 +522,18 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
         if (this->m_chatEdit->LinkedText().size() != 0) {
           this->m_chatEdit->SetText("");
           g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_MSG_IS_ILLEGAL_MSG)), 0xFF, 0, 0, 0);
-          return 0;
+          break;
         }
       }
 
       if (this->m_chatEdit->LinkedText().size() != 0) {
-        const std::string& linked = this->m_chatEdit->LinkedText();
-        text = linked;
+        text = static_cast<const std::string&>(this->m_chatEdit->LinkedText());
       }
       edit = this->m_chatEdit;
-      if (edit->HasNaviLinkTag(std::string(edit->Text())) == 1) {
+      if (edit->HasNaviLinkTag(edit->Text()) == 1) {
         this->m_chatEdit->SetText("");
         g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_MSG_IS_ILLEGAL_MSG)), 0xFF, 0, 0, 0);
-        return 0;
+        break;
       }
 
       StringFormat(buffer, sizeof(buffer), static_cast<std::size_t>(-1), "%s", text.c_str());
@@ -515,33 +547,29 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
 
       if (g_serviceType == ServiceAmerica && !g_session.ValidateCharacterName(buffer)) {
         g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_ENGLISHONLY)), 0xFF, 0, 0, 0);
-        return 0;
+        break;
       }
 
       if (this->m_whisperEdit->Length() != 0 && buffer[0] != '/') {
         g_windowMgr.chatInputText = buffer;
-        g_modeMgr.currentMode->SendMsg(MM_WHISPERMSG, reinterpret_cast<int>(this->m_whisperEdit->Text()), 0, 0, 0);
-        return 0;
-      }
-
-      if (g_session.ProcessEmotionShortcut(buffer) != 0) {
-        return 0;
-      }
-
-      std::string parts[3];
-      int talkType;
-      const int offset = g_session.GetTalkType(buffer, &talkType, parts);
-      if (talkType == 0x37 || talkType == 0x1A || talkType == 0x12) {
-        if (_mbsstr(reinterpret_cast<const unsigned char*>(buffer), reinterpret_cast<const unsigned char*>(s_chatItemLinkOpening.c_str())) != nullptr
-            || _mbsstr(reinterpret_cast<const unsigned char*>(buffer), reinterpret_cast<const unsigned char*>(s_itemLinkClosing.c_str())) != nullptr) {
-          g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_NOT_USING_TAG_TO_NAME)), 0x64FFFF, 0, 0, 0);
-          return 0;
+        CMode* mode = g_modeMgr.currentMode;
+        mode->SendMsg(MM_WHISPERMSG, reinterpret_cast<int>(this->m_whisperEdit->Text()), 0, 0, 0);
+      } else if (g_session.ProcessEmotionShortcut(buffer) == 0) {
+        std::string parts[3];
+        int talkType;
+        const int offset = g_session.GetTalkType(buffer, &talkType, parts);
+        if (talkType == 0x37 || talkType == 0x1A || talkType == 0x12) {
+          if (_mbsstr(reinterpret_cast<const unsigned char*>(buffer), reinterpret_cast<const unsigned char*>(s_chatItemLinkOpening.c_str())) != nullptr
+              || _mbsstr(reinterpret_cast<const unsigned char*>(buffer), reinterpret_cast<const unsigned char*>(s_chatItemLinkClosing.c_str())) != nullptr) {
+            g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_NOT_USING_TAG_TO_NAME)), 0x64FFFF, 0, 0, 0);
+            break;
+          }
         }
+        if (offset != -1) {
+          g_windowMgr.SetChatInputText(buffer + offset);
+        }
+        g_modeMgr.currentMode->SendMsg(MM_PROCESS_TALK_TYPE, talkType, reinterpret_cast<int>(parts), 0, 0);
       }
-      if (offset != -1) {
-        g_windowMgr.SetChatInputText(buffer + offset);
-      }
-      g_modeMgr.currentMode->SendMsg(MM_PROCESS_TALK_TYPE, talkType, reinterpret_cast<int>(parts), 0, 0);
       return 0;
     }
     case ID_HIS:
@@ -550,10 +578,11 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
     case ID_ADD_CHAT_TAB: {
       int noSubCount = static_cast<int>(g_session.m_noSubChatWnds.size());
       int subCount = static_cast<int>(g_session.m_subChatWnds.size());
-      const int total = noSubCount + subCount;
+      int totalArr[1] = {noSubCount + subCount};
+      const int& total = totalArr[0];
       if (total == this->m_maxTabs) {
-        g_windowMgr.Confirm(LookupMessage(MSI_FAILED_ADD_TAB), 0, true, false, 0, "메시지", 0x118, 0x78, 0);
-        return 0;
+        g_windowMgr.Confirm(LookupMessage(MSI_FAILED_ADD_TAB), 0, true, false, 0, "메시지", 280, 120, 0);
+        break;
       }
 
       SubChatWndInfo info;
@@ -563,9 +592,9 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
       info.x = 0;
       info.y = 0;
       info.name = "NewTab_";
-      char number[16];
+      char number[12];
       info.name += _itoa(total + 1, number, 10);
-      if ((noSubCount + 1) * this->m_tabWidth <= this->geometry.width - 0x5A) {
+      if ((noSubCount + 1) * this->m_tabWidth <= this->geometry.width - 90) {
         g_session.m_noSubChatWnds[noSubCount] = info;
         this->m_tabControl->AddTab(info.name.c_str(), "");
         this->m_tabWidth = this->m_tabControl->geometry.width / g_session.m_noSubChatWnds.size();
@@ -589,8 +618,8 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
         g_session.m_subChatWnds[subCount] = info;
         g_windowMgr.OpenSubChatWindow(static_cast<int>(g_windowMgr.retainedWindows.size()), -1, -1, 0, 0);
       }
-      return 0;
     }
+      break;
     case ID_MINI: {
       std::map<int, SubChatWndInfo>& names = g_session.m_noSubChatWnds;
       if (names.size() <= 1) {
@@ -606,8 +635,8 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
         std::map<int, SubChatWndInfo> saved(names);
         names.clear();
         int index = 0;
-        for (std::map<int, SubChatWndInfo>::iterator it = saved.begin(); it != saved.end(); ++it, ++index) {
-          names[index] = it->second;
+        for (found = saved.begin(); found != saved.end(); ++found, ++index) {
+          names[index] = found->second;
         }
       }
 
@@ -639,41 +668,47 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
     default:
       return 0;
     }
+    break;
   case UM_RESIZE:
-    if (a == 2 && g_windowMgr.chatWndStickOn != 0) {
-      const int top = this->m_inputOffsetY + 0x38;
-      if (c >= top) {
-        int rows = (c - top) / 14 + 1;
-        if (rows > 15) {
-          rows = 15;
+    switch (a) {
+    case 2:
+      if (g_windowMgr.chatWndStickOn != 0) {
+        const int top = this->m_inputOffsetY + 56;
+        if (c >= top) {
+          int rows = (c - top) / 14 + 1;
+          if (rows > 15) {
+            rows = 15;
+          }
+          if (this->geometry.state != rows) {
+            this->ResizeRows(rows);
+          }
+        } else if (this->geometry.state != 0) {
+          this->ResizeRows(0);
         }
-        if (this->geometry.state != rows) {
-          this->ResizeRows(rows);
-        }
-      } else if (this->geometry.state != 0) {
-        this->ResizeRows(0);
       }
+      break;
     }
     return 0;
   case UM_TOGGLEPUSH:
     if (g_windowMgr.chatWndStickOn != 0) {
-      const int step = a == 0 ? 1 : -1;
-      int rows = step;
+      int rows = a == 0 ? 1 : -1;
       if (this->geometry.state != 0) {
-        rows = static_cast<int>(this->geometry.state) + step * 3;
+        rows = static_cast<int>(this->geometry.state) + rows * 3;
       }
       if (rows > 0) {
-        this->ResizeRows(rows / 3 * 3 + 1);
-      } else {
-        this->ResizeRows(this->geometry.state != 0 ? 0 : rows);
+        rows = rows / 3 * 3 + 1;
+      } else if (this->geometry.state != 0) {
+        rows = 0;
       }
+      this->ResizeRows(rows);
     }
     return 0;
   case UM_PAGEDOWNPUSH: {
     UIListBox* tab = static_cast<UIListBox*>(this->m_tabs[this->m_currentTab]);
     if (tab != nullptr && tab->verticalOverflow != 0) {
       if (HIBYTE(GetKeyState(VK_CONTROL))) {
-        const int lines = tab->LineCount();
+        int linesArr[1] = {tab->LineCount()};
+        const int& lines = linesArr[0];
         tab->SendMsg(nullptr, UM_SCROLLVERT, lines, 0, 0, 0);
       } else {
         tab->SendMsg(nullptr, UM_SCROLLVERTPAGEDOWN, 0, 0, 0, 0);
@@ -685,7 +720,8 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
     UIListBox* tab = static_cast<UIListBox*>(this->m_tabs[this->m_currentTab]);
     if (tab != nullptr && tab->verticalOverflow != 0) {
       if (HIBYTE(GetKeyState(VK_CONTROL))) {
-        const int lines = tab->LineCount();
+        int linesArr[1] = {tab->LineCount()};
+        const int& lines = linesArr[0];
         tab->SendMsg(nullptr, UM_SCROLLVERT, -lines, 0, 0, 0);
       } else {
         tab->SendMsg(nullptr, UM_SCROLLVERTPAGEUP, 0, 0, 0, 0);
@@ -701,7 +737,8 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
       this->ResizeRows(1);
     }
     return 0;
+  default:
+    return this->UIFrameWnd::SendMsg(sender, message, a, b, c, d);
   }
-
-  return this->UIFrameWnd::SendMsg(sender, message, a, b, c, d);
+  return 0;
 }

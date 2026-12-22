@@ -17,12 +17,8 @@ namespace {
     }
 
     // INLINED
-    // The shipped client was built with the MSVC STL whose _Rng_from_urng maps a 32-bit draw onto [0, 255] as
-    // draw % 256. Newer STLs (v143+, _Rng_from_urng_v2) use a multiply-shift instead and yield different bytes for
-    // the same seed, which breaks every key derived from a fixed seed (e.g. the GRF header key, seed 9999). Keep the
-    // original mapping explicitly so the output does not depend on the toolset.
     std::uint8_t Next() {
-      return static_cast<std::uint8_t>(this->m_engine() & 0xFF);
+      return static_cast<std::uint8_t>(this->m_distribution(this->m_engine));
     }
   };
 }
@@ -56,8 +52,8 @@ void DeriveAuxiliaryKey(const std::uint8_t* digest, std::uint8_t* key) {
 
 // OFFSET: 0x0061D5B0
 // FUNCTION: fn_04430
-void ComputeLoginDigest(std::span<std::uint8_t, 16> digest, std::span<const std::uint8_t> data) {
-  GenerateLoginDigest(digest, data);
+void ComputeLoginDigest(std::span<std::uint8_t, 16> digest, std::span<const char> data) {
+  GenerateLoginDigest(digest, std::span<const std::uint8_t>(reinterpret_cast<const std::uint8_t*>(data.data()), data.size()));
 }
 
 // OFFSET: 0x0061D5D0

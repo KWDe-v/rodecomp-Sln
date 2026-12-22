@@ -38,6 +38,7 @@ class UIBarGraph3 : public UIWindow {
 public:
   UIBarGraph3();
   ~UIBarGraph3() override;
+  void Paint() override = 0;
 
 protected:
   /* 007C */ const int* m_current;
@@ -119,7 +120,7 @@ class UIBarGraphPlayerAP : public UIBarGraphPlayer {
 public:
   explicit UIBarGraphPlayerAP() : UIBarGraphPlayer() {
   }
-  __declspec(noinline) ~UIBarGraphPlayerAP() override;
+  ~UIBarGraphPlayerAP() override;
 
   void Paint() override;
 };

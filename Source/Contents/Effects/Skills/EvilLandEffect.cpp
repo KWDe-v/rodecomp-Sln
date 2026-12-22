@@ -15,7 +15,7 @@ CEvilLandEffect::CEvilLandEffect() : CEffect(EF_EVILLAND), particles() {
 
 // OFFSET: 0x006FE410
 // FUNCTION: fn_46238
-__declspec(noinline) CEvilLandEffect::~CEvilLandEffect() {
+CEvilLandEffect::~CEvilLandEffect() {
 }
 
 // OFFSET: 0x006FE4F0
@@ -31,14 +31,15 @@ void CEvilLandEffect::Close() {
 // OFFSET: 0x006FE530
 // FUNCTION: fn_06948
 void CEvilLandEffect::Open() {
+  const int effectLevel = this->effectLevel;
   CTexture* texture = g_texMgr.Load("effect\\EVILLAND\\demonground.tga", 0, false, true, false);
-  const float textureEffectLevel = static_cast<float>(this->effectLevel);
+  std::vector<CMultiTexParticle*>& particles = this->particles;
+  const float textureEffectLevel = static_cast<float>(effectLevel);
   const float textureStepU = static_cast<float>(texture->ImageWidth()) / static_cast<float>(texture->TextureWidth()) / textureEffectLevel;
   const float textureStepV = static_cast<float>(texture->ImageHeight()) / static_cast<float>(texture->TextureHeight()) / textureEffectLevel;
 
   CTexture* alpha = g_texMgr.Load("effect\\EVILLAND\\demonground_alpha_translucent.tga", 0, false, true, false);
-  const int effectLevel = this->effectLevel;
-  const float alphaEffectLevel = static_cast<float>(effectLevel);
+  const float alphaEffectLevel = static_cast<float>(this->effectLevel);
   const float alphaStepU = static_cast<float>(alpha->ImageWidth()) / static_cast<float>(alpha->TextureWidth()) / alphaEffectLevel;
   const float alphaStepV = static_cast<float>(alpha->ImageHeight()) / static_cast<float>(alpha->TextureHeight()) / alphaEffectLevel;
 
@@ -49,22 +50,23 @@ void CEvilLandEffect::Open() {
         continue;
       }
 
+      auto& particleRef = *particle;
+      const float left = static_cast<float>(column);
+      particle->columnIndex = column;
       particle->effectId = this->id;
       particle->rowIndex = row;
-      particle->columnIndex = column;
       particle->groupIndex = 1;
       particle->texture1 = texture;
       particle->texture2 = alpha;
 
-      const float left = static_cast<float>(column);
       const float right = static_cast<float>(column + 1);
       const float bottom = static_cast<float>(row + 1);
       const float top = static_cast<float>(row);
 
-      particle->uv1[0][0] = left * textureStepU;
-      particle->uv2[0][0] = left * alphaStepU;
-      particle->uv1[0][1] = top * textureStepV;
-      particle->uv2[0][1] = top * alphaStepV;
+      particleRef.uv1[0][0] = left * textureStepU;
+      particleRef.uv2[0][0] = left * alphaStepU;
+      particleRef.uv1[0][1] = top * textureStepV;
+      particleRef.uv2[0][1] = top * alphaStepV;
 
       particle->uv1[1][0] = right * textureStepU;
       particle->uv1[1][1] = top * textureStepV;
@@ -82,7 +84,8 @@ void CEvilLandEffect::Open() {
       particle->uv2[3][1] = bottom * alphaStepV;
 
       particle->AllocateVertices(4);
-      this->particles.push_back(particle);
+      auto pushParticle = [&]() { particles.push_back(particle); };
+      pushParticle();
     }
   }
 }

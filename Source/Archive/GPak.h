@@ -4,6 +4,8 @@
 #include "Archive/PakFile.h"
 #include "Archive/PakName.h"
 
+#include <algorithm>
+#include <array>
 #include <bit>
 #include <cstddef>
 #include <cstdint>
@@ -37,9 +39,12 @@ struct PakUniformRandom {
   }
 
   PakUniformRandom(int minimum, int maximum, unsigned int seed);
-};
 
-void FillRandomBytes(char* first, char* last, PakUniformRandom& random);
+  // INLINED
+  int operator()() {
+    return this->m_distribution(this->m_engine);
+  }
+};
 
 namespace myGPack {
 
@@ -68,20 +73,20 @@ namespace myGPack {
 
   struct PakEntryNameLess {
     // INLINED
-    bool operator()(const PakEntry& first, const PakEntry& second) const { return first.name < second.name; }
+    bool operator()(const PakEntry& first, const PakEntry& second) const {
+      return first.name < second.name;
+    }
   };
 
 }
 
-template <class T>
-struct PakObfuscated {
-  /* 0000 */ std::uint8_t m_mask[5];
+template <class T> struct PakObfuscated {
+  /* 0000 */ std::array<std::uint8_t, 5> m_mask;
   /* 0005 */ std::uint8_t m_data[sizeof(T)];
 
   PakObfuscated() = default;
 
-  struct Zeroed {
-  };
+  struct Zeroed {};
 
   // INLINED
   explicit PakObfuscated(Zeroed) {
@@ -93,16 +98,22 @@ struct PakObfuscated {
     *this = value;
   }
 
+  // INLINED
+  static std::uint8_t MaskedByte(const std::uint8_t* bytes, const std::uint8_t* mask, std::size_t i) {
+    const std::size_t index = i % 4;
+    return static_cast<std::uint8_t>(mask[index] ^ mask[index + 1] ^ bytes[i]);
+  }
+
   // OFFSET: 0x00657840
   // FUNCTION: fn_46759
   PakObfuscated& operator=(const T& value) {
     PakUniformRandom random(1, 0xfe, std::random_device{}());
-    FillRandomBytes(reinterpret_cast<char*>(this->m_mask), reinterpret_cast<char*>(this->m_mask) + sizeof(this->m_mask), random);
+    std::generate(this->m_mask.begin(), this->m_mask.end(), std::ref(random));
 
     const std::uint8_t* bytes = reinterpret_cast<const std::uint8_t*>(&value);
+    const std::uint8_t* mask = this->m_mask.data();
     for (std::size_t i = 0; i < sizeof(T); ++i) {
-      const std::size_t index = i % 4;
-      this->m_data[i] = this->m_mask[index] ^ this->m_mask[index + 1] ^ bytes[i];
+      this->m_data[i] = MaskedByte(bytes, mask, i);
     }
 
     return *this;
@@ -112,7 +123,7 @@ struct PakObfuscated {
   T Unmask() const {
     std::uint8_t bytes[sizeof(T)];
     for (std::size_t i = 0; i < sizeof(T); ++i) {
-      bytes[i] = this->m_data[i] ^ this->m_mask[i % 4] ^ this->m_mask[i % 4 + 1];
+      bytes[i] = MaskedByte(this->m_data, this->m_mask.data(), i);
     }
 
     return std::bit_cast<T>(bytes);
@@ -143,7 +154,10 @@ struct PakAuxiliary {
   ~PakAuxiliary();
 
   bool Apply(std::span<const std::uint8_t> data, std::span<const std::uint8_t> auxiliary);
-  bool Extract(std::string_view name, const std::uint8_t* data, std::uint32_t size, std::span<const std::uint8_t> scratch, void* output, std::uint32_t outputSize, bool verify);
+  bool Extract(
+    std::string_view name, const std::uint8_t* data, std::uint32_t size, std::span<const std::uint8_t> scratch, void* output, std::uint32_t outputSize,
+    bool verify
+  );
   bool DecodeHeader(std::span<const std::uint8_t> name, std::uint8_t* data, std::uint32_t size, PakAuxiliaryHeader* header);
   void Initialize();
 
@@ -176,10 +190,11 @@ public:
   bool Extract(const myGPack::PakEntry* entry, void* buffer);
   void ReadAuxiliary(std::vector<std::uint8_t>& output, std::int64_t* identifier = nullptr);
   bool ApplyAuxiliary(std::span<const std::uint8_t> data);
-  void ApplyAuxiliary(const void* data, std::uint32_t size, std::span<const std::uint8_t> auxiliary);
+  void ApplyAuxiliary(std::span<const std::uint8_t> data, std::span<const std::uint8_t> auxiliary);
 
 protected:
   void Clear();
+  bool IsNeverEncrypt(const char* fileName);
   bool ReadTableV1();
   bool ReadTableV2();
   bool ReadTableV3();

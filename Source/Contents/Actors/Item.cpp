@@ -89,6 +89,12 @@ void CItem::SetRenderInfo(const float* bounds, float x, float y) {
   this->SetTlvert(x, y);
 }
 
+// OFFSET: 0x00D8B3E0
+// FUNCTION: fn_49387
+// OFFSET: 0x00D8B440
+// FUNCTION: fn_22247
+CItem::~CItem() = default;
+
 // OFFSET: 0x00D8B340
 // FUNCTION: fn_22246
 CItem::CItem() : name() {

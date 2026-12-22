@@ -14,7 +14,6 @@ inline auto std::_Tree<std::_Tmap_traits<int,ModelTextureTransform,std::less<int
 
 template __declspec(noinline) std::_Tree_find_result<std::map<int, ModelTextureTransform>::_Mybase::_Nodeptr>
 std::map<int, ModelTextureTransform>::_Mybase::_Find_lower_bound<int>(const int&) const;
-
 // OFFSET: 0x00AB60B0
 // FUNCTION: fn_17467
 template <>
@@ -22,6 +21,10 @@ std::_Tree<std::_Tmap_traits<int, ModelTextureTransform, std::less<int>, std::al
   const auto scary = this->_Get_scary();
   scary->_Erase_head(this->_Getal());
 }
+
+// OFFSET: 0x00AB62A0
+// FUNCTION: fn_48622
+template std::map<int, ModelTextureTransform>::~map() noexcept;
 
 // OFFSET: 0x00AB62F0
 // FUNCTION: fn_17468
@@ -132,7 +135,6 @@ constexpr void std::vector<CTexture *,std::allocator<CTexture *> >::_Resize_real
 
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Getal().allocate(_Newcapacity);
   const pointer _Appended_first = _Newvec + _Oldsize;
   pointer _Appended_last = _Appended_first;
@@ -163,11 +165,9 @@ constexpr void std::vector<ModelPositionKey,std::allocator<ModelPositionKey> >::
   }
 
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   if (_Myfirst) {
     _Destroy(_Myfirst, _Mylast);
     _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));
-
     _Myfirst = nullptr;
     _Mylast = nullptr;
     _Myend = nullptr;
@@ -190,11 +190,9 @@ constexpr void std::vector<ModelRotationKey,std::allocator<ModelRotationKey> >::
   }
 
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   if (_Myfirst) {
     _Destroy(_Myfirst, _Mylast);
     _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));
-
     _Myfirst = nullptr;
     _Mylast = nullptr;
     _Myend = nullptr;

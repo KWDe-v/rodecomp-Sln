@@ -1,5 +1,6 @@
 #include "Archive/PakRegistry.h"
 #include "File/ResourcePath.h"
+#include "Utility/Hash/GGHashMgr.h"
 
 #include <cstdint>
 #include <vector>
@@ -57,6 +58,7 @@ void* PakRegistry::ReadArchive(const char* filename, std::uint32_t* size) {
 
       void* buffer = VirtualAlloc(nullptr, entry.originalSize + 8, MEM_COMMIT, PAGE_READWRITE);
       if (archive.second->Extract(&entry, buffer)) {
+        g_ggHashMgr->VerifyBuffer(filename, static_cast<const unsigned char*>(buffer), *size);
         return buffer;
       }
 
@@ -94,7 +96,7 @@ bool PakRegistry::Exists(const char* filename, bool looseOnly) const {
 
 // OFFSET: 0x00AEA1F0
 // FUNCTION: fn_18116
-void PakRegistry::ApplyAuxiliary(const void* data, std::uint32_t size) {
+void PakRegistry::ApplyAuxiliary(std::span<const std::uint8_t> data) {
   std::vector<std::uint8_t> best;
   std::int64_t bestIdentifier = 0;
   for (const auto& archive : this->m_archives) {
@@ -109,7 +111,7 @@ void PakRegistry::ApplyAuxiliary(const void* data, std::uint32_t size) {
 
   if (!best.empty() && bestIdentifier > 0) {
     for (const auto& archive : this->m_archives) {
-      archive.second->ApplyAuxiliary(data, size, best);
+      archive.second->ApplyAuxiliary(data, best);
     }
   }
 }

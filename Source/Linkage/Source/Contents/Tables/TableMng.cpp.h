@@ -18,11 +18,9 @@ constexpr void std::vector<short,std::allocator<short> >::_Tidy() noexcept {
   pointer& _Myend = _My_data._Myend;
 
   _My_data._Orphan_all();
-
   if (_Myfirst) {
     _Destroy(_Myfirst, _Mylast);
     _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));
-
     _Myfirst = nullptr;
     _Mylast = nullptr;
     _Myend = nullptr;
@@ -39,11 +37,9 @@ constexpr void std::vector<YExcel::Worksheet::CellTable::RowBlock,std::allocator
   pointer& _Myend = _My_data._Myend;
 
   _My_data._Orphan_all();
-
   if (_Myfirst) {
     _Destroy(_Myfirst, _Mylast);
     _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));
-
     _Myfirst = nullptr;
     _Mylast = nullptr;
     _Myend = nullptr;
@@ -62,16 +58,17 @@ constexpr void std::vector<YExcel::BasicExcelCell,std::allocator<YExcel::BasicEx
   pointer& _Myend = _My_data._Myend;
 
   _My_data._Orphan_all();
-
   if (_Myfirst) {
     _Destroy(_Myfirst, _Mylast);
     _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));
-
     _Myfirst = nullptr;
     _Mylast = nullptr;
     _Myend = nullptr;
   }
 }
+
+template __declspec(noinline) void std::vector<YExcel::BasicExcelCell>::_Tidy() noexcept;
+template __declspec(noinline) void std::vector<std::vector<YExcel::BasicExcelCell>>::_Tidy() noexcept;
 
 // OFFSET: 0x00C88D20
 // FUNCTION: fn_20549

@@ -4,6 +4,7 @@
 #include "Contents/Items/ItemInfo.h"
 #include "UI/Buttons/UIBitmapButton.h"
 #include "UI/Window/UIFrameWnd.h"
+#include "Resource/MSGSTRINGID.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -93,6 +94,7 @@ public:
   int SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) override;
   void ResetItem();
   int SelectedMaterialZeny();
+  int MaterialRowAt(int x, int y);
   int SuccessRate();
   void UpdateEnchantMessages();
   void ShowResultMessage();
@@ -122,7 +124,7 @@ public:
   /* 0111 */ unsigned char unknown_0111;
   /* 0114 */ int blessingAmount;
   /* 0118 */ int baseSuccessRate;
-  /* 011C */ std::vector<int> messageIds;
+  /* 011C */ std::vector<MSGSTRINGID> messageIds;
   /* 0128 */ ITEM_INFO item;
   /* 0220 */ unsigned char requestPending;
 };

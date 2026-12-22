@@ -22,10 +22,10 @@ int g_groundOverlayA;
 int g_groundOverlayB;
 
 // GLOBAL: gl_24782
-int g_groundOverlaySkip;
+int g_groundOverlaySkip = 1;
 
 // GLOBAL: gl_24783
-int g_groundOverlayC;
+int g_groundOverlayC = 0xAA55FFFF;
 
 namespace {
   // INLINED
@@ -61,9 +61,9 @@ int WorldViewSpatial::ClassifyOriented(const OrientedBounds& bounds) const {
 
   for (int plane = 0; plane < 6; ++plane) {
     const PlaneNormal& normal = view.normals[plane];
-    const float second = Absolute(((normal.x * bounds.axes[1][0] + normal.y * bounds.axes[1][1]) + normal.z * bounds.axes[1][2]) * bounds.halfSize[1]);
-    const float first = Absolute(((normal.x * bounds.axes[0][0] + normal.y * bounds.axes[0][1]) + normal.z * bounds.axes[0][2]) * bounds.halfSize[0]);
-    const float third = Absolute(((normal.x * bounds.axes[2][0] + normal.y * bounds.axes[2][1]) + normal.z * bounds.axes[2][2]) * bounds.halfSize[2]);
+    const float second = Absolute(((normal.x * bounds.v.x + normal.y * bounds.v.y) + normal.z * bounds.v.z) * bounds.halfSize[1]);
+    const float first = Absolute(((normal.x * bounds.u.x + normal.y * bounds.u.y) + normal.z * bounds.u.z) * bounds.halfSize[0]);
+    const float third = Absolute(((normal.x * bounds.w.x + normal.y * bounds.w.y) + normal.z * bounds.w.z) * bounds.halfSize[2]);
     const float radius = (second + first) + third;
     const float distance =
       ((view.normals[plane].x * bounds.center[0] + view.normals[plane].y * bounds.center[1]) + view.normals[plane].z * bounds.center[2]) + view.planes[plane][3];
@@ -88,9 +88,9 @@ int ClassifyModelView(const OrientedBounds& bounds, const ModelViewPlanes& plane
 
   for (unsigned plane = 0; plane < 6; ++plane) {
     const PlaneNormal& normal = planes.normals[plane];
-    const float second = Absolute(((bounds.axes[1][0] * normal.x + bounds.axes[1][1] * normal.y) + bounds.axes[1][2] * normal.z) * bounds.halfSize[1]);
-    const float first = Absolute(((bounds.axes[0][0] * normal.x + bounds.axes[0][1] * normal.y) + bounds.axes[0][2] * normal.z) * bounds.halfSize[0]);
-    const float third = Absolute(((bounds.axes[2][0] * normal.x + bounds.axes[2][1] * normal.y) + bounds.axes[2][2] * normal.z) * bounds.halfSize[2]);
+    const float second = Absolute(((bounds.v.x * normal.x + bounds.v.y * normal.y) + bounds.v.z * normal.z) * bounds.halfSize[1]);
+    const float first = Absolute(((bounds.u.x * normal.x + bounds.u.y * normal.y) + bounds.u.z * normal.z) * bounds.halfSize[0]);
+    const float third = Absolute(((bounds.w.x * normal.x + bounds.w.y * normal.y) + bounds.w.z * normal.z) * bounds.halfSize[2]);
     const float radius = (second + first) + third;
     const float distance =
       ((bounds.center[0] * normal.x + bounds.center[1] * normal.y) + bounds.center[2] * normal.z) + planes.planes[plane][3];
@@ -157,36 +157,6 @@ void DrawWorldModelLeaves(
   }
 }
 
-// INLINED
-static __forceinline int ClassifyViewPlanes(const OrientedBounds& bounds, const ModelViewPlanes& planes) {
-  bool clipped = false;
-
-  for (int plane = 0; plane < 6; ++plane) {
-    const PlaneNormal& normal = planes.normals[plane];
-    const float x = planes.planes[plane][0];
-    const float y = normal.y;
-    const float z = normal.z;
-    const float second = Absolute(((bounds.axes[1][0] * x + bounds.axes[1][1] * y) + bounds.axes[1][2] * z) * bounds.halfSize[1]);
-    const float first = Absolute(((bounds.axes[0][0] * x + bounds.axes[0][1] * y) + bounds.axes[0][2] * z) * bounds.halfSize[0]);
-    const float third = Absolute(((bounds.axes[2][0] * x + bounds.axes[2][1] * y) + bounds.axes[2][2] * z) * bounds.halfSize[2]);
-    const float radius = (second + first) + third;
-    const float distance =
-      ((bounds.center[0] * normal.x + bounds.center[1] * normal.y) + bounds.center[2] * normal.z) + planes.planes[plane][3];
-
-    if (!(distance > radius)) {
-      const float negative = -radius;
-
-      if (!(distance > negative)) {
-        return MODEL_VIEW_OUTSIDE;
-      }
-
-      clipped = true;
-    }
-  }
-
-  return clipped ? MODEL_VIEW_CLIPPED : MODEL_VIEW_INSIDE;
-}
-
 // OFFSET: 0x00ADBA40
 // FUNCTION: fn_45893
 void WorldViewSpatial::ClearVisibility() {
@@ -200,7 +170,8 @@ void CView::Render() {
   g_worldViewDrawn = 1;
 
   const float* matrix = this->frame.view.values;
-  this->spatial.Collect(g_renderer->viewport.horizontal, g_renderer->viewport.vertical, matrix, this->scene->spatial);
+  WorldViewSpatial& spatial = this->spatial;
+  spatial.Collect(g_renderer->viewport.horizontal, g_renderer->viewport.vertical, matrix, this->scene->spatial);
 
   g_visibleMinY = 999;
   g_visibleMinX = 999;
@@ -215,7 +186,34 @@ void CView::Render() {
         continue;
       }
 
-      const int visibility = ClassifyViewPlanes(model->oriented, this->spatial.planes);
+      const OrientedBounds& bounds = model->oriented;
+      const ModelViewPlanes& planes = this->spatial.planes;
+      bool clipped = false;
+      bool outside = false;
+      for (int plane = 0; plane < 6; ++plane) {
+        const PlaneNormal& normal = planes.normals[plane];
+        const float& x = spatial.planes.normals[plane].x;
+        const float& y = normal.y;
+        const float& z = normal.z;
+        const auto& axis = bounds.v;
+        const float& half0 = bounds.halfSize[0];
+        const float& half1 = bounds.halfSize[1];
+        const float& half2 = bounds.halfSize[2];
+        const float second = Absolute(((axis.x * x + axis.y * y) + axis.z * z) * half1);
+        const float first = Absolute(((bounds.u.x * x + bounds.u.y * y) + bounds.u.z * z) * half0);
+        const float third = Absolute(((bounds.w.x * x + bounds.w.y * y) + bounds.w.z * z) * half2);
+        const float radius = (second + first) + third;
+        const float distance = ((bounds.center[0] * spatial.planes.normals[plane].x + bounds.center[1] * spatial.planes.normals[plane].y) + bounds.center[2] * spatial.planes.normals[plane].z) + spatial.planes.planes[plane][3];
+        if (!(distance > radius)) {
+          const float negative = -radius;
+          if (!(distance > negative)) {
+            outside = true;
+            break;
+          }
+          clipped = true;
+        }
+      }
+      const int visibility = outside ? MODEL_VIEW_OUTSIDE : (clipped ? MODEL_VIEW_CLIPPED : MODEL_VIEW_INSIDE);
 
       if (g_updateTick > 0) {
         model->Update();
@@ -291,7 +289,8 @@ void CView::Render() {
     this->scene->ground->DrawGrid(matrix, g_groundOverlayA, g_groundOverlayB, g_groundOverlayC);
   }
 
-  if (g_session.homunAlive != 0 && g_session.homunEnemyX != 0 && g_session.homunEnemyY != 0) {
+  bool hasHomunTarget = g_session.homunAlive != 0 && g_session.homunEnemyX != 0 && g_session.homunEnemyY != 0;
+  if (hasHomunTarget) {
     this->scene->ground->DrawGrid(matrix, g_session.homunEnemyX, g_session.homunEnemyY, 0xfeff0000);
   }
 
@@ -305,10 +304,10 @@ void CView::Render() {
   const float y = this->camera.target.y - this->frame.eye.y;
   const float x = this->camera.target.x - this->frame.eye.x;
   const float z = this->camera.target.z - this->frame.eye.z;
-  renderer->viewDirectionX = x;
   renderer->viewDirectionY = y;
+  renderer->viewDirectionX = x;
   renderer->viewDirectionZ = z;
-  const float inverseLength = 1.0f / SquareRoot(x * x + y * y + z * z);
+  const float inverseLength = 1.0f / SquareRoot(renderer->viewDirectionX * renderer->viewDirectionX + renderer->viewDirectionY * renderer->viewDirectionY + renderer->viewDirectionZ * renderer->viewDirectionZ);
   renderer->viewDirectionX *= inverseLength;
   renderer->viewDirectionY *= inverseLength;
   renderer->viewDirectionZ *= inverseLength;

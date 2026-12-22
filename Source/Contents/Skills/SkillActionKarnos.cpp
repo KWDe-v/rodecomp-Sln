@@ -18,6 +18,7 @@
 #include "Contents/Skills/SkillInfo.h"
 #include "Utility/Cipher/XorBytes.h"
 #include "Utility/Math/Vector3d.h"
+#include "Utility/Math/RadialGrid.h"
 #include "Utility/Cipher/LocalEncryptedName.h"
 #include "Utility/Cipher/CryptName.h"
 #include "Utility/Cipher/Obfuscate.h"
@@ -29,6 +30,8 @@
 #include <cstdint>
 #include <cstdlib>
 #include <string>
+#include <unordered_map>
+#include <vector>
 #include <windows.h>
 
 class CSkillAction_AnimalForm : public CSkillAction {
@@ -380,7 +383,7 @@ void CSkillAction_KR_GROUND_BLOOM::OnSkillDamage(CGameActor* source, CGameActor*
   }
 
   if (CRagEffect* effect = target->LaunchEffect(EF_HIT1, vector3d{0.0f, 0.0f, 0.0f}, 0.0f)) {
-    effect->SendMsg(nullptr, AM_SETPOS, 0, reinterpret_cast<int>(&target->placement.position), 0, 0, 0, 0);
+    effect->SendMsg(nullptr, AM_SETPOS, reinterpret_cast<int>(&target->placement.position), 0, 0);
   }
 }
 
@@ -896,20 +899,20 @@ void CWhirlwindEffect::Init(EffectActor* parent, int id, vector3d deltaPos) {
 // OFFSET: 0x005B6BD0
 // FUNCTION: fn_03404
 bool CWhirlwindEffect::OnProcess() {
-  if (!this->state.parent) {
+  if (!this->parent) {
     return false;
   }
 
-  this->placement.position = this->state.parent->placement.position;
+  this->placement.position = this->parent->placement.position;
 
   const std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
   const int remaining = std::max(std::chrono::duration_cast<std::chrono::duration<int, std::milli>>(this->endTime - now).count(), 0);
-  this->state.parent->render.angle = static_cast<float>(MulDiv(remaining % this->duration, 360, this->duration));
+  this->parent->render.angle = static_cast<float>(MulDiv(remaining % this->duration, 360, this->duration));
   if (now < this->endTime) {
     return true;
   }
 
-  EffectActor* parent = this->state.parent;
+  EffectActor* parent = this->parent;
   const std::map<int, std::int64_t>& values = parent->instant.Values();
   const auto entry = values.find(25);
   const std::int64_t angle = entry == values.end() ? 0 : entry->second;
@@ -1120,3 +1123,8 @@ static SkillActionRegistrar s_skillActionKrWindVeil{KR_WIND_VEIL, NewAction<CSki
 // FUNCTION: fn_47959
 // GLOBAL: gl_25683
 static SkillActionRegistrar s_skillActionKrChopChop{KR_CHOP_CHOP, NewAction<CSkillAction_SKID_KR_CHOP_CHOP, CSkillAction>};
+
+// OFFSET: 0x0040F3C0
+// FUNCTION: fn_49227
+// GLOBAL: gl_30055
+static std::unordered_map<int, std::vector<RadialGridPoint>> s_chopChopClawMarkRings;

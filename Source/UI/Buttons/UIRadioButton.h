@@ -6,6 +6,22 @@
 #include <cstddef>
 #include <functional>
 
+class CUIRadioButton;
+
+template <>
+// OFFSET: 0x009E85D0
+// FUNCTION: fn_49430
+inline std::_Func_class<void, CUIRadioButton*>::~_Func_class() noexcept {
+  this->_Tidy();
+}
+
+template <>
+// OFFSET: 0x009E8600
+// FUNCTION: fn_49431
+inline std::_Func_class<void, bool>::~_Func_class() noexcept {
+  this->_Tidy();
+}
+
 class CUICheckBox : public CUIImageButton {
 public:
   /* 0120 */ bool checked;
@@ -19,6 +35,11 @@ public:
   ~CUICheckBox() override;
 
   void SetOnCheck(std::function<void(bool)> callback);
+  // INLINED
+  void SetChecked(bool value) {
+    this->checked = value;
+    this->Invalidate();
+  }
   void Paint() override;
   void OnLBtnDown(int x, int y) override;
   void OnLBtnUp(int x, int y) override;
@@ -28,8 +49,12 @@ class CUIRadioButton : public CUICheckBox {
 public:
   /* 0150 */ std::function<void(CUIRadioButton*)> onSelect;
 
+  enum CheckBoxInitTag { CheckBoxInit };
+  // INLINED
+  __forceinline CUIRadioButton(CheckBoxInitTag) : CUICheckBox(), onSelect() {
+  }
   CUIRadioButton();
-  __declspec(noinline) ~CUIRadioButton() override;
+  ~CUIRadioButton() override;
   void SetOnSelect(std::function<void(CUIRadioButton*)> callback);
   void OnLBtnDown(int x, int y) override;
 };
@@ -42,6 +67,7 @@ public:
   void OnCreate(int width, int height) override;
   bool IsChecked();
   void SetChecked(bool checked, bool notify);
+  void OnSelect(CUIRadioButton* button);
 };
 
 #if defined(_WIN32) && !defined(_WIN64)

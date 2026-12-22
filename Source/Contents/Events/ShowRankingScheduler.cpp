@@ -1,6 +1,7 @@
 #include "UI/Window/UIEnums.h"
 #include "Contents/Events/ShowRankingScheduler.h"
 #include "Client/Session/Session.h"
+#include "Contents/Schedule/CheckGDISchedule.h"
 #include "Contents/Schedule/TimeScheduler.h"
 
 #include "Contents/Tables/MessageTable.h"
@@ -19,8 +20,10 @@
 // GLOBAL: gl_24719
 int g_schedulerSerial;
 
+// OFFSET: 0x00423640
+// FUNCTION: fn_48935
 // GLOBAL: gl_24731
-std::string g_namelessName;
+std::string g_namelessName = "<NAMELESS>";
 
 // OFFSET: 0x00637550
 // FUNCTION: fn_04735
@@ -46,13 +49,14 @@ void CShowRankingScheduler::Process(const std::uint64_t& now) {
       }
 
       bool complete = true;
+      CShowRankingScheduler* self = this;
       for (int index = 0; index < 10; ++index) {
         std::string name("");
-        if (this->rankingData.ids[index] == 0) {
+        if (self->rankingData.ids[index] == 0) {
           continue;
         }
         for (std::size_t listed = 0; listed < this->rankingList.size(); ++listed) {
-          if (this->rankingData.ids[index] == this->rankingList[listed]) {
+          if (self->rankingData.ids[index] == this->rankingList[listed]) {
             name = g_namelessName;
             break;
           }
@@ -60,7 +64,7 @@ void CShowRankingScheduler::Process(const std::uint64_t& now) {
         if (name.find(g_namelessName) != std::string::npos) {
           continue;
         }
-        name = LookupPlayerName(this->rankingData.ids[index]);
+        name = LookupPlayerName(self->rankingData.ids[index]);
         if (name.empty()) {
           complete = false;
         }
@@ -176,6 +180,6 @@ void CSession::SetShowRankingSchedule(bool show, const void* data) {
 // OFFSET: 0x00D18AB0
 // FUNCTION: fn_21599
 void CSession::SetTraitStat(int type, int value) {
-  std::map<int, int>& traitStats = this->m_traits.stats;
+  std::map<int, int>& traitStats = this->m_traitStats;
   traitStats[type] = value;
 }

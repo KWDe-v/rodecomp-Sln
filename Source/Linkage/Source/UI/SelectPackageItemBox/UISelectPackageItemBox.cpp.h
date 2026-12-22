@@ -58,6 +58,7 @@ std::function<void(CUIListItem*)>::operator=(const std::function<void(CUIListIte
 template __declspec(noinline) std::list<ITEM_INFO>::~list() noexcept;
 template __declspec(noinline) std::list<SelectPackageItemBox::CTabInfoData>::~list() noexcept;
 
+
 // OFFSET: 0x00A68CD0
 // FUNCTION: fn_16651
 template <>
@@ -72,18 +73,23 @@ constexpr std::vector<SelectPackageItemBox::CUITabInfo *, std::allocator<SelectP
   this->_Tidy();
 }
 
+// INLINED
+template <class Allocator, class Node>
+static __forceinline void FreePackageListNodes(Allocator& _Al, Node* _Head) noexcept {
+  _Head->_Prev->_Next = nullptr;
+  auto _Pnode = _Head->_Next;
+  for (Node* _Pnext; _Pnode; _Pnode = _Pnext) {
+    _Pnext = _Pnode->_Next;
+    Node::_Freenode(_Al, _Pnode);
+  }
+}
+
 // OFFSET: 0x00A6F380
 // FUNCTION: fn_16770
 template <>
 template <>
-inline void std::_List_node<SelectPackageItemBox::CTabInfoData,void *>::_Free_non_head<std::allocator<std::_List_node<SelectPackageItemBox::CTabInfoData,void *> > >(std::allocator<std::_List_node<SelectPackageItemBox::CTabInfoData,void *> > & _Al, _Nodeptr _Head) noexcept {
-  _Head->_Prev->_Next = nullptr;
-
-  auto _Pnode = _Head->_Next;
-  for (_Nodeptr _Pnext; _Pnode; _Pnode = _Pnext) {
-    _Pnext = _Pnode->_Next;
-    _Freenode(_Al, _Pnode);
-  }
+__declspec(noinline) void std::_List_node<SelectPackageItemBox::CTabInfoData,void *>::_Free_non_head<std::allocator<std::_List_node<SelectPackageItemBox::CTabInfoData,void *> > >(std::allocator<std::_List_node<SelectPackageItemBox::CTabInfoData,void *> > & _Al, _Nodeptr _Head) noexcept {
+  FreePackageListNodes(_Al, _Head);
 }
 
 template <>
@@ -101,7 +107,6 @@ constexpr void std::vector<SelectPackageItemBox::CUIItemInfo *,std::allocator<Se
 
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Getal().allocate(_Newcapacity);
   const pointer _Appended_first = _Newvec + _Oldsize;
   pointer _Appended_last = _Appended_first;
@@ -133,7 +138,6 @@ constexpr void std::vector<SelectPackageItemBox::CUITabInfo *,std::allocator<Sel
 
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Getal().allocate(_Newcapacity);
   const pointer _Appended_first = _Newvec + _Oldsize;
   pointer _Appended_last = _Appended_first;
@@ -202,7 +206,11 @@ template <>
 // OFFSET: 0x00A68C40
 // FUNCTION: fn_16650
 inline std::list<SelectPackageItemBox::CTabInfoData,std::allocator<SelectPackageItemBox::CTabInfoData> >::~list() noexcept {
-  this->_Tidy();
+  auto& _Al = this->_Getal();
+  auto& _My_data = this->_Mypair._Myval2;
+  _My_data._Orphan_all();
+  FreePackageListNodes(_Al, _My_data._Myhead);
+  _Node::_Freenode0(_Al, _My_data._Myhead);
 }
 
 template <>
@@ -236,3 +244,6 @@ inline void std::_Func_class<void,SelectPackageItemBox::CUITabInfo *,SelectPacka
     _Right._Reset_move(std::move(_Temp));
   }
 }
+
+template void CUIListBoxEx<SelectPackageItemBox::CUIItemInfo, ITEM_INFO>::ClearItems();
+template void CUIListBoxEx<SelectPackageItemBox::CUITabInfo, SelectPackageItemBox::CTabInfoData>::ClearItems();

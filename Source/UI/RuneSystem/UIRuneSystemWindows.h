@@ -94,6 +94,7 @@ public:
   int SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) override;
   void DrawScrollBar(bool drawLine);
   void ScrollBy(int delta);
+  void SetScrollPosition(int value);
   void Select(int index);
   __declspec(noinline) void DrawRuneIcon(int x, int y, const char* name, bool active);
 
@@ -126,6 +127,7 @@ struct RuneSetInfoLine {
     this->text = value;
     this->x = lineX;
   }
+  ~RuneSetInfoLine() = default;
 
   /* 0000 */ std::string text;
   /* 0018 */ std::uint32_t color;
@@ -213,6 +215,7 @@ public:
   __declspec(noinline) void UpdateRewards();
   __declspec(noinline) void Refresh();
   __declspec(noinline) void RefreshDescription();
+  void SetRuneSet(RuneSetData* runeSet);
 
   /* 007C */ RuneSetData* m_runeSet;
   /* 0080 */ UIRuneSystem_ActiveWnd* m_activeWnd;
@@ -236,6 +239,7 @@ public:
   void Paint() override;
   int SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) override;
   __declspec(noinline) void UpdateActivation();
+  void SetRune(RuneData* rune);
 
   /* 007C */ RuneData* m_rune;
   /* 0080 */ UIRuneSystem_ActiveWnd* m_activeWnd;
@@ -320,6 +324,9 @@ public:
   void OnLBtnDown(int x, int y) override;
   int SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) override;
   __declspec(noinline) void SelectTab();
+  void PlayRewardEffect(int index);
+  void SetNextTick(std::int64_t delay);
+  bool AcquireNextTick(std::int64_t delay);
 
   /* 00B4 */ int padding_00B4;
   /* 00B8 */ std::int64_t m_nextTick;

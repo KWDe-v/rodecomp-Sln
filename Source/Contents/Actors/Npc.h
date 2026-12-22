@@ -18,19 +18,21 @@ public:
     CGameObject* sender, std::int64_t message, std::int64_t b, std::int64_t c, std::int64_t d, std::int64_t e, std::int64_t f, std::int64_t g
   ) override;
   void Render(int argument) override;
-  void SetState(int state, int unused) override;
+  void SetState(int state, bool unused) override;
   void RegisterPos() override;
   void UnRegisterPos() override;
   void SetSprAct(int job, int value, int unused) override;
   void SetSprJob(int value) override;
   void SetSprHead(int value) override;
-  void SetSprWeapon(int first, int second) override;
+  void SetSprWeapon(std::int64_t weapon) override;
   void SetSprAccessory(int value) override;
   void SetImfFileName() override;
 
   void UpdateBubblePositions();
   void CloseGaugeWindows();
   void UpdateMinimapMarker();
+  void LaunchPeriodicEffect();
+  void UpdateSummonAlpha();
 
   /* 0410 */ float boundsLeft;
   /* 0414 */ float boundsTop;
@@ -75,11 +77,11 @@ public:
   void Render(int argument) override;
 
   /* 0440 */ float hallucinationOffset;
-  /* 0444 */ int fadeStep;
+  /* 0444 */ std::uint32_t fadeStep;
   /* 0448 */ int padding_0448;
   /* 044C */ int padding_044C;
   /* 0450 */ int padding_0450;
-  /* 0454 */ int processCount;
+  /* 0454 */ std::uint32_t processCount;
 };
 
 class CHalluPlant : public CNpc {

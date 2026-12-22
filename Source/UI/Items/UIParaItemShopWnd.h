@@ -15,7 +15,7 @@ class UIStaticText;
 class UIParaItemPurchaseWnd : public UIItemPurchaseWnd {
 public:
   UIParaItemPurchaseWnd();
-  __declspec(noinline) ~UIParaItemPurchaseWnd() override;
+  ~UIParaItemPurchaseWnd() override;
   void DragAndDrop(int x, int y, std::intptr_t value) override;
   int SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) override;
 };
@@ -23,7 +23,7 @@ public:
 class UIParaItemShopWnd : public UIItemShopWnd {
 public:
   UIParaItemShopWnd();
-  __declspec(noinline) ~UIParaItemShopWnd() override;
+  ~UIParaItemShopWnd() override;
   void DragAndDrop(int x, int y, std::intptr_t value) override;
   void Paint() override;
   int SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) override;
@@ -32,11 +32,12 @@ public:
 class UIParaResultWnd : public UIItemBaseWnd {
 public:
   UIParaResultWnd();
-  __declspec(noinline) ~UIParaResultWnd() override;
+  ~UIParaResultWnd() override;
   void DragAndDrop(int x, int y, std::intptr_t value) override;
   void OnCreate(int width, int height) override;
   void Paint() override;
   void OnLBtnDown(int x, int y) override;
+  void OnLBtnDblClk(int x, int y) override;
   void OnMouseHover(int x, int y) override;
   void OnRBtnDown(int x, int y) override;
   int SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) override;

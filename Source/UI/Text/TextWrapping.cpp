@@ -150,10 +150,10 @@ void WrapRichText(
     }
 
     while (*current == '[') {
-      const unsigned char* bracket = _mbsstr(reinterpret_cast<const unsigned char*>(current), reinterpret_cast<const unsigned char*>("]"));
-      const std::intptr_t extent = reinterpret_cast<std::intptr_t>(bracket) - reinterpret_cast<std::intptr_t>(current) + 1;
+      const char* bracket = reinterpret_cast<const char*>(_mbsstr(reinterpret_cast<const unsigned char*>(current), reinterpret_cast<const unsigned char*>("]")));
+      const int extent = bracket - current + 1;
 
-      if (reinterpret_cast<std::uintptr_t>(current) + extent >= reinterpret_cast<std::uintptr_t>(limit)) {
+      if (current + extent >= limit) {
         if (extent >= width) {
           break;
         }
@@ -197,8 +197,8 @@ void WrapRichText(
   if (g_inlineCharset && marker && *marker != '\0' && marker < end) {
     for (std::size_t index = 1; index < lines.size(); ++index) {
       const int skip = HexColorToken(lines[index].data(), lines[index].data() + lines[index].size()) ? 7 : 0;
-      const char* where = lines[index].data() + skip;
-      const std::size_t pos = static_cast<std::size_t>(where - lines[index].data());
+      const std::string::iterator where = lines[index].begin() + skip;
+      const std::size_t pos = static_cast<std::size_t>(where - lines[index].begin());
       lines[index].insert(pos, marker, 3);
     }
   }

@@ -29,21 +29,31 @@ struct MacroDetectorImageReceivedPacket {
 #pragma pack(pop)
 }
 
+// OFFSET: 0x007ECEC0
+// FUNCTION: fn_09804
+UICaptchaPreviewWnd::UICaptchaPreviewWnd() : UIFrameWnd(0), m_image(nullptr), m_imageData(nullptr), m_imageSize(0), m_imageReceived(0) {
+  std::memset(this->m_captchaKey, 0, sizeof(this->m_captchaKey));
+}
+
+// OFFSET: 0x007ED0A0
+// FUNCTION: fn_49390
+// OFFSET: 0x007ED1B0
+// FUNCTION: fn_09806
+UICaptchaPreviewWnd::~UICaptchaPreviewWnd() {
+  if (this->m_imageData) {
+    delete[] this->m_imageData;
+    this->m_imageData = nullptr;
+  }
+}
+
 // OFFSET: 0x007ED2F0
 // FUNCTION: fn_09808
 void UICaptchaPreviewWnd::AddImageData(const void* data, int size) {
   memcpy_s(this->m_imageData + this->m_imageReceived, 0x400, data, size);
   this->m_imageReceived += size;
 
-  if (this->m_imageSize == this->m_imageReceived && this->m_imageData && this->m_imageReceived) {
-    uLongf length = 0x9AB0;
-    Bytef* image = new (std::nothrow) Bytef[0x9AB0];
-    uncompress(image, &length, this->m_imageData, this->m_imageReceived);
-    this->m_image->m_bitmap.DecodeBitmap(image, length, false);
-    if (image) {
-      delete[] image;
-    }
-    this->Show(WINDOW_VISIBLE);
+  if (this->m_imageSize == this->m_imageReceived) {
+    this->DecodeImage();
   }
 }
 
@@ -54,21 +64,42 @@ void UIMacroDetectorWnd::AddImageData(const void* data, int size) {
   this->m_imageReceived += size;
 
   if (this->m_imageSize == this->m_imageReceived) {
-    if (this->m_imageData && this->m_imageReceived) {
-      uLongf length = 0x9AB0;
-      Bytef* image = new (std::nothrow) Bytef[0x9AB0];
-      uncompress(image, &length, this->m_imageData, this->m_imageReceived);
-      this->m_image->m_bitmap.DecodeBitmap(image, length, false);
-      if (image) {
-        delete[] image;
-      }
-      this->m_image->Invalidate();
-      this->Invalidate();
-    }
+    this->DecodeImage();
 
     MacroDetectorImageReceivedPacket packet;
     packet.id = ID_CZ_COMPLETE_APPLY_MACRO_DETECTOR_CAPTCHA;
     GetRagConnection().Send(GetRagConnection().GetPacketSize(packet.id), &packet);
+  }
+}
+
+// OFFSET: 0x007ED550
+// FUNCTION: fn_48895
+void UICaptchaPreviewWnd::DecodeImage() {
+  if (this->m_imageData && this->m_imageReceived) {
+    uLongf length = 39600;
+    Bytef* image = new (std::nothrow) Bytef[0x9AB0];
+    uncompress(image, &length, this->m_imageData, this->m_imageReceived);
+    this->m_image->m_bitmap.DecodeBitmap(image, length, false);
+    if (image) {
+      delete[] image;
+    }
+    this->Show(WINDOW_VISIBLE);
+  }
+}
+
+// OFFSET: 0x007ED5D0
+// FUNCTION: fn_48896
+void UIMacroDetectorWnd::DecodeImage() {
+  if (this->m_imageData && this->m_imageReceived) {
+    uLongf length = 39600;
+    Bytef* image = new (std::nothrow) Bytef[0x9AB0];
+    uncompress(image, &length, this->m_imageData, this->m_imageReceived);
+    this->m_image->m_bitmap.DecodeBitmap(image, length, false);
+    if (image) {
+      delete[] image;
+    }
+    this->m_image->Invalidate();
+    this->Invalidate();
   }
 }
 

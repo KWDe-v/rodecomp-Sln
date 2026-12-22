@@ -21,6 +21,12 @@ CSelectPackageItemMgr* Singleton<CSelectPackageItemMgr>::s_instance = nullptr;
 CSelectPackageItemMgr::CSelectPackageItemMgr() {
 }
 
+// OFFSET: 0x0061E7E0
+// FUNCTION: fn_49343
+// OFFSET: 0x0061EAE0
+// FUNCTION: fn_04444
+CSelectPackageItemMgr::~CSelectPackageItemMgr() = default;
+
 // OFFSET: 0x0061EC30
 // FUNCTION: fn_04445
 void CSelectPackageItemMgr::AddTab(int packageId, int tabIndex, const std::string& name, int itemCount) {
@@ -65,7 +71,7 @@ inline void CSelectPackageItemMgr::AddItem(int packageId, int tabIndex, int slot
     item.SetItemId(itemId);
     item.identified = 1;
     item.quantity = quantity;
-    item.identity[0] = kind;
+    item.itemType = kind;
     item.refiningLevel = refiningLevel;
     item.grade = grade;
     if (duration != 0) {
@@ -225,7 +231,7 @@ int CSelectPackageItemMgr::LuaAddTab(lua_State* L) {
 // FUNCTION: fn_04448
 bool CSelectPackageItemMgr::OpenItem(unsigned int itemIndex) {
   const ITEM_INFO item = g_session.LookupClientItemByIdentity(itemIndex);
-  if (item.identity[1] > 0) {
+  if (item.itemIndex > 0) {
     const int packageId = std::atoi(item.itemId.c_str());
     std::map<int, std::map<int, SelectPackageTab>>::iterator package = this->m_packages.find(packageId);
     if (this->m_packages.end() != package) {

@@ -45,160 +45,11 @@ EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine::CUIItemEquipmentProperti
     : CUIListItem(), labelText(nullptr), valueText(nullptr), evenRowColor(0), oddRowColor(0) {
 }
 
-template <>
-void CUIListBoxEx<EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine, std::string>::SelectItem(CUIListItem* item) {
-  if (this->layoutFlag) {
-    return;
-  }
-  for (EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine* other : this->items) {
-    if (other != item) {
-      other->SetSelected(0);
-    }
-  }
-  item->SetSelected(1);
-  if (item->index == static_cast<int>(this->selected) && this->selectionFlag) {
-    return;
-  }
-  EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine* selectedItem =
-      dynamic_cast<EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine*>(item);
-  if (!selectedItem) {
-    return;
-  }
-  this->selected = selectedItem->index;
-  if (this->onSelect && static_cast<int>(this->selected) >= 0 && this->selected < this->data.size()) {
-    auto node = this->data.begin();
-    std::advance(node, static_cast<int>(this->selected));
-    this->onSelect(selectedItem, *node);
-  }
-}
-
-// OFFSET: 0x00A0CF00
-// FUNCTION: fn_15039
-template <>
-void CUIListBoxEx<EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine, std::string>::AddNewItem() {
-  if (this->itemWidth <= 0 || this->rowHeight <= 0) {
-    return;
-  }
-
-  const auto end = this->items.end();
-  for (auto it = this->items.begin(); it != end; ++it) {
-    this->RemoveChild(*it, 1);
-  }
-  this->items.clear();
-  this->selected = static_cast<unsigned int>(-1);
-
-  if (this->geometry.height >= this->rowHeight) {
-    unsigned count = static_cast<unsigned>(this->geometry.height / this->rowHeight) + 1;
-    if (this->geometry.height % this->rowHeight >= 2) {
-      ++count;
-    }
-    this->items.resize(count);
-    for (EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine*& slot : this->items) {
-      EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine* item =
-          new EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine();
-      item->SetSize(this->itemWidth, this->rowHeight);
-      item->Show(WINDOW_HIDDEN);
-      item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-      item->SetOnHover([this](CUIListItem* listItem) {
-        for (EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine* other : this->items) {
-          other->SetHighlighted(other == listItem);
-        }
-      });
-      item->SetOnPress([this](CUIListItem* listItem) {
-        this->SelectItem(listItem);
-      });
-      this->AddChild(item);
-      slot = item;
-    }
-  }
-
-  this->scrollBar->SetTotal(this->geometry.height);
-  this->scrollBar->SetVisible(this->geometry.height);
-}
-
-// OFFSET: 0x00A0D160
-// FUNCTION: fn_15040
-template <>
-void CUIListBoxEx<EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine, std::string>::LoadSkin(bool resolveSkin) {
-  this->normalImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[0], resolveSkin));
-  this->hoverImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[1], resolveSkin));
-  this->pressedImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[2], resolveSkin));
-  this->disabledImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->disabledName, resolveSkin));
-  for (EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine* item : this->items) {
-    item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-  }
-}
-
-// OFFSET: 0x00A0D370
-// FUNCTION: fn_15041
-template <>
-void CUIListBoxEx<EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine, std::string>::Resize(int width, int height) {
-  UIWindow::Resize(width, height);
-  this->AddNewItem();
-  this->scrollBar->Resize(this->scrollBar->geometry.width, height);
-  this->scrollBar->SetTotal(static_cast<int>(this->data.size()) * this->rowHeight + this->itemY);
-  this->scrollBar->SetVisible(this->geometry.height);
-  this->scrollBar->SetPosition(this->scrollBar->position);
-  this->rebind = 1;
-}
-
-// OFFSET: 0x00A0D3F0
-// FUNCTION: fn_15042
-template <>
-void CUIListBoxEx<EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine, std::string>::OnScroll(int position) {
-  if (this->items.empty()) {
-    return;
-  }
-  if (this->data.size() == 0) {
-    for (auto* item : this->items) {
-      item->index = -1;
-      item->Show(WINDOW_HIDDEN);
-    }
-    return;
-  }
-
-  const int first = this->items.front()->index;
-  unsigned int row = position / this->rowHeight;
-  if (first != -1) {
-    if (first < static_cast<int>(row)) {
-      if (row - first < static_cast<unsigned int>(this->items.size())) {
-        std::rotate(this->items.begin(), this->items.begin() + (row - first), this->items.end());
-      }
-    } else if (first > static_cast<int>(row)) {
-      const unsigned int shift = first - row;
-      if (shift < static_cast<unsigned int>(this->items.size())) {
-        std::rotate(this->items.begin(), this->items.end() - shift, this->items.end());
-      }
-    }
-  }
-
-  auto it = this->items.begin();
-  for (int y = this->itemY - position % this->rowHeight; y < this->geometry.height; y += this->rowHeight, ++it, ++row) {
-    if (it == this->items.end() || row >= this->data.size()) {
-      break;
-    }
-    EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine* item = *it;
-    if (item) {
-      if (this->rebind || row != static_cast<unsigned int>(item->index)) {
-        item->index = row;
-        if (this->binder) {
-          auto node = this->data.begin();
-          std::advance(node, static_cast<int>(row));
-          this->binder(item, *node);
-        }
-      }
-      item->SetSelected(row == this->selected);
-      item->Move(this->itemX, y);
-      item->Show(WINDOW_VISIBLE);
-    }
-  }
-
-  for (const auto end = this->items.end(); it != end; ++it) {
-    auto* const item = *it;
-    item->index = -1;
-    item->Show(WINDOW_HIDDEN);
-  }
-}
+// OFFSET: 0x00A0ED10
+// FUNCTION: fn_49361
+// OFFSET: 0x00A0EE20
+// FUNCTION: fn_15154
+EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine::~CUIItemEquipmentPropertiesLine() = default;
 
 // OFFSET: 0x00A08410
 // FUNCTION: fn_15021
@@ -225,12 +76,6 @@ CUIListBoxEx<EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine, std::string
     : CUIControl(), hoverImage(), pressedImage(), disabledImage(), imageNames(), disabledName(), scrollBar(nullptr),
       itemWidth(0), rowHeight(0), itemX(0), itemY(0), layoutFlag(0), items(), data(),
       selected(static_cast<unsigned int>(-1)), selectionFlag(1), rebind(0), onSelect(), binder() {
-}
-
-// OFFSET: 0x00A08680
-// FUNCTION: fn_15026
-template <>
-CUIListBoxEx<EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine, std::string>::~CUIListBoxEx() {
 }
 
 // OFFSET: 0x00A08E70
@@ -266,7 +111,7 @@ void CUIEquipmentPropertiesWnd::OnCreate(int width, int height) {
   {
     CUITitleBar* titleBar = this->titleBar;
     // GLOBAL: gl_25321
-    const std::string right(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\basic_interface\\titlebar_right.bmp", 0x0B7109397F6B1387ULL, char));
+    const std::string right(OBFUSCATE_SOURCE_TEXT("유저인터페이스\\basic_interface\\titlebar_right.bmp", 0x0B7109397F6B1387ULL));
     // GLOBAL: gl_25322
     const std::string middle(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\basic_interface\\titlebar_mid.bmp", 0x03772763F96D9DA5ULL, char));
     // GLOBAL: gl_25323
@@ -807,7 +652,7 @@ void CUIEquipmentPropertiesWnd::SetTab(const int& tab) {
 
   if (this->list->data != lines) {
     auto* listBox = this->list;
-    lines.swap(listBox->data);
+    std::swap(listBox->data, lines);
     listBox->UpdateScrollBar();
   }
 }

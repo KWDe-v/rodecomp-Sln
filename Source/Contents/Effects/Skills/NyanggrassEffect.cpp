@@ -19,7 +19,7 @@ CMultiTexParticle::CMultiTexParticle(vector3d position, int flags) : CParticle(p
 
 // OFFSET: 0x00707E80
 // FUNCTION: fn_46098
-__declspec(noinline) CMultiTexParticle::~CMultiTexParticle() {
+CMultiTexParticle::~CMultiTexParticle() {
 }
 
 // OFFSET: 0x00707F60
@@ -37,24 +37,26 @@ void CMultiTexParticle::Reset() {
   this->offsetV = 0.0f;
 }
 
-struct MultiTexVertex : LightmappedVertex {
+struct MultiTexVertex {
+  /* 0000 */ float x;
+  /* 0004 */ float y;
+  /* 0008 */ float z;
+  /* 000C */ float rhw;
+  /* 0010 */ std::uint32_t diffuse;
+  /* 0014 */ std::uint32_t specular;
+  /* 0018 */ vector2d uv1;
+  /* 0020 */ vector2d uv2;
+
   MultiTexVertex();
   MultiTexVertex* Self();
 };
 
+static_assert(sizeof(MultiTexVertex) == sizeof(LightmappedVertex));
+
 // OFFSET: 0x00707E20
 // FUNCTION: fn_07063
-MultiTexVertex::MultiTexVertex() {
-  this->x = 0.0f;
-  this->y = 0.0f;
-  this->z = 0.0f;
-  this->rhw = 0.0f;
-  this->diffuse = 0xFFFFFFFFu;
-  this->specular = 0xFFFFFFFFu;
-  this->u = 0.0f;
-  this->v = 0.0f;
-  this->lightU = 0.0f;
-  this->lightV = 0.0f;
+MultiTexVertex::MultiTexVertex()
+    : x(0.0f), y(0.0f), z(0.0f), rhw(0.0f), diffuse(0xFFFFFFFFu), specular(0xFFFFFFFFu) {
 }
 
 // OFFSET: 0x00707E70
@@ -77,19 +79,17 @@ void CMultiTexParticle::AllocateVertices(int count) {
   SafeDeleteArray(this->command.vertices);
   this->command.indexCount = 0;
   this->command.vertexCount = count;
-  this->command.vertices = new MultiTexVertex[count];
+  this->command.vertices = reinterpret_cast<LightmappedVertex*>(new MultiTexVertex[count]);
 }
 
 // INLINED
-static void SetTexCoord(LightmappedVertex& vertex, float u, float v) {
-  vertex.u = u;
-  vertex.v = v;
+static void SetTexCoord(LightmappedVertex* vertices, int index, float u, float v) {
+  reinterpret_cast<MultiTexVertex&>(vertices[index]).uv1 = vector2d(u, v);
 }
 
 // INLINED
-static void SetLightCoord(LightmappedVertex& vertex, float u, float v) {
-  vertex.lightU = u;
-  vertex.lightV = v;
+static void SetLightCoord(LightmappedVertex* vertices, int index, float u, float v) {
+  reinterpret_cast<MultiTexVertex&>(vertices[index]).uv2 = vector2d(u, v);
 }
 
 // OFFSET: 0x007080F0
@@ -116,11 +116,13 @@ void CMultiTexParticle::Render(int column, int row) {
     g_renderer->Project(&corners[i].x, cameraMatrix, this->command.vertices[i]);
     this->command.vertices[i].z -= 0.000030517578125f;
     this->command.vertices[i].diffuse = 0xFFFFFFFF;
-    const float u = this->uv1[i][0] + this->offsetU;
-    const float v = this->uv1[i][1] + this->offsetV;
-    SetTexCoord(this->command.vertices[i], u, v);
-    auto& uv2Ref = this->uv2;
-    SetLightCoord(this->command.vertices[i], uv2Ref[i][0], uv2Ref[i][1]);
+    auto [u, v] = this->uv1[i];
+    const float du = this->offsetU;
+    const float dv = this->offsetV;
+    SetTexCoord(this->command.vertices, i, u + du, v + dv);
+    auto [lightU, lightV] = this->uv2[i];
+    __assume(i >= 0 && i < 4);
+    SetLightCoord(this->command.vertices, i, lightU, lightV);
   }
 
   g_renderer->SubmitAuxiliaryPrimitive(&this->command);
@@ -133,7 +135,7 @@ CNyanggrassEffect::CNyanggrassEffect() : CEffect(EF_NONE), gridSize(0) {
 
 // OFFSET: 0x007082F0
 // FUNCTION: fn_46099
-__declspec(noinline) CNyanggrassEffect::~CNyanggrassEffect() {
+CNyanggrassEffect::~CNyanggrassEffect() {
 }
 
 // OFFSET: 0x007083D0

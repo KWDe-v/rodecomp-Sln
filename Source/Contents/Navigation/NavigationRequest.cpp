@@ -50,10 +50,8 @@ const char* CNavi_Object::GetName() const {
 
 // OFFSET: 0x00B8E7F0
 // FUNCTION: fn_19484
-NaviCell* CNavi_Object::GetCell(NaviCell* out) const {
-  const NaviCell cell = {this->cellX, this->cellY};
-  *out = cell;
-  return out;
+std::pair<int, int> CNavi_Object::GetCell() const {
+  return this->cell;
 }
 
 // OFFSET: 0x00B8E810
@@ -157,8 +155,9 @@ void CNavigationManager::BuildGridLabels() {
 
 // OFFSET: 0x00B97200
 // FUNCTION: fn_19598
-int CNavigationManager::RequestRoute(int cellX, int cellY) {
-  const NaviCell requested = {cellX, cellY};
+int CNavigationManager::RequestRoute(std::pair<int, int> cell) {
+  const int cellX = cell.first;
+  const int cellY = cell.second;
   this->selectedNode = -1;
   CNaviInfo* info = this->FindObject(g_session.m_navigationPlayerMap);
   if (info == nullptr) {
@@ -171,8 +170,7 @@ int CNavigationManager::RequestRoute(int cellX, int cellY) {
 
   CNaviInfo* target = nullptr;
   const int type = this->savedTarget.type;
-  NaviCell cell;
-  NaviCell dest = {cellX, cellY};
+  std::pair<int, int> destination = cell;
   if (type == NAVIGATION_TARGET_MOB) {
     if (info == static_cast<CNavi_Object*>(this->savedTarget.object)->GetInfo()) {
       return NAVIGATION_RESULT_MOB_TARGET_MAP;
@@ -186,16 +184,14 @@ int CNavigationManager::RequestRoute(int cellX, int cellY) {
     return NAVIGATION_RESULT_NOT_SAME_MAP;
   }
   if (type == NAVIGATION_TARGET_CELL) {
-    if (requested.x < 0 || requested.y < 0) {
+    if (cellX < 0 || cellY < 0) {
       return NAVIGATION_RESULT_FAIL_TARGET;
     }
     target = static_cast<CNaviInfo*>(this->savedTarget.object);
   } else if (type == NAVIGATION_TARGET_NPC) {
     CNavi_Object* object = static_cast<CNavi_Object*>(this->savedTarget.object);
     target = object->GetInfo();
-    const NaviCell* position = object->GetCell(&cell);
-    dest.x = position->x;
-    dest.y = position->y;
+    destination = object->GetCell();
   }
   if (info != target) {
     return NAVIGATION_RESULT_NOT_SAME_MAP;
@@ -207,10 +203,10 @@ int CNavigationManager::RequestRoute(int cellX, int cellY) {
   if (mode != nullptr) {
     mode->PlayerCell(&startX, &startY);
     this->UpdateGround();
-    if (!this->BuildRoute(startX, startY, dest.x, dest.y, false)) {
+    if (!this->BuildRoute(startX, startY, destination.first, destination.second, false)) {
       return NAVIGATION_RESULT_NOT_SAME_MAP;
     }
-    this->data.SetDestination(target, dest.x, dest.y);
+    this->data.SetDestination(target, destination.first, destination.second);
     this->drawRoute = true;
     this->routeFlag = true;
     this->drawDestination = true;
@@ -297,7 +293,7 @@ CNavi_Object* CNaviInfo::FindNpc(unsigned int key, bool byId) {
 // FUNCTION: fn_19479
 CNavi_Object* CNaviInfo::FindNpcAt(int cellX, int cellY) {
   for (CNavi_Object* npc : this->npcs) {
-    if (npc->cellX == cellX && npc->cellY == cellY) {
+    if (npc->cell.first == cellX && npc->cell.second == cellY) {
       return npc;
     }
   }
@@ -311,15 +307,15 @@ std::vector<CNavi_Object*>* CNaviInfo::Npcs() {
 }
 
 // INLINED
-static CNavi_Link* FindSameLink(const std::vector<CNavi_Link*>& links, CNavi_Link target) {
+static CNavi_Link* FindSameLink(CNavi_Link target, const std::vector<CNavi_Link*>& links) {
   const auto end = links.end();
   for (auto it = links.begin(); it != end; ++it) {
     CNavi_Link* candidate = *it;
-    if (candidate->cellX == target.cellX && candidate->cellY == target.cellY && candidate->linkedCellX == target.linkedCellX &&
-        candidate->linkedCellY == target.linkedCellY && candidate->info != nullptr &&
+    if (candidate->cell.first == target.cell.first && candidate->cell.second == target.cell.second && candidate->linkedCell.first == target.linkedCell.first &&
+        candidate->linkedCell.second == target.linkedCell.second && candidate->info != nullptr &&
         std::strcmp(candidate->info->name.c_str(), target.info->name.c_str()) == 0 && candidate->linkedInfo != nullptr &&
         std::strcmp(candidate->linkedInfo->name.c_str(), target.linkedInfo->name.c_str()) == 0) {
-      return candidate;
+      return *it;
     }
   }
   return nullptr;
@@ -328,7 +324,7 @@ static CNavi_Link* FindSameLink(const std::vector<CNavi_Link*>& links, CNavi_Lin
 // OFFSET: 0x00B8E010
 // FUNCTION: fn_19465
 CNavi_Link* CNaviInfo::FindMatchingLink(CNavi_Link link) {
-  return FindSameLink(this->links, link);
+  return FindSameLink(link, this->links);
 }
 
 // OFFSET: 0x00B8D6F0
@@ -372,6 +368,17 @@ std::vector<CNavi_Object*>* CNaviInfo::Mobs() {
 CNavi_Object* CNaviInfo::FindMobByIndex(int index) {
   for (std::vector<CNavi_Object*>::iterator it = this->mobs.begin(); it != this->mobs.end(); ++it) {
     if (index == (*it)->GetIndex()) {
+      return *it;
+    }
+  }
+  return nullptr;
+}
+
+// OFFSET: 0x00B8E4A0
+// FUNCTION: fn_48962
+CNavi_Object* CNaviInfo::FindMobByTitle(std::string title) {
+  for (std::vector<CNavi_Object*>::iterator it = this->mobs.begin(); it != this->mobs.end(); ++it) {
+    if (title == std::string((*it)->GetTitle())) {
       return *it;
     }
   }

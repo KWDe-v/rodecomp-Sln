@@ -5,12 +5,12 @@
 #include "Archive/PakFile.h"
 #include "Archive/PakName.h"
 
-#include <compare>
 #include <cstddef>
 #include <cstdint>
 #include <list>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace myGPack {
@@ -28,23 +28,20 @@ namespace myGPack {
 
   class CGPakRead : public CGPak {
   public:
+    // OFFSET: 0x00E558C0
+    // FUNCTION: fn_49286
+    ~CGPakRead() override = default;
     bool ReadEntry(PakEntry* entry, void* buffer);
     void CollectNames(std::set<std::string>& names) const;
     std::uint8_t* DerivePakKey(const char* name, std::uint8_t* key);
   };
 
-  struct PakFreeBlock {
-    PakFreeBlock(std::uint32_t blockSize, std::uint64_t blockOffset) : size(blockSize), offset(blockOffset) {
-    }
-
-    /* 0000 */ std::uint32_t size;
-    /* 0008 */ std::uint64_t offset;
-
-    auto operator<=>(const PakFreeBlock& other) const = default;
+  struct PakFreeBlock : std::pair<std::uint32_t, std::uint64_t> {
+    using std::pair<std::uint32_t, std::uint64_t>::pair;
   };
 
   static_assert(sizeof(PakFreeBlock) == 16);
-  static_assert(offsetof(PakFreeBlock, offset) == 8);
+  static_assert(offsetof(PakFreeBlock, second) == 8);
 
   class CGPakUpdate : public CGPakRead {
   public:

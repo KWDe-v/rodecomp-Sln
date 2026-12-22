@@ -54,6 +54,21 @@ UIListBox::UIListBox() : UIWindow(0) {
 UIServerListBox::UIServerListBox() : UIListBox(), balloon(nullptr) {
 }
 
+// OFFSET: 0x00871040
+// FUNCTION: fn_11105
+UIListBox::~UIListBox() = default;
+
+// OFFSET: 0x008704D0
+// FUNCTION: fn_11101
+UIChatHisBox::~UIChatHisBox() {
+}
+
+// OFFSET: 0x008718E0
+// FUNCTION: fn_49395
+// OFFSET: 0x008740F0
+// FUNCTION: fn_11177
+UIServerListBox::~UIServerListBox() = default;
+
 // OFFSET: 0x0087BB00
 // FUNCTION: fn_11251
 void UIScrollBar::Configure(int x, int y, int length, int vertical, int arrowLength, int thickness) {
@@ -255,34 +270,6 @@ void UIListBox::Clear() {
   this->Invalidate();
 }
 
-// INLINED
-static void SetScrollRange(UIScrollBar* bar, int maximum, int visible, int total) {
-  bar->maximum = maximum;
-  bar->visible = visible;
-  bar->total = total;
-  bar->Invalidate();
-  if (bar->position > bar->maximum) {
-    bar->position = bar->maximum;
-  }
-}
-
-// OFFSET: 0x00895ED0
-// FUNCTION: fn_11512
-void UIListBox::Refresh() {
-  const int visible = this->geometry.height / this->lineHeight;
-  const int hidden = static_cast<int>(this->lines.size()) - visible;
-  const int overflow = hidden >= 0 ? hidden : 0;
-
-  this->verticalOverflow = overflow != 0;
-  if (overflow != 0) {
-    SetScrollRange(this->verticalBar, this->bottomMargin + overflow, visible, static_cast<int>(this->lines.size()));
-  } else {
-    SetScrollRange(this->verticalBar, 0, visible, static_cast<int>(this->lines.size()));
-  }
-
-  this->verticalBar->Invalidate();
-}
-
 // OFFSET: 0x0089C270
 // FUNCTION: fn_45597
 void UIListBox::SetScrollPosition(int value) {
@@ -345,12 +332,12 @@ void UIListBox::Paint() {
       this->parent->Invalidate();
     }
   } else {
-    this->ClearSurface((this->backgroundRed & 255) | ((this->backgroundGreen & 255) << 8) | ((this->backgroundBlue & 255) << 16));
+    this->ClearSurface(RGB(this->backgroundRed, this->backgroundGreen, this->backgroundBlue));
   }
 
   const int first = this->topLine;
   const int limit = ((this->geometry.height / this->lineHeight - this->bottomMargin) + first);
-  const int end = static_cast<int>(std::min(static_cast<unsigned>(limit), static_cast<unsigned>(this->lines.size())));
+  const int end = static_cast<int>(std::min(static_cast<unsigned>(limit), this->lines.size()));
   std::uint32_t color = this->textColor;
 
   for (int index = first; index < end; ++index) {
@@ -367,14 +354,14 @@ void UIListBox::Paint() {
       y = static_cast<int>(static_cast<float>((this->lineHeight - this->TextHeight(this->lines[index].c_str(), 0, 0, 12, 0, 0))) * 0.5f + static_cast<float>((row * this->lineHeight)));
     }
 
-    this->DrawColoredText(x, y, this->lines[index].c_str(), static_cast<unsigned>(this->lines[index].size()), color, 0, 12, false);
+    this->DrawColoredText(x, y, this->lines[index].c_str(), this->lines[index].size(), color, 0, 12, false);
   }
 }
 
 // OFFSET: 0x00898B00
 // FUNCTION: fn_11552
 int UIListBox::SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) {
-  const int value = static_cast<int>(argument1);
+  const int value = argument1;
 
   switch (message) {
   case UM_SETCURITEM:
@@ -518,15 +505,19 @@ bool UIListBox::CopyText(char* buffer, int length) {
     text += this->lines[index].c_str();
   }
 
-  std::memcpy(buffer, text.c_str(), length != 0 ? length : this->TextLength());
+  if (length == 0) {
+    std::memcpy(buffer, text.c_str(), this->TextLength());
+  } else {
+    std::memcpy(buffer, text.c_str(), length);
+  }
   return true;
 }
 
 // OFFSET: 0x00880F60
 // FUNCTION: fn_11292
 int UIListBox::TextLength() {
-  int length = 0;
   const int count = static_cast<int>(this->lines.size());
+  int length = 0;
 
   for (int index = 0; index < count; ++index) {
     length += static_cast<int>(this->lines[index].size());
@@ -571,6 +562,12 @@ void UIListBoxID::AddLine(const char* text, int id) {
 // FUNCTION: fn_11054
 UIListBox2::UIListBox2() : UIListBox(), fontFamily(0), fontHeight(12), bold(0), italic(0) {
 }
+
+// OFFSET: 0x00870FD0
+// FUNCTION: fn_49394
+// OFFSET: 0x00873600
+// FUNCTION: fn_11155
+UIListBox2::~UIListBox2() = default;
 
 // OFFSET: 0x0089BC80
 // FUNCTION: fn_45602

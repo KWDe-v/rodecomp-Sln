@@ -24,6 +24,7 @@ class UISwapBitmapButton : public UIBitmapButton {
 public:
   using UIBitmapButton::UIBitmapButton;
   void Paint() override;
+  bool UpdateBitmaps();
 
   /* 0120 */ std::uint32_t m_textColor;
 };
@@ -45,6 +46,7 @@ public:
   ITEM_INFO ItemAtPoint(int x, int y);
   __declspec(noinline) ITEM_INFO GetSlotItem(int slot);
   void SetSlotValue(int index, int value);
+  void DrawCharacter();
   void DrawEquipmentSlots();
 
 protected:

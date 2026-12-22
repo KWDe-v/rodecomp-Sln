@@ -17,6 +17,18 @@ extern "C" {
 #include <map>
 #include <vector>
 
+// OFFSET: 0x0061E410
+// FUNCTION: fn_49424
+template std::map<int, std::map<int, SelectPackageTab>>::_Mybase::~_Tree() noexcept;
+
+template <>
+// OFFSET: 0x0061E410
+// FUNCTION: fn_49424
+std::map<int, std::map<int, SelectPackageTab>>::_Mybase::~_Tree() noexcept {
+  const auto scary = this->_Get_scary();
+  scary->_Erase_head(this->_Getal());
+}
+
 template <>
 // OFFSET: 0x0061E8B0
 // FUNCTION: fn_04441
@@ -34,11 +46,9 @@ constexpr void std::vector<ITEM_INFO,std::allocator<ITEM_INFO> >::_Tidy() noexce
   pointer& _Myend = _My_data._Myend;
 
   _My_data._Orphan_all();
-
   if (_Myfirst) {
     _Destroy(_Myfirst, _Mylast);
     _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));
-
     _Myfirst = nullptr;
     _Mylast = nullptr;
     _Myend = nullptr;
@@ -53,6 +63,7 @@ constexpr auto std::vector<ITEM_INFO,std::allocator<ITEM_INFO> >::_Ufill(pointer
 }
 
 template CSelectPackageItemMgr* Singleton<CSelectPackageItemMgr>::GetInstance();
+
 
 // OFFSET: 0x0061DFD0
 // FUNCTION: fn_04436
@@ -126,7 +137,6 @@ constexpr void std::vector<ITEM_INFO,std::allocator<ITEM_INFO> >::_Resize_reallo
 
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Getal().allocate(_Newcapacity);
   const pointer _Appended_first = _Newvec + _Oldsize;
   pointer _Appended_last = _Appended_first;

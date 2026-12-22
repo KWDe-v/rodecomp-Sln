@@ -5,7 +5,7 @@
 #include <string>
 #include <string_view>
 
-extern const unsigned char g_colorHexDigit[256];
+extern unsigned char g_colorHexDigit[256];
 extern unsigned char g_inlineCharset;
 
 __declspec(noinline) bool IsPipeColorToken(const char* text);
@@ -15,7 +15,5 @@ struct TextSpan {
   const char* data;
   std::size_t size;
 };
-
-std::string __stdcall StripColorTokens(TextSpan text);
 
 #endif

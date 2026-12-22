@@ -66,6 +66,8 @@
 #include <cstring>
 #include "Resource/MSGSTRINGID.h"
 
+template std::map<int, IdListLine>::map(const std::map<int, IdListLine>&);
+
 // OFFSET: 0x0086D400
 // FUNCTION: fn_45618
 UIImgMenu::UIImgMenu()
@@ -87,9 +89,27 @@ UITextButton::UITextButton() : UIButton() {
 // FUNCTION: fn_11110
 UITextButton::~UITextButton() = default;
 
+// OFFSET: 0x00870B20
+// FUNCTION: fn_49351
+// OFFSET: 0x00873130
+// FUNCTION: fn_11146
+UIImgMenu::~UIImgMenu() = default;
+
+// OFFSET: 0x00871B10
+// FUNCTION: fn_49350
+// OFFSET: 0x008743B0
+// FUNCTION: fn_11182
+UIString::~UIString() = default;
+
 // OFFSET: 0x00871BA0
 // FUNCTION: fn_48577
 UITVBitmapButton::~UITVBitmapButton() = default;
+
+// OFFSET: 0x00871BF0
+// FUNCTION: fn_49352
+// OFFSET: 0x008744D0
+// FUNCTION: fn_11184
+UITVTextButton::~UITVTextButton() = default;
 
 namespace {
   // INLINED
@@ -122,12 +142,11 @@ void UITextButton::Configure(const char* text, std::uint32_t color, int family, 
   this->m_height = height;
   this->m_outline = outline;
   this->m_underline = underline;
-  const auto extent = static_cast<std::uint32_t>(height) * static_cast<std::uint32_t>(std::strlen(text));
+  const auto extent = static_cast<std::uint32_t>(height) * std::strlen(text);
   const int newHeight = height + 2;
-  const int width = static_cast<int>(extent / 2) + 4 * outline + 12;
-  this->UIWindow::Resize(width, newHeight);
-  this->OnCreate(width, newHeight);
-  this->OnSize(width, newHeight);
+  this->UIWindow::Resize(static_cast<int>(extent / 2) + 4 * outline + 12, newHeight);
+  this->OnCreate(static_cast<int>(extent / 2) + 4 * outline + 12, newHeight);
+  this->OnSize(static_cast<int>(extent / 2) + 4 * outline + 12, newHeight);
 }
 
 // OFFSET: 0x0088F820
@@ -370,13 +389,13 @@ void UIBmpRadioBtn::AddText(int id, int height, std::uint32_t color, bool bold, 
 
   if (x == -1000) {
     const int textWidth =
-      this->TextWidth(this->m_label.c_str(), static_cast<unsigned>(this->m_label.size()), 0, height, bold, 0);
+      this->TextWidth(this->m_label.c_str(), this->m_label.size(), 0, height, bold, 0);
     text.x = static_cast<int>((this->geometry.width - textWidth) * 0.5);
   }
 
   if (y == -1000) {
     const int textHeight =
-      this->TextHeight(this->m_label.c_str(), static_cast<unsigned>(this->m_label.size()), 0, height, bold, 0);
+      this->TextHeight(this->m_label.c_str(), this->m_label.size(), 0, height, bold, 0);
     text.y = static_cast<int>((this->geometry.height - textHeight) * 0.5);
   }
 
@@ -482,9 +501,11 @@ void UITabControl::OnMouseHover(int x, int y) {
   int index = this->TabAt(x, y);
 
   if (index != -1) {
+    int screenX;
+    int screenY;
     if (!this->tooltips[index].empty() && this->labels[index] != this->tooltips[index]) {
-      int screenX = this->TabOffset(index);
-      int screenY = -20;
+      screenX = this->TabOffset(index);
+      screenY = -20;
       this->ToScreen(screenX, screenY);
       g_modeMgr.currentMode->ShowTooltip(this->tooltips[index].c_str(), screenX, screenY, -1, false, true);
     }
@@ -498,7 +519,7 @@ void UIBasicItemCtrl::OnMouseHover(int, int) {
 
   if (std::atoi(this->m_item.itemId.c_str()) <= 0) {
     text = this->m_tooltip;
-  } else if (this->m_item.identity[1] > 0) {
+  } else if (this->m_item.itemIndex > 0) {
     if (this->m_item.optionCount != 0) {
       text = static_cast<const std::string&>(FormatOwnedString(LookupMessage(MSI_EA5), this->m_item.DisplayName(0).c_str(), this->m_item.optionCount, this->m_item.quantity));
     } else {
@@ -533,7 +554,7 @@ void UIBasicSkillCtrl::OnMouseHover(int, int) {
   const int ap = skill.UseApAmount(skill.level);
   std::string text;
 
-  if (g_session.SkillUsesPercentSp(static_cast<int>(skill.id))) {
+  if (g_session.SkillUsesPercentSp(skill.id)) {
     text = SkillUseTextPercent(skill.DisplayName(), skill.level, sp, ap);
   } else {
     text = SkillUseTextFlat(skill.DisplayName(), skill.level, sp, ap);
@@ -567,7 +588,7 @@ void UIServerListBox::OnMouseHover(int x, int y) {
       this->balloon = new UIColorTransBalloonText();
       this->balloon->SetSize(8, 8);
       this->ToScreen(screenX, screenY);
-      this->balloon->Move(screenX + 0x50, height - 6);
+      this->balloon->Move(screenX + 80, height - 6);
       g_windowMgr.AddRendered(this->balloon);
       this->balloon->SetText(this->balloonTexts[index].c_str(), 50);
       return;
@@ -582,7 +603,7 @@ void UIServerListBox::OnMouseHover(int x, int y) {
 // FUNCTION: fn_11456
 void UIMemberListBox::OnMouseHover(int, int y) {
   const int first = this->topLine;
-  const unsigned count = static_cast<unsigned>(this->lines.size());
+  const unsigned count = this->lines.size();
   auto& lineHeightRef = this->lineHeight;
   const int lineHeight = lineHeightRef;
   const unsigned end = this->geometry.height / lineHeight - this->bottomMargin + first;
@@ -1137,10 +1158,10 @@ void UIEditCtrl_Currency::OnProcess() {
 
   const int length = static_cast<int>(this->text.size());
   const int totalSeparators = length / 4;
-  const int afterAnchor = (length - anchor) / 4;
-  const int afterCursor = (length - cursor) / 4;
-  anchor += totalSeparators - afterAnchor - separators;
-  cursor += totalSeparators - afterCursor - separators;
+  const int anchorCount = totalSeparators - (length - anchor) / 4;
+  const int cursorCount = totalSeparators - (length - cursor) / 4;
+  anchor += anchorCount - separators;
+  cursor += cursorCount - separators;
 
   if (digits.empty()) {
     cursor = 1;
@@ -1942,12 +1963,12 @@ void UIListBoxNavi::Paint() {
       this->parent->Invalidate();
     }
   } else {
-    this->ClearSurface((this->backgroundRed & 255) | ((this->backgroundGreen & 255) << 8) | ((this->backgroundBlue & 255) << 16));
+    this->ClearSurface(RGB(this->backgroundRed, this->backgroundGreen, this->backgroundBlue));
   }
 
   const int first = this->topLine;
   const int limit = ((this->geometry.height / this->lineHeight - this->bottomMargin) + first);
-  const int end = static_cast<int>(std::min(static_cast<unsigned>(limit), static_cast<unsigned>(this->lines.size())));
+  const int end = static_cast<int>(std::min(static_cast<unsigned>(limit), this->lines.size()));
   std::uint32_t color = 0;
 
   for (int index = first; index < end; ++index) {
@@ -1963,7 +1984,7 @@ void UIListBoxNavi::Paint() {
 
     const int x = (3 - this->horizontalOffset);
     const int y = (row * this->lineHeight);
-    this->DrawColoredText(x, y, this->lines[index].c_str(), static_cast<unsigned>(this->lines[index].size()), color, 0, 12, false);
+    this->DrawColoredText(x, y, this->lines[index].c_str(), this->lines[index].size(), color, 0, 12, false);
 
     if (this->lineColors[index] == 1) {
       color = 0;
@@ -2120,16 +2141,14 @@ void UIScrollBar_Custom::Paint() {
 
   switch (this->vertical) {
   case SCROLLBAR_VERTICAL: {
+    int middle = 0;
     int top = 0;
     if (this->m_trackTop) {
       top = this->m_trackTop->image.height;
       this->DrawBitmap(0, 0, this->m_trackTop, false);
     }
 
-    int middle;
-    if (!this->m_trackMiddle) {
-      middle = 0;
-    } else {
+    if (this->m_trackMiddle) {
       middle = this->m_trackMiddle->image.height;
       for (int index = 0; index < (this->geometry.height - top) / middle; ++index) {
         this->DrawBitmap(0, top + index * middle, this->m_trackMiddle, false);
@@ -2148,7 +2167,15 @@ void UIScrollBar_Custom::Paint() {
       this->DrawBitmap(0, this->geometry.height - this->m_arrowDown->image.height, this->m_arrowDown, true);
     }
 
-    const int length = this->vertical == SCROLLBAR_HORIZONTAL ? this->geometry.width : this->geometry.height;
+    int length = this->geometry.height;
+    switch (this->vertical) {
+    case SCROLLBAR_HORIZONTAL:
+      length = this->geometry.width;
+      break;
+    case SCROLLBAR_VERTICAL:
+      length = this->geometry.height;
+      break;
+    }
     const int thumb = this->arrowLength + ((length - 2 * this->arrowLength - this->ThumbLength()) * this->position) / this->maximum;
     const int thumbLength = this->ThumbLength();
 
@@ -2160,13 +2187,8 @@ void UIScrollBar_Custom::Paint() {
 
     if (this->m_thumbMiddle) {
       const int step = this->m_thumbMiddle->image.height;
-      int count = (thumbLength - thumbTop) / step;
-      if (count > 0) {
-        int y = thumb + thumbTop;
-        do {
-          this->DrawBitmap(0, y, this->m_thumbMiddle, true);
-          y += step;
-        } while (--count);
+      for (int index = 0; index < (thumbLength - thumbTop) / step; ++index) {
+        this->DrawBitmap(0, thumb + thumbTop + index * step, this->m_thumbMiddle, true);
       }
     }
 
@@ -2293,10 +2315,10 @@ void UIChatHisBox::OnCreate(int width, int height) {
 // OFFSET: 0x0088C530
 // FUNCTION: fn_11371
 void UIMemberListBox::Paint() {
-  this->ClearSurface((this->backgroundRed & 255) | ((this->backgroundGreen & 255) << 8) | ((this->backgroundBlue & 255) << 16));
+  this->ClearSurface(RGB(this->backgroundRed, this->backgroundGreen, this->backgroundBlue));
 
   const int first = this->topLine;
-  const unsigned end = std::min(static_cast<unsigned>(this->geometry.height / this->lineHeight - this->bottomMargin + first), static_cast<unsigned>(this->lines.size()));
+  const unsigned end = std::min(static_cast<unsigned>(this->geometry.height / this->lineHeight - this->bottomMargin + first), this->lines.size());
 
   for (int index = first; index < static_cast<int>(end); ++index) {
     const int row = index - first;
@@ -2312,7 +2334,7 @@ void UIMemberListBox::Paint() {
 // OFFSET: 0x0087EEC0
 // FUNCTION: fn_45583
 void UIBasicItemCtrl::DrawItemBackground(int x, int y) {
-  const char* name = std::atoi(this->m_item.itemId.c_str()) <= 0 || this->m_item.identity[1] > 0
+  const char* name = std::atoi(this->m_item.itemId.c_str()) <= 0 || this->m_item.itemIndex > 0
     ? "유저인터페이스\\basic_interface\\itemwin_mid.bmp"
     : "유저인터페이스\\ExMacro\\no_item.bmp";
   CBitmapRes* bitmap = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(name)));
@@ -2463,7 +2485,7 @@ void UIComboBox::Paint() {
   this->DrawBitmap(this->geometry.width - rightDown->image.width, this->geometry.height - rightDown->image.height, rightDown, false);
 
   const int first = this->topLine;
-  const unsigned end = std::min(static_cast<unsigned>(this->geometry.height / this->lineHeight - this->bottomMargin + first), static_cast<unsigned>(this->lines.size()));
+  const unsigned end = std::min(static_cast<unsigned>(this->geometry.height / this->lineHeight - this->bottomMargin + first), this->lines.size());
 
   for (int index = first; index < static_cast<int>(end); ++index) {
     const int row = index - first;
@@ -2706,7 +2728,7 @@ int UITextButton::GetLinesCount() const {
 
 // OFFSET: 0x00884710
 // FUNCTION: fn_11309
-void __stdcall Nullsub275(int, int, int, int) {
+void UIItemTagCtrl::PlaceTagButton(UIWindow*, const std::string&, const int&, const int&) {
 }
 
 #include "UI/Login/UIDescriptRace.h"
@@ -2866,12 +2888,13 @@ void UIItemTagOnChat::PlaceTagButton(UIWindow* button, const std::string& name, 
 // OFFSET: 0x00884870
 // FUNCTION: fn_11311
 void UIItemTagOnMail::PlaceTagButton(UIWindow* button, const std::string& name, const int&, const int&) {
-  if (!g_windowMgr.rodexComposeWnd) {
+  UIRodexComposeWnd* compose = g_windowMgr.rodexComposeWnd;
+  if (!compose) {
     return;
   }
 
-  const int top = g_windowMgr.rodexComposeWnd->m_contents->geometry.y;
-  const int left = g_windowMgr.rodexComposeWnd->m_contents->geometry.x;
+  const int left = compose->m_contents->geometry.x;
+  const int top = compose->m_contents->geometry.y;
   const int lineHeight = g_windowMgr.rodexComposeWnd->m_contents->lineHeight;
   unsigned line = 0;
   int consumed = 0;
@@ -2891,7 +2914,7 @@ void UIItemTagOnMail::PlaceTagButton(UIWindow* button, const std::string& name, 
     }
   }
 
-  UIRodexComposeWnd* compose = g_windowMgr.rodexComposeWnd;
+  compose = g_windowMgr.rodexComposeWnd;
   const int width = compose->MeasureText(name.c_str(), 0);
   const int row = static_cast<int>(line) - firstLine;
   if (row < 0 || static_cast<int>(line) >= firstLine + visibleLines) {
@@ -3063,7 +3086,7 @@ void UIListBoxID::Paint() {
   }
 
   const int first = this->topLine;
-  const unsigned end = std::min(static_cast<unsigned>(this->geometry.height / this->lineHeight - this->bottomMargin + first), static_cast<unsigned>(this->lines.size()));
+  const unsigned end = std::min(static_cast<unsigned>(this->geometry.height / this->lineHeight - this->bottomMargin + first), this->lines.size());
   std::uint32_t color = 0;
 
   for (int index = first; index < static_cast<int>(end); ++index) {
@@ -3075,7 +3098,7 @@ void UIListBoxID::Paint() {
     const int y = (index - first) * this->lineHeight;
     this->DrawColoredText(
       x, y, this->lines[index].text.c_str(),
-      static_cast<unsigned>(this->lines[index].text.size()), color, 0, 12, false
+      this->lines[index].text.size(), color, 0, 12, false
     );
   }
 }
@@ -3094,29 +3117,21 @@ void UIListBoxTitle::Paint() {
 
   const int first = this->topLine;
   const unsigned end = std::min(static_cast<unsigned>(this->geometry.height / this->lineHeight - this->bottomMargin + first),
-    static_cast<unsigned>(this->lines.size()));
+    this->lines.size());
   std::uint32_t color = 0;
 
   for (int index = first; index < static_cast<int>(end); ++index) {
-    bool highlight = index == this->selected;
-    std::uint32_t background;
-    if (highlight) {
-      background = this->selectionColor;
-    } else {
-      const auto titleEnd = g_savedWindowCloseValue;
-      const int& id = this->lines[index].id;
-      highlight = std::find(g_windowCloseValue, g_savedWindowCloseValue, id) != titleEnd;
-      if (highlight) {
-        background = this->titleColor;
-      }
+    if (index == this->selected) {
+      this->FillRegion(0, (index - first) * this->lineHeight, this->geometry.width, this->lineHeight - 1, this->selectionColor);
+    } else if (g_session.achievementIds.end() != std::find(g_session.achievementIds.begin(), g_session.achievementIds.end(), this->lines[index].id)) {
+      this->FillRegion(0, (index - first) * this->lineHeight, this->geometry.width, this->lineHeight - 1, this->titleColor);
     }
 
-    if (highlight) {
-      this->FillRegion(0, (index - first) * this->lineHeight, this->geometry.width, this->lineHeight - 1, background);
-    }
+    const int x = 3 - this->horizontalOffset;
+    const int y = (index - first) * this->lineHeight;
     this->DrawColoredText(
-      3 - this->horizontalOffset, (index - first) * this->lineHeight, this->lines[index].text.c_str(),
-      static_cast<unsigned>(this->lines[index].text.size()), color, 0, 12, false
+      x, y, this->lines[index].text.c_str(),
+      this->lines[index].text.size(), color, 0, 12, false
     );
   }
 }
@@ -3141,7 +3156,7 @@ void UIComboBoxID::Paint() {
 
   const int first = this->topLine;
   const unsigned end = std::min(static_cast<unsigned>(this->geometry.height / this->lineHeight - this->bottomMargin + first),
-    static_cast<unsigned>(this->lines.size()));
+    this->lines.size());
 
   for (int index = first; index < static_cast<int>(end); ++index) {
     if (index == this->selected) {
@@ -3168,7 +3183,7 @@ void UIItemStoreComboBox::Paint() {
   char path[260];
   const int first = this->topLine;
   const unsigned end = std::min(static_cast<unsigned>(this->geometry.height / this->lineHeight - this->bottomMargin + first),
-    static_cast<unsigned>(this->lines.size()));
+    this->lines.size());
 
   for (int index = first; index < static_cast<int>(end); ++index) {
     if (index == this->selected) {
@@ -3206,7 +3221,7 @@ void UIListBox2::Paint() {
 
   const int first = this->topLine;
   const int limit = ((this->geometry.height / this->lineHeight - this->bottomMargin) + first);
-  const int end = static_cast<int>(std::min(static_cast<unsigned>(limit), static_cast<unsigned>(this->lines.size())));
+  const int end = static_cast<int>(std::min(static_cast<unsigned>(limit), this->lines.size()));
   std::uint32_t color = this->textColor;
 
   for (int index = first; index < end; ++index) {
@@ -3224,7 +3239,7 @@ void UIListBox2::Paint() {
     }
 
     this->DrawStyledColoredText(
-      x, y, this->lines[index].c_str(), static_cast<unsigned>(this->lines[index].size()), color, this->fontFamily, this->fontHeight, this->bold, this->italic, false
+      x, y, this->lines[index].c_str(), this->lines[index].size(), color, this->fontFamily, this->fontHeight, this->bold, this->italic, false
     );
   }
 }
@@ -3351,7 +3366,7 @@ void UITabControl::Paint() {
       this->DrawVerticalTab(index);
     }
 
-    if (this->flags.size() >= static_cast<unsigned>(static_cast<int>(this->labels.size())) && this->flags[index]) {
+    if (this->flags.size() >= this->labels.size() && this->flags[index]) {
       const int offset = this->TabOffset(index);
 
       auto* bitmap = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\basic_interface\\icon_new.bmp")));
@@ -3402,17 +3417,18 @@ void UITextViewEX::Paint() {
           UIString* text = *buttonIt;
           if (StringText(*text) != "\n") {
             text->Show(WINDOW_VISIBLE);
-            x = text->enabled == 0 ? x : x - 5;
+            if (text->enabled != 0) {
+              x -= 5;
+            }
             if (x < 0) {
               x = 0;
             }
-            const bool hasImage = !StringImage(*text).empty();
-            if (hasImage) {
+            if (!StringImage(*text).empty()) {
               text->Move(x, y - 7);
             } else {
               text->Move(x, y);
             }
-            x = x + 5 + text->geometry.width;
+            x += text->geometry.width + 5;
           }
         } while (++buttonIt != buttonEnd);
       }
@@ -3473,12 +3489,12 @@ void UIChatHisBox2::Paint() {
   this->ClearSurface(RGB(this->backgroundRed, this->backgroundGreen, this->backgroundBlue));
 
   const int top = this->topLine;
-  const unsigned end = std::min(static_cast<unsigned>(this->geometry.height / this->lineHeight - this->bottomMargin + top), static_cast<unsigned>(this->lines.size()));
+  const unsigned end = std::min(static_cast<unsigned>(this->geometry.height / this->lineHeight - this->bottomMargin + top), this->lines.size());
 
   FontCache& fonts = g_fontCache;
   for (int index = top; index < static_cast<int>(end); ++index) {
     const int row = index - top;
-    if (g_serviceType == ServiceUae && g_tipOfTheDayEnglish) {
+    if (g_serviceType == ServiceUae && g_windowMgr.tipOfTheDayEnglish) {
       const int width = this->TextWidth(this->lines[index].c_str(), 0, 0, 12, 0, 0);
       this->DrawTextAt(this->geometry.width - width - 19, this->lineHeight * row + 3, this->lines[index].c_str(), 0, 0, 12, this->lineColors[index], 0, 0);
     } else {
@@ -3502,7 +3518,7 @@ void UIChatHisBox3::Paint() {
   }
 
   const int top = this->topLine;
-  const unsigned end = std::min(static_cast<unsigned>(this->geometry.height / this->lineHeight - this->bottomMargin + top), static_cast<unsigned>(this->lines.size()));
+  const unsigned end = std::min(static_cast<unsigned>(this->geometry.height / this->lineHeight - this->bottomMargin + top), this->lines.size());
 
   FontCache& fonts = g_fontCache;
   for (int index = top; index < static_cast<int>(end); ++index) {
@@ -3533,9 +3549,7 @@ void UIString::Paint() {
     return;
   }
 
-  std::uint32_t color = (static_cast<std::uint32_t>(static_cast<unsigned char>(this->blue)) << 16) |
-                        (static_cast<std::uint32_t>(static_cast<unsigned char>(this->green)) << 8) |
-                        static_cast<std::uint32_t>(static_cast<unsigned char>(this->red));
+  std::uint32_t color = RGB(this->red, this->green, this->blue);
 
   const char* cur = this->text.c_str();
   const char* end = cur + this->text.size();
@@ -3552,9 +3566,9 @@ void UIString::Paint() {
     while (cur < end) {
       cur = ParseColorCode(SegmentEnd(cur, end), color);
     }
-    this->DrawColoredText(24, 7, this->text.c_str(), static_cast<unsigned>(this->text.size()), color, 0, 12, false);
+    this->DrawColoredText(24, 7, this->text.c_str(), this->text.size(), color, 0, 12, false);
   } else {
-    this->DrawColoredText(0, 0, this->text.c_str(), static_cast<unsigned>(this->text.size()), color, 0, 12, false);
+    this->DrawColoredText(0, 0, this->text.c_str(), this->text.size(), color, 0, 12, false);
   }
 }
 
@@ -3567,7 +3581,7 @@ int UISlotBmpButton::SendMsg(UIWindow* sender, int message, std::intptr_t argume
     break;
 
   case UM_SET_CHARACTER_SLOT_STYLE: {
-    this->m_displayMode = static_cast<int>(argument1);
+    this->m_displayMode = argument1;
     const char* slot = this->m_displayMode == 0 ? "slot2" : "slot";
     const char* img = this->m_inRange ? "img_buy" : "img_";
     const std::string base = fmt::format("유저인터페이스\\select_character_ver3\\{}{}_", img, slot).c_str();
@@ -3618,12 +3632,12 @@ void UISlotBmpButton::Paint() {
   }
 
   if (this->m_index == 0 && g_session.characterSlotState == 0) {
-    this->DrawBitmap(this->geometry.width / 2 - 0x2e, 0x1a, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\select_character_ver3\\balloon.bmp"))), false);
+    this->DrawBitmap(this->geometry.width / 2 - 46, 26, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\select_character_ver3\\balloon.bmp"))), false);
 
     std::vector<std::string> lines;
-    WrapPlainText(LookupMessage(MSI_CREATE_CHARACTER), lines, 0x14);
+    WrapPlainText(LookupMessage(MSI_CREATE_CHARACTER), lines, 20);
     for (unsigned index = 0; index < lines.size(); ++index) {
-      this->DrawCenteredText(0x21, index * 0xd + 0x22, lines[index].c_str(), 0x5c, 0, 0xb, 0xffffff, 0);
+      this->DrawCenteredText(33, index * 13 + 34, lines[index].c_str(), 92, 0, 11, 0xffffff, 0);
     }
   }
 
@@ -3634,7 +3648,7 @@ void UISlotBmpButton::Paint() {
         if (this->m_inRange) {
           this->DrawBitmap(0, 0, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\select_character_ver3\\buyslot_add_ons.bmp"))), true);
         } else {
-          this->DrawBitmap(0x13, 0x19, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\Add_Ons.bmp"))), false);
+          this->DrawBitmap(19, 25, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\Add_Ons.bmp"))), false);
         }
       }
 
@@ -3648,8 +3662,8 @@ void UISlotBmpButton::Paint() {
         const TIMESTAMP_STRUCT date = expiry.ToSqlTimestamp();
         const std::string period = FormatOwnedString(LookupMessage(MSI_DATE_MM_DD), date.month, date.day);
         const std::string time = FormatOwnedString(LookupMessage(MSI_DATE_HH_MM_SS), date.hour, date.minute, date.second);
-        this->DrawTextAt(0x4f - this->TextWidth(period.c_str(), 0, 0, 0xb, 0, 0) / 2, 0x28, period.c_str(), 0, 0, 0xb, color, 0, 0);
-        this->DrawTextAt(0x4f - this->TextWidth(time.c_str(), 0, 0, 0xb, 0, 0) / 2, 0x34, time.c_str(), 0, 0, 0xb, color, 0, 0);
+        this->DrawTextAt(79 - this->TextWidth(period.c_str(), 0, 0, 11, 0, 0) / 2, 40, period.c_str(), 0, 0, 11, color, 0, 0);
+        this->DrawTextAt(79 - this->TextWidth(time.c_str(), 0, 0, 11, 0, 0) / 2, 52, time.c_str(), 0, 0, 11, color, 0, 0);
       }
     }
   }

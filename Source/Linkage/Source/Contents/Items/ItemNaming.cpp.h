@@ -22,11 +22,13 @@ struct ItemCardName;
 
 extern template void std::string::reserve(std::size_t);
 extern template std::string& std::string::operator+=(const char*);
-
-using BookItemNameTree = std::_Tree<std::_Tmap_traits<int, std::vector<const char*>, std::less<int>, std::allocator<std::pair<const int, std::vector<const char*>>>, false>>;
+using BookItemNameTree =
+  std::_Tree<std::_Tmap_traits<int, std::vector<const char*>, std::less<int>, std::allocator<std::pair<const int, std::vector<const char*>>>, false>>;
 template __declspec(noinline) std::_Tree_find_result<std::_Tree_node<std::pair<const int, std::vector<const char*>>, void*>*>
 BookItemNameTree::_Find_lower_bound<int>(const int&) const;
 template __declspec(noinline) void std::vector<unsigned char>::_Tidy() noexcept;
+template __declspec(noinline) void std::vector<unsigned char>::_Buy_raw(const std::size_t);
+
 
 template <>
 // OFFSET: 0x006D9990
@@ -236,6 +238,8 @@ inline void std::_Tree_val<std::_Tree_simple_types<std::pair<int const ,std::vec
 #include "File/ResourcePath.h"
 #include "Resource/Bitmap/BitmapResource.h"
 #include "Contents/Items/ItemInfoMgr.h"
+template __declspec(noinline) void std::vector<const char*>::_Change_array(const char** const, const std::size_t, const std::size_t);
+template __declspec(noinline) char** std::allocator<char*>::allocate(const std::size_t);
 
 template <>
 template <>
@@ -244,25 +248,21 @@ template <>
 constexpr void std::vector<unsigned char,std::allocator<unsigned char> >::_Insert_range<unsigned char const *>(const_iterator _Where, unsigned char const * _First, unsigned char const * _Last, std::forward_iterator_tag) {
   const pointer _Whereptr = _Where._Ptr;
   const auto _Count = std::_Convert_size<size_type>(static_cast<size_t>(std::distance(_First, _Last)));
-
   auto& _My_data = _Mypair._Myval2;
   pointer& _Mylast = _My_data._Mylast;
 
   const pointer _Oldfirst = _My_data._Myfirst;
   const pointer _Oldlast = _Mylast;
   const auto _Unused_capacity = static_cast<size_type>(_My_data._Myend - _Oldlast);
-
   if (_Count == 0) {
   } else if (_Count > _Unused_capacity) {
     const auto _Oldsize = static_cast<size_type>(_Oldlast - _Oldfirst);
-
     if (_Count > max_size() - _Oldsize) {
       _Xlength();
     }
 
     const size_type _Newsize = _Oldsize + _Count;
     const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
     const pointer _Newvec = _Getal().allocate(_Newcapacity);
     const auto _Whereoff = static_cast<size_type>(_Whereptr - _Oldfirst);
     const pointer _Constructed_last = _Newvec + _Whereoff + _Count;
@@ -288,12 +288,10 @@ constexpr void std::vector<unsigned char,std::allocator<unsigned char> >::_Inser
     _Change_array(_Newvec, _Newsize, _Newcapacity);
   } else {
     const auto _Affected_elements = static_cast<size_type>(_Oldlast - _Whereptr);
-
     if (_Count < _Affected_elements) {
       _Mylast = _Umove(_Oldlast - _Count, _Oldlast, _Oldlast);
       std::_Move_backward_unchecked(_Whereptr, _Oldlast - _Count, _Oldlast);
       _Destroy(_Whereptr, _Whereptr + _Count);
-
       _TRY_BEGIN
       _Ucopy(_First, _Last, _Whereptr);
       _CATCH_ALL
@@ -316,7 +314,6 @@ constexpr void std::vector<unsigned char,std::allocator<unsigned char> >::_Inser
       const pointer _Relocated = _Whereptr + _Count;
       _Mylast = _Umove(_Whereptr, _Oldlast, _Relocated);
       _Destroy(_Whereptr, _Oldlast);
-
       _TRY_BEGIN
       _Ucopy(_First, _Last, _Whereptr);
       _CATCH_ALL
@@ -343,6 +340,7 @@ constexpr void std::vector<unsigned char,std::allocator<unsigned char> >::_Inser
 template __forceinline unsigned char* std::vector<unsigned char>::_Umove(unsigned char*, unsigned char*, unsigned char*);
 template __declspec(noinline) void std::vector<unsigned char>::_Change_array(unsigned char* const, const std::size_t, const std::size_t);
 
+
 template <>
 template <>
 // OFFSET: 0x006D41E0
@@ -367,3 +365,13 @@ inline auto std::_Tree<std::_Tmap_traits<int, ItemCardName, std::less<int>, std:
 }
 
 template __declspec(noinline) std::_Tree_find_result<std::_Tree_node<std::pair<const int, ItemCardName>, void*>*> std::_Tree<std::_Tmap_traits<int, ItemCardName, std::less<int>, std::allocator<std::pair<const int, ItemCardName>>, false>>::_Find_lower_bound<int>(const int&) const;
+
+template __forceinline bool std::less<std::string>::operator()(const std::string&, const std::string&) const;
+template __forceinline int std::string::compare(const std::string&) const noexcept;
+template __forceinline std::_Tree_temp_node<std::map<std::string, int>::_Mybase::_Alnode>::_Tree_temp_node(
+  std::map<std::string, int>::_Mybase::_Alnode&, std::map<std::string, int>::_Mybase::_Nodeptr, const std::piecewise_construct_t&, std::tuple<std::string&&>&&, std::tuple<>&&
+);
+template __forceinline std::pair<std::_Tree_node<std::pair<const std::string, int>, void*>*, bool> std::map<std::string, int>::_Try_emplace<std::string>(std::string&&);
+template int& std::map<std::string, int>::operator[](std::string&&);
+
+#include "Linkage/Source/UI/Window/StringIntMapIndex.h"

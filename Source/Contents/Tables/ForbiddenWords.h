@@ -4,13 +4,24 @@
 #include <string>
 #include <vector>
 
+struct ForbiddenWord {
+  /* 0000 */ const char* text;
+
+  // INLINED
+  explicit ForbiddenWord(const char* value) : text(value) {}
+
+  // INLINED
+  ForbiddenWord(const ForbiddenWord& other) noexcept : text(other.text) {}
+};
+
 struct ForbiddenWords {
-  /* 0000 */ std::vector<const char*> words;
+  /* 0000 */ std::vector<ForbiddenWord> words;
 
   ~ForbiddenWords();
   bool Load(const char* name);
   bool Allows(const char* text) const;
   bool Contains(const char* text) const;
+  bool CheckAndMask(char* text) const;
   void Mask(char* text, std::string* value = nullptr) const;
 };
 

@@ -67,6 +67,27 @@ int g_textureFiltering;
 // GLOBAL: gl_24964
 int g_textureDetailLevel;
 
+template <>
+// OFFSET: 0x00A3D280
+// FUNCTION: fn_49445
+constexpr std::_Alloc_construct_ptr<std::allocator<std::_Tree_node<std::pair<const TALKTYPE, int>, void*>>>::~_Alloc_construct_ptr() {
+  if (_Ptr) {
+    _Al.deallocate(_Ptr, 1);
+  }
+}
+
+// OFFSET: 0x00A3D4E0
+// FUNCTION: fn_49446
+template <>
+inline std::_Tree_temp_node<std::allocator<std::_Tree_node<std::pair<const TALKTYPE, int>, void*>>>::~_Tree_temp_node() {
+  if (this->_Ptr) {
+    std::_Destroy_in_place(this->_Ptr->_Left);
+    std::_Destroy_in_place(this->_Ptr->_Parent);
+    std::_Destroy_in_place(this->_Ptr->_Right);
+    _Alnode_traits::destroy(this->_Al, std::addressof(this->_Ptr->_Myval));
+  }
+}
+
 // OFFSET: 0x00495460
 // FUNCTION: fn_48394
 // GLOBAL: gl_25086
@@ -74,6 +95,102 @@ std::map<TALKTYPE, int> g_optionHotkeys = {{TT_HIDE_PLAYER_ON_OFF, 59}, {TT_HIDE
 
 // GLOBAL: gl_25229
 bool g_restartClient;
+
+// OFFSET: 0x00A3D610
+// FUNCTION: fn_49307
+// OFFSET: 0x00A3DE40
+// FUNCTION: fn_15910
+GameSettingsUI::CUIBasicPage::~CUIBasicPage() = default;
+
+// OFFSET: 0x00A3D670
+// FUNCTION: fn_49308
+// OFFSET: 0x00A3DEB0
+// FUNCTION: fn_15911
+GameSettingsUI::CUIComboItem::~CUIComboItem() = default;
+
+// OFFSET: 0x00A3D720
+// FUNCTION: fn_49309
+// OFFSET: 0x00A3DFA0
+// FUNCTION: fn_15913
+GameSettingsUI::CUIGraphicsPage::~CUIGraphicsPage() = default;
+
+// OFFSET: 0x00A3D7D0
+// FUNCTION: fn_49310
+// OFFSET: 0x00A3E080
+// FUNCTION: fn_15915
+GameSettingsUI::CUIGroupEmblem::~CUIGroupEmblem() = default;
+
+// OFFSET: 0x00A3D830
+// FUNCTION: fn_49311
+// OFFSET: 0x00A3E0F0
+// FUNCTION: fn_15916
+GameSettingsUI::CUIGroupFullscreen::~CUIGroupFullscreen() = default;
+
+// OFFSET: 0x00A3D890
+// FUNCTION: fn_49312
+// OFFSET: 0x00A3E160
+// FUNCTION: fn_15917
+GameSettingsUI::CUIGroupGraphics::~CUIGroupGraphics() = default;
+
+// OFFSET: 0x00A3D970
+// FUNCTION: fn_49313
+// OFFSET: 0x00A3E260
+// FUNCTION: fn_15918
+GameSettingsUI::CUIGroupGraphicsAPI::~CUIGroupGraphicsAPI() = default;
+
+// OFFSET: 0x00A3D9D0
+// FUNCTION: fn_49314
+// OFFSET: 0x00A3E2D0
+// FUNCTION: fn_15919
+GameSettingsUI::CUIGroupLogInOut::~CUIGroupLogInOut() = default;
+
+// OFFSET: 0x00A3DA30
+// FUNCTION: fn_49315
+// OFFSET: 0x00A3E340
+// FUNCTION: fn_15920
+GameSettingsUI::CUIGroupProcessPriority::~CUIGroupProcessPriority() = default;
+
+// OFFSET: 0x00A3DA90
+// FUNCTION: fn_49316
+// OFFSET: 0x00A3E3B0
+// FUNCTION: fn_15921
+GameSettingsUI::CUIGroupRodexSpam::~CUIGroupRodexSpam() = default;
+
+// OFFSET: 0x00A3DAF0
+// FUNCTION: fn_49317
+// OFFSET: 0x00A3E420
+// FUNCTION: fn_15922
+GameSettingsUI::CUIGroupSkin::~CUIGroupSkin() = default;
+
+// OFFSET: 0x00A3DB50
+// FUNCTION: fn_49318
+// OFFSET: 0x00A3E490
+// FUNCTION: fn_15923
+GameSettingsUI::CUIGroupSound::~CUIGroupSound() = default;
+
+// OFFSET: 0x00A3DC10
+// FUNCTION: fn_49319
+// OFFSET: 0x00A3E570
+// FUNCTION: fn_15925
+GameSettingsUI::CUIGroupTextureDetailLevel::~CUIGroupTextureDetailLevel() = default;
+
+// OFFSET: 0x00A3DC70
+// FUNCTION: fn_49321
+// OFFSET: 0x00A3E5E0
+// FUNCTION: fn_15926
+GameSettingsUI::CUIGroupTrilinear::~CUIGroupTrilinear() = default;
+
+// OFFSET: 0x00A3DCD0
+// FUNCTION: fn_49320
+// OFFSET: 0x00A3E650
+// FUNCTION: fn_15927
+GameSettingsUI::CUIListPage::~CUIListPage() = default;
+
+// OFFSET: 0x00A3DD30
+// FUNCTION: fn_49322
+// OFFSET: 0x00A3E6C0
+// FUNCTION: fn_15928
+GameSettingsUI::CUIOptionItem::~CUIOptionItem() = default;
 
 // OFFSET: 0x00A2C3C0
 // FUNCTION: fn_15400
@@ -92,16 +209,17 @@ void GameSettingsUI::CUIGroupSkin::OnCreate(int width, int height) {
   this->m_title->SetOutline(0, 0xFFFFFF);
   this->AddChild(this->m_title);
 
-  this->m_combo = new CUIComboBox<CUIComboItem, std::string>();
-  this->m_combo->Create(162, 16, 5);
-  this->m_combo->SetButton(std::string(OBFUSCATE_SOURCE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0x192D654D29337BE5ULL)), std::string(OBFUSCATE_SOURCE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0xB3E307A5F753D5E3ULL)),
+  auto& combo = this->m_combo;
+  combo = new CUIComboBox<CUIComboItem, std::string>();
+  combo->Create(162, 16, 5);
+  combo->SetButton(18, 18, std::string(OBFUSCATE_SOURCE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0x192D654D29337BE5ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0xB3E307A5F753D5E3ULL)),
                    std::string(OBFUSCATE_SOURCE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0x0B23D10F2F49D72BULL)), std::string(OBFUSCATE_SOURCE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0x136F2F9915D1DBCFULL)));
-  this->m_combo->Move(110, 9);
-  this->m_combo->SetOnSelect([this](CUIComboItem* item, const std::string& name) { this->OnSelect(item, name); });
-  this->m_combo->SetItemBinder([this](CUIComboItem* item, const std::string& name) {
+  combo->Move(110, 9);
+  combo->SetOnSelect([this](CUIComboItem* item, const std::string& name) { this->OnSelect(item, name); });
+  combo->SetItemBinder([this](CUIComboItem* item, const std::string& name) {
     this->BindItem(item, name);
   });
-  this->AddChild(this->m_combo);
+  this->AddChild(combo);
 }
 
 // OFFSET: 0x00A344D0
@@ -167,6 +285,53 @@ template <class T, class D> void SetScrollStep(CUIListBoxEx<T, D>* list, int ste
   list->scrollBar->step = step;
 }
 
+// OFFSET: 0x00A43080
+// FUNCTION: fn_51109
+// OFFSET: 0x00A430E0
+// FUNCTION: fn_51112
+// OFFSET: 0x00A43140
+// FUNCTION: fn_51115
+// OFFSET: 0x00A431A0
+// FUNCTION: fn_51118
+template <class T, class D> bool CUIComboBox<T, D>::SelectIndex(int index) {
+  return this->listBox->SelectIndex(index);
+}
+
+// OFFSET: 0x00A1EF40
+// FUNCTION: fn_51133
+// OFFSET: 0x00A1EF90
+// FUNCTION: fn_51134
+// OFFSET: 0x00A1EFE0
+// FUNCTION: fn_51135
+// OFFSET: 0x00A1F030
+// FUNCTION: fn_51136
+template <class T, class D> void CUIComboBox<T, D>::ToggleDropDown() {
+  if (!g_windowMgr.CloseDropDown()) {
+    int x = 0;
+    int y = this->geometry.height - 1;
+    this->ToScreen(x, y);
+    g_windowMgr.ShowDropDown(this, this->listBox, x, y);
+  }
+}
+
+// OFFSET: 0x00A36B70
+// FUNCTION: fn_51155
+// OFFSET: 0x00A36BD0
+// FUNCTION: fn_51156
+// OFFSET: 0x00A36C30
+// FUNCTION: fn_51157
+// OFFSET: 0x00A36C90
+// FUNCTION: fn_51158
+template <class T, class D> void CUIComboBox<T, D>::OnListSelect(T* item, const D& value) {
+  g_windowMgr.CloseDropDown();
+  if (this->onChange) {
+    this->onChange(this->display, value);
+  }
+  if (this->onSelect) {
+    this->onSelect(item, value);
+  }
+}
+
 // OFFSET: 0x00A1C1B0
 // FUNCTION: fn_15379
 // OFFSET: 0x00A1CC90
@@ -190,12 +355,7 @@ template <class T, class D> void CUIComboBox<T, D>::Create(int width, int itemHe
   this->button->SetSize(this->display->geometry.width, this->display->geometry.height);
   this->button->Move(this->display->geometry.x, this->display->geometry.y);
   this->button->SetOnClick([this]() {
-    if (!g_windowMgr.CloseDropDown()) {
-      int x = 0;
-      int y = this->geometry.height - 1;
-      this->ToScreen(x, y);
-      g_windowMgr.ShowDropDown(this, this->listBox, x, y);
-    }
+    this->ToggleDropDown();
   });
   this->AddChild(this->button);
 
@@ -203,13 +363,7 @@ template <class T, class D> void CUIComboBox<T, D>::Create(int width, int itemHe
   SetListSize(this->listBox, this->width + 13, this->itemHeight, this->width, this->itemHeight);
   this->listBox->Move(1, 1);
   this->listBox->SetOnSelect([this](T* item, const D& value) {
-    g_windowMgr.CloseDropDown();
-    if (this->onChange) {
-      this->onChange(this->display, value);
-    }
-    if (this->onSelect) {
-      this->onSelect(item, value);
-    }
+    this->OnListSelect(item, value);
   });
 
   this->listBox->scrollBar->SetSize(13, this->itemHeight);
@@ -232,484 +386,33 @@ void CUIComboBox<T, D>::SetItemBinder(std::function<void(T*, const D&)> binder) 
   this->listBox->SetBinder(binder);
 }
 
-// INLINED
+// OFFSET: 0x00A37150
+// FUNCTION: fn_49504
+// OFFSET: 0x00A37290
+// FUNCTION: fn_49505
+// OFFSET: 0x00A373D0
+// FUNCTION: fn_49506
+// OFFSET: 0x00A37510
+// FUNCTION: fn_49507
 template <class T, class D>
-void CUIComboBox<T, D>::SetButton(const std::string& normal, const std::string& hover, const std::string& pressed, const std::string& disabled) {
+void CUIComboBox<T, D>::SetButton(int width, int height, const std::string& normal, const std::string& hover, const std::string& pressed,
+                                  const std::string& disabled) {
   if (this->dropDownButton != nullptr) {
     this->RemoveChild(this->dropDownButton, 1);
     this->dropDownButton = nullptr;
-    this->Resize(this->geometry.width - 18, this->geometry.height);
+    this->Resize(this->geometry.width - width, this->geometry.height);
   }
   if (this->dropDownButton == nullptr) {
-    this->Resize(this->geometry.width + 18, this->geometry.height);
+    this->Resize(this->geometry.width + width, this->geometry.height);
     this->dropDownButton = new CUIImageButton();
-    this->dropDownButton->SetSize(18, 18);
-    this->dropDownButton->Move(this->geometry.width - 18, 0);
+    this->dropDownButton->SetSize(width, height);
+    this->dropDownButton->Move(this->geometry.width - width, 0);
     this->dropDownButton->SetImages(normal, hover, pressed, disabled);
     this->dropDownButton->SetOnClick([this]() {
-      if (!g_windowMgr.CloseDropDown()) {
-        int x = 0;
-        int y = this->geometry.height - 1;
-        this->ToScreen(x, y);
-        g_windowMgr.ShowDropDown(this, this->listBox, x, y);
-      }
+      this->ToggleDropDown();
     });
     this->AddChild(this->dropDownButton);
   }
-}
-
-// OFFSET: 0x00A34590
-// FUNCTION: fn_15411
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderAdapter>::Paint() {
-  this->ClearSurface(0xFFFF00FF);
-}
-
-// OFFSET: 0x00A345A0
-// FUNCTION: fn_15412
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, DisplayMode>::Paint() {
-  this->ClearSurface(0xFFFF00FF);
-}
-
-// OFFSET: 0x00A345B0
-// FUNCTION: fn_15413
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderBackend>::Paint() {
-  this->ClearSurface(0xFFFF00FF);
-}
-
-// OFFSET: 0x00A345C0
-// FUNCTION: fn_15414
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, std::string>::Paint() {
-  this->ClearSurface(0xFFFF00FF);
-}
-
-// OFFSET: 0x00A345D0
-// FUNCTION: fn_15415
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIOptionItem, TALKTYPE>::Paint() {
-  this->ClearSurface(0xFFFF00FF);
-}
-
-// OFFSET: 0x00A345E0
-// FUNCTION: fn_15416
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderAdapter>::OnWheel(int value) {
-  if (!this->scrollBar->dragging && this->scrollBar->total > this->scrollBar->visible) {
-    this->scrollBar->OnWheel(value);
-  } else if (this->parent) {
-    this->parent->OnWheel(value);
-  }
-}
-
-// OFFSET: 0x00A34620
-// FUNCTION: fn_15417
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, DisplayMode>::OnWheel(int value) {
-  if (!this->scrollBar->dragging && this->scrollBar->total > this->scrollBar->visible) {
-    this->scrollBar->OnWheel(value);
-  } else if (this->parent) {
-    this->parent->OnWheel(value);
-  }
-}
-
-// OFFSET: 0x00A34660
-// FUNCTION: fn_15418
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderBackend>::OnWheel(int value) {
-  if (!this->scrollBar->dragging && this->scrollBar->total > this->scrollBar->visible) {
-    this->scrollBar->OnWheel(value);
-  } else if (this->parent) {
-    this->parent->OnWheel(value);
-  }
-}
-
-// OFFSET: 0x00A346A0
-// FUNCTION: fn_15419
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, std::string>::OnWheel(int value) {
-  if (!this->scrollBar->dragging && this->scrollBar->total > this->scrollBar->visible) {
-    this->scrollBar->OnWheel(value);
-  } else if (this->parent) {
-    this->parent->OnWheel(value);
-  }
-}
-
-// OFFSET: 0x00A346E0
-// FUNCTION: fn_15420
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIOptionItem, TALKTYPE>::OnWheel(int value) {
-  if (!this->scrollBar->dragging && this->scrollBar->total > this->scrollBar->visible) {
-    this->scrollBar->OnWheel(value);
-  } else if (this->parent) {
-    this->parent->OnWheel(value);
-  }
-}
-
-// OFFSET: 0x00A354A0
-// FUNCTION: fn_15427
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderAdapter>::LoadSkin(bool resolveSkin) {
-  this->normalImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[0], resolveSkin));
-  this->hoverImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[1], resolveSkin));
-  this->pressedImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[2], resolveSkin));
-  this->disabledImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->disabledName, resolveSkin));
-  for (GameSettingsUI::CUIComboItem* item : this->items) {
-    item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-  }
-}
-
-// OFFSET: 0x00A356B0
-// FUNCTION: fn_15428
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, DisplayMode>::LoadSkin(bool resolveSkin) {
-  this->normalImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[0], resolveSkin));
-  this->hoverImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[1], resolveSkin));
-  this->pressedImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[2], resolveSkin));
-  this->disabledImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->disabledName, resolveSkin));
-  for (GameSettingsUI::CUIComboItem* item : this->items) {
-    item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-  }
-}
-
-// OFFSET: 0x00A358C0
-// FUNCTION: fn_15429
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderBackend>::LoadSkin(bool resolveSkin) {
-  this->normalImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[0], resolveSkin));
-  this->hoverImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[1], resolveSkin));
-  this->pressedImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[2], resolveSkin));
-  this->disabledImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->disabledName, resolveSkin));
-  for (GameSettingsUI::CUIComboItem* item : this->items) {
-    item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-  }
-}
-
-// OFFSET: 0x00A35AD0
-// FUNCTION: fn_15430
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, std::string>::LoadSkin(bool resolveSkin) {
-  this->normalImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[0], resolveSkin));
-  this->hoverImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[1], resolveSkin));
-  this->pressedImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[2], resolveSkin));
-  this->disabledImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->disabledName, resolveSkin));
-  for (GameSettingsUI::CUIComboItem* item : this->items) {
-    item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-  }
-}
-
-// OFFSET: 0x00A35CE0
-// FUNCTION: fn_15431
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIOptionItem, TALKTYPE>::LoadSkin(bool resolveSkin) {
-  this->normalImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[0], resolveSkin));
-  this->hoverImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[1], resolveSkin));
-  this->pressedImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[2], resolveSkin));
-  this->disabledImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->disabledName, resolveSkin));
-  for (GameSettingsUI::CUIOptionItem* item : this->items) {
-    item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-  }
-}
-
-// OFFSET: 0x00A35EF0
-// FUNCTION: fn_15432
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderAdapter>::Resize(int width, int height) {
-  UIWindow::Resize(width, height);
-  this->AddNewItem();
-  this->scrollBar->Resize(this->scrollBar->geometry.width, height);
-  this->scrollBar->SetTotal(this->rowHeight * static_cast<int>(this->data.size()) + this->itemY);
-  this->scrollBar->SetVisible(this->geometry.height);
-  this->scrollBar->SetPosition(this->scrollBar->position);
-  this->rebind = 1;
-}
-
-// OFFSET: 0x00A35F70
-// FUNCTION: fn_15433
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, DisplayMode>::Resize(int width, int height) {
-  UIWindow::Resize(width, height);
-  this->AddNewItem();
-  this->scrollBar->Resize(this->scrollBar->geometry.width, height);
-  this->scrollBar->SetTotal(this->rowHeight * static_cast<int>(this->data.size()) + this->itemY);
-  this->scrollBar->SetVisible(this->geometry.height);
-  this->scrollBar->SetPosition(this->scrollBar->position);
-  this->rebind = 1;
-}
-
-// OFFSET: 0x00A35FF0
-// FUNCTION: fn_15434
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderBackend>::Resize(int width, int height) {
-  UIWindow::Resize(width, height);
-  this->AddNewItem();
-  this->scrollBar->Resize(this->scrollBar->geometry.width, height);
-  this->scrollBar->SetTotal(this->rowHeight * static_cast<int>(this->data.size()) + this->itemY);
-  this->scrollBar->SetVisible(this->geometry.height);
-  this->scrollBar->SetPosition(this->scrollBar->position);
-  this->rebind = 1;
-}
-
-// OFFSET: 0x00A36070
-// FUNCTION: fn_15435
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, std::string>::Resize(int width, int height) {
-  UIWindow::Resize(width, height);
-  this->AddNewItem();
-  this->scrollBar->Resize(this->scrollBar->geometry.width, height);
-  this->scrollBar->SetTotal(this->rowHeight * static_cast<int>(this->data.size()) + this->itemY);
-  this->scrollBar->SetVisible(this->geometry.height);
-  this->scrollBar->SetPosition(this->scrollBar->position);
-  this->rebind = 1;
-}
-
-// OFFSET: 0x00A360F0
-// FUNCTION: fn_15436
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIOptionItem, TALKTYPE>::Resize(int width, int height) {
-  UIWindow::Resize(width, height);
-  this->AddNewItem();
-  this->scrollBar->Resize(this->scrollBar->geometry.width, height);
-  this->scrollBar->SetTotal(this->rowHeight * static_cast<int>(this->data.size()) + this->itemY);
-  this->scrollBar->SetVisible(this->geometry.height);
-  this->scrollBar->SetPosition(this->scrollBar->position);
-  this->rebind = 1;
-}
-
-// OFFSET: 0x00A348B0
-// FUNCTION: fn_15421
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderAdapter>::AddNewItem() {
-  if (this->itemWidth <= 0 || this->rowHeight <= 0) {
-    return;
-  }
-
-  const auto end = this->items.end();
-  for (auto it = this->items.begin(); it != end; ++it) {
-    this->RemoveChild(*it, 1);
-  }
-  this->items.clear();
-  this->selected = static_cast<unsigned int>(-1);
-
-  if (this->geometry.height >= this->rowHeight) {
-    const unsigned int rows = static_cast<unsigned int>(this->geometry.height / this->rowHeight);
-    const unsigned int extra = this->geometry.height % this->rowHeight >= 2 ? 2 : 1;
-    this->items.resize(rows + extra);
-    for (GameSettingsUI::CUIComboItem*& slot : this->items) {
-      GameSettingsUI::CUIComboItem* item = new GameSettingsUI::CUIComboItem();
-      item->SetSize(this->itemWidth, this->rowHeight);
-      item->Show(WINDOW_HIDDEN);
-      item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-      item->SetOnHover([this](CUIListItem* listItem) {
-        for (GameSettingsUI::CUIComboItem* other : this->items) {
-          other->SetHighlighted(other == listItem);
-        }
-      });
-      item->SetOnPress([this](CUIListItem* listItem) {
-        this->SelectItem(listItem);
-      });
-      this->AddChild(item);
-      slot = item;
-    }
-  }
-
-  this->scrollBar->SetTotal(this->geometry.height);
-  this->scrollBar->SetVisible(this->geometry.height);
-}
-
-// OFFSET: 0x00A34AE0
-// FUNCTION: fn_15422
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, DisplayMode>::AddNewItem() {
-  if (this->itemWidth <= 0 || this->rowHeight <= 0) {
-    return;
-  }
-
-  const auto end = this->items.end();
-  for (auto it = this->items.begin(); it != end; ++it) {
-    this->RemoveChild(*it, 1);
-  }
-  this->items.clear();
-  this->selected = static_cast<unsigned int>(-1);
-
-  if (this->geometry.height >= this->rowHeight) {
-    const unsigned int rows = static_cast<unsigned int>(this->geometry.height / this->rowHeight);
-    const unsigned int extra = this->geometry.height % this->rowHeight >= 2 ? 2 : 1;
-    this->items.resize(rows + extra);
-    for (GameSettingsUI::CUIComboItem*& slot : this->items) {
-      GameSettingsUI::CUIComboItem* item = new GameSettingsUI::CUIComboItem();
-      item->SetSize(this->itemWidth, this->rowHeight);
-      item->Show(WINDOW_HIDDEN);
-      item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-      item->SetOnHover([this](CUIListItem* listItem) {
-        for (GameSettingsUI::CUIComboItem* other : this->items) {
-          other->SetHighlighted(other == listItem);
-        }
-      });
-      item->SetOnPress([this](CUIListItem* listItem) {
-        this->SelectItem(listItem);
-      });
-      this->AddChild(item);
-      slot = item;
-    }
-  }
-
-  this->scrollBar->SetTotal(this->geometry.height);
-  this->scrollBar->SetVisible(this->geometry.height);
-}
-
-// OFFSET: 0x00A34D10
-// FUNCTION: fn_15423
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderBackend>::AddNewItem() {
-  if (this->itemWidth <= 0 || this->rowHeight <= 0) {
-    return;
-  }
-
-  const auto end = this->items.end();
-  for (auto it = this->items.begin(); it != end; ++it) {
-    this->RemoveChild(*it, 1);
-  }
-  this->items.clear();
-  this->selected = static_cast<unsigned int>(-1);
-
-  if (this->geometry.height >= this->rowHeight) {
-    const unsigned int rows = static_cast<unsigned int>(this->geometry.height / this->rowHeight);
-    const unsigned int extra = this->geometry.height % this->rowHeight >= 2 ? 2 : 1;
-    this->items.resize(rows + extra);
-    for (GameSettingsUI::CUIComboItem*& slot : this->items) {
-      GameSettingsUI::CUIComboItem* item = new GameSettingsUI::CUIComboItem();
-      item->SetSize(this->itemWidth, this->rowHeight);
-      item->Show(WINDOW_HIDDEN);
-      item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-      item->SetOnHover([this](CUIListItem* listItem) {
-        for (GameSettingsUI::CUIComboItem* other : this->items) {
-          other->SetHighlighted(other == listItem);
-        }
-      });
-      item->SetOnPress([this](CUIListItem* listItem) {
-        this->SelectItem(listItem);
-      });
-      this->AddChild(item);
-      slot = item;
-    }
-  }
-
-  this->scrollBar->SetTotal(this->geometry.height);
-  this->scrollBar->SetVisible(this->geometry.height);
-}
-
-// OFFSET: 0x00A34F40
-// FUNCTION: fn_15424
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, std::string>::AddNewItem() {
-  if (this->itemWidth <= 0 || this->rowHeight <= 0) {
-    return;
-  }
-
-  const auto end = this->items.end();
-  for (auto it = this->items.begin(); it != end; ++it) {
-    this->RemoveChild(*it, 1);
-  }
-  this->items.clear();
-  this->selected = static_cast<unsigned int>(-1);
-
-  if (this->geometry.height >= this->rowHeight) {
-    const unsigned int rows = static_cast<unsigned int>(this->geometry.height / this->rowHeight);
-    const unsigned int extra = this->geometry.height % this->rowHeight >= 2 ? 2 : 1;
-    this->items.resize(rows + extra);
-    for (GameSettingsUI::CUIComboItem*& slot : this->items) {
-      GameSettingsUI::CUIComboItem* item = new GameSettingsUI::CUIComboItem();
-      item->SetSize(this->itemWidth, this->rowHeight);
-      item->Show(WINDOW_HIDDEN);
-      item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-      item->SetOnHover([this](CUIListItem* listItem) {
-        for (GameSettingsUI::CUIComboItem* other : this->items) {
-          other->SetHighlighted(other == listItem);
-        }
-      });
-      item->SetOnPress([this](CUIListItem* listItem) {
-        this->SelectItem(listItem);
-      });
-      this->AddChild(item);
-      slot = item;
-    }
-  }
-
-  this->scrollBar->SetTotal(this->geometry.height);
-  this->scrollBar->SetVisible(this->geometry.height);
-}
-
-// INLINED
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIOptionItem, TALKTYPE>::SelectItem(CUIListItem* item) {
-  if (this->layoutFlag) {
-    return;
-  }
-  for (GameSettingsUI::CUIOptionItem* other : this->items) {
-    if (item != other) {
-      other->SetSelected(0);
-    }
-  }
-  item->SetSelected(1);
-  if (item->index == static_cast<int>(this->selected) && this->selectionFlag) {
-    return;
-  }
-  GameSettingsUI::CUIOptionItem* selectedItem = dynamic_cast<GameSettingsUI::CUIOptionItem*>(item);
-  if (!selectedItem) {
-    return;
-  }
-  this->selected = selectedItem->index;
-  if (this->onSelect && static_cast<int>(this->selected) >= 0 && this->selected < this->data.size()) {
-    auto node = this->data.begin();
-    std::advance(node, static_cast<int>(this->selected));
-    this->onSelect(selectedItem, *node);
-  }
-}
-
-// OFFSET: 0x00A35170
-// FUNCTION: fn_15425
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIOptionItem, TALKTYPE>::AddNewItem() {
-  if (this->itemWidth <= 0 || this->rowHeight <= 0) {
-    return;
-  }
-
-  const auto end = this->items.end();
-  for (auto it = this->items.begin(); it != end; ++it) {
-    this->RemoveChild(*it, 1);
-  }
-  this->items.clear();
-  this->selected = static_cast<unsigned int>(-1);
-
-  if (this->geometry.height >= this->rowHeight) {
-    unsigned int count = static_cast<unsigned int>(this->geometry.height / this->rowHeight) + 1;
-    if (this->geometry.height % this->rowHeight >= 2) {
-      ++count;
-    }
-    this->items.resize(count);
-    for (GameSettingsUI::CUIOptionItem*& slot : this->items) {
-      GameSettingsUI::CUIOptionItem* item = new GameSettingsUI::CUIOptionItem();
-      item->SetSize(this->itemWidth, this->rowHeight);
-      item->Show(WINDOW_HIDDEN);
-      item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-      item->SetOnHover([this](CUIListItem* listItem) {
-        for (GameSettingsUI::CUIOptionItem* other : this->items) {
-          other->SetHighlighted(other == listItem);
-        }
-      });
-      item->SetOnPress([this](CUIListItem* listItem) {
-        this->SelectItem(listItem);
-      });
-      this->AddChild(item);
-      slot = item;
-    }
-  }
-
-  this->scrollBar->SetTotal(this->geometry.height);
-  this->scrollBar->SetVisible(this->geometry.height);
 }
 
 // OFFSET: 0x00A3C440
@@ -721,296 +424,6 @@ __declspec(noinline) GameSettingsUI::CUIComboItem::CUIComboItem() : CUIListItem(
 // FUNCTION: fn_15903
 __declspec(noinline) GameSettingsUI::CUIOptionItem::CUIOptionItem()
     : CUIListItem(), m_check(nullptr), m_runButton(nullptr), m_label(nullptr), m_description(nullptr), m_optionId(static_cast<TALKTYPE>(300)) {
-}
-
-// OFFSET: 0x00A36170
-// FUNCTION: fn_15437
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderAdapter>::OnScroll(int position) {
-  if (this->items.empty()) {
-    return;
-  }
-  if (this->data.size() == 0) {
-    for (auto* item : this->items) {
-      item->index = -1;
-      item->Show(WINDOW_HIDDEN);
-    }
-    return;
-  }
-
-  const int first = this->items.front()->index;
-  unsigned int row = position / this->rowHeight;
-  if (first != -1) {
-    if (first < static_cast<int>(row)) {
-      if (row - first < static_cast<unsigned int>(this->items.size())) {
-        std::rotate(this->items.begin(), this->items.begin() + (row - first), this->items.end());
-      }
-    } else if (first > static_cast<int>(row)) {
-      const unsigned int shift = first - row;
-      if (shift < static_cast<unsigned int>(this->items.size())) {
-        std::rotate(this->items.begin(), this->items.end() - shift, this->items.end());
-      }
-    }
-  }
-
-  auto it = this->items.begin();
-  for (int y = this->itemY - position % this->rowHeight; y < this->geometry.height; y += this->rowHeight, ++it, ++row) {
-    if (it == this->items.end() || row >= this->data.size()) {
-      break;
-    }
-    GameSettingsUI::CUIComboItem* item = *it;
-    if (item) {
-      if (this->rebind || row != static_cast<unsigned int>(item->index)) {
-        item->index = row;
-        if (this->binder) {
-          auto node = this->data.begin();
-          std::advance(node, static_cast<int>(row));
-          this->binder(item, *node);
-        }
-      }
-      item->SetSelected(row == this->selected);
-      item->Move(this->itemX, y);
-      item->Show(WINDOW_VISIBLE);
-    }
-  }
-
-  for (const auto end = this->items.end(); it != end; ++it) {
-    auto* const item = *it;
-    item->index = -1;
-    item->Show(WINDOW_HIDDEN);
-  }
-}
-
-// OFFSET: 0x00A36370
-// FUNCTION: fn_15438
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, DisplayMode>::OnScroll(int position) {
-  if (this->items.empty()) {
-    return;
-  }
-  if (this->data.size() == 0) {
-    for (auto* item : this->items) {
-      item->index = -1;
-      item->Show(WINDOW_HIDDEN);
-    }
-    return;
-  }
-
-  const int first = this->items.front()->index;
-  unsigned int row = position / this->rowHeight;
-  if (first != -1) {
-    if (first < static_cast<int>(row)) {
-      if (row - first < static_cast<unsigned int>(this->items.size())) {
-        std::rotate(this->items.begin(), this->items.begin() + (row - first), this->items.end());
-      }
-    } else if (first > static_cast<int>(row)) {
-      const unsigned int shift = first - row;
-      if (shift < static_cast<unsigned int>(this->items.size())) {
-        std::rotate(this->items.begin(), this->items.end() - shift, this->items.end());
-      }
-    }
-  }
-
-  auto it = this->items.begin();
-  for (int y = this->itemY - position % this->rowHeight; y < this->geometry.height; y += this->rowHeight, ++it, ++row) {
-    if (it == this->items.end() || row >= this->data.size()) {
-      break;
-    }
-    GameSettingsUI::CUIComboItem* item = *it;
-    if (item) {
-      if (this->rebind || row != static_cast<unsigned int>(item->index)) {
-        item->index = row;
-        if (this->binder) {
-          auto node = this->data.begin();
-          std::advance(node, static_cast<int>(row));
-          this->binder(item, *node);
-        }
-      }
-      item->SetSelected(row == this->selected);
-      item->Move(this->itemX, y);
-      item->Show(WINDOW_VISIBLE);
-    }
-  }
-
-  for (const auto end = this->items.end(); it != end; ++it) {
-    auto* const item = *it;
-    item->index = -1;
-    item->Show(WINDOW_HIDDEN);
-  }
-}
-
-// OFFSET: 0x00A36570
-// FUNCTION: fn_15439
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderBackend>::OnScroll(int position) {
-  if (this->items.empty()) {
-    return;
-  }
-  if (this->data.size() == 0) {
-    for (auto* item : this->items) {
-      item->index = -1;
-      item->Show(WINDOW_HIDDEN);
-    }
-    return;
-  }
-
-  const int first = this->items.front()->index;
-  unsigned int row = position / this->rowHeight;
-  if (first != -1) {
-    if (first < static_cast<int>(row)) {
-      if (row - first < static_cast<unsigned int>(this->items.size())) {
-        std::rotate(this->items.begin(), this->items.begin() + (row - first), this->items.end());
-      }
-    } else if (first > static_cast<int>(row)) {
-      const unsigned int shift = first - row;
-      if (shift < static_cast<unsigned int>(this->items.size())) {
-        std::rotate(this->items.begin(), this->items.end() - shift, this->items.end());
-      }
-    }
-  }
-
-  auto it = this->items.begin();
-  for (int y = this->itemY - position % this->rowHeight; y < this->geometry.height; y += this->rowHeight, ++it, ++row) {
-    if (it == this->items.end() || row >= this->data.size()) {
-      break;
-    }
-    GameSettingsUI::CUIComboItem* item = *it;
-    if (item) {
-      if (this->rebind || row != static_cast<unsigned int>(item->index)) {
-        item->index = row;
-        if (this->binder) {
-          auto node = this->data.begin();
-          std::advance(node, static_cast<int>(row));
-          this->binder(item, *node);
-        }
-      }
-      item->SetSelected(row == this->selected);
-      item->Move(this->itemX, y);
-      item->Show(WINDOW_VISIBLE);
-    }
-  }
-
-  for (const auto end = this->items.end(); it != end; ++it) {
-    auto* const item = *it;
-    item->index = -1;
-    item->Show(WINDOW_HIDDEN);
-  }
-}
-
-// OFFSET: 0x00A36770
-// FUNCTION: fn_15440
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, std::string>::OnScroll(int position) {
-  if (this->items.empty()) {
-    return;
-  }
-  if (this->data.size() == 0) {
-    for (auto* item : this->items) {
-      item->index = -1;
-      item->Show(WINDOW_HIDDEN);
-    }
-    return;
-  }
-
-  const int first = this->items.front()->index;
-  unsigned int row = position / this->rowHeight;
-  if (first != -1) {
-    if (first < static_cast<int>(row)) {
-      if (row - first < static_cast<unsigned int>(this->items.size())) {
-        std::rotate(this->items.begin(), this->items.begin() + (row - first), this->items.end());
-      }
-    } else if (first > static_cast<int>(row)) {
-      const unsigned int shift = first - row;
-      if (shift < static_cast<unsigned int>(this->items.size())) {
-        std::rotate(this->items.begin(), this->items.end() - shift, this->items.end());
-      }
-    }
-  }
-
-  auto it = this->items.begin();
-  for (int y = this->itemY - position % this->rowHeight; y < this->geometry.height; y += this->rowHeight, ++it, ++row) {
-    if (it == this->items.end() || row >= this->data.size()) {
-      break;
-    }
-    GameSettingsUI::CUIComboItem* item = *it;
-    if (item) {
-      if (this->rebind || row != static_cast<unsigned int>(item->index)) {
-        item->index = row;
-        if (this->binder) {
-          auto node = this->data.begin();
-          std::advance(node, static_cast<int>(row));
-          this->binder(item, *node);
-        }
-      }
-      item->SetSelected(row == this->selected);
-      item->Move(this->itemX, y);
-      item->Show(WINDOW_VISIBLE);
-    }
-  }
-
-  for (const auto end = this->items.end(); it != end; ++it) {
-    auto* const item = *it;
-    item->index = -1;
-    item->Show(WINDOW_HIDDEN);
-  }
-}
-
-// OFFSET: 0x00A36970
-// FUNCTION: fn_15441
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIOptionItem, TALKTYPE>::OnScroll(int position) {
-  if (this->items.empty()) {
-    return;
-  }
-  if (this->data.size() == 0) {
-    for (auto* item : this->items) {
-      item->index = -1;
-      item->Show(WINDOW_HIDDEN);
-    }
-    return;
-  }
-
-  const int first = this->items.front()->index;
-  unsigned int row = position / this->rowHeight;
-  if (first != -1) {
-    if (first < static_cast<int>(row)) {
-      if (row - first < static_cast<unsigned int>(this->items.size())) {
-        std::rotate(this->items.begin(), this->items.begin() + (row - first), this->items.end());
-      }
-    } else if (first > static_cast<int>(row)) {
-      const unsigned int shift = first - row;
-      if (shift < static_cast<unsigned int>(this->items.size())) {
-        std::rotate(this->items.begin(), this->items.end() - shift, this->items.end());
-      }
-    }
-  }
-
-  auto it = this->items.begin();
-  for (int y = this->itemY - position % this->rowHeight; y < this->geometry.height; y += this->rowHeight, ++it, ++row) {
-    if (it == this->items.end() || row >= this->data.size()) {
-      break;
-    }
-    GameSettingsUI::CUIOptionItem* item = *it;
-    if (item) {
-      if (this->rebind || row != static_cast<unsigned int>(item->index)) {
-        item->index = row;
-        if (this->binder) {
-          auto node = this->data.begin();
-          std::advance(node, static_cast<int>(row));
-          this->binder(item, *node);
-        }
-      }
-      item->SetSelected(row == this->selected);
-      item->Move(this->itemX, y);
-      item->Show(WINDOW_VISIBLE);
-    }
-  }
-
-  for (const auto end = this->items.end(); it != end; ++it) {
-    auto* const item = *it;
-    item->index = -1;
-    item->Show(WINDOW_HIDDEN);
-  }
 }
 
 // OFFSET: 0x00A1F210
@@ -1061,142 +474,6 @@ void CUIListBoxEx<GameSettingsUI::CUIOptionItem, TALKTYPE>::OnCreate(int width, 
   this->scrollBar->Show(WINDOW_HIDDEN);
   this->scrollBar->SetOnChange([this](int position) { this->OnScroll(position); });
   this->AddChild(this->scrollBar);
-}
-
-// OFFSET: 0x00A36CF0
-// FUNCTION: fn_15442
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderAdapter>::SelectItem(CUIListItem* item) {
-  if (this->layoutFlag) {
-    return;
-  }
-  for (GameSettingsUI::CUIComboItem* other : this->items) {
-    if (item != other) {
-      other->SetSelected(0);
-    }
-  }
-  item->SetSelected(1);
-  if (item->index == static_cast<int>(this->selected) && this->selectionFlag) {
-    return;
-  }
-  GameSettingsUI::CUIComboItem* selectedItem = dynamic_cast<GameSettingsUI::CUIComboItem*>(item);
-  if (!selectedItem) {
-    return;
-  }
-  this->selected = selectedItem->index;
-  if (this->onSelect && static_cast<int>(this->selected) >= 0 && this->selected < this->data.size()) {
-    auto node = this->data.begin();
-    int count = static_cast<int>(this->selected);
-    if (count > 0) {
-      do {
-        ++node;
-        --count;
-      } while (count > 0);
-    }
-    this->onSelect(selectedItem, *node);
-  }
-}
-
-// OFFSET: 0x00A36DD0
-// FUNCTION: fn_15443
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, DisplayMode>::SelectItem(CUIListItem* item) {
-  if (this->layoutFlag) {
-    return;
-  }
-  for (GameSettingsUI::CUIComboItem* other : this->items) {
-    if (item != other) {
-      other->SetSelected(0);
-    }
-  }
-  item->SetSelected(1);
-  if (item->index == static_cast<int>(this->selected) && this->selectionFlag) {
-    return;
-  }
-  GameSettingsUI::CUIComboItem* selectedItem = dynamic_cast<GameSettingsUI::CUIComboItem*>(item);
-  if (!selectedItem) {
-    return;
-  }
-  this->selected = selectedItem->index;
-  if (this->onSelect && static_cast<int>(this->selected) >= 0 && this->selected < this->data.size()) {
-    auto node = this->data.begin();
-    int count = static_cast<int>(this->selected);
-    if (count > 0) {
-      do {
-        ++node;
-        --count;
-      } while (count > 0);
-    }
-    this->onSelect(selectedItem, *node);
-  }
-}
-
-// OFFSET: 0x00A36EB0
-// FUNCTION: fn_15444
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderBackend>::SelectItem(CUIListItem* item) {
-  if (this->layoutFlag) {
-    return;
-  }
-  for (GameSettingsUI::CUIComboItem* other : this->items) {
-    if (item != other) {
-      other->SetSelected(0);
-    }
-  }
-  item->SetSelected(1);
-  if (item->index == static_cast<int>(this->selected) && this->selectionFlag) {
-    return;
-  }
-  GameSettingsUI::CUIComboItem* selectedItem = dynamic_cast<GameSettingsUI::CUIComboItem*>(item);
-  if (!selectedItem) {
-    return;
-  }
-  this->selected = selectedItem->index;
-  if (this->onSelect && static_cast<int>(this->selected) >= 0 && this->selected < this->data.size()) {
-    auto node = this->data.begin();
-    int count = static_cast<int>(this->selected);
-    if (count > 0) {
-      do {
-        ++node;
-        --count;
-      } while (count > 0);
-    }
-    this->onSelect(selectedItem, *node);
-  }
-}
-
-// OFFSET: 0x00A36F90
-// FUNCTION: fn_15445
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, std::string>::SelectItem(CUIListItem* item) {
-  if (this->layoutFlag) {
-    return;
-  }
-  for (GameSettingsUI::CUIComboItem* other : this->items) {
-    if (item != other) {
-      other->SetSelected(0);
-    }
-  }
-  item->SetSelected(1);
-  if (item->index == static_cast<int>(this->selected) && this->selectionFlag) {
-    return;
-  }
-  GameSettingsUI::CUIComboItem* selectedItem = dynamic_cast<GameSettingsUI::CUIComboItem*>(item);
-  if (!selectedItem) {
-    return;
-  }
-  this->selected = selectedItem->index;
-  if (this->onSelect && static_cast<int>(this->selected) >= 0 && this->selected < this->data.size()) {
-    auto node = this->data.begin();
-    int count = static_cast<int>(this->selected);
-    if (count > 0) {
-      do {
-        ++node;
-        --count;
-      } while (count > 0);
-    }
-    this->onSelect(selectedItem, *node);
-  }
 }
 
 namespace GameSettingsUI {
@@ -1315,14 +592,9 @@ void CUIGroupGraphics::LoadAdapters() {
   }
 
   const auto found = std::find_if(data.begin(), data.end(), [this](const RenderAdapter& adapter) { return this->m_pendingAdapter.Matches(adapter); });
-  const int index = found != data.end() ? static_cast<int>(std::distance(data.begin(), found)) : 0;
+  const int index = found != data.end() ? std::distance(data.begin(), found) : 0;
 
-  CUIListBoxEx<CUIComboItem, RenderAdapter>* list = this->m_adapterCombo->listBox;
-  list->scrollBar->SetPosition(list->rowHeight * index);
-  const auto item = std::find_if(list->items.begin(), list->items.end(), [index](CUIComboItem* candidate) { return index == candidate->index; });
-  if (item != list->items.end()) {
-    list->SelectItem(*item);
-  }
+  this->m_adapterCombo->SelectIndex(index);
 }
 
 // OFFSET: 0x00A427A0
@@ -1351,14 +623,9 @@ void CUIGroupGraphics::LoadModes() {
     fallback.bitsPerPixel = g_configuredBitsPerPixel;
     found = std::find_if(data.begin(), data.end(), [fallback](const DisplayMode& mode) { return fallback.Matches(mode); });
   }
-  const int index = found != data.end() ? static_cast<int>(std::distance(data.begin(), found)) : 0;
+  const int index = found != data.end() ? std::distance(data.begin(), found) : 0;
 
-  CUIListBoxEx<CUIComboItem, DisplayMode>* list = this->m_modeCombo->listBox;
-  list->scrollBar->SetPosition(list->rowHeight * index);
-  const auto item = std::find_if(list->items.begin(), list->items.end(), [index](CUIComboItem* candidate) { return index == candidate->index; });
-  if (item != list->items.end()) {
-    list->SelectItem(*item);
-  }
+  this->m_modeCombo->SelectIndex(index);
 }
 
 // OFFSET: 0x00A3F950
@@ -1396,14 +663,9 @@ void CUIGroupGraphicsAPI::LoadBackends() {
   }
 
   const auto found = std::find_if(data.begin(), data.end(), [this](const RenderBackend& backend) { return this->m_pendingBackend == backend.identity; });
-  const int index = found != data.end() ? static_cast<int>(std::distance(data.begin(), found)) : 0;
+  const int index = found != data.end() ? std::distance(data.begin(), found) : 0;
 
-  CUIListBoxEx<CUIComboItem, RenderBackend>* list = this->m_combo->listBox;
-  list->scrollBar->SetPosition(list->rowHeight * index);
-  const auto item = std::find_if(list->items.begin(), list->items.end(), [index](CUIComboItem* candidate) { return index == candidate->index; });
-  if (item != list->items.end()) {
-    list->SelectItem(*item);
-  }
+  this->m_combo->SelectIndex(index);
 }
 
 // OFFSET: 0x00A3FAC0
@@ -1489,6 +751,16 @@ void CUIGroupSound::SetBgmVolume(int volume) {
   this->m_bgmSlider->SetThumbTooltip(std::to_string(g_soundMgr->Volume()));
 }
 
+// OFFSET: 0x00A3F480
+// FUNCTION: fn_50933
+void CUIGroupSound::SetEffectEnabled(bool enabled) {
+  this->m_effectSlider->SetTransparent(!enabled);
+  CUIVScrollBar* const slider = this->m_effectSlider;
+  slider->dragging = !enabled;
+  slider->Invalidate();
+  g_serviceOptions.Set(TT_EFFECT_SOUND_ON_OFF, enabled);
+}
+
 // OFFSET: 0x00A3F4C0
 // FUNCTION: fn_15944
 void CUIGroupSound::SetEffectVolume(int volume) {
@@ -1522,12 +794,7 @@ void CUIGroupSound::OnBgmMute(bool muted) {
 // OFFSET: 0x00A3F6D0
 // FUNCTION: fn_15949
 void CUIGroupSound::OnEffectMute(bool muted) {
-  const bool enabled = !muted;
-  this->m_effectSlider->SetTransparent(!enabled);
-  CUIVScrollBar* const slider = this->m_effectSlider;
-  slider->dragging = !enabled;
-  slider->Invalidate();
-  g_serviceOptions.Set(TT_EFFECT_SOUND_ON_OFF, enabled);
+  this->SetEffectEnabled(!muted);
 }
 
 // OFFSET: 0x00A400F0
@@ -1682,10 +949,10 @@ void CUIGroupProcessPriority::Refresh() {
 // FUNCTION: fn_16038
 void CUIGroupRodexSpam::Refresh() {
   auto* const onButton = this->m_onButton;
-  onButton->checked = g_session.m_gameOptionFlag;
+  onButton->checked = g_session.m_rodexSpamFilter;
   onButton->Invalidate();
   auto* const offButton = this->m_offButton;
-  offButton->checked = !g_session.m_gameOptionFlag;
+  offButton->checked = !g_session.m_rodexSpamFilter;
   offButton->Invalidate();
 }
 
@@ -1867,7 +1134,7 @@ void CUIGameSettingsUI::OnGraphicsTabClick() {
 
 // OFFSET: 0x00A42FC0
 // FUNCTION: fn_16019
-void GameSettingsUI::CUIGroupGraphicsAPI::Apply() {
+void GameSettingsUI::CUIGroupGraphicsAPI::ApplyBackend() {
   this->m_backend = this->m_pendingBackend;
   g_configuredRenderBackend = this->m_pendingBackend;
 }
@@ -1975,7 +1242,7 @@ void GameSettingsUI::CUIGroupTextureDetailLevel::OnInit() {
 
 // OFFSET: 0x00AA2760
 // FUNCTION: fn_17216
-void ToggleGameSettingsTab4() {
+void UIWindowMgr::ToggleGameSettingsTab4() {
   UIWindow* window = g_windowMgr.LookupWindow(WID_GAMESETTINGSUI);
   if (!window) {
     window = g_windowMgr.EnsureWindow(WID_GAMESETTINGSUI);
@@ -2033,61 +1300,6 @@ struct UIRegistration {
 // OFFSET: 0x00494730
 // FUNCTION: fn_45545
 static UIRegistration s_registration(10014, CreateGameSettingsUI);
-
-// OFFSET: 0x00A1BFD0
-// FUNCTION: fn_15374
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderAdapter>::ClearItems() {
-  for (GameSettingsUI::CUIComboItem* item : this->items) {
-    this->RemoveChild(item, 1);
-  }
-  this->items.clear();
-  this->selected = static_cast<unsigned int>(-1);
-}
-
-// OFFSET: 0x00A1C030
-// FUNCTION: fn_15375
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, DisplayMode>::ClearItems() {
-  for (GameSettingsUI::CUIComboItem* item : this->items) {
-    this->RemoveChild(item, 1);
-  }
-  this->items.clear();
-  this->selected = static_cast<unsigned int>(-1);
-}
-
-// OFFSET: 0x00A1C090
-// FUNCTION: fn_15376
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderBackend>::ClearItems() {
-  for (GameSettingsUI::CUIComboItem* item : this->items) {
-    this->RemoveChild(item, 1);
-  }
-  this->items.clear();
-  this->selected = static_cast<unsigned int>(-1);
-}
-
-// OFFSET: 0x00A1C0F0
-// FUNCTION: fn_15377
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, std::string>::ClearItems() {
-  for (GameSettingsUI::CUIComboItem* item : this->items) {
-    this->RemoveChild(item, 1);
-  }
-  this->items.clear();
-  this->selected = static_cast<unsigned int>(-1);
-}
-
-// OFFSET: 0x00A1C150
-// FUNCTION: fn_15378
-template <>
-void CUIListBoxEx<GameSettingsUI::CUIOptionItem, TALKTYPE>::ClearItems() {
-  for (GameSettingsUI::CUIOptionItem* item : this->items) {
-    this->RemoveChild(item, 1);
-  }
-  this->items.clear();
-  this->selected = static_cast<unsigned int>(-1);
-}
 
 // OFFSET: 0x00A43B00
 // FUNCTION: fn_16044
@@ -2334,8 +1546,7 @@ GameSettingsUI::CUIGroupFullscreen::CUIGroupFullscreen() : CUIGroup(0) {
 // OFFSET: 0x00A3C7E0
 // FUNCTION: fn_15892
 GameSettingsUI::CUIGroupGraphics::CUIGroupGraphics()
-    : CUIGroup(0), m_adapterCombo((m_title = nullptr, nullptr)), m_modeText(nullptr), m_modeCombo(nullptr),
-      m_adapter(), m_pendingAdapter() {
+    : CUIGroup(0), m_adapterCombo((m_title = nullptr, nullptr)), m_modeText(nullptr), m_modeCombo(nullptr) {
 }
 
 // OFFSET: 0x00A3C910
@@ -2680,61 +1891,65 @@ void GameSettingsUI::CUIGroupFullscreen::OnCreate(int width, int height) {
 // OFFSET: 0x00A259E0
 // FUNCTION: fn_15395
 void GameSettingsUI::CUIGroupGraphics::OnCreate(int width, int height) {
-  this->m_title = new CUIStaticText();
-  this->m_title->SetSize(130, 13);
-  this->m_title->Move(19, 12);
-  this->m_title->SetText(OBFUSCATE_TEXT("그래픽 장치 설정", 0xCB3FBD4183DB8323ULL));
-  this->m_title->SetFitText(0);
-  this->m_title->SetAlign(0, 0);
-  this->m_title->SetFont(std::string(OBFUSCATE_TEXT("Gulim", 0x7FCD77F9C7CBD14DULL)));
-  this->m_title->SetFontHeight(12);
-  this->m_title->SetBold(1);
-  this->m_title->SetColor(0);
-  this->m_title->SetShadow(0, 0xFFFFFF);
-  this->m_title->SetOutline(0, 0xFFFFFF);
-  this->AddChild(this->m_title);
+  auto& title = this->m_title;
+  title = new CUIStaticText();
+  title->SetSize(130, 13);
+  title->Move(19, 12);
+  title->SetText(OBFUSCATE_TEXT("그래픽 장치 설정", 0xCB3FBD4183DB8323ULL));
+  title->SetFitText(0);
+  title->SetAlign(0, 0);
+  title->SetFont(std::string(OBFUSCATE_TEXT("Gulim", 0x7FCD77F9C7CBD14DULL)));
+  title->SetFontHeight(12);
+  title->SetBold(1);
+  title->SetColor(0);
+  title->SetShadow(0, 0xFFFFFF);
+  title->SetOutline(0, 0xFFFFFF);
+  this->AddChild(title);
 
-  this->m_adapterCombo = new CUIComboBox<CUIComboItem, RenderAdapter>();
-  this->m_adapterCombo->Create(162, 16, 5);
-  this->m_adapterCombo->SetButton(
-      OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0x0753A7E1EFA9E139ULL),
+  auto& adapterCombo = this->m_adapterCombo;
+  adapterCombo = new CUIComboBox<CUIComboItem, RenderAdapter>();
+  adapterCombo->Create(162, 16, 5);
+  adapterCombo->SetButton(
+      18, 18, OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0x0753A7E1EFA9E139ULL),
       OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0x7FC1015DFFCF6D19ULL),
       OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0x474DC581D5E98357ULL),
       OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0x3F557BE333F95F6DULL));
-  this->m_adapterCombo->Move(150, 9);
-  this->m_adapterCombo->SetOnSelect([this](CUIComboItem* item, const RenderAdapter& adapter) { this->OnAdapterSelect(item, adapter); });
-  this->m_adapterCombo->SetItemBinder([this](CUIComboItem* item, const RenderAdapter& adapter) {
+  adapterCombo->Move(150, 9);
+  adapterCombo->SetOnSelect([this](CUIComboItem* item, const RenderAdapter& adapter) { this->OnAdapterSelect(item, adapter); });
+  adapterCombo->SetItemBinder([this](CUIComboItem* item, const RenderAdapter& adapter) {
     this->BindAdapterItem(item, adapter);
   });
-  this->AddChild(this->m_adapterCombo);
+  this->AddChild(adapterCombo);
 
-  this->m_modeText = new CUIStaticText();
-  this->m_modeText->SetSize(130, 13);
-  this->m_modeText->Move(19, 44);
-  this->m_modeText->SetText(OBFUSCATE_TEXT("그래픽 해상도 설정", 0x5B8F49AF09390D1BULL));
-  this->m_modeText->SetFitText(0);
-  this->m_modeText->SetAlign(0, 0);
-  this->m_modeText->SetFont(std::string(OBFUSCATE_SOURCE_TEXT("Gulim", 0x3B915119EFD523EFULL)));
-  this->m_modeText->SetFontHeight(12);
-  this->m_modeText->SetBold(1);
-  this->m_modeText->SetColor(0);
-  this->m_modeText->SetShadow(0, 0xFFFFFF);
-  this->m_modeText->SetOutline(0, 0xFFFFFF);
-  this->AddChild(this->m_modeText);
+  auto& modeText = this->m_modeText;
+  modeText = new CUIStaticText();
+  modeText->SetSize(130, 13);
+  modeText->Move(19, 44);
+  modeText->SetText(OBFUSCATE_TEXT("그래픽 해상도 설정", 0x5B8F49AF09390D1BULL));
+  modeText->SetFitText(0);
+  modeText->SetAlign(0, 0);
+  modeText->SetFont(std::string(OBFUSCATE_DECRYPT(0x3B915119EFD523EFULL, OBFUSCATE_SOURCE_ARRAY_CHAR("Gulim", 0x3B915119EFD523EFULL))));
+  modeText->SetFontHeight(12);
+  modeText->SetBold(1);
+  modeText->SetColor(0);
+  modeText->SetShadow(0, 0xFFFFFF);
+  modeText->SetOutline(0, 0xFFFFFF);
+  this->AddChild(modeText);
 
-  this->m_modeCombo = new CUIComboBox<CUIComboItem, DisplayMode>();
-  this->m_modeCombo->Create(162, 16, 5);
-  this->m_modeCombo->SetButton(
-      OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0x6DED3DD1CF75AD9BULL),
+  auto& modeCombo = this->m_modeCombo;
+  modeCombo = new CUIComboBox<CUIComboItem, DisplayMode>();
+  modeCombo->Create(162, 16, 5);
+  modeCombo->SetButton(
+      18, 18, OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0x6DED3DD1CF75AD9BULL),
       OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0x49C3759B77DBD3C1ULL),
       OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0x1BF915E1F37DFDFDULL),
       OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0x01FF9313695DD9DFULL));
-  this->m_modeCombo->Move(150, 41);
-  this->m_modeCombo->SetOnSelect([this](CUIComboItem* item, const DisplayMode& mode) { this->OnModeSelect(item, mode); });
-  this->m_modeCombo->SetItemBinder([this](CUIComboItem* item, const DisplayMode& mode) {
+  modeCombo->Move(150, 41);
+  modeCombo->SetOnSelect([this](CUIComboItem* item, const DisplayMode& mode) { this->OnModeSelect(item, mode); });
+  modeCombo->SetItemBinder([this](CUIComboItem* item, const DisplayMode& mode) {
     this->BindModeItem(item, mode);
   });
-  this->AddChild(this->m_modeCombo);
+  this->AddChild(modeCombo);
 }
 
 // OFFSET: 0x00A27130
@@ -2754,16 +1969,17 @@ void GameSettingsUI::CUIGroupGraphicsAPI::OnCreate(int width, int height) {
   this->m_title->SetOutline(0, 0xFFFFFF);
   this->AddChild(this->m_title);
 
-  this->m_combo = new CUIComboBox<CUIComboItem, RenderBackend>();
-  this->m_combo->Create(162, 16, 5);
-  this->m_combo->SetButton(std::string(OBFUSCATE_SOURCE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0x4F637DC51307B759ULL)), std::string(OBFUSCATE_SOURCE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0x2DCB7567394DC1ABULL)),
+  auto& combo = this->m_combo;
+  combo = new CUIComboBox<CUIComboItem, RenderBackend>();
+  combo->Create(162, 16, 5);
+  combo->SetButton(18, 18, std::string(OBFUSCATE_SOURCE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0x4F637DC51307B759ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0x2DCB7567394DC1ABULL)),
                            std::string(OBFUSCATE_SOURCE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0xB39FA7917BCFBB8DULL)), std::string(OBFUSCATE_SOURCE_TEXT("유저인터페이스\\basic_interface\\txtbox_btn_a.bmp", 0x8D1D0FF1AF2B13F7ULL)));
-  this->m_combo->Move(150, 9);
-  this->m_combo->SetOnSelect([this](CUIComboItem* item, const RenderBackend& backend) { this->OnSelect(item, backend); });
-  this->m_combo->SetItemBinder([this](CUIComboItem* item, const RenderBackend& backend) {
+  combo->Move(150, 9);
+  combo->SetOnSelect([this](CUIComboItem* item, const RenderBackend& backend) { this->OnSelect(item, backend); });
+  combo->SetItemBinder([this](CUIComboItem* item, const RenderBackend& backend) {
     this->BindItem(item, backend);
   });
-  this->AddChild(this->m_combo);
+  this->AddChild(combo);
 }
 
 // OFFSET: 0x00A27D00
@@ -2782,22 +1998,23 @@ void GameSettingsUI::CUIGroupLogInOut::OnCreate(int width, int height) {
   this->m_title->SetShadow(0, 0xFFFFFF);
   this->m_title->SetOutline(0, 0xFFFFFF);
   this->AddChild(this->m_title);
-  this->m_onButton = new CUIRadioButton();
-  this->m_onButton->SetSize(12, 12);
-  this->m_onButton->Move(110, 12);
-  this->m_onButton->SetOnSelect([this](CUIRadioButton* button) { this->OnSelect(button); });
+  auto& onButton = this->m_onButton;
+  onButton = new CUIRadioButton();
+  onButton->SetSize(12, 12);
+  onButton->Move(110, 12);
+  onButton->SetOnSelect([this](CUIRadioButton* button) { this->OnSelect(button); });
   {
     auto* const onButton = this->m_onButton;
     onButton->disabled = 0;
     onButton->Invalidate();
   }
-  this->m_onButton->SetImages(std::string(OBFUSCATE_TEXT("유저인터페이스\\radiobtn_off.bmp", 0x7321C3814F8799E1ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\radiobtn_on.bmp", 0x7941D76335CFA14FULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\radiobtn_off.bmp", 0x33133B977BCD03CDULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\radiobtn_off.bmp", 0x2FEB8739E5975BD1ULL)));
+  onButton->SetImages(std::string(OBFUSCATE_TEXT("유저인터페이스\\radiobtn_off.bmp", 0x7321C3814F8799E1ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\radiobtn_on.bmp", 0x7941D76335CFA14FULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\radiobtn_off.bmp", 0x33133B977BCD03CDULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\radiobtn_off.bmp", 0x2FEB8739E5975BD1ULL)));
   {
     auto* const onButton = this->m_onButton;
     onButton->checked = false;
     onButton->Invalidate();
   }
-  this->AddChild(this->m_onButton);
+  this->AddChild(onButton);
   this->m_onText = new CUIStaticText();
   this->m_onText->SetSize(100, 12);
   this->m_onText->Move(127, 12);
@@ -2811,22 +2028,23 @@ void GameSettingsUI::CUIGroupLogInOut::OnCreate(int width, int height) {
   this->m_onText->SetShadow(0, 0xFFFFFF);
   this->m_onText->SetOutline(0, 0xFFFFFF);
   this->AddChild(this->m_onText);
-  this->m_offButton = new CUIRadioButton();
-  this->m_offButton->SetSize(12, 12);
-  this->m_offButton->Move(205, 12);
-  this->m_offButton->SetOnSelect([this](CUIRadioButton* button) { this->OnSelect(button); });
+  auto& offButton = this->m_offButton;
+  offButton = new CUIRadioButton();
+  offButton->SetSize(12, 12);
+  offButton->Move(205, 12);
+  offButton->SetOnSelect([this](CUIRadioButton* button) { this->OnSelect(button); });
   {
     auto* const offButton = this->m_offButton;
     offButton->disabled = 0;
     offButton->Invalidate();
   }
-  this->m_offButton->SetImages(std::string(OBFUSCATE_TEXT("유저인터페이스\\radiobtn_off.bmp", 0x234977DDB54BC71DULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\radiobtn_on.bmp", 0xEF6D1D893F2B2DC5ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\radiobtn_off.bmp", 0x39A39F87DD5F535BULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\radiobtn_off.bmp", 0x6FE153231D879777ULL)));
+  offButton->SetImages(std::string(OBFUSCATE_SOURCE_TEXT("유저인터페이스\\radiobtn_off.bmp", 0x234977DDB54BC71DULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\radiobtn_on.bmp", 0xEF6D1D893F2B2DC5ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\radiobtn_off.bmp", 0x39A39F87DD5F535BULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\radiobtn_off.bmp", 0x6FE153231D879777ULL)));
   {
     auto* const offButton = this->m_offButton;
     offButton->checked = false;
     offButton->Invalidate();
   }
-  this->AddChild(this->m_offButton);
+  this->AddChild(offButton);
   this->m_offText = new CUIStaticText();
   this->m_offText->SetSize(100, 12);
   this->m_offText->Move(222, 12);
@@ -3386,13 +2604,15 @@ void GameSettingsUI::CUIListPage::LoadOptions(int tab) {
 // OFFSET: 0x00A43BF0
 // FUNCTION: fn_16047
 void GameSettingsUI::CUIListPage::RefreshOptions() {
-  for (CUIOptionItem* item : this->m_optionList->items) {
-    if (!item->geometry.visible) {
-      continue;
+  if (!this->m_optionList->items.empty()) {
+    for (CUIOptionItem* item : this->m_optionList->items) {
+      if (!item->geometry.visible) {
+        continue;
+      }
+      CUICheckBox* check = item->m_check;
+      check->checked = IsServiceOption(item->m_optionId) ^ g_serviceOptions.Get(item->m_optionId);
+      check->Invalidate();
     }
-    CUICheckBox* check = item->m_check;
-    check->checked = IsServiceOption(item->m_optionId) ^ g_serviceOptions.Get(item->m_optionId);
-    check->Invalidate();
   }
   this->RefreshHotkeyLabels();
 }
@@ -3488,34 +2708,27 @@ void CUIGameSettingsUI::ResetToDefaults() {
   }
 }
 
-// OFFSET: 0x00A1A1C0
-// FUNCTION: fn_15348
-template <>
-CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderAdapter>::~CUIListBoxEx() {
-}
-
-// OFFSET: 0x00A1A320
-// FUNCTION: fn_15349
-template <>
-CUIListBoxEx<GameSettingsUI::CUIComboItem, DisplayMode>::~CUIListBoxEx() {
-}
-
-// OFFSET: 0x00A1A480
-// FUNCTION: fn_15350
-template <>
-CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderBackend>::~CUIListBoxEx() {
-}
-
-// OFFSET: 0x00A1A5E0
-// FUNCTION: fn_15351
-template <>
-CUIListBoxEx<GameSettingsUI::CUIComboItem, std::string>::~CUIListBoxEx() {
-}
-
-// OFFSET: 0x00A1A740
-// FUNCTION: fn_15352
-template <>
-CUIListBoxEx<GameSettingsUI::CUIOptionItem, TALKTYPE>::~CUIListBoxEx() {
+// OFFSET: 0x00A42E90
+// FUNCTION: fn_51104
+void GameSettingsUI::CUIGroupGraphics::ApplyMode() {
+  this->m_adapter = this->m_pendingAdapter;
+  this->m_mode = this->m_pendingMode;
+  switch (g_configuredRenderBackend) {
+  case RENDER_BACKEND_DX7:
+    strncpy_s(g_deviceName, sizeof(g_deviceName), this->m_pendingAdapter.description.c_str(), _TRUNCATE);
+    std::memcpy(g_guidDevice, &this->m_pendingAdapter.renderGuid, sizeof(GUID));
+    std::memcpy(g_guidDriver, &this->m_pendingAdapter.drawGuid, sizeof(GUID));
+    g_configuredDeviceCount = this->m_adapterCombo->listBox->selected;
+    g_configuredModeCount = this->m_modeCombo->listBox->selected;
+    break;
+  case RENDER_BACKEND_DX9:
+    g_configuredDeviceGuid = this->m_pendingAdapter.deviceGuid;
+    strncpy_s(g_configuredDeviceName, sizeof(g_configuredDeviceName), this->m_pendingAdapter.deviceName.c_str(), _TRUNCATE);
+    break;
+  }
+  g_configuredScreenWidth = this->m_pendingMode.width;
+  g_configuredScreenHeight = this->m_pendingMode.height;
+  g_configuredBitsPerPixel = this->m_pendingMode.bitsPerPixel;
 }
 
 // OFFSET: 0x00A40900
@@ -3526,25 +2739,7 @@ void GameSettingsUI::CUIGraphicsPage::ApplySettings() {
     graphicsApi->m_backend = graphicsApi->m_pendingBackend;
     g_configuredRenderBackend = graphicsApi->m_pendingBackend;
 
-    CUIGroupGraphics* graphics = this->m_graphics;
-    graphics->m_adapter = graphics->m_pendingAdapter;
-    graphics->m_mode = graphics->m_pendingMode;
-    switch (g_configuredRenderBackend) {
-    case RENDER_BACKEND_DX7:
-      strncpy_s(g_deviceName, sizeof(g_deviceName), graphics->m_pendingAdapter.description.c_str(), _TRUNCATE);
-      std::memcpy(g_guidDevice, &graphics->m_pendingAdapter.renderGuid, sizeof(GUID));
-      std::memcpy(g_guidDriver, &graphics->m_pendingAdapter.drawGuid, sizeof(GUID));
-      g_configuredDeviceCount = graphics->m_adapterCombo->listBox->selected;
-      g_configuredModeCount = graphics->m_modeCombo->listBox->selected;
-      break;
-    case RENDER_BACKEND_DX9:
-      g_configuredDeviceGuid = graphics->m_pendingAdapter.deviceGuid;
-      strncpy_s(g_configuredDeviceName, sizeof(g_configuredDeviceName), graphics->m_pendingAdapter.deviceName.c_str(), _TRUNCATE);
-      break;
-    }
-    g_configuredScreenWidth = graphics->m_pendingMode.width;
-    g_configuredScreenHeight = graphics->m_pendingMode.height;
-    g_configuredBitsPerPixel = graphics->m_pendingMode.bitsPerPixel;
+    this->m_graphics->ApplyMode();
     g_configuredFullscreen = this->m_fullscreen->m_onButton->checked;
     g_restartClient = true;
     GetRagConnection().Close();
@@ -3599,6 +2794,16 @@ void GameSettingsUI::CUIGraphicsPage::ApplySettings() {
   }
 }
 
+// OFFSET: 0x00A1EE80
+// FUNCTION: fn_48885
+GameSettingsUI::CUIListPage* CUIGameSettingsUI::AddListPage() {
+  GameSettingsUI::CUIListPage* page = new GameSettingsUI::CUIListPage();
+  page->SetSize(400, 288);
+  this->AddChild(page);
+  this->m_pages.push_back(page);
+  return page;
+}
+
 // OFFSET: 0x00A1FB10
 // FUNCTION: fn_15391
 void CUIGameSettingsUI::OnCreate(int width, int height) {
@@ -3607,7 +2812,7 @@ void CUIGameSettingsUI::OnCreate(int width, int height) {
   this->m_titleBar->Move(0, 0);
   {
     CUITitleBar* titleBar = this->m_titleBar;
-    titleBar->SetImages(std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\titlebar_left.bmp", 0x078333BB9725B7C9ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\titlebar_mid.bmp", 0x8F1B5BFD5F6175B5ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\titlebar_right.bmp", 0x8B3FEB5B8BD5C3C3ULL)));
+    titleBar->SetImages(std::string(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\basic_interface\\titlebar_left.bmp", 0x078333BB9725B7C9ULL, char)), std::string(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\basic_interface\\titlebar_mid.bmp", 0x8F1B5BFD5F6175B5ULL, char)), std::string(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\basic_interface\\titlebar_right.bmp", 0x8B3FEB5B8BD5C3C3ULL, char)));
   }
   this->AddChild(this->m_titleBar);
 
@@ -3615,12 +2820,12 @@ void CUIGameSettingsUI::OnCreate(int width, int height) {
   title->SetSize(100, 17);
   title->Move(18, 0);
   {
-    title->SetText(OBFUSCATE_TEXT("게임 설정", 0x0BEB63A5C905B3A7ULL));
+    title->SetText(OBFUSCATE_ARRAY_TEXT("게임 설정", 0x0BEB63A5C905B3A7ULL, char));
   }
   title->SetFitText(0);
   title->SetAlign(0, 6);
   {
-    title->SetFont(std::string(OBFUSCATE_SOURCE_TEXT("Gulim", 0x8B65CD61012B5931ULL)));
+    title->SetFont(std::string(OBFUSCATE_ARRAY_TEXT("Gulim", 0x8B65CD61012B5931ULL, char)));
   }
   title->SetFontHeight(12);
   title->SetBold(0);
@@ -3638,7 +2843,7 @@ void CUIGameSettingsUI::OnCreate(int width, int height) {
   baseButton->disabled = 0;
   baseButton->Invalidate();
   {
-    baseButton->SetImages(std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\sys_base_off.bmp", 0xF7530137154D8FE5ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\sys_base_on.bmp", 0x69FD1D9733D3CFC1ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\sys_base_on.bmp", 0xF5657D1F3DE5CDC7ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\sys_base_off.bmp", 0x1FDB81175D1557E3ULL)));
+    baseButton->SetImages(std::string(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\basic_interface\\sys_base_off.bmp", 0xF7530137154D8FE5ULL, char)), std::string(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\basic_interface\\sys_base_on.bmp", 0x69FD1D9733D3CFC1ULL, char)), std::string(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\basic_interface\\sys_base_on.bmp", 0xF5657D1F3DE5CDC7ULL, char)), std::string(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\basic_interface\\sys_base_off.bmp", 0x1FDB81175D1557E3ULL, char)));
   }
   this->m_titleBar->AddChild(baseButton);
 
@@ -3649,7 +2854,7 @@ void CUIGameSettingsUI::OnCreate(int width, int height) {
   closeButton->disabled = 0;
   closeButton->Invalidate();
   {
-    closeButton->SetImages(std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\sys_close_off.bmp", 0xE3FB23537D2785BFULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\sys_close_on.bmp", 0xB7A76BF9CD41F99FULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\sys_close_on.bmp", 0x732B390D63FD47D7ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\sys_close_off.bmp", 0x71A509DB43792991ULL)));
+    closeButton->SetImages(std::string(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\basic_interface\\sys_close_off.bmp", 0xE3FB23537D2785BFULL, char)), std::string(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\basic_interface\\sys_close_on.bmp", 0xB7A76BF9CD41F99FULL, char)), std::string(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\basic_interface\\sys_close_on.bmp", 0x732B390D63FD47D7ULL, char)), std::string(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\basic_interface\\sys_close_off.bmp", 0x71A509DB43792991ULL, char)));
   }
   this->m_titleBar->SetSecondButton(closeButton);
 
@@ -3664,10 +2869,7 @@ void CUIGameSettingsUI::OnCreate(int width, int height) {
   this->AddChild(this->m_graphicsPage);
 
   for (int index = 0; index < 3; ++index) {
-    GameSettingsUI::CUIListPage* page = new GameSettingsUI::CUIListPage();
-    page->SetSize(400, 288);
-    this->AddChild(page);
-    this->m_pages.push_back(page);
+    this->AddListPage();
   }
   static_cast<UIWindow*>(this->m_pages[0])->Move(0, 34);
   static_cast<UIWindow*>(this->m_pages[1])->Move(0, 34);
@@ -3688,12 +2890,14 @@ void CUIGameSettingsUI::OnCreate(int width, int height) {
   basicButton->Invalidate();
   basicButton->SetId(0);
   {
-    basicButton->SetText(std::string(OBFUSCATE_TEXT("기본 설정", 0xDD69EDFFA18F537DULL)));
+    std::string label(OBFUSCATE_ARRAY_TEXT("기본 설정", 0xDD69EDFFA18F537DULL, char));
+    basicButton->SetText(label);
   }
   basicButton->SetFitText(0);
   basicButton->SetAlign(6, 6);
   {
-    basicButton->SetFont(std::string(OBFUSCATE_SOURCE_TEXT("Gulim", 0x8BBF792B47E72173ULL)));
+    std::string font(OBFUSCATE_ARRAY_TEXT("Gulim", 0x8BBF792B47E72173ULL, char));
+    basicButton->SetFont(font);
   }
   basicButton->SetFontHeight(12);
   basicButton->SetBold(0);
@@ -3711,13 +2915,13 @@ void CUIGameSettingsUI::OnCreate(int width, int height) {
   effectButton->Invalidate();
   effectButton->SetId(1);
   {
-    std::string label(OBFUSCATE_TEXT("이펙트 설정", 0xB3CF9BEB7963DB89ULL));
+    std::string label(OBFUSCATE_ARRAY_TEXT("이펙트 설정", 0xB3CF9BEB7963DB89ULL, char));
     effectButton->SetText(label);
   }
   effectButton->SetFitText(0);
   effectButton->SetAlign(6, 6);
   {
-    std::string font(OBFUSCATE_SOURCE_TEXT("Gulim", 0xB5D7B5AF4FEDFF57ULL));
+    std::string font(OBFUSCATE_ARRAY_TEXT("Gulim", 0xB5D7B5AF4FEDFF57ULL, char));
     effectButton->SetFont(font);
   }
   effectButton->SetFontHeight(12);
@@ -3736,13 +2940,13 @@ void CUIGameSettingsUI::OnCreate(int width, int height) {
   controlButton->Invalidate();
   controlButton->SetId(2);
   {
-    std::string label(OBFUSCATE_TEXT("컨트롤 설정", 0x9B9D51AD3515F779ULL));
+    std::string label(OBFUSCATE_ARRAY_TEXT("컨트롤 설정", 0x9B9D51AD3515F779ULL, char));
     controlButton->SetText(label);
   }
   controlButton->SetFitText(0);
   controlButton->SetAlign(6, 6);
   {
-    std::string font(OBFUSCATE_SOURCE_TEXT("Gulim", 0x038535BB092533B7ULL));
+    std::string font(OBFUSCATE_ARRAY_TEXT("Gulim", 0x038535BB092533B7ULL, char));
     controlButton->SetFont(font);
   }
   controlButton->SetFontHeight(12);
@@ -3761,13 +2965,13 @@ void CUIGameSettingsUI::OnCreate(int width, int height) {
   graphicsButton->Invalidate();
   graphicsButton->SetId(3);
   {
-    std::string label(OBFUSCATE_TEXT("그래픽 설정", 0xFB2BC75769E777D3ULL));
+    std::string label(OBFUSCATE_ARRAY_TEXT("그래픽 설정", 0xFB2BC75769E777D3ULL, char));
     graphicsButton->SetText(label);
   }
   graphicsButton->SetFitText(0);
   graphicsButton->SetAlign(6, 6);
   {
-    std::string font(OBFUSCATE_SOURCE_TEXT("Gulim", 0x91493751EF33B5FDULL));
+    std::string font(OBFUSCATE_ARRAY_TEXT("Gulim", 0x91493751EF33B5FDULL, char));
     graphicsButton->SetFont(font);
   }
   graphicsButton->SetFontHeight(12);
@@ -3786,13 +2990,13 @@ void CUIGameSettingsUI::OnCreate(int width, int height) {
   etcButton->Invalidate();
   etcButton->SetId(4);
   {
-    std::string label(OBFUSCATE_TEXT("기타 설정", 0x6BC977B3B5993503ULL));
+    std::string label(OBFUSCATE_ARRAY_TEXT("기타 설정", 0x6BC977B3B5993503ULL, char));
     etcButton->SetText(label);
   }
   etcButton->SetFitText(0);
   etcButton->SetAlign(6, 6);
   {
-    std::string font(OBFUSCATE_SOURCE_TEXT("Gulim", 0xB5F3F779237315F3ULL));
+    std::string font(OBFUSCATE_ARRAY_TEXT("Gulim", 0xB5F3F779237315F3ULL, char));
     etcButton->SetFont(font);
   }
   etcButton->SetFontHeight(12);
@@ -3814,10 +3018,10 @@ void CUIGameSettingsUI::OnCreate(int width, int height) {
   }
   {
     CUIImageButton* button = this->m_pageContainer;
-    std::string inactive(OBFUSCATE_TEXT("유저인터페이스\\btn_reset.bmp", 0x875FCDF1E7A1795FULL));
-    std::string pressed(OBFUSCATE_TEXT("유저인터페이스\\btn_reset_a.bmp", 0xB96B77B7255F8569ULL));
-    std::string hover(OBFUSCATE_TEXT("유저인터페이스\\btn_reset_b.bmp", 0x9BE3EF737387AD79ULL));
-    std::string normal(OBFUSCATE_TEXT("유저인터페이스\\btn_reset.bmp", 0x67DD5BAB1919D9D1ULL));
+    std::string inactive(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\btn_reset.bmp", 0x875FCDF1E7A1795FULL, char));
+    std::string pressed(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\btn_reset_a.bmp", 0xB96B77B7255F8569ULL, char));
+    std::string hover(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\btn_reset_b.bmp", 0x9BE3EF737387AD79ULL, char));
+    std::string normal(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\btn_reset.bmp", 0x67DD5BAB1919D9D1ULL, char));
     button->SetImages(normal, hover, pressed, inactive);
   }
   this->AddChild(this->m_pageContainer);
@@ -3833,10 +3037,10 @@ void CUIGameSettingsUI::OnCreate(int width, int height) {
   }
   {
     CUIImageButton* button = this->m_applyButton;
-    std::string inactive(OBFUSCATE_TEXT("유저인터페이스\\btn_apply.bmp", 0x11CB35636377DD07ULL));
-    std::string pressed(OBFUSCATE_TEXT("유저인터페이스\\btn_apply_a.bmp", 0x79DF094DD9616575ULL));
-    std::string hover(OBFUSCATE_TEXT("유저인터페이스\\btn_apply_b.bmp", 0x9D8F2D37BFFD61B7ULL));
-    std::string normal(OBFUSCATE_TEXT("유저인터페이스\\btn_apply.bmp", 0x072D2D872D259D5BULL));
+    std::string inactive(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\btn_apply.bmp", 0x11CB35636377DD07ULL, char));
+    std::string pressed(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\btn_apply_a.bmp", 0x79DF094DD9616575ULL, char));
+    std::string hover(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\btn_apply_b.bmp", 0x9D8F2D37BFFD61B7ULL, char));
+    std::string normal(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\btn_apply.bmp", 0x072D2D872D259D5BULL, char));
     button->SetImages(normal, hover, pressed, inactive);
   }
   this->AddChild(this->m_applyButton);
@@ -3852,10 +3056,10 @@ void CUIGameSettingsUI::OnCreate(int width, int height) {
   }
   {
     CUIImageButton* button = this->m_closeButton;
-    std::string inactive(OBFUSCATE_TEXT("유저인터페이스\\btn_close.bmp", 0x1F1D51274373C1FDULL));
-    std::string pressed(OBFUSCATE_TEXT("유저인터페이스\\btn_close_a.bmp", 0x3D371F5B0F7F9327ULL));
-    std::string hover(OBFUSCATE_TEXT("유저인터페이스\\btn_close_b.bmp", 0x6BF729E30729CF29ULL));
-    std::string normal(OBFUSCATE_TEXT("유저인터페이스\\btn_close.bmp", 0x4755C1355575FD37ULL));
+    std::string inactive(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\btn_close.bmp", 0x1F1D51274373C1FDULL, char));
+    std::string pressed(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\btn_close_a.bmp", 0x3D371F5B0F7F9327ULL, char));
+    std::string hover(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\btn_close_b.bmp", 0x6BF729E30729CF29ULL, char));
+    std::string normal(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\btn_close.bmp", 0x4755C1355575FD37ULL, char));
     button->SetImages(normal, hover, pressed, inactive);
   }
   this->AddChild(this->m_closeButton);
@@ -3872,7 +3076,7 @@ void CUIGameSettingsUI::OnCreate(int width, int height) {
 // FUNCTION: fn_15986
 void CUIGameSettingsUI::OnInit() {
   this->Move((g_renderer->viewport.width - this->geometry.width) / 2, (g_renderer->viewport.height - this->geometry.height) / 2);
-  static_cast<CUITitleBar*>(this->m_titleBar)->SetTitle(LookupMessage(MSI_GAME_SETTING));
+  this->m_titleBar->SetTitle(LookupMessage(MSI_GAME_SETTING));
   static_cast<CUITextButton*>(this->m_tab->FindChildById(0))->SetText(LookupMessage(MSI_GAME_SETTINGS_TAB_BASIC));
   static_cast<CUITextButton*>(this->m_tab->FindChildById(1))->SetText(LookupMessage(MSI_GAME_SETTINGS_TAB_EFFECT));
   static_cast<CUITextButton*>(this->m_tab->FindChildById(2))->SetText(LookupMessage(MSI_GAME_SETTINGS_TAB_CONTROL));

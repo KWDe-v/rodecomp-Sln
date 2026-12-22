@@ -29,8 +29,20 @@ constexpr std::vector<NaviLink>::~vector() noexcept {
 
 template __declspec(noinline) bool std::_Traits_equal<std::char_traits<char>>(const char*, std::size_t, const char*, std::size_t) noexcept;
 template __declspec(noinline) std::vector<char>::vector(const std::size_t, const char&, const std::allocator<char>&);
-template __declspec(noinline) void std::vector<PathCell>::push_back(const PathCell&);
 template __declspec(noinline) void std::_Destroy_range<std::allocator<NaviRouteLine>>(NaviRouteLine*, NaviRouteLine* const, std::allocator<NaviRouteLine>&) noexcept;
+template __declspec(noinline) void std::_Destroy_range<std::allocator<NavigationTarget>>(NavigationTarget*, NavigationTarget* const, std::allocator<NavigationTarget>&) noexcept;
+template __declspec(noinline) void std::vector<NavigationTarget>::_Destroy(NavigationTarget*, NavigationTarget*);
+
+template <>
+// INLINED
+constexpr void std::vector<NavigationTarget, std::allocator<NavigationTarget>>::clear() noexcept {
+  auto& _My_data = _Mypair._Myval2;
+  pointer& _Myfirst = _My_data._Myfirst;
+  pointer& _Mylast = _My_data._Mylast;
+  _My_data._Orphan_all();
+  std::_Destroy_range(_Myfirst, _Mylast, _Getal());
+  _Mylast = _Myfirst;
+}
 
 // OFFSET: 0x00B881F0
 // FUNCTION: fn_19365
@@ -79,14 +91,12 @@ constexpr auto std::vector<NavigationTarget,std::allocator<NavigationTarget> >::
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -127,10 +137,16 @@ constexpr void std::vector<NavigationTarget,std::allocator<NavigationTarget> >::
 }
 
 template <>
+template <>
 // OFFSET: 0x00B92430
 // FUNCTION: fn_19549
-constexpr void std::vector<PathCell,std::allocator<PathCell> >::push_back(const value_type& _Val) {
-  emplace_back(_Val);
+__declspec(noinline) constexpr decltype(auto) std::vector<PathCell>::emplace_back<const PathCell&>(const PathCell& _Val) {
+  auto& _My_data = _Mypair._Myval2;
+  pointer& _Mylast = _My_data._Mylast;
+  if (_Mylast != _My_data._Myend) {
+    return _Emplace_back_with_unused_capacity(_Val);
+  }
+  return *_Emplace_reallocate(_Mylast, _Val);
 }
 
 template <>
@@ -139,7 +155,6 @@ template <>
 constexpr void std::vector<char,std::allocator<char> >::resize(const size_type _Newsize, const value_type& _Val) {
   _Resize(_Newsize, _Val);
 }
-
 
 #include "Contents/Navigation/NavigationManager.h"
 #include "Client/Mode/CGameMode.h"
@@ -159,6 +174,7 @@ constexpr void std::vector<char,std::allocator<char> >::resize(const size_type _
 
 template __declspec(noinline) std::vector<int>* std::allocator<std::vector<int>>::allocate(const std::size_t);
 
+
 template <>
 template <>
 // OFFSET: 0x005117A0
@@ -171,14 +187,12 @@ constexpr auto std::vector<std::vector<int,std::allocator<int> >,std::allocator<
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -216,14 +230,12 @@ constexpr auto std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,s
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -259,11 +271,9 @@ __declspec(noinline) constexpr void std::vector<std::vector<int>>::_Tidy() noexc
   pointer& _Myend = _My_data._Myend;
 
   _My_data._Orphan_all();
-
   if (_Myfirst) {
     _Destroy(_Myfirst, _Mylast);
     _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));
-
     _Myfirst = nullptr;
     _Mylast = nullptr;
     _Myend = nullptr;

@@ -26,7 +26,7 @@ CFriggSongEffect::CFriggSongEffect() : CEffect(EF_WM_FRIGG_SONG) {
 
 // OFFSET: 0x00701C60
 // FUNCTION: fn_46106
-__declspec(noinline) CFriggSongEffect::~CFriggSongEffect() {
+CFriggSongEffect::~CFriggSongEffect() {
 }
 
 // OFFSET: 0x00701D40
@@ -37,7 +37,7 @@ __forceinline void CFriggSongEffect::UpdateSegmentVertices(CParticle* particle) 
   }
 
   const float speed = particle->speedParameter;
-  int angle = static_cast<int>(static_cast<float>(static_cast<int>(static_cast<float>(particle->angleParameter) / 20.0f) * particle->columnIndex) + particle->angle) % 360;
+  int angle = static_cast<int>(static_cast<int>(particle->angleParameter / 20.0f) * particle->columnIndex + particle->angle) % 360;
   if (particle->columnIndex == 20) {
     angle = static_cast<int>(particle->angle);
   }
@@ -53,9 +53,10 @@ __forceinline void CFriggSongEffect::UpdateSegmentVertices(CParticle* particle) 
   points[0].x = particle->scale * cosine;
   points[0].y = 0.0f;
   points[0].z = particle->scale * sine;
-  points[1].x = points[0].x + offsetX;
-  points[1].y = points[0].y - height;
-  points[1].z = points[0].z + offsetZ;
+  const EffectPoint inner = points[0];
+  points[1].x = inner.x + offsetX;
+  points[1].y = inner.y - height;
+  points[1].z = inner.z + offsetZ;
 
   if (particle->columnIndex >= 1 && particle->columnIndex <= 20) {
     particle->vertices[1].x = points[1].x;
@@ -94,7 +95,7 @@ __forceinline void CFriggSongEffect::SetupParticle(CParticle* particle) {
   particle->phaseParameter = 90;
   particle->angle = static_cast<float>(row * 10);
   particle->scale = static_cast<float>(row) * 0.5f + 2.5f;
-  (&particle->animationParameter)[row] = 0.0f;
+  particle->animationValues[row] = 0.0f;
   particle->elapsedFrames = particle->rowIndex;
   this->UpdateSegmentVertices(particle);
 }

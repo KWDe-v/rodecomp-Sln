@@ -81,14 +81,12 @@ constexpr auto std::vector<ReplayFileEntry,std::allocator<ReplayFileEntry> >::_E
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -129,7 +127,6 @@ constexpr void std::vector<ReplayCachedPacket,std::allocator<ReplayCachedPacket>
 
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Getal().allocate(_Newcapacity);
   const pointer _Appended_first = _Newvec + _Oldsize;
   pointer _Appended_last = _Appended_first;
@@ -170,12 +167,13 @@ constexpr void std::vector<ReplayCachedPacket,std::allocator<ReplayCachedPacket>
 #include "Contents/ClientState.h"
 #include "Contents/Configuration/ServiceOptions.h"
 #include "Contents/Messenger/MessengerMember.h"
+template __declspec(noinline) void std::vector<char>::_Change_array(char* const, const std::size_t, const std::size_t);
 
 template <>
 template <>
 // OFFSET: 0x00B83500
 // FUNCTION: fn_19299
-constexpr void std::vector<unsigned char,std::allocator<unsigned char> >::assign<unsigned char const *, 0>(unsigned char const * _First, unsigned char const * _Last) {
+constexpr void std::vector<char,std::allocator<char> >::assign<unsigned char const *, 0>(unsigned char const * _First, unsigned char const * _Last) {
   std::_Adl_verify_range(_First, _Last);
   _Assign_range(std::_Get_unwrapped(_First), std::_Get_unwrapped(_Last), std::_Iter_cat_t<unsigned char const *>{});
 }

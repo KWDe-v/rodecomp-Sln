@@ -67,6 +67,24 @@ UIMacroUserInfoWnd::UIMacroUserInfoWnd()
     : UIFrameWnd(0) {
 }
 
+// OFFSET: 0x007EEF60
+// FUNCTION: fn_49328
+// OFFSET: 0x007EF0F0
+// FUNCTION: fn_09837
+UIMacroReporterWnd::~UIMacroReporterWnd() {
+  for (auto it = this->m_rows.begin(); it != this->m_rows.end(); ++it) {
+    this->RemoveChild(it->first, 1);
+    this->RemoveChild(it->second, 1);
+  }
+  this->m_rows.clear();
+
+  for (auto it = this->m_removedRows.begin(); it != this->m_removedRows.end(); ++it) {
+    this->RemoveChild(*it, 1);
+  }
+  this->m_removedRows.clear();
+  this->m_entries.clear();
+}
+
 // OFFSET: 0x007EF2C0
 // FUNCTION: fn_09839
 void UIMacroReporterWnd::AddPickedActor(ActorPickInfo* pick) {
@@ -117,7 +135,7 @@ void UIMacroReporterWnd::AddActorRow(int aid, std::string name) {
   btn1->Enable(0);
   this->AddChild(btn1);
 
-  std::string truncated = this->EllipsizeText(0x8E, name.c_str(), 0, 13, 0);
+  std::string truncated = this->EllipsizeText(142, name.c_str(), 0, 13, 0);
   auto* btn2 = new UITextButton();
   btn2->Configure("", 0, 0, 13, 0, 1);
   btn2->m_hoverColor = 0x2D2D2D;
@@ -182,7 +200,8 @@ void UIMacroUserInfoWnd::OnCreate(int, int) {
 void UIMacroReporterWnd::Paint() {
   if (this->m_mode == MACRO_REPORT_MODE_CHARACTER || this->m_mode == MACRO_REPORT_MODE_CELL) {
     if (this->m_entries.size() == 0) {
-      UIButton* button = this->m_reportButton;
+      auto& reportButton = this->m_reportButton;
+      UIButton* button = reportButton;
       button->SetDisabled(1);
       button->Invalidate();
     } else {
@@ -423,6 +442,14 @@ int UIMacroUserInfoWnd::SendMsg(
     g_windowMgr.CloseWindow(WID_MACROUSERINFOWND);
   }
   return this->UIFrameWnd::SendMsg(sender, message, argument1, argument2, argument3, argument4);
+}
+
+// OFFSET: 0x007F2610
+// FUNCTION: fn_50871
+void UIMacroUserInfoWnd::SetUser(std::string name, unsigned short job) {
+  this->m_name = name;
+  this->m_message = g_session.GetJobName(job, -1);
+  this->Invalidate();
 }
 
 // OFFSET: 0x007F26C0
@@ -832,11 +859,7 @@ int UIMacroReporterWnd::SendMsg(
     if (!g_windowMgr.CloseWindow(WID_MACROUSERINFOWND)) {
       UIMacroUserInfoWnd* info = static_cast<UIMacroUserInfoWnd*>(g_windowMgr.EnsureWindow(WID_MACROUSERINFOWND));
       info->Move(this->geometry.x + 15, this->geometry.y + row * 22 + 78);
-      const unsigned short job = entry->reportValue;
-      std::string name = entry->name;
-      info->m_name = name;
-      info->m_message = g_session.GetJobName(job, -1);
-      info->Invalidate();
+      info->SetUser(entry->name, entry->reportValue);
     }
     break;
   }

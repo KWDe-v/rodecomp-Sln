@@ -27,13 +27,19 @@ struct ActionFrame {
 
   // OFFSET: 0x00746150
   // FUNCTION: fn_07769
-  ActionFrame() {}
+  ActionFrame() noexcept = default;
   void InitializeCells(unsigned cellCount);
   const SpriteFrameCell& Cell(unsigned index) const;
+  // INLINED
+  unsigned CellCount() const {
+    return this->cells.size();
+  }
 };
 
 struct ActionAnimation {
   /* 0000 */ std::vector<ActionFrame> frames;
+
+  const ActionFrame& Frame(unsigned frame) const;
 };
 
 class CActRes : public CRes {
@@ -46,17 +52,19 @@ public:
   void Unload() override;
   void InitializeAnimations(unsigned animationCount);
   void ReCalcClipXY(SpriteFrameCell* cell, int width, int height, int doubleWidth, int doubleHeight);
-  const std::vector<ActionFrame>& Animation(unsigned index) const;
+  const ActionAnimation& Animation(unsigned index) const;
   const ActionFrame& Frame(unsigned animation, unsigned frame) const;
   unsigned FrameCount(unsigned animation) const;
+  // INLINED
+  unsigned AnimationCount() const {
+    return this->animations.size();
+  }
   float Speed(unsigned index) const;
   const char* Sound(unsigned index) const;
-
   /* 0110 */ std::vector<ActionAnimation> animations;
   /* 011C */ int maximumCells;
   /* 0120 */ std::vector<std::string> sounds;
   /* 012C */ std::vector<float> speeds;
-
 };
 
 static_assert(sizeof(ActionAnchor) == 12);

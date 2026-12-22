@@ -4,6 +4,7 @@
 #include "Client/Session/Session.h"
 #include "UI/Window/UIWindowMgr.h"
 #include "UI/GameSettings/UIHotkeyGuideWnd.h"
+#include "UI/Items/UIRefiningWnd.h"
 
 #include "Contents/Hotkeys/HotkeyInfo.h"
 #include "Contents/Map/MapSkyMgr.h"
@@ -23,6 +24,19 @@
 
 #include <algorithm>
 
+template <>
+// OFFSET: 0x009666A0
+// FUNCTION: fn_49407
+inline std::map<int, HotkeyGuideLabel>::_Mybase::~_Tree() noexcept {
+  const auto scary = this->_Get_scary();
+  scary->_Erase_head(this->_Getal());
+}
+
+// GLOBAL: gl_26173
+const char g_gradeDLiteral[] = "D";
+// GLOBAL: gl_26177
+const char g_gradeSLiteral[] = "S";
+
 // OFFSET: 0x009663D0
 // FUNCTION: fn_13154
 UIHotkeyGuideWnd::UIHotkeyGuideWnd()
@@ -32,7 +46,7 @@ UIHotkeyGuideWnd::UIHotkeyGuideWnd()
 
 // OFFSET: 0x00966920
 // FUNCTION: fn_45757
-__declspec(noinline) UIHotkeyGuideWnd::~UIHotkeyGuideWnd() = default;
+UIHotkeyGuideWnd::~UIHotkeyGuideWnd() = default;
 
 // OFFSET: 0x009664F0
 // FUNCTION: fn_13156
@@ -44,19 +58,18 @@ HotkeyGuideLabel::HotkeyGuideLabel(std::string text, HotkeyGuideKey key, HotkeyG
 
 // OFFSET: 0x00966600
 // FUNCTION: fn_13157
-__declspec(noinline) HotkeyGuideKey::HotkeyGuideKey(int x, int y, unsigned char align, unsigned char width, unsigned char padding, unsigned char height) {
+HotkeyGuideKey::HotkeyGuideKey(int x, int y, unsigned char align, unsigned char width, unsigned char padding, unsigned char height) {
+  this->valid = true;
   this->align = align;
   this->width = width;
   this->padding = padding;
   this->height = height;
-  this->x = x;
-  this->y = y;
-  this->valid = true;
+  this->pos = HotkeyGuidePoint(x, y);
 }
 
 // OFFSET: 0x00966630
 // FUNCTION: fn_13158
-HotkeyGuideKey::HotkeyGuideKey() : valid(false), x(0), y(0) {
+HotkeyGuideKey::HotkeyGuideKey() : valid(false), pos(0, 0) {
 }
 
 // OFFSET: 0x009669D0
@@ -73,64 +86,49 @@ HotkeyGuideLabel& HotkeyGuideLabel::operator=(const HotkeyGuideLabel& other) {
   return *this;
 }
 
-// INLINED
-static HotkeyGuideKey MakeKey(int x, int y, unsigned char align, unsigned char width, unsigned char padding, unsigned char height) {
-  HotkeyGuideKey key;
-  key.valid = true;
-  key.align = align;
-  key.width = width;
-  key.padding = padding;
-  key.height = height;
-  key.x = x;
-  key.y = y;
-  return key;
-}
-
 // OFFSET: 0x00966C70
 // FUNCTION: fn_13164
 void UIHotkeyGuideWnd::OnCreate(int, int) {
   this->AddBaseButton();
   this->AddCloseButton("", 0);
 
-  this->m_labels[8] = HotkeyGuideLabel("←", MakeKey(528, 93, 0, 75, 15, 36), HotkeyGuideKey());
-  this->m_labels[9] = HotkeyGuideLabel("Tab", MakeKey(21, 132, 0, 55, 15, 36), HotkeyGuideKey());
-  this->m_labels[13] = HotkeyGuideLabel("Enter", MakeKey(528, 171, 2, 75, 20, 36), MakeKey(876, 210, 6, 36, 0, 75));
-  this->m_labels[16] = HotkeyGuideLabel("Shift", MakeKey(21, 210, 0, 94, 15, 36), MakeKey(508, 210, 2, 95, 20, 36));
-  this->m_labels[17] = HotkeyGuideLabel("Ctrl", MakeKey(21, 249, 0, 55, 15, 36), HotkeyGuideKey());
-  this->m_labels[18] = HotkeyGuideLabel("Alt", MakeKey(118, 249, 6, 49, 0, 36), HotkeyGuideKey());
-  this->m_labels[19] = HotkeyGuideLabel("Pause", MakeKey(702, 46, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[20] = HotkeyGuideLabel("Caps", MakeKey(21, 171, 0, 75, 15, 36), HotkeyGuideKey());
-  this->m_labels[25] = HotkeyGuideLabel(LookupMessage(MSI_CHINESE_CHARACTER), MakeKey(547, 249, 6, 56, 0, 36), HotkeyGuideKey());
-  this->m_labels[27] = HotkeyGuideLabel("Esc", MakeKey(21, 46, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[32] = HotkeyGuideLabel("Space", MakeKey(170, 249, 6, 246, 0, 36), HotkeyGuideKey());
-  this->m_labels[33] = HotkeyGuideLabel("PgUp", MakeKey(702, 93, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[34] = HotkeyGuideLabel("PgDn", MakeKey(702, 132, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[35] = HotkeyGuideLabel("End", MakeKey(663, 132, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[36] = HotkeyGuideLabel("Home", MakeKey(663, 93, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[37] = HotkeyGuideLabel("←", MakeKey(624, 249, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[38] = HotkeyGuideLabel("↑", MakeKey(663, 210, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[39] = HotkeyGuideLabel("→", MakeKey(702, 249, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[40] = HotkeyGuideLabel("↓", MakeKey(663, 249, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[44] = HotkeyGuideLabel("PrtSc", MakeKey(624, 46, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[45] = HotkeyGuideLabel("Insert", MakeKey(624, 93, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[46] = HotkeyGuideLabel("Delete", MakeKey(624, 132, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[48] = HotkeyGuideLabel("0", MakeKey(411, 93, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[49] = HotkeyGuideLabel("1", MakeKey(60, 93, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[50] = HotkeyGuideLabel("2", MakeKey(99, 93, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[51] = HotkeyGuideLabel("3", MakeKey(138, 93, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[52] = HotkeyGuideLabel("4", MakeKey(177, 93, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[53] = HotkeyGuideLabel("5", MakeKey(216, 93, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[54] = HotkeyGuideLabel("6", MakeKey(255, 93, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[55] = HotkeyGuideLabel("7", MakeKey(294, 93, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[56] = HotkeyGuideLabel("8", MakeKey(333, 93, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[57] = HotkeyGuideLabel("9", MakeKey(372, 93, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[65] = HotkeyGuideLabel("A", MakeKey(99, 171, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[66] = HotkeyGuideLabel("B", MakeKey(274, 210, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[67] = HotkeyGuideLabel("C", MakeKey(196, 210, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[68] = HotkeyGuideLabel("D", MakeKey(177, 171, 6, 36, 0, 36), HotkeyGuideKey());
-  std::string text69;
-  text69 = "E";
-  this->m_labels[69] = HotkeyGuideLabel(text69, HotkeyGuideKey(157, 132, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[8] = HotkeyGuideLabel(std::string("←", 2), HotkeyGuideKey(528, 93, 0, 75, 15, 36), HotkeyGuideKey());
+  this->m_labels[9] = HotkeyGuideLabel("Tab", HotkeyGuideKey(21, 132, 0, 55, 15, 36), HotkeyGuideKey());
+  this->m_labels[13] = HotkeyGuideLabel(std::string("Enter", 5), HotkeyGuideKey(528, 171, 2, 75, 20, 36), HotkeyGuideKey(876, 210, 6, 36, 0, 75));
+  this->m_labels[16] = HotkeyGuideLabel("Shift", HotkeyGuideKey(21, 210, 0, 94, 15, 36), HotkeyGuideKey(508, 210, 2, 95, 20, 36));
+  this->m_labels[17] = HotkeyGuideLabel(std::string("Ctrl", 4), HotkeyGuideKey(21, 249, 0, 55, 15, 36), HotkeyGuideKey());
+  this->m_labels[18] = HotkeyGuideLabel("Alt", HotkeyGuideKey(118, 249, 6, 49, 0, 36), HotkeyGuideKey());
+  this->m_labels[19] = HotkeyGuideLabel(std::string("Pause", 5), HotkeyGuideKey(702, 46, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[20] = HotkeyGuideLabel("Caps", HotkeyGuideKey(21, 171, 0, 75, 15, 36), HotkeyGuideKey());
+  this->m_labels[25] = HotkeyGuideLabel(LookupMessage(MSI_CHINESE_CHARACTER), HotkeyGuideKey(547, 249, 6, 56, 0, 36), HotkeyGuideKey());
+  this->m_labels[27] = HotkeyGuideLabel(std::string("Esc", 3), HotkeyGuideKey(21, 46, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[32] = HotkeyGuideLabel("Space", HotkeyGuideKey(170, 249, 6, 246, 0, 36), HotkeyGuideKey());
+  this->m_labels[33] = HotkeyGuideLabel(std::string("PgUp", 4), HotkeyGuideKey(702, 93, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[34] = HotkeyGuideLabel("PgDn", HotkeyGuideKey(702, 132, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[35] = HotkeyGuideLabel(std::string("End", 3), HotkeyGuideKey(663, 132, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[36] = HotkeyGuideLabel("Home", HotkeyGuideKey(663, 93, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[37] = HotkeyGuideLabel(std::string("←", 2), HotkeyGuideKey(624, 249, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[38] = HotkeyGuideLabel("↑", HotkeyGuideKey(663, 210, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[39] = HotkeyGuideLabel(std::string("→", 2), HotkeyGuideKey(702, 249, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[40] = HotkeyGuideLabel("↓", HotkeyGuideKey(663, 249, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[44] = HotkeyGuideLabel(std::string("PrtSc", 5), HotkeyGuideKey(624, 46, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[45] = HotkeyGuideLabel("Insert", HotkeyGuideKey(624, 93, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[46] = HotkeyGuideLabel(std::string("Delete", 6), HotkeyGuideKey(624, 132, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[48] = HotkeyGuideLabel("0", HotkeyGuideKey(411, 93, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[49] = HotkeyGuideLabel(std::string("1", 1), HotkeyGuideKey(60, 93, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[50] = HotkeyGuideLabel("2", HotkeyGuideKey(99, 93, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[51] = HotkeyGuideLabel(std::string("3", 1), HotkeyGuideKey(138, 93, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[52] = HotkeyGuideLabel("4", HotkeyGuideKey(177, 93, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[53] = HotkeyGuideLabel(std::string("5", 1), HotkeyGuideKey(216, 93, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[54] = HotkeyGuideLabel("6", HotkeyGuideKey(255, 93, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[55] = HotkeyGuideLabel(std::string("7", 1), HotkeyGuideKey(294, 93, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[56] = HotkeyGuideLabel("8", HotkeyGuideKey(333, 93, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[57] = HotkeyGuideLabel(std::string("9", 1), HotkeyGuideKey(372, 93, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[65] = HotkeyGuideLabel("A", HotkeyGuideKey(99, 171, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[66] = HotkeyGuideLabel(std::string(g_gradeBLiteral, 1), HotkeyGuideKey(274, 210, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[67] = HotkeyGuideLabel("C", HotkeyGuideKey(196, 210, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[68] = HotkeyGuideLabel(g_gradeDLiteral, HotkeyGuideKey(177, 171, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[69] = HotkeyGuideLabel("E", HotkeyGuideKey(157, 132, 6, 36, 0, 36), HotkeyGuideKey());
   this->m_labels[70] = HotkeyGuideLabel("F", HotkeyGuideKey(216, 171, 6, 36, 0, 36), HotkeyGuideKey());
   this->m_labels[71] = HotkeyGuideLabel("G", HotkeyGuideKey(255, 171, 6, 36, 0, 36), HotkeyGuideKey());
   this->m_labels[72] = HotkeyGuideLabel("H", HotkeyGuideKey(294, 171, 6, 36, 0, 36), HotkeyGuideKey());
@@ -144,7 +142,7 @@ void UIHotkeyGuideWnd::OnCreate(int, int) {
   this->m_labels[80] = HotkeyGuideLabel("P", HotkeyGuideKey(430, 132, 6, 36, 0, 36), HotkeyGuideKey());
   this->m_labels[81] = HotkeyGuideLabel("Q", HotkeyGuideKey(79, 132, 6, 36, 0, 36), HotkeyGuideKey());
   this->m_labels[82] = HotkeyGuideLabel("R", HotkeyGuideKey(196, 132, 6, 36, 0, 36), HotkeyGuideKey());
-  this->m_labels[83] = HotkeyGuideLabel("S", HotkeyGuideKey(138, 171, 6, 36, 0, 36), HotkeyGuideKey());
+  this->m_labels[83] = HotkeyGuideLabel(g_gradeSLiteral, HotkeyGuideKey(138, 171, 6, 36, 0, 36), HotkeyGuideKey());
   this->m_labels[84] = HotkeyGuideLabel("T", HotkeyGuideKey(235, 132, 6, 36, 0, 36), HotkeyGuideKey());
   this->m_labels[85] = HotkeyGuideLabel("U", HotkeyGuideKey(313, 132, 6, 36, 0, 36), HotkeyGuideKey());
   this->m_labels[86] = HotkeyGuideLabel("V", HotkeyGuideKey(235, 210, 6, 36, 0, 36), HotkeyGuideKey());
@@ -199,27 +197,21 @@ void UIHotkeyGuideWnd::OnCreate(int, int) {
   for (int i = 0; i < 18; ++i) {
     HotkeyInfo hotkey = g_session.GetHotkeyInfo(1, hotkeys[i]);
     const int message = messages[i];
-    int firstKey;
-    int secondKey;
     if (message == 265) {
-      firstKey = 27;
-      secondKey = 0;
+      this->m_entries.push_back(HotkeyGuideEntry(message, 27, 0));
     } else {
-      firstKey = hotkey.key1;
-      secondKey = hotkey.key2;
+      this->m_entries.push_back(HotkeyGuideEntry(message, hotkey.key1, hotkey.key2));
     }
-    this->m_entries.push_back(HotkeyGuideEntry(message, firstKey, secondKey));
   }
 
   int index = 0;
   for (auto entry = this->m_entries.begin(); entry != this->m_entries.end(); ++entry) {
     UIBasicButton* tab = new UIBasicButton();
-    UIWindow* const window = tab;
     tab->Configure(118, LookupMessage(entry->id));
     tab->Move(index / 6 * 246 + 26, index % 6 * 30 + 310);
     tab->SetId(entry->id);
     this->AddChild(tab);
-    this->m_tabs.push_back(window);
+    this->m_tabs.push_back(tab);
     ++index;
   }
 
@@ -250,7 +242,8 @@ void UIHotkeyGuideWnd::Paint() {
     }
   }
 
-  for (auto label = this->m_labels.begin(); label != this->m_labels.end(); ++label) {
+  std::map<int, HotkeyGuideLabel>& labels = this->m_labels;
+  for (auto label = labels.begin(); label != labels.end(); ++label) {
     if (label->second.key.valid == true) {
       this->DrawKeyLabel(label->second.text, &label->second.key);
     }
@@ -262,18 +255,18 @@ void UIHotkeyGuideWnd::Paint() {
   int index = 0;
   for (auto entry = this->m_entries.begin(); entry != this->m_entries.end(); ++entry, ++index) {
     std::string text;
-    if (entry->firstKey != 0) {
-      text = this->m_labels[entry->firstKey].text;
-      if (entry->secondKey != 0) {
-        std::string prefix = FormatOwnedString("%s + ", this->m_labels[entry->secondKey].text.c_str());
-        text = prefix + text;
+    if (entry->keys.first != 0) {
+      text = this->m_labels[entry->keys.first].text;
+      if (entry->keys.second != 0) {
+        text = static_cast<const std::string&>(FormatOwnedString("%s + ", this->m_labels[entry->keys.second].text.c_str())) + text;
       }
     } else {
       text = "Non";
     }
     const char* textPointer = text.c_str();
     int x = static_cast<int>((100 - this->TextWidth(text.c_str(), 0, 0, 12, 1, 0)) * 0.5 + (index / 6 * 246 + 156));
-    this->DrawTextAt(x, index % 6 * 30 + 315, textPointer, 0, 0, 12, 0xA55139, 1, 0);
+    int y = index % 6 * 30 + 315;
+    this->DrawTextAt(x, y, textPointer, 0, 0, 12, 0xA55139, 1, 0);
   }
 
   this->DrawCenteredText(4, 32, FormatOwnedString("%s / %s", LookupMessage(MSI_OPTION), LookupMessage(MSI_CLOSE)).c_str(), 75, 0, 12, 0x2B2625, 0);
@@ -295,10 +288,10 @@ void UIHotkeyGuideWnd::OnProcess() {
         this->m_keys.clear();
         const auto entry = std::find_if(this->m_entries.begin(), this->m_entries.end(),
             [id](const HotkeyGuideEntry& entry) { return id == entry.id; });
-        if (entry != this->m_entries.end() && entry->firstKey != 0) {
-          this->m_keys.push_back(entry->firstKey);
-          if (entry->secondKey != 0) {
-            this->m_keys.push_back(entry->secondKey);
+        if (entry != this->m_entries.end() && entry->keys.first != 0) {
+          this->m_keys.push_back(entry->keys.first);
+          if (entry->keys.second != 0) {
+            this->m_keys.push_back(entry->keys.second);
           }
         }
         this->m_current = id;
@@ -339,29 +332,33 @@ int UIHotkeyGuideWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, st
 void UIHotkeyGuideWnd::DrawKey(const HotkeyGuideKey* key) {
   CBitmapRes* bitmap;
   if (key->width == 36) {
-    const char* name = key->height == 75 ? "유저인터페이스\\hotkey_guide\\bt_enter2.bmp" : "유저인터페이스\\hotkey_guide\\bt_keyboard.bmp";
-    bitmap = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(name)));
-    this->DrawBitmap(key->x, key->y, bitmap, true);
+    if (key->height == 75) {
+      bitmap = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\hotkey_guide\\bt_enter2.bmp")));
+      this->DrawBitmap(key->pos.x, key->pos.y, bitmap, true);
+    } else {
+      bitmap = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\hotkey_guide\\bt_keyboard.bmp")));
+      this->DrawBitmap(key->pos.x, key->pos.y, bitmap, true);
+    }
   } else {
     bitmap = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\hotkey_guide\\bt_left.bmp")));
-    this->DrawBitmap(key->x, key->y, bitmap, true);
+    this->DrawBitmap(key->pos.x, key->pos.y, bitmap, true);
     for (int i = 1; i <= (key->width - 12) / 6; ++i) {
       bitmap = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\hotkey_guide\\bt_mid.bmp")));
-      this->DrawBitmap(key->x + i * 6, key->y, bitmap, true);
+      this->DrawBitmap(key->pos.x + i * 6, key->pos.y, bitmap, true);
     }
     if ((key->width - 12) % 6 != 0) {
       bitmap = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\hotkey_guide\\bt_mid.bmp")));
-      this->DrawBitmap(key->x + (key->width - 12), key->y, bitmap, true);
+      this->DrawBitmap(key->pos.x + (key->width - 12), key->pos.y, bitmap, true);
     }
     bitmap = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\hotkey_guide\\bt_right.bmp")));
-    this->DrawBitmap(key->width - 6 + key->x, key->y, bitmap, true);
+    this->DrawBitmap(key->width - 6 + key->pos.x, key->pos.y, bitmap, true);
   }
 }
 
 // OFFSET: 0x0096C730
 // FUNCTION: fn_13174
 void UIHotkeyGuideWnd::DrawKeyLabel(std::string text, const HotkeyGuideKey* key) {
-  int x = key->x;
+  int x = key->pos.x;
   if (key->align == 6) {
     int textWidth = this->TextWidth(text.c_str(), 0, 0, 12, 0, 0);
     x = static_cast<int>(static_cast<float>(key->width - textWidth) * g_depthAverageHalf + static_cast<float>(x));
@@ -372,6 +369,6 @@ void UIHotkeyGuideWnd::DrawKeyLabel(std::string text, const HotkeyGuideKey* key)
     x += key->width - key->padding - textWidth;
   }
   const char* textPointer = text.c_str();
-  int y = static_cast<int>(static_cast<double>(key->height - 12) * 0.5 + static_cast<double>(key->y));
+  int y = static_cast<int>(static_cast<double>(key->height - 12) * 0.5 + static_cast<double>(key->pos.y));
   this->DrawTextAt(x, y, textPointer, 0, 0, 12, 0x2B2625, 0, 0);
 }

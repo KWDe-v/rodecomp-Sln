@@ -58,8 +58,36 @@
 #include <cstdlib>
 #include <ctime>
 #include <format>
+#define FMT_HEADER_ONLY
 #include <fmt/format.h>
 #include <fmt/xchar.h>
+namespace fmt {
+namespace v9 {
+namespace detail {
+// INLINED
+template <>
+__forceinline auto count_digits<3, unsigned __int64>(unsigned __int64 n) -> int {
+  int num_digits = 0;
+  do {
+    ++num_digits;
+  } while ((n >>= 3) != 0);
+  return num_digits;
+}
+}
+}
+}
+#include <fmt/format-inl.h>
+namespace fmt {
+namespace v9 {
+namespace detail {
+template auto decimal_point_impl<char>(locale_ref) -> char;
+template auto thousands_sep_impl<char>(locale_ref) -> thousands_sep_result<char>;
+template auto decimal_point_impl<wchar_t>(locale_ref) -> wchar_t;
+template auto thousands_sep_impl<wchar_t>(locale_ref) -> thousands_sep_result<wchar_t>;
+}
+}
+}
+
 #include <list>
 #include <map>
 #include <new>
@@ -80,9 +108,27 @@ extern "C" {
 // GLOBAL: gl_24724
 EquipmentProperties::CEquipmentPropertiesMgr* g_equipmentPropertiesMgr;
 
+template <>
+// OFFSET: 0x006A21D0
+// FUNCTION: fn_49438
+constexpr std::_Alloc_construct_ptr<std::allocator<std::_List_node<std::pair<const int, EquipmentValueC>, void*>>>::~_Alloc_construct_ptr() {
+  if (_Ptr) {
+    _Al.deallocate(_Ptr, 1);
+  }
+}
+
+template <>
+// OFFSET: 0x006A39F0
+// FUNCTION: fn_49439
+inline std::_List_node_emplace_op2<std::allocator<std::_List_node<std::pair<const int, EquipmentValueC>, void*>>>::~_List_node_emplace_op2() {
+  if (this->_Ptr != pointer{}) {
+    _Alnode_traits::destroy(this->_Al, std::addressof(this->_Ptr->_Myval));
+  }
+}
+
 // OFFSET: 0x006BF770
 // FUNCTION: fn_06293
-__declspec(noinline) bool EquipmentPropertyDefinition::IsTwoDimensional() const {
+bool EquipmentPropertyDefinition::IsTwoDimensional() const {
   return this->separatorMode != 0;
 }
 
@@ -130,7 +176,7 @@ EquipmentProperties::CEquipmentPropertiesMgr::~CEquipmentPropertiesMgr() {
 
 // OFFSET: 0x00DDE720
 // FUNCTION: fn_23398
-__declspec(noinline) SessionShop* CSession::FindShop(const int& shopId) {
+SessionShop* CSession::FindShop(const int& shopId) {
   const auto found = this->m_shops.find(shopId);
   if (found == this->m_shops.end()) {
     return nullptr;
@@ -157,7 +203,7 @@ int CSession::FindShopId(std::string name) {
 
 // OFFSET: 0x006AC2A0
 // FUNCTION: fn_06172
-__declspec(noinline) const unsigned int& EquipmentProperties::CEquipmentPropertiesMgr::GetConstantValue(const unsigned int& key) {
+const unsigned int& EquipmentProperties::CEquipmentPropertiesMgr::GetConstantValue(const unsigned int& key) {
   auto found = this->constantValues.find(key);
   if (this->constantValues.end() == found) {
     return key;
@@ -183,7 +229,7 @@ EquipmentProperties::CEquipmentWearable* EquipmentProperties::CEquipmentProperti
 
 // OFFSET: 0x006AC440
 // FUNCTION: fn_06176
-__declspec(noinline) EquipmentProperties::CEquipmentInfo* EquipmentProperties::CEquipmentPropertiesMgr::FindEquipmentInfo(const unsigned int& key) {
+EquipmentProperties::CEquipmentInfo* EquipmentProperties::CEquipmentPropertiesMgr::FindEquipmentInfo(const unsigned int& key) {
   auto found = this->equipmentInfo.find(key);
   if (this->equipmentInfo.end() == found) {
     return nullptr;
@@ -262,7 +308,7 @@ int GetEquipLocationMask(const unsigned int& location) {
 
 // OFFSET: 0x006AC610
 // FUNCTION: fn_06178
-__declspec(noinline) CLuaInstance& EquipmentProperties::CEquipmentPropertiesMgr::GetScript() {
+CLuaInstance& EquipmentProperties::CEquipmentPropertiesMgr::GetScript() {
   return this->script;
 }
 
@@ -846,7 +892,7 @@ int GetNormalThirdJob(int job) {
 
 // OFFSET: 0x006AD500
 // FUNCTION: fn_06184
-__declspec(noinline) EquipmentPropertyDefinition* EquipmentProperties::CEquipmentPropertiesMgr::FindRandomOptionDefinition(const int& key) {
+EquipmentPropertyDefinition* EquipmentProperties::CEquipmentPropertiesMgr::FindRandomOptionDefinition(const int& key) {
   auto found = this->randomOptionDefinitions.find(key);
   if (this->randomOptionDefinitions.end() == found) {
     return nullptr;
@@ -953,7 +999,7 @@ int GetEquipLocationIndex(const int& mask) {
 
 // OFFSET: 0x006AD880
 // FUNCTION: fn_06187
-__declspec(noinline) std::list<unsigned int>* EquipmentProperties::CEquipmentPropertiesMgr::FindSkillGroup(const unsigned int& key) {
+std::list<unsigned int>* EquipmentProperties::CEquipmentPropertiesMgr::FindSkillGroup(const unsigned int& key) {
   auto found = this->skillGroups.find(key);
   if (this->skillGroups.end() == found) {
     return nullptr;
@@ -969,7 +1015,7 @@ std::unordered_map<int, EquipmentValueC>& EquipmentProperties::CEquipmentPropert
 
 // OFFSET: 0x006B0120
 // FUNCTION: fn_06190
-__declspec(noinline) bool EquipmentProperties::CEquipmentPropertiesMgr::HasFunctionPair(const std::uint64_t& key) {
+bool EquipmentProperties::CEquipmentPropertiesMgr::HasFunctionPair(const std::uint64_t& key) {
   return this->functionPairs.contains(key);
 }
 
@@ -1027,23 +1073,13 @@ void EquipmentProperties::CEquipmentPropertiesMgr::LoadADSkill() {
 }
 
 // INLINED
-static int ReadSigned(const CLuaInstance& script, int& value, int index) {
-  const int type = lua_type(script.GetState(), index);
-  if (type == LUA_TNUMBER) {
-    value = static_cast<int>(lua_tonumber(script.GetState(), index));
-    return 0;
-  }
-  return (type != LUA_TNIL) + 1;
-}
-
-// INLINED
 static int ReadUnsigned(const CLuaInstance& script, unsigned int& value, int index) {
   const int type = lua_type(script.GetState(), index);
-  if (type == LUA_TNUMBER) {
+  const int result = type == LUA_TNUMBER ? 0 : type != LUA_TNIL ? 2 : 1;
+  if (result == 0) {
     value = static_cast<unsigned int>(lua_tonumber(script.GetState(), index));
-    return 0;
   }
-  return (type != LUA_TNIL) + 1;
+  return result;
 }
 
 // OFFSET: 0x006B05A0
@@ -1090,13 +1126,10 @@ void EquipmentProperties::CEquipmentPropertiesMgr::LoadCombiitem() {
 
 // INLINED
 static int ReadString(const CLuaInstance& script, std::string& value, int index) {
-  int result;
   const int type = lua_type(script.GetState(), index);
-  if (type == LUA_TSTRING) {
-    result = 0;
+  const int result = type == LUA_TSTRING ? 0 : type != LUA_TNIL ? 2 : 1;
+  if (result == 0) {
     value = lua_tolstring(script.GetState(), index, nullptr);
-  } else {
-    result = (type != LUA_TNIL) + 1;
   }
   return result;
 }
@@ -2933,7 +2966,7 @@ void EquipmentProperties::CEquipmentPropertiesMgr::GetDescriptions(const int& gr
 
 // OFFSET: 0x006AD4A0
 // FUNCTION: fn_06183
-__declspec(noinline) EquipmentPropertyDefinition* EquipmentProperties::CEquipmentPropertiesMgr::FindDefinition(const std::uint64_t& key) {
+EquipmentPropertyDefinition* EquipmentProperties::CEquipmentPropertiesMgr::FindDefinition(const std::uint64_t& key) {
   auto found = this->m_definitionsByName.find(key);
   if (this->m_definitionsByName.end() == found) {
     return nullptr;
@@ -3010,11 +3043,12 @@ void EquipmentProperties::CEquipmentPropertiesMgr::RemoveExpansion(const int& ki
   }
 
   auto found = this->properties2.find(key);
-  if (this->properties2.end() != found) {
+  auto& expansions = this->properties2;
+  if (expansions.end() != found) {
     this->UnequipItem(found->second->GetId(), true);
     found->second->Clear();
     delete found->second;
-    this->properties2.erase(found);
+    expansions.erase(found);
   }
 
   if (this->notifyWindow != nullptr) {
@@ -3041,10 +3075,10 @@ void EquipmentProperties::CEquipmentPropertiesMgr::RefreshExpansion(const int& k
   this->m_dirty |= found->second->IsPretend();
   auto combinations = this->m_itemCombinations.find(found->second->GetId());
   if (this->m_itemCombinations.end() != combinations) {
+    auto& properties = this->properties3;
     for (const unsigned int& combinationId : combinations->second) {
-      auto& properties = this->properties3;
-      if (properties.end() != properties.find(combinationId)) {
-        properties[combinationId]->IsPretend();
+      if (properties.end() != this->properties3.find(combinationId)) {
+        this->properties3[combinationId]->IsPretend();
       }
     }
   }
@@ -3100,6 +3134,12 @@ void EquipmentProperties::CEquipmentPropertiesMgr::Rebuild() {
   }
   this->store->RemoveDuplicateNames();
   this->m_dirty = false;
+}
+
+// OFFSET: 0x006B75E0
+// FUNCTION: fn_48876
+void EquipmentProperties::CEquipmentPropertiesMgr::SetDisplayValue(const int& key, const unsigned int& value) {
+  this->displayValues[key].value = value;
 }
 
 // OFFSET: 0x006B75C0
@@ -3694,7 +3734,7 @@ int GetPlayerValue(lua_State* state) {
     ++number;
   }
 
-  std::map<int, int>& traitStats = g_session.m_traits.stats;
+  std::map<int, int>& traitStats = g_session.m_traitStats;
   int value = 0;
   switch (static_cast<int>(args[0])) {
   case SP_BASELEVEL:
@@ -4049,7 +4089,13 @@ bool CGameMode::GetClosestValidCell(int* x, int* y) {
   int row;
   int subColumn;
   int subRow;
-  this->WorldSubcell(player->placement.position.x, player->placement.position.z, column, row, subColumn, subRow);
+  {
+    int convertedColumn;
+    int convertedRow;
+    this->WorldSubcell(player->placement.position.x, player->placement.position.z, convertedColumn, convertedRow, subColumn, subRow);
+    column = convertedColumn;
+    row = convertedRow;
+  }
   const int deltaX = column - *x;
   const int deltaY = row - *y;
   const int offsets[9][2] = {{0, 0}, {1, 0}, {1, 1}, {1, -1}, {-1, 0}, {-1, 1}, {-1, -1}, {0, 1}, {0, -1}};
@@ -4100,8 +4146,8 @@ bool CGameMode::GetClosestValidCell(int* x, int* y) {
 // OFFSET: 0x00CD6E40
 // FUNCTION: fn_21290
 __declspec(noinline) void CGameMode::NotifyItemBounds() {
-  if (this->itemWindow) {
-    this->itemWindow->Invalidate();
+  if (this->playerGaugeWindow) {
+    this->playerGaugeWindow->Invalidate();
   }
   if (g_windowMgr.messengerGroupWnd) {
     g_windowMgr.messengerGroupWnd->SendMsg(nullptr, UM_COMMAND, ID_UPDATE_MEMBER_HP, g_session.m_aid, 0, 0);
@@ -4212,26 +4258,23 @@ int CLuaInstance::GetFieldIntMap(std::map<int, int>& values, const char* name) {
   lua_pushstring(this->m_state, name);
   lua_gettable(this->m_state, -2);
   const int type = lua_type(this->m_state, -1);
-  int result;
-  if (type == LUA_TTABLE) {
+  int result = type == LUA_TTABLE ? 0 : type == LUA_TNIL ? 1 : 2;
+  if (result == 0) {
     lua_pushnil(this->m_state);
-    result = 0;
     while (lua_next(this->m_state, -2) != 0) {
       int key;
-      result = ReadSigned(*this, key, -2);
+      result = this->GetInt(key, -2);
       if (result != 0) {
         break;
       }
       int value;
-      result = ReadSigned(*this, value, -1);
+      result = this->GetInt(value, -1);
       if (result != 0) {
         break;
       }
       values[key] = value;
       lua_settop(this->m_state, -2);
     }
-  } else {
-    result = (type != LUA_TNIL) + 1;
   }
   lua_settop(this->m_state, -2);
   return result;
@@ -4273,25 +4316,22 @@ int CLuaInstance::GetFieldUIntMap(std::map<unsigned int, unsigned int>& values, 
 int CLuaInstance::GetFieldStringMap(std::map<unsigned int, std::string>& values, const char* name) {
   lua_pushstring(this->m_state, name);
   lua_gettable(this->m_state, -2);
-  int type = lua_type(this->m_state, -1);
+  const int type = lua_type(this->m_state, -1);
   int result;
   if (type == LUA_TTABLE) {
     lua_pushnil(this->m_state);
     result = 0;
     for (; lua_next(this->m_state, -2) != 0; lua_settop(this->m_state, -2)) {
-      type = lua_type(this->m_state, -2);
-      if (type != LUA_TNUMBER) {
-        result = (type != LUA_TNIL) + 1;
+      unsigned int key;
+      result = ReadUnsigned(*this, key, -2);
+      if (result != 0) {
         break;
       }
-      const unsigned int key = static_cast<unsigned int>(lua_tonumber(this->m_state, -2));
       std::string value;
-      type = lua_type(this->m_state, -1);
-      if (type != LUA_TSTRING) {
-        result = (type != LUA_TNIL) + 1;
+      result = ReadString(*this, value, -1);
+      if (result != 0) {
         break;
       }
-      value = lua_tostring(this->m_state, -1);
       values[key] = value;
     }
   } else {
@@ -4559,7 +4599,7 @@ void CSession::ClearAllInventoryCategories() {
 // FUNCTION: fn_23306
 void CSession::KeepEquipment() {
   for (auto entry = this->m_inventoryItems.begin(); entry != this->m_inventoryItems.end();) {
-    switch (entry->identity[0]) {
+    switch (entry->itemType) {
     case TYPE_ARMOR:
     case TYPE_WEAPON:
     case TYPE_BOW:
@@ -4592,7 +4632,7 @@ void CSession::ClearTradeItems() {
 // FUNCTION: fn_23310
 void CSession::RemoveEquipment() {
   for (auto entry = this->m_inventoryItems.begin(); entry != this->m_inventoryItems.end();) {
-    switch (entry->identity[0]) {
+    switch (entry->itemType) {
     case TYPE_ARMOR:
     case TYPE_WEAPON:
     case TYPE_BOW:
@@ -4774,7 +4814,7 @@ int GetEquipGrade(lua_State* state) {
     const EquipSlots slots = g_session.GetEquipSlots(mask);
     const int slot = std::get<0>(slots);
     const ITEM_INFO item = g_session.IsCostumeLocation(mask) ? g_session.GetCostumeItemAt(slot) : g_session.GetEquippedItemAt(slot);
-    if (item.identity[1] > 0) {
+    if (item.itemIndex > 0) {
       grade = item.grade;
     }
   }
@@ -4802,7 +4842,7 @@ int GetEquipItemId(lua_State* state) {
   const EquipSlots slots = g_session.GetEquipSlots(mask);
   const int slot = std::get<0>(slots);
   const ITEM_INFO item = g_session.IsCostumeLocation(mask) ? g_session.GetCostumeItemAt(slot) : g_session.GetEquippedItemAt(slot);
-  const int itemId = item.identity[1] > 0 ? std::atoi(item.itemId.c_str()) : 0;
+  const int itemId = item.itemIndex > 0 ? std::atoi(item.itemId.c_str()) : 0;
 
   lua_pushnumber(state, itemId);
   return 1;
@@ -4828,7 +4868,7 @@ int GetEquipRefine(lua_State* state) {
   const EquipSlots slots = g_session.GetEquipSlots(mask);
   const int slot = std::get<0>(slots);
   const ITEM_INFO item = g_session.IsCostumeLocation(mask) ? g_session.GetCostumeItemAt(slot) : g_session.GetEquippedItemAt(slot);
-  if (item.identity[1] > 0) {
+  if (item.itemIndex > 0) {
     refine = item.refiningLevel;
   }
 
@@ -4859,7 +4899,7 @@ static_assert(offsetof(ShopItemListPacket, entries) == 5);
 // FUNCTION: fn_22148
 void CGameMode::ReceiveShopItemList(const unsigned char* data) {
   const ShopItemListPacket* packet = reinterpret_cast<const ShopItemListPacket*>(data);
-  const int count = (packet->length - 5) / sizeof(ShopItemPacketEntry);
+  const int count = (packet->length - offsetof(ShopItemListPacket, entries)) / sizeof(ShopItemPacketEntry);
   const int shopId = g_session.FindShopId("");
   if (shopId != -1) {
     g_session.SetShopFlag(shopId, packet->flag != 0);
@@ -4907,7 +4947,7 @@ int GetEquipTempValue(lua_State* state) {
 
   std::unordered_map<int, EquipmentValueC> values = EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->GetDisplayValues();
   auto found = values.find(args[0]);
-  lua_pushnumber(state, values.end() != found ? found->second.value : 0);
+  lua_pushnumber(state, (values.end() != found ? found->second : EquipmentValueC{}).value);
   return 1;
 }
 
@@ -4915,21 +4955,17 @@ int GetEquipTempValue(lua_State* state) {
 // FUNCTION: fn_06292
 int SetEquipTempValue(lua_State* state) {
   std::vector<unsigned int> args;
-  int number = 0;
-  for (int index = -2; index < 0; ++index) {
+  for (int number = 0; number < 2; ++number) {
+    const int index = number - 2;
     if (!lua_isnumber(state, index)) {
       lua_pushboolean(state, 0);
       lua_pushstring(state, fmt::format("arg{0} is must number", number + 1).c_str());
       return 2;
     }
     args.push_back(static_cast<int>(lua_tonumber(state, index)));
-    ++number;
   }
 
-  std::unordered_map<int, EquipmentValueC>& displayValues = EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->GetDisplayValues();
-  const int key = args[0];
-  const EquipmentValueC value{static_cast<int>(args[1])};
-  displayValues[key] = value;
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->SetDisplayValue(args[0], args[1]);
   return 0;
 }
 
@@ -5054,27 +5090,32 @@ HANDLE g_embedFontFiles;
 // FUNCTION: fn_23337
 void CSession::InitClientData() {
   if (!g_itemInfoMgr->Load()) {
-    const char* caption = OBFUSCATE_TEXT("Error", 0xCD8F077123FB7D6FULL);
-    const char* message = OBFUSCATE_TEXT("ItemInfo file Init", 0x23BBD58F8B5FF5C9ULL);
+    const char* caption = OBFUSCATE_KEY_TEXT("Error", 0xCD8F077123FB7D6FULL);
+    const char* message = []() {
+      constexpr auto crypted = OBFUSCATE_SOURCE("ItemInfo file Init", 0x23BBD58F8B5FF5C9ULL);
+      constexpr std::array<char, sizeof(crypted.data)> source = crypted;
+      thread_local EncryptedName<sizeof(source), 0x23BBD58F8B5FF5C9ULL> name(source);
+      return name.Text();
+    }();
     MessageBoxA(nullptr, message, caption, 0);
   }
 
   if (!g_specialPopupMgr->Init()) {
-    const char* caption = OBFUSCATE_TEXT("Error", 0x17A9E5BF39AD4737ULL);
-    const char* message = OBFUSCATE_TEXT("SPECIALPOPUP file Init", 0x9949BFD527532943ULL);
+    const char* caption = OBFUSCATE_KEY_TEXT("Error", 0x17A9E5BF39AD4737ULL);
+    const char* message = OBFUSCATE_KEY_TEXT("SPECIALPOPUP file Init", 0x9949BFD527532943ULL);
     MessageBoxA(nullptr, message, caption, 0);
   }
 
   if (!g_runeSystemMgr->LoadScripts()) {
-    const char* caption = OBFUSCATE_TEXT("Error", 0xCFF3899D95AF355FULL);
-    const char* message = OBFUSCATE_TEXT("CRuneSystemMgr file Init", 0x13E33FA1A591AB67ULL);
+    const char* caption = OBFUSCATE_KEY_TEXT("Error", 0xCFF3899D95AF355FULL);
+    const char* message = OBFUSCATE_KEY_TEXT("CRuneSystemMgr file Init", 0x13E33FA1A591AB67ULL);
     MessageBoxA(nullptr, message, caption, 0);
   }
 
   static_cast<void>(CTipBoxMgr::Create());
   if (!g_itemTagOwner->RegisterLuaFunctions()) {
-    const char* caption = OBFUSCATE_TEXT("Error", 0x4F99DF03C3EF31B7ULL);
-    const char* message = OBFUSCATE_TEXT("TipBox file Init", 0xE52DF30DCBAF7125ULL);
+    const char* caption = OBFUSCATE_KEY_TEXT("Error", 0x4F99DF03C3EF31B7ULL);
+    const char* message = OBFUSCATE_KEY_TEXT("TipBox file Init", 0xE52DF30DCBAF7125ULL);
     MessageBoxA(nullptr, message, caption, 0);
   }
 
@@ -5109,16 +5150,17 @@ void CSession::InitClientData() {
 // FUNCTION: fn_06203
 void EquipmentProperties::CEquipmentPropertiesMgr::UnequipWearable(const int& mask) {
   this->m_dirty = true;
-  auto found = this->properties1.find(GetEquipLocationIndex(mask));
-  if (this->properties1.end() != found) {
-    CEquipmentWearable* wearable = found->second;
+  auto& wearables = this->properties1;
+  auto found = wearables.find(GetEquipLocationIndex(mask));
+  if (wearables.end() != found) {
+    auto& wearable = found->second;
     for (CEquipmentAttachable& attachable : wearable->GetAttachables()) {
       this->UnequipItem(attachable.GetId(), true);
     }
     this->UnequipItem(wearable->GetId(), true);
     wearable->Clear();
     delete wearable;
-    this->properties1.erase(found);
+    wearables.erase(found);
   }
   if (this->notifyWindow != nullptr) {
     this->notifyWindow->SendMsg(nullptr, UM_REFRESH, 0, 0, 0, 0);
@@ -5137,10 +5179,10 @@ void EquipmentProperties::CEquipmentPropertiesMgr::RefreshWearable(const std::ui
   found->second->IsPretend();
   auto combinations = this->m_itemCombinations.find(found->second->GetId());
   if (this->m_itemCombinations.end() != combinations) {
+    auto& properties = this->properties3;
     for (const unsigned int& combinationId : combinations->second) {
-      auto& properties = this->properties3;
-      if (properties.end() != properties.find(combinationId)) {
-        properties[combinationId]->IsPretend();
+      if (properties.end() != this->properties3.find(combinationId)) {
+        this->properties3[combinationId]->IsPretend();
       }
     }
   }
@@ -5167,14 +5209,7 @@ void EquipmentProperties::CEquipmentPropertiesMgr::LoadEquipmentPropertiesOrder(
     for (; lua_next(state, -2) != 0; lua_settop(state, -2)) {
       CLuaInstance* script = &this->script;
       unsigned int category;
-      int result;
-      int type = lua_type(this->script.GetState(), -2);
-      if (type == LUA_TNUMBER) {
-        category = static_cast<unsigned int>(lua_tonumber(this->script.GetState(), -2));
-        result = 0;
-      } else {
-        result = (type != LUA_TNIL) + 1;
-      }
+      int result = ReadUnsigned(this->script, category, -2);
       this->loadValid &= result == 0;
       if (result != 0) {
         ShowErrorDialog(fmt::format("{0} table has invalid entry key({1})", name, static_cast<int>(result)), 0);
@@ -5202,13 +5237,7 @@ void EquipmentProperties::CEquipmentPropertiesMgr::LoadEquipmentPropertiesOrder(
             lua_pushnil(state);
             for (; lua_next(state, -2) != 0; lua_settop(state, -2)) {
               unsigned int order;
-              type = lua_type(this->script.GetState(), -2);
-              if (type == LUA_TNUMBER) {
-                order = static_cast<unsigned int>(lua_tonumber(this->script.GetState(), -2));
-                result = 0;
-              } else {
-                result = (type != LUA_TNIL) + 1;
-              }
+              result = ReadUnsigned(this->script, order, -2);
               this->loadValid &= result == 0;
               if (result != 0) {
                 ShowErrorDialog(fmt::format("Category table has invalid entry key({0})", static_cast<int>(result)), 0);
@@ -5220,7 +5249,7 @@ void EquipmentProperties::CEquipmentPropertiesMgr::LoadEquipmentPropertiesOrder(
               EquipmentPropertyDefinition* definition = new EquipmentPropertyDefinition;
               definition->group = category;
               definition->id = order;
-              definitions.emplace(order, definition);
+              definitions.insert(std::make_pair(order, definition));
 
               std::string orderName;
               result = script->GetFieldString(orderName, "name");
@@ -5244,27 +5273,27 @@ void EquipmentProperties::CEquipmentPropertiesMgr::LoadEquipmentPropertiesOrder(
                 ReplaceAll(definition->formatText, "{sym}", "{0}");
               }
 
-              result = script->GetFieldStringArray(definition->functions, "func");
-              this->loadValid &= result == 0;
-              if (result != 0) {
-                ShowErrorDialog(fmt::format("Category({0})'s order[{1}] has invaild 'func' field({2})", categoryName, order, static_cast<int>(result)), 0);
+              int fieldResult = script->GetFieldStringArray(definition->functions, "func");
+              this->loadValid &= fieldResult == 0;
+              if (fieldResult != 0) {
+                ShowErrorDialog(fmt::format("Category({0})'s order[{1}] has invaild 'func' field({2})", categoryName, order, static_cast<int>(fieldResult)), 0);
               }
               if (!this->loadValid) {
                 break;
               }
 
-              const std::size_t functionCount = definition->functions.size();
-              this->loadValid &= functionCount != 0;
-              if (functionCount == 0) {
+              bool valid = definition->functions.size() != 0;
+              this->loadValid &= valid;
+              if (!valid) {
                 ShowErrorDialog(fmt::format("Category({0})'s order[{1}]'s 'func' table has 0 value", categoryName, order), 0);
               }
               if (!this->loadValid) {
                 break;
               }
 
-              const std::size_t functionCountMax = definition->functions.size();
-              this->loadValid &= functionCountMax <= 2;
-              if (functionCountMax > 2) {
+              valid = definition->functions.size() <= 2;
+              this->loadValid &= valid;
+              if (!valid) {
                 ShowErrorDialog(fmt::format("Category({0})'s order[{1}]'s 'func' table has more than 2 values", categoryName, order), 0);
               }
               if (!this->loadValid) {
@@ -5281,8 +5310,9 @@ void EquipmentProperties::CEquipmentPropertiesMgr::LoadEquipmentPropertiesOrder(
                 break;
               }
 
-              this->loadValid &= values.size() == 1;
-              if (values.size() != 1) {
+              valid = values.size() == 1;
+              this->loadValid &= valid;
+              if (!valid) {
                 ShowErrorDialog(fmt::format("Category({0})'s order[{1}]'s 'val' table has too many key-value pair", categoryName, order), 0);
               }
               if (!this->loadValid) {
@@ -5293,7 +5323,7 @@ void EquipmentProperties::CEquipmentPropertiesMgr::LoadEquipmentPropertiesOrder(
                 definition->functionMode = value.first;
                 definition->mode = value.second;
                 if (!hasValue) {
-                  this->loadValid &= value.second == EQUIP_PROPERTY_ONE;
+                  this->loadValid &= definition->mode == EQUIP_PROPERTY_ONE;
                   if (definition->mode != EQUIP_PROPERTY_ONE) {
                     ShowErrorDialog(fmt::format("Category({0})'s order[{1}]'s 'val' table must have 'ONE' type", categoryName, order), 0);
                   }
@@ -5305,7 +5335,7 @@ void EquipmentProperties::CEquipmentPropertiesMgr::LoadEquipmentPropertiesOrder(
 
               std::map<unsigned int, unsigned int> conditions;
               result = script->GetFieldUIntMap(conditions, "cond");
-              bool valid = result == 0 || result == 1;
+              valid = result == 0 || result == 1;
               this->loadValid &= valid;
               if (!valid) {
                 ShowErrorDialog(fmt::format("Category({0})'s order[{1}]'s has invalid 'cond' table({2})", categoryName, order, static_cast<int>(result)), 0);
@@ -5316,11 +5346,11 @@ void EquipmentProperties::CEquipmentPropertiesMgr::LoadEquipmentPropertiesOrder(
 
               for (auto it = definition->functions.cbegin(); it != definition->functions.cend(); ++it) {
                 std::string text = fmt::format("{0}", *it);
-                for (const auto& condition : conditions) {
-                  text = fmt::format("{0} arg{1}:{2}", text, condition.first, condition.second);
+                for (auto condition = conditions.cbegin(); condition != conditions.cend(); ++condition) {
+                  text = fmt::format("{0} arg{1}:{2}", text, condition->first, condition->second);
                 }
                 const std::uint64_t nameKey = HashName(text.c_str());
-                valid = this->m_definitionsByName.find(nameKey) == this->m_definitionsByName.end();
+                valid = this->m_definitionsByName.end() == this->m_definitionsByName.find(nameKey);
                 this->loadValid &= valid;
                 if (!valid) {
                   ShowErrorDialog(fmt::format("string:{0} cause hash collision", static_cast<const std::string&>(text)), 0);
@@ -5366,16 +5396,17 @@ void EquipmentProperties::CEquipmentPropertiesMgr::LoadEquipmentPropertiesOrder(
               }
 
               if (result == 0) {
-                this->loadValid &= separators.size() == 1;
-                if (separators.size() != 1) {
+                valid = separators.size() == 1;
+                this->loadValid &= valid;
+                if (!valid) {
                   ShowErrorDialog(fmt::format("Category({0})'s order[{1}]'s 'sep' table has too many key-value pair", categoryName, order), 0);
                 }
                 if (!this->loadValid) {
                   break;
                 }
-                for (const auto& separator : separators) {
-                  definition->separatorMode = separator.first;
-                  definition->separator = separator.second;
+                for (const auto& [mode, separator] : separators) {
+                  definition->separatorMode = mode;
+                  definition->separator = separator;
                 }
               }
 
@@ -5391,11 +5422,12 @@ void EquipmentProperties::CEquipmentPropertiesMgr::LoadEquipmentPropertiesOrder(
               }
 
               if (result == 0) {
-                valid = this->randomOptionDefinitions.find(randomOption) == this->randomOptionDefinitions.end();
+                const std::unordered_map<int, EquipmentPropertyDefinition*>& options = this->randomOptionDefinitions;
+                valid = options.end() == options.find(randomOption);
                 this->loadValid &= valid;
                 if (!valid) {
                   ShowErrorDialog(fmt::format("Category({0})'s order[{1}]'s rndOpt value is already defined: {2}", category, order,
-                                              static_cast<unsigned int>(randomOption)),
+                                              reinterpret_cast<const unsigned int&>(randomOption)),
                                   0);
                 }
                 if (!this->loadValid) {
@@ -5424,30 +5456,7 @@ void EquipmentProperties::CEquipmentPropertiesMgr::LoadEquipmentPropertiesOrder(
                 break;
               }
 
-              lua_pushstring(this->script.GetState(), "valOpt");
-              lua_gettable(this->script.GetState(), -2);
-              type = lua_type(this->script.GetState(), -1);
-              if (type == LUA_TTABLE) {
-                result = 0;
-                lua_pushnil(this->script.GetState());
-                while (lua_next(this->script.GetState(), -2) != 0) {
-                  int optionKey;
-                  int optionValue;
-                  result = script->GetInt(optionKey, -2);
-                  if (result != 0) {
-                    break;
-                  }
-                  result = script->GetInt(optionValue, -1);
-                  if (result != 0) {
-                    break;
-                  }
-                  definition->formatOptions[optionKey] = optionValue;
-                  lua_settop(this->script.GetState(), -2);
-                }
-              } else {
-                result = (type != LUA_TNIL) + 1;
-              }
-              lua_settop(this->script.GetState(), -2);
+              result = script->GetFieldIntMap(definition->formatOptions, "valOpt");
               valid = result == 0 || result == 1;
               this->loadValid &= valid;
               if (!valid) {
@@ -5482,13 +5491,13 @@ void EquipmentProperties::CEquipmentPropertiesMgr::EquipWearable(const ITEM_INFO
   }
 
   this->m_dirty = true;
-  const int key = GetEquipLocationIndex(reinterpret_cast<const int&>(item->identity[3]));
+  const unsigned int key = GetEquipLocationIndex(reinterpret_cast<const int&>(item->wearLocation));
   const auto found = this->properties1.find(static_cast<int>(key));
   if (this->properties1.end() != found) {
     delete found->second;
     this->properties1.erase(found);
   }
-  CEquipmentWearable* wearable = this->properties1.insert({key, new CEquipmentWearable(item)}).first->second;
+  CEquipmentWearable* wearable = this->properties1.insert(std::pair<unsigned int, CEquipmentWearable*>(key, new CEquipmentWearable(item))).first->second;
   wearable->UpdateActive();
   if (!wearable->IsActive()) {
     wearable->Load(false);
@@ -5780,10 +5789,11 @@ void EquipmentProperties::CEquipmentPropertiesMgr::LoadItems() {
       switch (hash) {
       case HASH_ARMOR:
         for (int index = 0; index < count; ++index) {
-          if (stats[index].value == 0) {
+          EquipmentValueC& stat = stats[index];
+          if (stat.value == 0) {
             continue;
           }
-          unsigned int variable;
+          int variable;
           switch (index) {
           case 0:
             variable = SP_DEF1;
@@ -5834,22 +5844,23 @@ void EquipmentProperties::CEquipmentPropertiesMgr::LoadItems() {
             variable = SP_CRT;
             break;
           case 10:
-            info.values.try_emplace(2, stats[index].value);
+            info.values.try_emplace(2, stat.value);
             continue;
           default:
             continue;
           }
           auto found = this->statVariables.find(variable);
           if (this->statVariables.end() == found) {
-            ShowErrorDialog(fmt::format("Not available stat type: {0}", static_cast<int>(variable)), 0);
+            ShowErrorDialog(fmt::format("Not available stat type: {0}", variable), 0);
           } else {
-            info.statProperties.try_emplace(std::move(reinterpret_cast<int&>(found->second)), std::move(stats[index]));
+            info.statProperties.try_emplace(std::move(reinterpret_cast<int&>(found->second)), std::move(stat));
           }
         }
         break;
       case HASH_MWEAPON:
         for (int index = 0; index < count; ++index) {
-          if (stats[index].value == 0) {
+          EquipmentValueC& stat = stats[index];
+          if (stat.value == 0) {
             continue;
           }
           int variable;
@@ -5897,13 +5908,13 @@ void EquipmentProperties::CEquipmentPropertiesMgr::LoadItems() {
             variable = SP_CRT;
             break;
           case 0:
-            info.values.try_emplace(0, stats[index].value);
+            info.values.try_emplace(0, stat.value);
             continue;
           case 1:
-            info.values.try_emplace(1, stats[index].value);
+            info.values.try_emplace(1, stat.value);
             continue;
           case 10:
-            info.values.try_emplace(2, stats[index].value);
+            info.values.try_emplace(2, stat.value);
             continue;
           default:
             continue;
@@ -5912,13 +5923,14 @@ void EquipmentProperties::CEquipmentPropertiesMgr::LoadItems() {
           if (this->statVariables.end() == found) {
             ShowErrorDialog(fmt::format("Not available stat type: {0}", variable), 0);
           } else {
-            info.statProperties.try_emplace(std::move(reinterpret_cast<int&>(found->second)), std::move(stats[index]));
+            info.statProperties.try_emplace(std::move(reinterpret_cast<int&>(found->second)), std::move(stat));
           }
         }
         break;
       case HASH_RWEAPON:
         for (int index = 0; index < count; ++index) {
-          if (stats[index].value == 0) {
+          EquipmentValueC& stat = stats[index];
+          if (stat.value == 0) {
             continue;
           }
           int variable;
@@ -5963,10 +5975,10 @@ void EquipmentProperties::CEquipmentPropertiesMgr::LoadItems() {
             variable = SP_CRT;
             break;
           case 0:
-            info.values.try_emplace(1, stats[index].value);
+            info.values.try_emplace(1, stat.value);
             continue;
           case 8:
-            info.values.try_emplace(2, stats[index].value);
+            info.values.try_emplace(2, stat.value);
             continue;
           default:
             continue;
@@ -5975,26 +5987,27 @@ void EquipmentProperties::CEquipmentPropertiesMgr::LoadItems() {
           if (this->statVariables.end() == found) {
             ShowErrorDialog(fmt::format("Not available stat type: {0}", variable), 0);
           } else {
-            info.statProperties.try_emplace(std::move(reinterpret_cast<int&>(found->second)), std::move(stats[index]));
+            info.statProperties.try_emplace(std::move(reinterpret_cast<int&>(found->second)), std::move(stat));
           }
         }
         break;
       case HASH_AMMO:
         for (int index = 0; index < count; ++index) {
-          if (stats[index].value == 0) {
+          EquipmentValueC& stat = stats[index];
+          if (stat.value == 0) {
             continue;
           }
           switch (index) {
           case 0:
-            info.values.try_emplace(0, stats[index].value);
+            info.values.try_emplace(0, stat.value);
             break;
           case 1: {
             const int variable = SP_ATK1;
             auto found = this->statVariables.find(variable);
             if (this->statVariables.end() == found) {
-              ShowErrorDialog(fmt::format("Not available stat type: {0}", static_cast<int>(variable)), 0);
+              ShowErrorDialog(fmt::format("Not available stat type: {0}", variable), 0);
             } else {
-              info.statProperties.try_emplace(std::move(reinterpret_cast<int&>(found->second)), std::move(stats[index]));
+              info.statProperties.try_emplace(std::move(reinterpret_cast<int&>(found->second)), std::move(stat));
             }
             break;
           }
@@ -6018,8 +6031,8 @@ void EquipmentProperties::CEquipmentPropertiesMgr::LoadItems() {
         continue;
       }
       if (result == 0) {
-        for (const unsigned int& combination : combinations) {
-          this->m_itemCombinations[key].push_back(combination);
+        for (unsigned int& combination : combinations) {
+          this->m_itemCombinations[key].emplace_back(combination);
         }
       }
     }

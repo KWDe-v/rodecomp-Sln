@@ -14,9 +14,13 @@ template<> void LittleEndian::ReadString<char>(const char* buffer, char* str, in
 
 /********************************** Start of Class Block *************************************/
 // PURPOSE: Manage a file by treating it as blocks of data of a certain size.
+// OFFSET: 0x00C83FD0
+// FUNCTION: fn_49936
 Block::Block() : filename_(0), blockSize_(512), indexEnd_(0), fileSize_(0)
 {}
 
+// OFFSET: 0x00C8DA70
+// FUNCTION: fn_49833
 bool Block::Create(const wchar_t* filename)
 // PURPOSE: Create a new block file and open it.
 // PURPOSE: If file is present, truncate it and then open it.
@@ -164,6 +168,8 @@ bool Block::Swap(size_t index1, size_t index2)
    else return false;
 }
 
+// OFFSET: 0x00C924B0
+// FUNCTION: fn_49832
 bool Block::Move(size_t from, size_t to)
 // PURPOSE: Move a block of data in the opened file from an index position to another index position.
 // EXPLAIN: from and to are from [0..].
@@ -215,6 +221,8 @@ bool Block::Insert(size_t index, const char* block)
    }
 }
 
+// OFFSET: 0x00C8F990
+// FUNCTION: fn_49858
 bool Block::Erase(size_t index)
 // PURPOSE: Erase a block of data in the opened file at the index position.
 // EXPLAIN: index is from [0..].
@@ -368,6 +376,8 @@ void CompoundFile::Header::Read(char* block)
    Initialize();
 }
 
+// OFFSET: 0x00C91330
+// FUNCTION: fn_49966
 void CompoundFile::Header::Initialize()
 {
    bigBlockSize_ = (size_t)pow(2.0, log2BigBlockSize_);        // Calculate each big block size.
@@ -444,6 +454,8 @@ void CompoundFile::Property::Read(char* block)
 /********************************** End of Class Property ************************************/
 
 /********************************** Start of Class PropertyTree **********************************/
+// OFFSET: 0x00C86250
+// FUNCTION: fn_49935
 CompoundFile::PropertyTree::PropertyTree() {};
 
 // OFFSET: 0x00C89AD0
@@ -558,6 +570,8 @@ bool CompoundFile::Close()
    return file_.Close();
 }
 
+// OFFSET: 0x00C91580
+// FUNCTION: fn_49831
 bool CompoundFile::IsOpen()
 // PURPOSE: Check if the compound file is still opened.
 // PROMISE: Return true if file is still opened, false if otherwise.
@@ -772,6 +786,8 @@ int CompoundFile::DelTree(const wchar_t* path)
    return SUCCESS;
 }
 
+// OFFSET: 0x00C8F5C0
+// FUNCTION: fn_50044
 int CompoundFile::DirectoryList(vector<vector<wchar_t> >& list, const wchar_t* path)
 {
    previousDirectories_.push_back(currentDirectory_);
@@ -795,6 +811,8 @@ int CompoundFile::DirectoryList(vector<vector<wchar_t> >& list, const wchar_t* p
 
 
 /************************* File Functions ***************************/
+// OFFSET: 0x00C92130
+// FUNCTION: fn_49971
 int CompoundFile::MakeFile(const wchar_t* path)
 // PURPOSE: Create a new file in the compound file.
 // PROMISE: File will not be created if it is already present or
@@ -895,6 +913,8 @@ int CompoundFile::ReadFile(const wchar_t* path, char* data)
    return SUCCESS;
 }
 
+// OFFSET: 0x00C97720
+// FUNCTION: fn_49974
 int CompoundFile::ReadFile(const wchar_t* path, vector<char>& data)
 // PURPOSE: Read a file's data in the compound file.
 // PROMISE: Returns the small blocks of data stored by the Root Entry if path = "\".
@@ -943,6 +963,8 @@ int CompoundFile::WriteFile(const wchar_t* path, const char* data, size_t size)
    return SUCCESS;
 }
 
+// OFFSET: 0x00C9F480
+// FUNCTION: fn_50047
 int CompoundFile::WriteFile(const wchar_t* path, const vector<char>& data, size_t size)
 // PURPOSE: Write data to a file in the compound file.
 // PROMISE: The file's original data will be replaced by the new data.
@@ -951,6 +973,8 @@ int CompoundFile::WriteFile(const wchar_t* path, const vector<char>& data, size_
 }
 
 /*************ANSI char compound file, directory and file functions******************/
+// OFFSET: 0x00C8DB10
+// FUNCTION: fn_49857
 bool CompoundFile::Create(const char* filename)
 {
    size_t filenameLength = strlen(filename);
@@ -962,6 +986,8 @@ bool CompoundFile::Create(const char* filename)
    return ret;
 }
 
+// OFFSET: 0x00C929B0
+// FUNCTION: fn_49856
 bool CompoundFile::Open(const char* filename, ios_base::openmode mode)
 {
    size_t filenameLength = strlen(filename);
@@ -973,6 +999,8 @@ bool CompoundFile::Open(const char* filename, ios_base::openmode mode)
    return ret;
 }
 
+// OFFSET: 0x00C8D2B0
+// FUNCTION: fn_49958
 int CompoundFile::ChangeDirectory(const char* path)
 {
    size_t pathLength = strlen(path);
@@ -984,6 +1012,8 @@ int CompoundFile::ChangeDirectory(const char* path)
    return ret;
 }
 
+// OFFSET: 0x00C91EA0
+// FUNCTION: fn_49969
 int CompoundFile::MakeDirectory(const char* path)
 {
    size_t pathLength = strlen(path);
@@ -995,6 +1025,8 @@ int CompoundFile::MakeDirectory(const char* path)
    return ret;
 }
 
+// OFFSET: 0x00C92FC0
+// FUNCTION: fn_49855
 int CompoundFile::PresentWorkingDirectory(char* path)
 {
    size_t pathLength = strlen(path);
@@ -1010,6 +1042,8 @@ int CompoundFile::PresentWorkingDirectory(char* path)
    return ret;
 }
 
+// OFFSET: 0x00C92CB0
+// FUNCTION: fn_50045
 int CompoundFile::PresentWorkingDirectory(vector<char>& path)
 {
    vector<wchar_t> wpath;
@@ -1024,6 +1058,8 @@ int CompoundFile::PresentWorkingDirectory(vector<char>& path)
    return ret;
 }
 
+// OFFSET: 0x00C98000
+// FUNCTION: fn_49979
 int CompoundFile::RemoveDirectory(const char* path)
 {
    size_t pathLength = strlen(path);
@@ -1035,6 +1071,8 @@ int CompoundFile::RemoveDirectory(const char* path)
    return ret;
 }
 
+// OFFSET: 0x00C8ED90
+// FUNCTION: fn_49964
 int CompoundFile::DelTree(const char* path)
 {
    size_t pathLength = strlen(path);
@@ -1046,6 +1084,8 @@ int CompoundFile::DelTree(const char* path)
    return ret;
 }
 
+// OFFSET: 0x00C92000
+// FUNCTION: fn_49970
 int CompoundFile::MakeFile(const char* path)
 {
    size_t pathLength = strlen(path);
@@ -1057,6 +1097,8 @@ int CompoundFile::MakeFile(const char* path)
    return ret;
 }
 
+// OFFSET: 0x00C980E0
+// FUNCTION: fn_49980
 int CompoundFile::RemoveFile(const char* path)
 {
    size_t pathLength = strlen(path);
@@ -1068,6 +1110,8 @@ int CompoundFile::RemoveFile(const char* path)
    return ret;
 }
 
+// OFFSET: 0x00C8FE30
+// FUNCTION: fn_49965
 int CompoundFile::FileSize(const char* path, size_t& size)
 {
    size_t pathLength = strlen(path);
@@ -1078,6 +1122,8 @@ int CompoundFile::FileSize(const char* path, size_t& size)
    delete[] wpath;
    return ret;
 }
+// OFFSET: 0x00C976B0
+// FUNCTION: fn_49973
 int CompoundFile::ReadFile(const char* path, char* data)
 {
    size_t pathLength = strlen(path);
@@ -1088,6 +1134,8 @@ int CompoundFile::ReadFile(const char* path, char* data)
    delete[] wpath;
    return ret;
 }
+// OFFSET: 0x00C97620
+// FUNCTION: fn_49972
 int CompoundFile::ReadFile(const char* path, vector<char>& data)
 {
    size_t pathLength = strlen(path);
@@ -1098,6 +1146,8 @@ int CompoundFile::ReadFile(const char* path, vector<char>& data)
    delete[] wpath;
    return ret;
 }
+// OFFSET: 0x00C9F410
+// FUNCTION: fn_49854
 int CompoundFile::WriteFile(const char* path, char* data, size_t size)
 {
    size_t pathLength = strlen(path);
@@ -1108,6 +1158,8 @@ int CompoundFile::WriteFile(const char* path, char* data, size_t size)
    delete[] wpath;
    return ret;
 }
+// OFFSET: 0x00C9F3A0
+// FUNCTION: fn_50046
 int CompoundFile::WriteFile(const char* path, vector<char>& data, size_t size)
 {
    size_t pathLength = strlen(path);
@@ -1399,6 +1451,8 @@ bool CompoundFile::LoadHeader()
    return true;
 }
 
+// OFFSET: 0x00C98FD0
+// FUNCTION: fn_49830
 void CompoundFile::SaveHeader()
 // PURPOSE: Save header information for compound file.
 {
@@ -1861,6 +1915,8 @@ void CompoundFile::ExpandBATArray(bool isBig)
    }
 }
 
+// OFFSET: 0x00C915B0
+// FUNCTION: fn_49829
 void CompoundFile::LinkBlocks(size_t from, size_t to, bool isBig)
 // PURPOSE: Link one BAT index to another.
 // EXPLAIN: isBig is true if property uses big blocks, false if it uses small blocks.
@@ -1977,6 +2033,8 @@ void CompoundFile::FreeBlocks(vector<size_t>& indices, bool isBig)
 }
 
 /*********************** Inaccessible Properties Functions ***************************/
+// OFFSET: 0x00C91D00
+// FUNCTION: fn_49968
 void CompoundFile::LoadProperties()
 // PURPOSE: Load properties information for compound file.
 {
@@ -2433,7 +2491,11 @@ namespace YExcel
 {
 using namespace YCompoundFiles;
 /************************************************************************************************************/
+// OFFSET: 0x00C86370
+// FUNCTION: fn_49720
 Record::Record() : dataSize_(0), recordSize_(4) {};
+// OFFSET: 0x00C89C10
+// FUNCTION: fn_49865
 Record::~Record() {};
 // OFFSET: 0x00C95490
 // FUNCTION: fn_20685
@@ -2573,6 +2635,8 @@ YEOF::YEOF() : Record() {code_ = CODE::YEOF; dataSize_ = 0; recordSize_ = 4;}
 
 /************************************************************************************************************/
 SmallString::SmallString() : wname_(0), name_(0) {};
+// OFFSET: 0x00C89F00
+// FUNCTION: fn_49957
 SmallString::~SmallString() {Reset();}
 // OFFSET: 0x00C86C80
 // FUNCTION: fn_20520
@@ -2592,6 +2656,8 @@ SmallString::SmallString(const SmallString& s) :
        wcscpy(wname_, s.wname_);
    }
 }
+// OFFSET: 0x00C8A900
+// FUNCTION: fn_49934
 SmallString& SmallString::operator=(const SmallString& s)
 {
    Reset();
@@ -2630,6 +2696,8 @@ const SmallString& SmallString::operator=(const wchar_t* str)
    wcscpy(wname_, str);
    return *this;
 }
+// OFFSET: 0x00C98770
+// FUNCTION: fn_49981
 void SmallString::Reset()
 {
    if (name_) {delete[] name_; name_ = 0;}
@@ -2706,8 +2774,14 @@ size_t SmallString::Write(char* data)
    }
    return bytesWrite;
 }
+// OFFSET: 0x00C8E7A0
+// FUNCTION: fn_49962
 size_t SmallString::DataSize() {return (unicode_ == 0) ? StringSize()+2 : StringSize()*2+2;}
+// OFFSET: 0x00C97F00
+// FUNCTION: fn_49977
 size_t SmallString::RecordSize() {return DataSize();}
+// OFFSET: 0x00C99800
+// FUNCTION: fn_49828
 size_t SmallString::StringSize()
 {
    if (unicode_ == 0)
@@ -2723,13 +2797,19 @@ size_t SmallString::StringSize()
 /************************************************************************************************************/
 
 /************************************************************************************************************/
+// OFFSET: 0x00C85EF0
+// FUNCTION: fn_49836
 LargeString::LargeString() : unicode_(-1), richtext_(0), phonetic_(0) {};
+// OFFSET: 0x00C89900
+// FUNCTION: fn_49956
 LargeString::~LargeString() {};
 // OFFSET: 0x00C85E70
 // FUNCTION: fn_20512
 LargeString::LargeString(const LargeString& s) :
    wname_(s.wname_), name_(s.name_),
    unicode_(s.unicode_), richtext_(s.richtext_), phonetic_(s.phonetic_) {};
+// OFFSET: 0x00C8A680
+// FUNCTION: fn_49933
 LargeString& LargeString::operator=(const LargeString& s)
 {
    unicode_ = s.unicode_;
@@ -2739,6 +2819,8 @@ LargeString& LargeString::operator=(const LargeString& s)
    wname_ = s.wname_;
    return *this;
 }
+// OFFSET: 0x00C8A740
+// FUNCTION: fn_49932
 const LargeString& LargeString::operator=(const char* str)
 {
    unicode_ = 0;
@@ -2750,6 +2832,8 @@ const LargeString& LargeString::operator=(const char* str)
    strcpy(&*(name_.begin()), str);
    return *this;
 }
+// OFFSET: 0x00C8A7D0
+// FUNCTION: fn_49931
 const LargeString& LargeString::operator=(const wchar_t* str)
 {
    unicode_ = 1;
@@ -2890,6 +2974,8 @@ size_t LargeString::Write(char* data)
    }
    return bytesWrite;
 }
+// OFFSET: 0x00C8E390
+// FUNCTION: fn_49960
 size_t LargeString::DataSize()
 {
    size_t dataSize = StringSize() + 3;
@@ -2897,7 +2983,11 @@ size_t LargeString::DataSize()
    if (phonetic_) dataSize += 4 + phonetic_;
    return dataSize;
 }
+// OFFSET: 0x00C97D30
+// FUNCTION: fn_49975
 size_t LargeString::RecordSize() {return DataSize();}
+// OFFSET: 0x00C997E0
+// FUNCTION: fn_49827
 size_t LargeString::StringSize()
 {
    if (unicode_ & 1) return wname_.size() * SIZEOFWCHAR_T;
@@ -3033,6 +3123,8 @@ size_t Workbook::RecordSize() {return DataSize();}
 /************************************************************************************************************/
 
 /************************************************************************************************************/
+// OFFSET: 0x00C871A0
+// FUNCTION: fn_49721
 Workbook::Window1::Window1() : Record(),
    horizontalPos_(0x78), verticalPos_(0x78), width_(0x3B1F), height_(0x2454),
    options_(0x38), activeWorksheetIndex_(0), firstVisibleTabIndex_(0), selectedWorksheetNo_(1),
@@ -3258,6 +3350,8 @@ size_t Workbook::BoundSheet::RecordSize() {return (recordSize_ = DataSize()+4);}
 /************************************************************************************************************/
 
 /************************************************************************************************************/
+// OFFSET: 0x00C86A30
+// FUNCTION: fn_49722
 Workbook::SharedStringTable::SharedStringTable() : Record(),
    stringsTotal_(0), uniqueStringsTotal_(0) {code_ = CODE::SST; dataSize_ = 8; recordSize_ = 12;}
 // OFFSET: 0x00C95FC0
@@ -3453,6 +3547,8 @@ size_t Workbook::SharedStringTable::RecordSize()
    return (recordSize_ = dataSize + 4*(dataSize/8224 + 1));
 }
 /************************************************************************************************************/
+// OFFSET: 0x00C85030
+// FUNCTION: fn_49723
 Workbook::ExtSST::ExtSST() : Record(),
    stringsTotal_(0), streamPos_(0), firstStringPos_(0), unused_(0)
 {
@@ -3572,6 +3668,8 @@ size_t Worksheet::Read(const char* data)
    bytesRead += eof_.RecordSize();
    return bytesRead;
 }
+// OFFSET: 0x00C9E980
+// FUNCTION: fn_49826
 size_t Worksheet::Write(char* data)
 {
    size_t bytesWritten = 0;
@@ -3589,6 +3687,8 @@ size_t Worksheet::Write(char* data)
 
    return bytesWritten;
 }
+// OFFSET: 0x00C8E990
+// FUNCTION: fn_49963
 size_t Worksheet::DataSize()
 {
    size_t dataSize = 0;
@@ -3600,10 +3700,14 @@ size_t Worksheet::DataSize()
    dataSize += eof_.RecordSize();
    return dataSize;
 }
+// OFFSET: 0x00C97FB0
+// FUNCTION: fn_49978
 size_t Worksheet::RecordSize() {return DataSize();}
 /************************************************************************************************************/
 
 /************************************************************************************************************/
+// OFFSET: 0x00C85C70
+// FUNCTION: fn_49724
 Worksheet::Index::Index() : Record(),
    unused1_(0), firstUsedRowIndex_(0), firstUnusedRowIndex_(0), unused2_(0)
    {code_ = CODE::INDEX; dataSize_ = 16; recordSize_ = 20; DBCellPos_.resize(1);}
@@ -3656,6 +3760,8 @@ size_t Worksheet::Index::RecordSize()
 /************************************************************************************************************/
 
 /************************************************************************************************************/
+// OFFSET: 0x00C84F70
+// FUNCTION: fn_49725
 Worksheet::Dimensions::Dimensions() : Record(),
    firstUsedRowIndex_(0), lastUsedRowIndexPlusOne_(0),
    firstUsedColIndex_(0), lastUsedColIndexPlusOne_(0),
@@ -3687,6 +3793,8 @@ size_t Worksheet::Dimensions::Write(char* data)
 /************************************************************************************************************/
 
 /************************************************************************************************************/
+// OFFSET: 0x00C83F20
+// FUNCTION: fn_49726
 Worksheet::CellTable::RowBlock::CellBlock::Blank::Blank() : Record(),
    rowIndex_(0), colIndex_(0), XFRecordIndex_(0) {code_ = CODE::BLANK; dataSize_ = 6; recordSize_ = 10;}
 // OFFSET: 0x00C93BF0
@@ -3710,6 +3818,8 @@ size_t Worksheet::CellTable::RowBlock::CellBlock::Blank::Write(char* data)
    return Record::Write(data);
 }
 
+// OFFSET: 0x00C84100
+// FUNCTION: fn_49727
 Worksheet::CellTable::RowBlock::CellBlock::BoolErr::BoolErr() : Record(),
    rowIndex_(0), colIndex_(0), XFRecordIndex_(0), value_(0), error_(0)
    {code_ = CODE::BOOLERR; dataSize_ = 8; recordSize_ = 12;}
@@ -3738,6 +3848,8 @@ size_t Worksheet::CellTable::RowBlock::CellBlock::BoolErr::Write(char* data)
    return Record::Write(data);
 }
 
+// OFFSET: 0x00C85DB0
+// FUNCTION: fn_49728
 Worksheet::CellTable::RowBlock::CellBlock::LabelSST::LabelSST() : Record(),
    rowIndex_(0), colIndex_(0), XFRecordIndex_(0), SSTRecordIndex_(0)
    {code_ = CODE::LABELSST; dataSize_ = 10; recordSize_ = 14;}
@@ -3764,6 +3876,8 @@ size_t Worksheet::CellTable::RowBlock::CellBlock::LabelSST::Write(char* data)
    return Record::Write(data);
 }
 
+// OFFSET: 0x00C85F70
+// FUNCTION: fn_49729
 Worksheet::CellTable::RowBlock::CellBlock::MulBlank::MulBlank() : Record(),
    rowIndex_(0), firstColIndex_(0), lastColIndex_(0)
    {code_ = CODE::MULBLANK; dataSize_ = 10; recordSize_ = 14;}
@@ -3810,17 +3924,23 @@ size_t Worksheet::CellTable::RowBlock::CellBlock::MulBlank::RecordSize()
 
 Worksheet::CellTable::RowBlock::CellBlock::MulRK::XFRK::XFRK() :
    XFRecordIndex_(0), RKValue_(0) {};
+// OFFSET: 0x00C97350
+// FUNCTION: fn_49825
 void Worksheet::CellTable::RowBlock::CellBlock::MulRK::XFRK::Read(const char* data)
 {
    LittleEndian::Read(data, XFRecordIndex_, 0, 2);
    LittleEndian::Read(data, RKValue_, 2, 4);
 }
+// OFFSET: 0x00C9EBA0
+// FUNCTION: fn_49824
 void Worksheet::CellTable::RowBlock::CellBlock::MulRK::XFRK::Write(char* data)
 {
    LittleEndian::Write(data, XFRecordIndex_, 0, 2);
    LittleEndian::Write(data, RKValue_, 2, 4);
 }
 
+// OFFSET: 0x00C86030
+// FUNCTION: fn_49730
 Worksheet::CellTable::RowBlock::CellBlock::MulRK::MulRK() : Record(),
    rowIndex_(0), firstColIndex_(0), lastColIndex_(0) {code_ = CODE::MULRK; dataSize_ = 10; recordSize_ = 14;}
 // OFFSET: 0x00C94F00
@@ -3864,6 +3984,8 @@ size_t Worksheet::CellTable::RowBlock::CellBlock::MulRK::RecordSize()
    return (recordSize_ = dataSize + 4*(dataSize/8224 + 1));
 }
 
+// OFFSET: 0x00C860F0
+// FUNCTION: fn_49731
 Worksheet::CellTable::RowBlock::CellBlock::Number::Number() : Record(),
    rowIndex_(0), colIndex_(0), XFRecordIndex_(0), value_(0) {code_ = CODE::NUMBER; dataSize_ = 14; recordSize_ = 18;}
 // OFFSET: 0x00C95050
@@ -3894,6 +4016,8 @@ size_t Worksheet::CellTable::RowBlock::CellBlock::Number::Write(char* data)
    return Record::Write(data);
 }
 
+// OFFSET: 0x00C862B0
+// FUNCTION: fn_49732
 Worksheet::CellTable::RowBlock::CellBlock::RK::RK() : Record(),
    rowIndex_(0), colIndex_(0), XFRecordIndex_(0), value_(0) {code_ = CODE::RK; dataSize_ = 10; recordSize_ = 14;}
 // OFFSET: 0x00C953D0
@@ -4042,6 +4166,8 @@ size_t Worksheet::CellTable::RowBlock::CellBlock::Formula::RecordSize()
    return (recordSize_);
 }
 
+// OFFSET: 0x00C83AB0
+// FUNCTION: fn_49733
 Worksheet::CellTable::RowBlock::CellBlock::Formula::Array::Array() : Record(),
    firstRowIndex_(0), lastRowIndex_(0), firstColIndex_(0), lastColIndex_(0),
    options_(0), unused_(0)
@@ -4085,6 +4211,8 @@ size_t Worksheet::CellTable::RowBlock::CellBlock::Formula::Array::RecordSize()
    return (recordSize_ = dataSize + 4*(dataSize/8224 + 1));
 }
 
+// OFFSET: 0x00C86BC0
+// FUNCTION: fn_49734
 Worksheet::CellTable::RowBlock::CellBlock::Formula::ShrFmla::ShrFmla() : Record(),
    firstRowIndex_(0), lastRowIndex_(0), firstColIndex_(0), lastColIndex_(0),
    unused_(0)
@@ -4126,6 +4254,8 @@ size_t Worksheet::CellTable::RowBlock::CellBlock::Formula::ShrFmla::RecordSize()
    return (recordSize_ = dataSize + 4*(dataSize/8224 + 1));
 }
 
+// OFFSET: 0x00C86B00
+// FUNCTION: fn_49735
 Worksheet::CellTable::RowBlock::CellBlock::Formula::ShrFmla1::ShrFmla1() : Record(),
    firstRowIndex_(0), lastRowIndex_(0), firstColIndex_(0), lastColIndex_(0),
    unused_(0)
@@ -4167,6 +4297,8 @@ size_t Worksheet::CellTable::RowBlock::CellBlock::Formula::ShrFmla1::RecordSize(
    return (recordSize_ = dataSize + 4*(dataSize/8224 + 1));
 }
 
+// OFFSET: 0x00C870E0
+// FUNCTION: fn_49736
 Worksheet::CellTable::RowBlock::CellBlock::Formula::Table::Table() : Record(),
    firstRowIndex_(0), lastRowIndex_(0), firstColIndex_(0), lastColIndex_(0), options_(0),
    inputCellRowIndex_(0), inputCellColIndex_(0),
@@ -4205,6 +4337,8 @@ size_t Worksheet::CellTable::RowBlock::CellBlock::Formula::Table::Write(char* da
    return Record::Write(data);
 }
 
+// OFFSET: 0x00C86D40
+// FUNCTION: fn_49737
 Worksheet::CellTable::RowBlock::CellBlock::Formula::String::String() : Record()
    {code_ = CODE::STRING; dataSize_ = 0; recordSize_ = 4;}
 // OFFSET: 0x00C96590
@@ -4486,6 +4620,8 @@ short Worksheet::CellTable::RowBlock::CellBlock::ColIndex()
 /************************************************************************************************************/
 
 /************************************************************************************************************/
+// OFFSET: 0x00C84EA0
+// FUNCTION: fn_49738
 Worksheet::CellTable::RowBlock::DBCell::DBCell() : Record(),
    firstRowOffset_(0) {code_ = CODE::DBCELL; dataSize_ = 4; recordSize_ = 8;}
 // OFFSET: 0x00C94180
@@ -4588,6 +4724,8 @@ size_t Worksheet::CellTable::RowBlock::Write(char* data)
    bytesWritten += dbcell_.Write(data+bytesWritten);
    return bytesWritten;
 }
+// OFFSET: 0x00C8E420
+// FUNCTION: fn_49961
 size_t Worksheet::CellTable::RowBlock::DataSize()
 {
    size_t dataSize = 0;
@@ -4600,10 +4738,14 @@ size_t Worksheet::CellTable::RowBlock::DataSize()
    dataSize += dbcell_.RecordSize();
    return dataSize;
 }
+// OFFSET: 0x00C97DE0
+// FUNCTION: fn_49976
 size_t Worksheet::CellTable::RowBlock::RecordSize() {return DataSize();}
 /************************************************************************************************************/
 
 /************************************************************************************************************/
+// OFFSET: 0x00C94040
+// FUNCTION: fn_49864
 size_t Worksheet::CellTable::Read(const char* data)
 {
    size_t bytesRead = 0;
@@ -4620,6 +4762,8 @@ size_t Worksheet::CellTable::Read(const char* data)
    }
    return bytesRead;
 }
+// OFFSET: 0x00C9C3B0
+// FUNCTION: fn_49823
 size_t Worksheet::CellTable::Write(char* data)
 {
    size_t bytesWritten = 0;
@@ -4630,6 +4774,8 @@ size_t Worksheet::CellTable::Write(char* data)
    }
    return bytesWritten;
 }
+// OFFSET: 0x00C8E050
+// FUNCTION: fn_49959
 size_t Worksheet::CellTable::DataSize()
 {
    size_t dataSize = 0;
@@ -4643,6 +4789,8 @@ size_t Worksheet::CellTable::RecordSize() {return DataSize();}
 /************************************************************************************************************/
 
 /************************************************************************************************************/
+// OFFSET: 0x00C87270
+// FUNCTION: fn_49739
 Worksheet::Window2::Window2() : Record(),
    options_(1718), firstVisibleRowIndex_(0), firstVisibleColIndex_(0), gridLineColourIndex_(64),
    unused1_(0), magnificationFactorPageBreakPreview_(0), magnificationFactorNormalView_(0), unused2_(0)
@@ -4682,18 +4830,24 @@ size_t Worksheet::Window2::Write(char* data)
 
 /************************************************************************************************************/
 // Returns true if the supplied rk value contains an integer.
+// OFFSET: 0x00C915A0
+// FUNCTION: fn_49967
 bool IsRKValueAnInteger(int rkValue)
 {
    return (rkValue & 2);
 }
 
 // Returns true if the supplied rk value contains a double.
+// OFFSET: 0x00C91590
+// FUNCTION: fn_49863
 bool IsRKValueADouble(int rkValue)
 {
    return !(rkValue & 2);
 }
 
 // Convert a rk value to a double.
+// OFFSET: 0x00C90A10
+// FUNCTION: fn_49862
 double GetDoubleFromRKValue(int rkValue)
 {
    union
@@ -4711,6 +4865,8 @@ double GetDoubleFromRKValue(int rkValue)
 }
 
 // Convert a rk value to an integer.
+// OFFSET: 0x00C90B80
+// FUNCTION: fn_49861
 int GetIntegerFromRKValue(int rkValue)
 {
    bool isMultiplied = rkValue & 1;
@@ -4748,6 +4904,8 @@ int GetRKValueFromDouble(double value)
 }
 
 // Convert an integer to a rk value.
+// OFFSET: 0x00C90BD0
+// FUNCTION: fn_49860
 int GetRKValueFromInteger(int value)
 {
    value <<= 2;
@@ -4862,6 +5020,8 @@ bool BasicExcel::SaveAs(const char* filename)
 }
 
 // Total number of Excel worksheets in current Excel workbook.
+// OFFSET: 0x00C90DC0
+// FUNCTION: fn_49822
 size_t BasicExcel::GetTotalWorkSheets()
 {
    return worksheets_.size();
@@ -4879,6 +5039,8 @@ BasicExcelWorksheet* BasicExcel::GetWorksheet(size_t sheetIndex)
 
 // Get a pointer to an Excel worksheet that has given ANSI name.
 // Returns 0 if there is no Excel worksheet with the given name.
+// OFFSET: 0x00C90F00
+// FUNCTION: fn_49853
 BasicExcelWorksheet* BasicExcel::GetWorksheet(const char* name)
 {
    size_t maxWorksheets = yesheets_.size();
@@ -4892,6 +5054,8 @@ BasicExcelWorksheet* BasicExcel::GetWorksheet(const char* name)
 
 // Get a pointer to an Excel worksheet that has given Unicode name.
 // Returns 0 if there is no Excel worksheet with the given name.
+// OFFSET: 0x00C90FB0
+// FUNCTION: fn_49852
 BasicExcelWorksheet* BasicExcel::GetWorksheet(const wchar_t* name)
 {
    size_t maxWorksheets = yesheets_.size();
@@ -4908,6 +5072,8 @@ BasicExcelWorksheet* BasicExcel::GetWorksheet(const wchar_t* name)
 // Index starts from 0.
 // Worksheet is added to the last position if sheetIndex == -1.
 // Returns a pointer to the worksheet if successful, 0 if otherwise.
+// OFFSET: 0x00C8BF70
+// FUNCTION: fn_49930
 BasicExcelWorksheet* BasicExcel::AddWorksheet(int sheetIndex)
 {
    size_t sheetNo = yesheets_.size() + 1;
@@ -4968,6 +5134,8 @@ BasicExcelWorksheet* BasicExcel::AddWorksheet(const char* name, int sheetIndex)
 // Index starts from 0.
 // Worksheet is added to the last position if sheetIndex == -1.
 // Returns a pointer to the worksheet if successful, 0 if otherwise.
+// OFFSET: 0x00C8C490
+// FUNCTION: fn_48970
 BasicExcelWorksheet* BasicExcel::AddWorksheet(const wchar_t* name, int sheetIndex)
 {
    size_t maxWorksheets = yesheets_.size();
@@ -5024,6 +5192,8 @@ bool BasicExcel::DeleteWorksheet(size_t sheetIndex)
 
 // Delete an Excel worksheet that has given ANSI name.
 // Returns true if successful, false if otherwise.
+// OFFSET: 0x00C8F470
+// FUNCTION: fn_49851
 bool BasicExcel::DeleteWorksheet(const char* name)
 {
    size_t maxWorksheets = yesheets_.size();
@@ -5037,6 +5207,8 @@ bool BasicExcel::DeleteWorksheet(const char* name)
 
 // Delete an Excel worksheet that has given Unicode name.
 // Returns true if successful, false if otherwise.
+// OFFSET: 0x00C8F510
+// FUNCTION: fn_49850
 bool BasicExcel::DeleteWorksheet(const wchar_t* name)
 {
    size_t maxWorksheets = worksheets_.size();
@@ -5051,6 +5223,8 @@ bool BasicExcel::DeleteWorksheet(const wchar_t* name)
 // Get the worksheet name at the given index.
 // Index starts from 0.
 // Returns 0 if name is in Unicode format.
+// OFFSET: 0x00C908E0
+// FUNCTION: fn_49821
 char* BasicExcel::GetAnsiSheetName(size_t sheetIndex)
 {
    if (!(workbook_.boundSheets_[sheetIndex].name_.unicode_ & 1))
@@ -5063,6 +5237,8 @@ char* BasicExcel::GetAnsiSheetName(size_t sheetIndex)
 // Get the worksheet name at the given index.
 // Index starts from 0.
 // Returns 0 if name is in Ansi format.
+// OFFSET: 0x00C90DF0
+// FUNCTION: fn_49820
 wchar_t* BasicExcel::GetUnicodeSheetName(size_t sheetIndex)
 {
    if (workbook_.boundSheets_[sheetIndex].name_.unicode_ & 1)
@@ -5075,6 +5251,8 @@ wchar_t* BasicExcel::GetUnicodeSheetName(size_t sheetIndex)
 // Get the worksheet name at the given index.
 // Index starts from 0.
 // Returns false if name is in Unicode format.
+// OFFSET: 0x00C90BE0
+// FUNCTION: fn_49849
 bool BasicExcel::GetSheetName(size_t sheetIndex, char* name)
 {
    if (!(workbook_.boundSheets_[sheetIndex].name_.unicode_ & 1))
@@ -5088,6 +5266,8 @@ bool BasicExcel::GetSheetName(size_t sheetIndex, char* name)
 // Get the worksheet name at the given index.
 // Index starts from 0.
 // Returns false if name is in Ansi format.
+// OFFSET: 0x00C90C20
+// FUNCTION: fn_49848
 bool BasicExcel::GetSheetName(size_t sheetIndex, wchar_t* name)
 {
    if (workbook_.boundSheets_[sheetIndex].name_.unicode_ & 1)
@@ -5101,6 +5281,8 @@ bool BasicExcel::GetSheetName(size_t sheetIndex, wchar_t* name)
 // Rename an Excel worksheet at the given index to the given ANSI name.
 // Index starts from 0.
 // Returns true if successful, false if otherwise.
+// OFFSET: 0x00C983D0
+// FUNCTION: fn_49847
 bool BasicExcel::RenameWorksheet(size_t sheetIndex, const char* to)
 {
    size_t maxWorksheets = yesheets_.size();
@@ -5120,6 +5302,8 @@ bool BasicExcel::RenameWorksheet(size_t sheetIndex, const char* to)
 // Rename an Excel worksheet at the given index to the given Unicode name.
 // Index starts from 0.
 // Returns true if successful, false if otherwise.
+// OFFSET: 0x00C98490
+// FUNCTION: fn_49846
 bool BasicExcel::RenameWorksheet(size_t sheetIndex, const wchar_t* to)
 {
    size_t maxWorksheets = yesheets_.size();
@@ -5138,6 +5322,8 @@ bool BasicExcel::RenameWorksheet(size_t sheetIndex, const wchar_t* to)
 
 // Rename an Excel worksheet that has given ANSI name to another ANSI name.
 // Returns true if successful, false if otherwise.
+// OFFSET: 0x00C98560
+// FUNCTION: fn_49845
 bool BasicExcel::RenameWorksheet(const char* from, const char* to)
 {
    size_t maxWorksheets = yesheets_.size();
@@ -5160,6 +5346,8 @@ bool BasicExcel::RenameWorksheet(const char* from, const char* to)
 
 // Rename an Excel worksheet that has given Unicode name to another Unicode name.
 // Returns true if successful, false if otherwise.
+// OFFSET: 0x00C98660
+// FUNCTION: fn_49844
 bool BasicExcel::RenameWorksheet(const wchar_t* from, const wchar_t* to)
 {
    size_t maxWorksheets = worksheets_.size();
@@ -5221,6 +5409,8 @@ size_t BasicExcel::Read(const char* data, size_t dataSize)
    return bytesRead;
 }
 
+// OFFSET: 0x00C9BCE0
+// FUNCTION: fn_49819
 size_t BasicExcel::Write(char* data)
 {
    size_t bytesWritten = 0;
@@ -5234,6 +5424,8 @@ size_t BasicExcel::Write(char* data)
    return bytesWritten;
 }
 
+// OFFSET: 0x00C8D030
+// FUNCTION: fn_49818
 void BasicExcel::AdjustStreamPositions()
 {
 //  AdjustExtSSTPositions();
@@ -5241,6 +5433,8 @@ void BasicExcel::AdjustStreamPositions()
    AdjustDBCellPositions();
 }
 
+// OFFSET: 0x00C8C950
+// FUNCTION: fn_49817
 void BasicExcel::AdjustBoundSheetBOFPositions()
 {
    size_t offset = workbook_.RecordSize();
@@ -5316,6 +5510,8 @@ void BasicExcel::AdjustDBCellPositions()
    }
 }
 
+// OFFSET: 0x00C8CD80
+// FUNCTION: fn_49859
 void BasicExcel::AdjustExtSSTPositions()
 {
    size_t offset = workbook_.bof_.RecordSize();
@@ -5708,6 +5904,8 @@ void BasicExcel::UpdateWorksheets()
 /************************************************************************************************************/
 
 /************************************************************************************************************/
+// OFFSET: 0x00C83EB0
+// FUNCTION: fn_49835
 BasicExcelWorksheet::BasicExcelWorksheet(BasicExcel* excel, size_t sheetIndex) :
    excel_(excel), sheetIndex_(sheetIndex)
 {
@@ -5716,6 +5914,8 @@ BasicExcelWorksheet::BasicExcelWorksheet(BasicExcel* excel, size_t sheetIndex) :
 
 // Get the current worksheet name.
 // Returns 0 if name is in Unicode format.
+// OFFSET: 0x00C90910
+// FUNCTION: fn_49816
 char* BasicExcelWorksheet::GetAnsiSheetName()
 {
    if (!(excel_->workbook_.boundSheets_[sheetIndex_].name_.unicode_ & 1))
@@ -5727,6 +5927,8 @@ char* BasicExcelWorksheet::GetAnsiSheetName()
 
 // Get the current worksheet name.
 // Returns 0 if name is in Ansi format.
+// OFFSET: 0x00C90E20
+// FUNCTION: fn_49815
 wchar_t* BasicExcelWorksheet::GetUnicodeSheetName()
 {
    if (excel_->workbook_.boundSheets_[sheetIndex_].name_.unicode_ & 1)
@@ -5738,6 +5940,8 @@ wchar_t* BasicExcelWorksheet::GetUnicodeSheetName()
 
 // Get the current worksheet name.
 // Returns false if name is in Unicode format.
+// OFFSET: 0x00C90C60
+// FUNCTION: fn_49843
 bool BasicExcelWorksheet::GetSheetName(char* name)
 {
    if (!(excel_->workbook_.boundSheets_[sheetIndex_].name_.unicode_ & 1))
@@ -5750,6 +5954,8 @@ bool BasicExcelWorksheet::GetSheetName(char* name)
 
 // Get the current worksheet name.
 // Returns false if name is in Ansi format.
+// OFFSET: 0x00C90CA0
+// FUNCTION: fn_49842
 bool BasicExcelWorksheet::GetSheetName(wchar_t* name)
 {
    if (excel_->workbook_.boundSheets_[sheetIndex_].name_.unicode_ & 1)
@@ -5762,6 +5968,8 @@ bool BasicExcelWorksheet::GetSheetName(wchar_t* name)
 
 // Rename current Excel worksheet to another ANSI name.
 // Returns true if successful, false if otherwise.
+// OFFSET: 0x00C98230
+// FUNCTION: fn_49841
 bool BasicExcelWorksheet::Rename(const char* to)
 {
    size_t maxWorksheets = excel_->workbook_.boundSheets_.size();
@@ -5777,6 +5985,8 @@ bool BasicExcelWorksheet::Rename(const char* to)
 
 // Rename current Excel worksheet to another Unicode name.
 // Returns true if successful, false if otherwise.
+// OFFSET: 0x00C98300
+// FUNCTION: fn_49840
 bool BasicExcelWorksheet::Rename(const wchar_t* to)
 {
    size_t maxWorksheets = excel_->workbook_.boundSheets_.size();
@@ -5892,6 +6102,8 @@ BasicExcelCell* BasicExcelWorksheet::Cell(size_t row, size_t col)
 
 // Erase content of a cell. row and col starts from 0.
 // Returns true if successful, false if row or col exceeds range.
+// OFFSET: 0x00C8FAF0
+// FUNCTION: fn_49814
 bool BasicExcelWorksheet::EraseCell(size_t row, size_t col)
 {
    if (row<maxRows_ && col<maxCols_)
@@ -6009,6 +6221,8 @@ void BasicExcelWorksheet::UpdateCells()
 /************************************************************************************************************/
 
 /************************************************************************************************************/
+// OFFSET: 0x00C83E30
+// FUNCTION: fn_49834
 BasicExcelCell::BasicExcelCell() : type_(UNDEFINED) {};
 
 // Get type of value stored in current Excel cell.
@@ -6036,6 +6250,8 @@ bool BasicExcelCell::Get(int& val) const
 
 // Get a double value.
 // Returns false if cell does not contain a double or an integer.
+// OFFSET: 0x00C90820
+// FUNCTION: fn_49839
 bool BasicExcelCell::Get(double& val) const
 {
    if (type_ == DOUBLE)
@@ -6053,6 +6269,8 @@ bool BasicExcelCell::Get(double& val) const
 
 // Get an ANSI string.
 // Returns false if cell does not contain an ANSI string.
+// OFFSET: 0x00C90860
+// FUNCTION: fn_49838
 bool BasicExcelCell::Get(char* str) const
 {
    if (type_ == STRING)
@@ -6066,6 +6284,8 @@ bool BasicExcelCell::Get(char* str) const
 
 // Get an Unicode string.
 // Returns false if cell does not contain an Unicode string.
+// OFFSET: 0x00C908A0
+// FUNCTION: fn_49837
 bool BasicExcelCell::Get(wchar_t* str) const
 {
    if (type_ == WSTRING)
@@ -6078,6 +6298,8 @@ bool BasicExcelCell::Get(wchar_t* str) const
 }
 
 // Return length of ANSI or Unicode string (excluding null character).
+// OFFSET: 0x00C90D80
+// FUNCTION: fn_49813
 size_t BasicExcelCell::GetStringLength() const
 {
    if (type_ == STRING) return str_.size() - 1;

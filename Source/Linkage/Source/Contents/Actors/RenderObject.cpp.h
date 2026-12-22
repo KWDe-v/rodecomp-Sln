@@ -1,5 +1,11 @@
 #pragma once
 
+#include <list>
+
+struct ActorPickInfo;
+template <>
+inline std::list<ActorPickInfo*>::~list() noexcept;
+
 #include "Contents/Actors/Npc.h"
 #include "Client/Mode/ModeMessage.h"
 #include "Contents/Actors/ActorEnums.h"
@@ -81,9 +87,15 @@
 #include "Contents/Actors/Skill.h"
 #include "Utility/Cipher/Obfuscate.h"
 
-using InstantValueTree = std::_Tree<std::_Tmap_traits<
-  int, std::int64_t, std::less<int>, std::allocator<std::pair<const int, std::int64_t>>, false>>;
+using InstantValueTree = std::_Tree<std::_Tmap_traits<int, std::int64_t, std::less<int>, std::allocator<std::pair<const int, std::int64_t>>, false>>;
 template std::_Tree_find_result<std::_Tree_node<std::pair<const int, std::int64_t>, void*>*>
 InstantValueTree::_Find_lower_bound<int>(const int&) const;
 extern template void std::list<CGameObject*>::push_back(CGameObject*&&);
 template std::string::basic_string(const std::string&);
+
+template <>
+// OFFSET: 0x00ADA620
+// FUNCTION: fn_49403
+inline std::list<ActorPickInfo*>::~list() noexcept {
+  this->_Tidy();
+}

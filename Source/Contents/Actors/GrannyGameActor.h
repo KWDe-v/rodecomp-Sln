@@ -30,19 +30,24 @@ struct GrannyActorLight {
 class C3dGrannyGameActor : public CGameActor {
 public:
   explicit C3dGrannyGameActor(const char* name);
+  ~C3dGrannyGameActor() override;
   void SetAction(unsigned animation, int motion, int repeat) override;
   void ProcessMotion() override;
   void ProcessMotionWithDist() override;
   int GetAttackMotion() override;
   void Unused6860(int value);
+  void LaunchDragonSmoke(int mesh, const struct GrannyPNT332Vertex* source, int argument3, int argument4, int argument5);
   void Unused7950(int value);
   void SetSprAct(int job, int value, int unused) override;
   void Render(int argument) override;
   void RenderLit(int argument, const GrannyActorLight& light);
   void RenderShadowed(int argument);
+  void RenderCached(const matrix& view);
+  void RenderShadow(int argument, vector3d lightDirection, bool cached);
   CTexture* UpdateEmblemTexture();
   void MakeCorpse() override;
   bool OnProcess() override;
+  bool UpdateAnimation();
 
   /* 0410 */ CTexture* emblemTexture;
   /* 0414 */ C3dGrannyModelRes* model;

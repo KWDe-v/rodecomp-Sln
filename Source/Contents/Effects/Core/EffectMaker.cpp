@@ -23,6 +23,13 @@ namespace {
   }
 }
 
+// OFFSET: 0x00E4A8A0
+// FUNCTION: fn_49360
+// OFFSET: 0x00E4AB80
+// FUNCTION: fn_24261
+CEffectMaker::~CEffectMaker() {
+}
+
 // OFFSET: 0x00E4A2B0
 // FUNCTION: fn_24251
 CEffectMaker::CEffectMaker() {
@@ -56,7 +63,7 @@ bool CEffectMaker::OnProcess() {
     this->elapsedFrames = 0;
     CRagEffect* effect = this->LaunchEffect(this->effectId, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
     if (effect != nullptr) {
-      effect->SendMsg(nullptr, AM_SETPARAM, 0, reinterpret_cast<int>(&this->parameter1), 0, 0, 0, 0);
+      effect->SendMsg(nullptr, AM_SETPARAM, reinterpret_cast<int>(&this->parameter1), 0, 0);
     }
   }
 
@@ -84,7 +91,7 @@ void CEffectMaker::SendMsg(CGameObject* sender, std::int64_t message, std::int64
     this->elapsedFrames = static_cast<unsigned>(record->delay - static_cast<float>(RandomBelow(24)));
   } else {
     const int jitter = RandomBelow(static_cast<int>(record->delay / 10.0f));
-    this->spawnInterval = static_cast<unsigned>(static_cast<float>(jitter) + record->delay - record->delay / 20.0f);
+    this->spawnInterval = static_cast<unsigned>(jitter + record->delay - record->delay / 20.0f);
     this->elapsedFrames = RandomBelow(static_cast<int>(record->delay + 1.0f));
   }
 

@@ -45,6 +45,15 @@ UICaptchaRegisterWnd::UICaptchaRegisterWnd()
     : UIFrameWnd(0), m_pathText(nullptr), m_fileComboBox(nullptr),
       m_captchaBitmap(nullptr), m_editCtrl(nullptr), registerButton(nullptr), m_selectedFile(), m_decompressedData(nullptr), m_decompressedSize(0) {}
 
+// OFFSET: 0x007EA290
+// FUNCTION: fn_51111
+UICaptchaRegisterWnd::~UICaptchaRegisterWnd() {
+  if (this->m_decompressedData) {
+    delete[] this->m_decompressedData;
+    this->m_decompressedData = nullptr;
+  }
+}
+
 // OFFSET: 0x007EA3B0
 // FUNCTION: fn_09788
 void UICaptchaRegisterWnd::OnCreate(int width, int height) {
@@ -154,42 +163,43 @@ int UICaptchaRegisterWnd::SendMsg(
     }
     break;
   case UM_COMBOBOX_SELECTED:
-    if (sender == this->m_fileComboBox) {
-      this->m_selectedFile = this->m_fileComboBox->GetSelectedText();
-      if (!this->m_selectedFile.empty()) {
-        std::string fullPath = this->m_pathText->tooltip.c_str() + this->m_selectedFile;
-        CFile file;
-        if (!file.Open(fullPath.c_str(), 0, 1, 0)) {
-          break;
-        }
-
-        CBitmapRes bitmap;
-        const unsigned int size = file.GetSize();
-        if (!bitmap.Decode(fullPath.c_str(), file.GetData(), size, false)) {
-          break;
-        }
-
-        if (bitmap.image.width != 220 || bitmap.image.height != 90) {
-          g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>("image size error"), 0xFF, 0, 0, 0);
-          break;
-        }
-
-        if (this->m_decompressedData != nullptr) {
-          delete[] this->m_decompressedData;
-          this->m_decompressedData = nullptr;
-          this->m_decompressedSize = 0;
-        }
-
-        this->m_decompressedSize = compressBound(size);
-        this->m_decompressedData = new unsigned char[this->m_decompressedSize];
-        compress(this->m_decompressedData, &this->m_decompressedSize, static_cast<const Bytef*>(file.GetData()), size);
-
-        this->m_captchaBitmap->SetBitmap(fullPath.c_str());
-        this->m_captchaBitmap->Invalidate();
-        this->Invalidate();
-      }
+    if (sender != this->m_fileComboBox) {
+      break;
     }
-    break;
+    this->m_selectedFile = this->m_fileComboBox->GetSelectedText();
+    if (this->m_selectedFile.empty()) {
+      break;
+    }
+    std::string fullPath = this->m_pathText->tooltip.c_str() + this->m_selectedFile;
+    CFile file;
+    if (!file.Open(fullPath.c_str(), 0, 1, 0)) {
+      break;
+    }
+
+    CBitmapRes bitmap;
+    const unsigned int size = file.GetSize();
+    if (!bitmap.Decode(fullPath.c_str(), file.GetData(), size, false)) {
+      break;
+    }
+
+    if (bitmap.image.width != 220 || bitmap.image.height != 90) {
+      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>("image size error"), 0xFF, 0, 0, 0);
+      break;
+    }
+
+    if (this->m_decompressedData != nullptr) {
+      delete[] this->m_decompressedData;
+      this->m_decompressedData = nullptr;
+      this->m_decompressedSize = 0;
+    }
+
+    this->m_decompressedSize = compressBound(size);
+    this->m_decompressedData = new unsigned char[this->m_decompressedSize];
+    compress(this->m_decompressedData, &this->m_decompressedSize, static_cast<const Bytef*>(file.GetData()), size);
+
+    this->m_captchaBitmap->SetBitmap(fullPath.c_str());
+    this->m_captchaBitmap->Invalidate();
+    this->Invalidate();
   }
 
   return this->UIFrameWnd::SendMsg(sender, message, a1, a2, a3, a4);

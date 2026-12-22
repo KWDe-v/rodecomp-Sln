@@ -37,11 +37,9 @@ constexpr void std::vector<BarterChunk16,std::allocator<BarterChunk16> >::_Tidy(
   pointer& _Myend = _My_data._Myend;
 
   _My_data._Orphan_all();
-
   if (_Myfirst) {
     _Destroy(_Myfirst, _Mylast);
     _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));
-
     _Myfirst = nullptr;
     _Mylast = nullptr;
     _Myend = nullptr;
@@ -56,6 +54,7 @@ template __forceinline std::_Tree_node<std::pair<const int, ITEM_INFO>, void*>* 
 // OFFSET: 0x005D7530
 // FUNCTION: fn_47476
 template std::map<int, int>::~map() noexcept;
+
 
 template <>
 // OFFSET: 0x005D82E0
@@ -240,14 +239,12 @@ constexpr auto std::vector<BarterMarketEntry,std::allocator<BarterMarketEntry> >
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -285,14 +282,12 @@ constexpr auto std::vector<BarterChunk16,std::allocator<BarterChunk16> >::_Empla
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -352,7 +347,6 @@ inline auto std::_Tree<std::_Tmap_traits<int,int,std::less<int>,std::allocator<s
   return _Result;
 }
 
-
 #include "Contents/Items/BarterMarketItemMgr.h"
 #include "Client/Session/Session.h"
 #include "Contents/Items/ItemInfo.h"
@@ -382,7 +376,6 @@ constexpr void std::vector<BarterChunk16,std::allocator<BarterChunk16> >::_Assig
   pointer& _Myend = _My_data._Myend;
 
   _My_data._Orphan_all();
-
   if constexpr (std::conjunction_v<std::bool_constant<std::_Ptr_copy_cat<BarterChunk16 *, BarterChunk16*>::_Trivially_copyable>,
                     std::_Uses_default_construct<_Alty, BarterChunk16*, decltype(*_First)>,
                     std::_Uses_default_destroy<_Alty, BarterChunk16*>>) {
@@ -395,7 +388,6 @@ constexpr void std::vector<BarterChunk16,std::allocator<BarterChunk16> >::_Assig
     return;
   }
   auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Newsize > _Oldsize) {
     const auto _Oldcapacity = static_cast<size_type>(_Myend - _Myfirst);
     if (_Newsize > _Oldcapacity) {
@@ -589,3 +581,17 @@ template <>
 constexpr std::vector<BarterChunk16,std::allocator<BarterChunk16> >::~vector() noexcept {
     _Tidy();
 }
+
+#include <unordered_map>
+
+template __declspec(noinline) void std::fill(std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<const int, int>>>>* const, std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<const int, int>>>>* const, const std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<const int, int>>>>&);
+#include "Linkage/Source/Contents/Effects/Core/IntHashVecGrowth.h"
+template __declspec(noinline) void std::_Hash_vec<std::allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<const int, int>>>>>>::_Assign_grow(std::size_t, std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<const int, int>>> >);
+template std::unordered_map<int, int>::unordered_map();
+template void std::unordered_map<int, int>::_Mybase::_Forced_rehash(size_type);
+
+#include "Linkage/Source/Contents/CashEmotion/IntHashMapConstructor.h"
+
+#include "Linkage/Source/UI/Items/ItemInfoVectorGrowth.h"
+
+template void std::vector<ITEM_INFO>::push_back(const ITEM_INFO&);

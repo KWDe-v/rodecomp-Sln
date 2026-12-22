@@ -34,7 +34,6 @@
 #include "Resource/MSGSTRINGID.h"
 #include <cstring>
 #include <string>
-#include "Contents/Hotkeys/HotkeyInfo.h"
 
 // OFFSET: 0x00916170
 // FUNCTION: fn_12582
@@ -261,7 +260,7 @@ void UIHotKeyWnd::OnLBtnDown(int x, int y) {
       this->ToScreen(screenX, screenY);
       UIBalloonText* target = this->m_balloon;
       const char* text = LookupMessage(MSI_HOTKEYWND_NOTICE1);
-      target->SetText(text, 0x3C);
+      target->SetText(text, 60);
       {
         UIBalloonText* balloon = this->m_balloon;
         balloon->m_textColor = 0xFFFFFF;
@@ -326,7 +325,7 @@ void UIHotKeyWnd::OnMouseHover(int x, int y) {
   const int row = index % this->m_rowsPerPage;
   int screenX = 0;
   int screenY = 0;
-  const int x0 = this->geometry.width / 2 * column + 0x14;
+  const int x0 = this->geometry.width / 2 * column + 20;
   const int y0 = (row - 1) * this->m_rowHeight + this->m_verticalMargin + this->m_tabHeight + this->m_titleHeight;
   this->ToScreen(screenX, screenY);
 
@@ -416,8 +415,8 @@ void UIHotKeyWnd::Paint() {
       const int textWidth = this->TextWidth(info.text.c_str(), 0, 0, 12, 0, 0);
       const int textX = (keyColumnWidth - textWidth) / 2;
       const int column = visibleRow / this->m_rowsPerPage;
-      const int halfWidth = this->geometry.width / 2;
       const int rowY = this->m_rowHeight * (visibleRow % this->m_rowsPerPage) + this->m_verticalMargin + this->m_tabHeight + this->m_titleHeight;
+      const int halfWidth = this->geometry.width / 2;
 
       const int backgroundX = column ? this->geometry.width - keyColumnWidth - this->m_horizontalMargin
                                      : halfWidth - keyColumnWidth;
@@ -425,7 +424,7 @@ void UIHotKeyWnd::Paint() {
 
       const std::uint32_t color = this->m_tab != HOTKEY_TAB_SKILL_BAR_1 ? (this->m_tab != HOTKEY_TAB_SKILL_BAR_2 ? 0xDFFFFE : 0xEFD6FF) : 0xFFEFD6;
 
-      this->FillRegion(backgroundX, rowY, keyColumnWidth, this->m_rowHeight - 1, color);
+      this->FillRegion(backgroundX, rowY, this->m_keyColumnWidth, this->m_rowHeight - 1, color);
 
       if (visibleRow == this->m_selectedRow) {
         this->FillRegion(keyX + 1, rowY, this->geometry.width / 2 - this->m_horizontalMargin - 1, 19, 0xE1E1FF);
@@ -685,11 +684,11 @@ int UIHotKeyWnd::SendMsg(
   switch (message) {
   case UM_TAB: {
     if (g_windowMgr.LookupWindow(WID_HOTKEYGUIDEWND) == sender) {
-      this->m_tabs->SelectTab(static_cast<int>(argument1));
+      this->m_tabs->SelectTab(argument1);
       break;
     }
 
-    const int tab = g_userHotkeyMgr->TabAt(static_cast<int>(argument1));
+    const int tab = g_userHotkeyMgr->TabAt(argument1);
     if (this->m_tab != tab || tab != HOTKEY_TAB_INTERFACE) {
       this->m_prevButton->Enable(0);
       this->m_nextButton->Enable(0);

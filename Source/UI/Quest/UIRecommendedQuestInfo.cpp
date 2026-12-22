@@ -14,6 +14,24 @@
 #include <cstring>
 #include <format>
 
+// OFFSET: 0x00A58910
+// FUNCTION: fn_49370
+// OFFSET: 0x00A58A30
+// FUNCTION: fn_16343
+RecommendedQuestInfo::CUIQuestInfo::~CUIQuestInfo() = default;
+
+// OFFSET: 0x00A58970
+// FUNCTION: fn_49371
+// OFFSET: 0x00A58AA0
+// FUNCTION: fn_16344
+CUIRecommendedQuestInfo::~CUIRecommendedQuestInfo() = default;
+
+// OFFSET: 0x00A589C0
+// FUNCTION: fn_49372
+// OFFSET: 0x00A58B10
+// FUNCTION: fn_16345
+RecommendedQuestInfo::CUIScrollWindow::~CUIScrollWindow() = default;
+
 // OFFSET: 0x00A568E0
 // FUNCTION: fn_16321
 void CUIRecommendedQuestInfo::Initialize() {
@@ -330,7 +348,7 @@ void CUIScrollWindow::SetQuest(unsigned int questId) {
     this->SetQuestNpc(quest.npcSprite, quest.destinationMap, quest.destinationX, quest.destinationY);
   } else {
     std::string text = std::format("Not found Quest Info = %lu", static_cast<unsigned long>(questId));
-    g_windowMgr.Confirm(text.c_str(), 0, true, false, 0, "메시지", 0x118, 0x78, 0);
+    g_windowMgr.Confirm(text.c_str(), 0, true, false, 0, "메시지", 280, 120, 0);
   }
 }
 

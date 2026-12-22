@@ -1,5 +1,8 @@
 #include "Archive/PakRegistry.h"
 #include "File/ResourcePath.h"
+#include "Utility/Hash/GGHashMgr.h"
+#include <cstring>
+#include <shlwapi.h>
 #include <string>
 
 // STRING: st_14242
@@ -37,11 +40,17 @@ void* PakRegistry::ReadLooseResource(const char* filename, std::uint32_t* size) 
     LARGE_INTEGER fileSize;
     GetFileSizeEx(file, &fileSize);
     *size = fileSize.LowPart;
-    if (*size > 0) {
+    if (size > 0) {
       void* data = VirtualAlloc(nullptr, *size, MEM_COMMIT, PAGE_READWRITE);
       if (data) {
         ReadFile(file, data, *size, &read, nullptr);
         CloseHandle(file);
+
+        const char* extension = PathFindExtensionA(filename);
+        if (extension && std::strcmp(extension, ".ebm") == 0) {
+          return data;
+        }
+        g_ggHashMgr->VerifyFile(filename);
 
         return data;
       }

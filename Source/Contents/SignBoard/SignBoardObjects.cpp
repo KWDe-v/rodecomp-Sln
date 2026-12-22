@@ -75,6 +75,9 @@ void CSignBoardWnd::ApplyColor() {
         index += 1;
         rest = rest.substr(comma + 1);
         comma = rest.find(",");
+        if (comma == std::string::npos) {
+          break;
+        }
       }
       values[index] = std::atoi(rest.c_str());
     }
@@ -102,8 +105,8 @@ void CSignBoardWnd::OnCreate(int width, int height) {
   this->Resize(bitmap->image.width, bitmap->image.height);
   this->text = new (std::nothrow) UIStaticText();
 
-  this->text->SetSize(0x7e, 0xe);
-  this->text->Move(0x1e, this->geometry.height / 2 - 7);
+  this->text->SetSize(126, 14);
+  this->text->Move(30, this->geometry.height / 2 - 7);
   this->text->SetTextFitted("");
   this->text->SetFont(0, 12, 0, 0);
   this->text->SetColor(0x9e, 0xbd, 0xff);
@@ -133,12 +136,12 @@ void C3DCooRendering::Create() {
   switch (this->type) {
   case SIGNBOARD_BITMAP:
     this->window = new (std::nothrow) CBmpObjWnd();
-    this->window->SetSize(0xaa, 0xaa);
+    this->window->SetSize(170, 170);
     g_windowMgr.AddRenderedFront(this->window);
     break;
   case SIGNBOARD_TEXT:
     this->window = new (std::nothrow) CSignBoardWnd();
-    this->window->SetSize(0xa2, 0x24);
+    this->window->SetSize(162, 36);
     g_windowMgr.AddRenderedFront(this->window);
     break;
   }
@@ -146,7 +149,7 @@ void C3DCooRendering::Create() {
 
 // OFFSET: 0x00821EC0
 // FUNCTION: fn_10268
-void C3DCooRendering::SetOverrideColor() {
+void CIcon::SetOverrideColor() {
   this->render.overrideColor = 0xFFFFFF00;
 }
 

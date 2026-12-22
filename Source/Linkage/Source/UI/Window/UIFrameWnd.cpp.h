@@ -68,18 +68,37 @@
 #include <windows.h>
 #include <timeapi.h>
 
-extern template std::_Hash_vec<std::allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<std::tuple<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,unsigned int,unsigned int> const ,std::vector<std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >,std::allocator<std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > > > > > > > > > >::~_Hash_vec();
-extern template std::list<std::pair<std::tuple<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,unsigned int,unsigned int> const ,std::vector<std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >,std::allocator<std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > > > > >,std::allocator<std::pair<std::tuple<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,unsigned int,unsigned int> const ,std::vector<std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >,std::allocator<std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > > > > > > >::~list() noexcept;
+extern template std::_Hash_vec<std::allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<std::tuple<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,unsigned int,unsigned int> const ,std::vector<std::vector<FrameTextSegment,std::allocator<FrameTextSegment > >,std::allocator<std::vector<FrameTextSegment,std::allocator<FrameTextSegment > > > > > > > > > >::~_Hash_vec();
+extern template std::list<
+  std::pair<
+    std::tuple<std::basic_string<char, std::char_traits<char>, std::allocator<char>>, unsigned int, unsigned int> const,
+    std::vector<
+      std::vector<
+        FrameTextSegment,
+        std::allocator<FrameTextSegment>>,
+      std::allocator<std::vector<
+        FrameTextSegment,
+        std::allocator<FrameTextSegment>>>>>,
+  std::allocator<std::pair<
+    std::tuple<std::basic_string<char, std::char_traits<char>, std::allocator<char>>, unsigned int, unsigned int> const,
+    std::vector<
+      std::vector<
+        FrameTextSegment,
+        std::allocator<FrameTextSegment>>,
+      std::allocator<std::vector<
+        FrameTextSegment,
+        std::allocator<FrameTextSegment>>>>>>>::~list() noexcept;
 extern template std::string::basic_string(std::_String_constructor_concat_tag, const std::string&, const char*, std::size_t, const char*, std::size_t);
 template __declspec(noinline) std::string& std::string::erase(std::size_t, std::size_t);
 template __forceinline bool std::less<std::string>::operator()(const std::string&, const std::string&) const;
 template __forceinline std::strong_ordering std::operator<=>(const std::string&, const std::string&) noexcept;
 template __forceinline int std::string::compare(const std::string&) const noexcept;
 
+
 template <>
 // OFFSET: 0x008C3CD0
 // FUNCTION: fn_11832
-inline void std::_Hash_vec<std::allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<const std::tuple<std::basic_string<char,std::char_traits<char>,std::allocator<char>>,unsigned int,unsigned int>,std::vector<std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char>>>,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char>>>>>,std::allocator<std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char>>>,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char>>>>>>>>>>>>>::_Assign_grow(const size_type _Cells, const value_type _Val) {
+inline void std::_Hash_vec<std::allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<const std::tuple<std::basic_string<char,std::char_traits<char>,std::allocator<char>>,unsigned int,unsigned int>,std::vector<std::vector<FrameTextSegment,std::allocator<FrameTextSegment>>,std::allocator<std::vector<FrameTextSegment,std::allocator<FrameTextSegment>>>>>>>>>>::_Assign_grow(const size_type _Cells, const value_type _Val) {
   const auto _Oldsize = size();
   auto& _Alvec = _Mypair._Get_first();
   if (_Oldsize < _Cells) {
@@ -255,12 +274,7 @@ inline auto std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<c
     return _Erasednode;
 }
 
-template <>
-// OFFSET: 0x008A59E0
-// FUNCTION: fn_11683
-inline auto std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,int,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,int> > >::operator[](key_type&& _Keyval) -> mapped_type& {
-  return _Try_emplace(std::move(_Keyval)).first->_Myval.second;
-}
+#include "Linkage/Source/UI/Window/StringIntMapIndex.h"
 
 template <>
 // OFFSET: 0x008A5B30
@@ -268,6 +282,31 @@ template <>
 inline auto std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,int,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,int> > >::operator[](const key_type& _Keyval) -> mapped_type& {
   return _Try_emplace(_Keyval).first->_Myval.second;
 }
+
+using FrameTextRow = std::vector<FrameTextSegment>;
+template __forceinline void FrameTextRow::_Tidy() noexcept;
+template __forceinline FrameTextRow::~vector() noexcept;
+template __forceinline void std::_Destroy_range(FrameTextRow*, FrameTextRow* const, std::allocator<FrameTextRow>&) noexcept;
+template __forceinline void std::vector<FrameTextRow>::_Destroy(FrameTextRow*, FrameTextRow*);
+template <>
+// OFFSET: 0x008C4930
+// FUNCTION: fn_11886
+constexpr void std::vector<std::vector<FrameTextSegment,std::allocator<FrameTextSegment > >,std::allocator<std::vector<FrameTextSegment,std::allocator<FrameTextSegment > > > >::_Tidy() noexcept {
+  auto& _My_data = _Mypair._Myval2;
+  pointer& _Myfirst = _My_data._Myfirst;
+  pointer& _Mylast = _My_data._Mylast;
+  pointer& _Myend = _My_data._Myend;
+
+  _My_data._Orphan_all();
+  if (_Myfirst) {
+    _Destroy(_Myfirst, _Mylast);
+    _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));
+    _Myfirst = nullptr;
+    _Mylast = nullptr;
+    _Myend = nullptr;
+  }
+}
+template __declspec(noinline) void std::vector<FrameTextRow>::_Tidy() noexcept;
 
 template <>
 // OFFSET: 0x008C4A90

@@ -21,22 +21,6 @@ static void TickLiveSlots(EffectPrimitiveSlot* slots) {
   }
 }
 
-// INLINED
-static __forceinline void RotatePairX(vector3d& point, int angle) {
-  const float z = point.z;
-  const float y = point.y;
-  point.z = z * g_cosTable[angle] - y * g_sinTable[angle];
-  point.y = y * g_cosTable[angle] + z * g_sinTable[angle];
-}
-
-// INLINED
-static __forceinline void RotatePairY(vector3d& point, int angle) {
-  const float x = point.x;
-  const float z = point.z;
-  point.x = x * g_cosTable[angle] - z * g_sinTable[angle];
-  point.z = z * g_cosTable[angle] + x * g_sinTable[angle];
-}
-
 namespace {
   // INLINED
   template <typename Retarget>
@@ -77,34 +61,14 @@ namespace {
 
   // INLINED
   __forceinline void MoveWanderingSlot(EffectPrimitiveSlot& slot) {
+    const float* angles = slot.height;
     const float speed = slot.maxHeight;
-    slot.vecBPre.x += speed * g_cosTable[static_cast<int>(slot.height[2])];
-    slot.vecBPre.z += speed * g_sinTable[static_cast<int>(slot.height[2])];
-    slot.vecBPre.y -= speed * g_sinTable[static_cast<int>(slot.height[4])];
-    slot.vecBNow.x += speed * g_cosTable[static_cast<int>(slot.height[7])];
-    slot.vecBNow.z += speed * g_sinTable[static_cast<int>(slot.height[7])];
-    slot.vecBNow.y += speed * g_sinTable[static_cast<int>(slot.height[9])];
-  }
-
-  // INLINED
-  __forceinline void RespawnRotatedPoint(vector3d& point, float scale, bool narrow, std::int16_t angle) {
-    if (!narrow) {
-      point.x = static_cast<float>(ClampedRandom(45) - 22);
-    } else {
-      point.x = static_cast<float>(ClampedRandom(25) - 12);
-    }
-
-    point.y = static_cast<float>(ClampedRandom(30));
-    const int z = ClampedRandom(11) - 5;
-    point.x = scale * point.x;
-    point.y = scale * point.y;
-    point.z = static_cast<float>(z) * scale;
-
-    const float cosine = g_cosTable[angle];
-    const float sine = g_sinTable[angle];
-    const float x = point.x;
-    point.x = cosine * x - point.z * sine;
-    point.z = sine * x + point.z * cosine;
+    slot.vecBPre.x += speed * g_cosTable[static_cast<int>(angles[2])];
+    slot.vecBPre.z += speed * g_sinTable[static_cast<int>(angles[2])];
+    slot.vecBPre.y -= speed * g_sinTable[static_cast<int>(angles[4])];
+    slot.vecBNow.x += speed * g_cosTable[static_cast<int>(angles[7])];
+    slot.vecBNow.z += speed * g_sinTable[static_cast<int>(angles[7])];
+    slot.vecBNow.y += speed * g_sinTable[static_cast<int>(angles[9])];
   }
 }
 
@@ -342,43 +306,15 @@ bool CEffectPrim::PrimCHOOKGI() {
 
     this->state.slots[ec].vecBNow.y += this->state.slots[ec].height[7];
 
-    this->state.slots[ec].height[8] += static_cast<float>(5 + ClampedRandom(5));
+    float& spin = this->state.slots[ec].height[8];
+    spin += static_cast<float>(5 + ClampedRandom(5));
 
-    if (this->state.slots[ec].height[8] >= 360.0f) {
-      this->state.slots[ec].height[8] -= 360.0f;
+    if (spin >= 360.0f) {
+      spin -= 360.0f;
     }
   }
 
   return true;
-}
-
-// OFFSET: 0x00BE7320
-// FUNCTION: fn_19932
-void CEffectPrim::Tei_TowardScreen(vector3d& vec1, vector3d& vec2, vector3d& vec3, vector3d& vec4, short rot0, short rot1) {
-  RotatePairX(vec1, rot1);
-  RotatePairX(vec2, rot1);
-  RotatePairX(vec3, rot1);
-  RotatePairX(vec4, rot1);
-  RotatePairY(vec1, rot0);
-  RotatePairY(vec2, rot0);
-  RotatePairY(vec3, rot0);
-  RotatePairY(vec4, rot0);
-}
-
-// OFFSET: 0x00BE7570
-// FUNCTION: fn_19933
-RenderVertex TransformVert(const matrix& view, const vector3d& position) {
-  RenderVertex vertex;
-  vertex.x = 0.0f;
-  vertex.y = 0.0f;
-  vertex.z = 0.0f;
-  vertex.rhw = 0.0f;
-  vertex.diffuse = 0;
-  vertex.specular = 0xFF000000;
-  vertex.u = 0.0f;
-  vertex.v = 0.0f;
-  g_renderer->Project(&position.x, view.values, vertex);
-  return vertex;
 }
 
 // OFFSET: 0x00BE8680
@@ -395,13 +331,13 @@ bool CEffectPrim::PrimTextureSpin() {
     this->state.slots[index].process = process;
 
     if (this->state.slots[index].height[2] == 0.0f) {
-      this->state.slots[index].rotStart = static_cast<std::int16_t>(this->state.slots[index].rotStart + 6);
+      this->state.slots[index].rotStart += 6;
       if (this->state.slots[index].rotStart >= 360) {
-        this->state.slots[index].rotStart = static_cast<std::int16_t>(this->state.slots[index].rotStart - 360);
+        this->state.slots[index].rotStart -= 360;
       }
-      this->state.slots[index].riseAngle = static_cast<std::int16_t>(this->state.slots[index].riseAngle + 3);
+      this->state.slots[index].riseAngle += 3;
       if (this->state.slots[index].riseAngle >= 360) {
-        this->state.slots[index].riseAngle = static_cast<std::int16_t>(this->state.slots[index].riseAngle - 360);
+        this->state.slots[index].riseAngle -= 360;
       }
     }
 
@@ -409,7 +345,7 @@ bool CEffectPrim::PrimTextureSpin() {
       this->state.slots[index].height[1] += 1.0f;
     }
 
-    const float frames = static_cast<float>(static_cast<int>(this->state.totalTexture));
+    const float frames = static_cast<float>(this->state.totalTexture);
     if (this->state.slots[index].height[1] >= frames) {
       this->state.slots[index].height[1] -= frames;
     }
@@ -430,13 +366,13 @@ void CEffectPrim::PrimScrollTexture() {
       continue;
     }
 
-    slot.alphaB = static_cast<std::int16_t>(slot.alphaB + 2);
+    slot.alphaB += 2;
     if (slot.alphaB > 255) {
       slot.alphaB = 255;
     }
 
     slot.height[1] += 1.0f;
-    if (slot.height[1] >= static_cast<int>(this->state.totalTexture)) {
+    if (slot.height[1] >= this->state.totalTexture) {
       slot.height[1] = 0.0f;
     }
 
@@ -464,10 +400,10 @@ void CEffectPrim::PrimFrameFade() {
 
     if (++this->state.slots[index].process % frameDelay == 0) {
       ++this->state.slots[index].flag1[0];
-      const int frames = static_cast<int>(this->state.totalTexture);
+      const int frames = this->state.totalTexture;
       if (this->state.slots[index].flag1[0] >= frames) {
         this->state.slots[index].flag1[0] = static_cast<char>(frames - 1);
-        this->state.slots[index].alphaB = static_cast<std::int16_t>(this->state.slots[index].alphaB - 15);
+        this->state.slots[index].alphaB -= 15;
       }
     }
 
@@ -490,9 +426,9 @@ void CEffectPrim::PrimRiseFollow() {
       continue;
     }
 
-    this->state.slots[index].rotStart = static_cast<std::int16_t>(this->state.slots[index].rotStart + 5);
+    this->state.slots[index].rotStart += 5;
     if (this->state.slots[index].rotStart > 100) {
-      this->state.slots[index].alphaB = static_cast<std::int16_t>(this->state.slots[index].alphaB - 2);
+      this->state.slots[index].alphaB -= 2;
       this->state.slots[index].rotStart = 100;
     }
 
@@ -527,16 +463,16 @@ void CEffectPrim::PrimRandomSpin() {
       continue;
     }
 
-    slot.fullDisplayAngle = static_cast<std::int16_t>(slot.fullDisplayAngle - 10);
+    slot.fullDisplayAngle -= 10;
     if (slot.fullDisplayAngle < 0) {
-      slot.fullDisplayAngle = static_cast<std::int16_t>(slot.fullDisplayAngle + 360);
+      slot.fullDisplayAngle += 360;
     }
 
     if (process == 1) {
       const int angle = std::rand() % 360;
       slot.rotStart = static_cast<std::int16_t>(angle >= 0 ? angle : 0);
     } else if (process <= 10) {
-      slot.alphaB = static_cast<std::int16_t>(slot.alphaB + 10);
+      slot.alphaB += 10;
     } else if (process > 100 && --slot.alphaB < 0) {
       slot.alphaB = 0;
       slot.life = 0;
@@ -554,13 +490,13 @@ void CEffectPrim::PrimHeightRamp() {
 
     const int process = this->state.slots[index].process + 1;
     this->state.slots[index].process = process;
-    this->state.slots[index].rotStart = static_cast<std::int16_t>(this->state.slots[index].rotStart + 1);
+    this->state.slots[index].rotStart += 1;
     if (this->state.slots[index].rotStart >= 360) {
-      this->state.slots[index].rotStart = static_cast<std::int16_t>(this->state.slots[index].rotStart - 360);
+      this->state.slots[index].rotStart -= 360;
     }
 
     if (process >= 125) {
-      this->state.slots[index].alphaB = static_cast<std::int16_t>(this->state.slots[index].alphaB - 15);
+      this->state.slots[index].alphaB -= 15;
       if (this->state.slots[index].alphaB < 0) {
         this->state.slots[index].alphaB = 0;
       }
@@ -649,12 +585,12 @@ void CEffectPrim::PrimFlashFade() {
     ++slot.process;
 
     if (slot.process <= 15) {
-      slot.alphaB = static_cast<std::int16_t>(slot.alphaB + 13);
+      slot.alphaB += 13;
       if (slot.alphaB > 255) {
         slot.alphaB = 255;
       }
     } else if (slot.process > 20) {
-      slot.alphaB = static_cast<std::int16_t>(slot.alphaB - 3);
+      slot.alphaB -= 3;
       if (slot.alphaB < 0) {
         slot.life = 0;
         slot.alphaB = 0;
@@ -706,7 +642,7 @@ void CEffectPrim::PrimFrameScroll() {
     }
 
     slot.height[1] += 1.0f;
-    if (slot.height[1] >= static_cast<int>(this->state.totalTexture)) {
+    if (slot.height[1] >= this->state.totalTexture) {
       slot.height[1] = 0.0f;
     }
 
@@ -730,7 +666,7 @@ void CEffectPrim::PrimFramePhase() {
     }
 
     slot.height[1] += 1.0f;
-    if (slot.height[1] >= static_cast<int>(this->state.totalTexture)) {
+    if (slot.height[1] >= this->state.totalTexture) {
       slot.height[1] = 0.0f;
     }
 
@@ -806,8 +742,8 @@ void CEffectPrim::PrimTrailShift() {
 // OFFSET: 0x00BE75D0
 // FUNCTION: fn_19934
 void CEffectPrim::ScaleByMaster(float& scale) const {
-  if (this->state.master && this->state.master->state.parent && this->state.count == PP_3DPARTICLE) {
-    this->state.master->state.parent->ScaleByFadePulse(scale);
+  if (this->state.master && this->state.master->parent && this->state.count == PP_3DPARTICLE) {
+    this->state.master->parent->ScaleByFadePulse(scale);
   }
 }
 
@@ -891,14 +827,14 @@ bool CEffectPrim::PrimOrbitFade() {
     }
 
     if (++this->state.slots[index].process < 10) {
-      this->state.slots[index].alphaB = static_cast<std::int16_t>(this->state.slots[index].alphaB + 25);
+      this->state.slots[index].alphaB += 25;
     }
     if (this->state.slots[index].alphaB >= 255) {
       this->state.slots[index].alphaB = 255;
     }
 
     if (this->state.slots[index].vecBNow.y >= 0.0f) {
-      this->state.slots[index].alphaB = static_cast<std::int16_t>(this->state.slots[index].alphaB - 15);
+      this->state.slots[index].alphaB -= 15;
     } else {
       this->state.slots[index].vecBNow.y += this->state.slots[index].maxHeight;
     }
@@ -1045,7 +981,7 @@ void CEffectPrim::PrimTextureFrames() {
 
     if (slot.life == 1 && ++slot.process > 0) {
       slot.height[1] += 1.0f;
-      if (slot.height[1] >= static_cast<int>(this->state.totalTexture)) {
+      if (slot.height[1] >= this->state.totalTexture) {
         slot.height[1] = 0.0f;
       }
     }
@@ -1089,7 +1025,7 @@ void CEffectPrim::PrimBreathingWave() {
     }
 
     if (this->state.slots[index].distance >= 4.0f) {
-      this->state.slots[index].alphaB = static_cast<std::int16_t>(this->state.slots[index].alphaB - 3);
+      this->state.slots[index].alphaB -= 3;
       if (this->state.slots[index].alphaB <= 0) {
         this->state.slots[index].alphaB = 0;
         if (process < this->state.duration - 30) {
@@ -1102,18 +1038,20 @@ void CEffectPrim::PrimBreathingWave() {
         }
       }
     } else if (this->state.slots[index].alphaT == 22) {
-      this->state.slots[index].alphaB = static_cast<std::int16_t>(this->state.slots[index].alphaB + 5);
+      this->state.slots[index].alphaB += 5;
     } else {
-      this->state.slots[index].alphaB = static_cast<std::int16_t>(this->state.slots[index].alphaB + 10);
+      this->state.slots[index].alphaB += 10;
     }
 
-    const int offset = index * 45;
-    float* heights = this->state.slots[index].height;
     for (int point = 0; point < 21; ++point) {
-      const int angle = (offset < 90 ? this->state.slots[index].process + phase : (this->state.slots[index].process + offset) * 2) % steps;
-      const float base = this->state.slots[index].maxHeight;
-      heights[point] = base;
-      heights[point] = g_sinTable[9 * point] * this->state.slots[index].maxHeight * 0.3f * g_sinTable[angle] + base;
+      int angle;
+      if (index < 2) {
+        angle = (this->state.slots[index].process + phase) % steps;
+      } else {
+        angle = ((this->state.slots[index].process + index * 45) * 2) % steps;
+      }
+      this->state.slots[index].height[point] = this->state.slots[index].maxHeight;
+      this->state.slots[index].height[point] += this->state.slots[index].maxHeight * g_sinTable[9 * point] * 0.3f * g_sinTable[angle];
     }
   }
 }
@@ -1136,7 +1074,7 @@ bool CEffectPrim::PrimDriftingRings() {
     const std::int16_t angle = slot.rotStart;
     std::int16_t heading = static_cast<std::int16_t>(angle + 345);
     if (heading >= 360) {
-      heading = static_cast<std::int16_t>(heading - 360);
+      heading -= 360;
     }
     slot.vecTNow.x += g_cosTable[heading];
     slot.vecTNow.z += g_sinTable[heading];
@@ -1145,7 +1083,7 @@ bool CEffectPrim::PrimDriftingRings() {
     }
 
     if (process < 10) {
-      slot.alphaB = static_cast<std::int16_t>(slot.alphaB + 25);
+      slot.alphaB += 25;
       int limit = 250;
       if (g_serviceOptions.Get(TT_MIN_EFFECT_ON_OFF)) {
         limit = 125;
@@ -1154,9 +1092,9 @@ bool CEffectPrim::PrimDriftingRings() {
         slot.alphaB = static_cast<std::int16_t>(limit);
       }
     } else {
-      slot.alphaB = static_cast<std::int16_t>(slot.alphaB - 10);
+      slot.alphaB -= 10;
       if (slot.alphaB < 0) {
-        slot.riseAngle = static_cast<std::int16_t>(slot.riseAngle - 20);
+        slot.riseAngle -= 20;
         slot.alphaB = 0;
         slot.process = 0;
         slot.distance -= 0.4f;
@@ -1201,23 +1139,22 @@ bool CEffectPrim::PrimSpiralFade() {
       continue;
     }
 
-    const int process = slot.process + 1;
-    slot.process = process;
-    if (process <= 0) {
+    ++slot.process;
+    if (slot.process <= 0) {
       continue;
     }
 
     const char mode = slot.flag1[0];
-    if (process <= 10) {
+    if (slot.process <= 10) {
       slot.height[13] += 20.0f;
     } else if (mode >= SPIRAL_FADE_REVERSED_EARLY_FADE) {
-      if (process > 90) {
+      if (slot.process > 90) {
         slot.height[13] -= 5.0f;
         if (slot.height[13] < 0.0f) {
           slot.height[13] = 0.0f;
         }
       }
-    } else if (process > 270) {
+    } else if (slot.process > 270) {
       slot.height[13] -= 5.0f;
       if (slot.height[13] < 0.0f) {
         slot.height[13] = 0.0f;
@@ -1226,13 +1163,13 @@ bool CEffectPrim::PrimSpiralFade() {
 
     slot.vecTNow.x += 0.05f;
     const int radius = static_cast<int>(slot.vecTNow.x);
-    int phase = process % 60;
+    int phase = slot.process;
+    phase %= 60;
     if (mode == SPIRAL_FADE_REVERSED_EARLY_FADE) {
       phase = 60 - phase;
     }
-    const float sine = g_sinTable[6 * phase];
+    slot.vecBPre.x = static_cast<float>(radius) * g_sinTable[6 * phase];
     slot.vecBPre.y = -25.0f;
-    slot.vecBPre.x = static_cast<float>(radius) * sine;
     slot.vecBPre.z = static_cast<float>(radius) * g_cosTable[6 * phase];
   }
 
@@ -1250,7 +1187,8 @@ bool CEffectPrim::Prim3DSlotParticle() {
     }
   }
 
-  this->state.orgPos = this->state.master->placement.position + this->state.deltaPos2;
+  const vector3d& delta = this->state.deltaPos2;
+  this->state.orgPos = this->state.master->placement.position + delta;
 
   const int frame = this->state.stateCnt;
 
@@ -1269,7 +1207,8 @@ bool CEffectPrim::Prim3DSlotParticle() {
 
     this->state.deltaPos += this->state.speed3d;
     this->state.roll += this->state.rollSpeed;
-    this->state.size += this->state.sizeSpeed;
+    const float& sizeStep = this->state.sizeSpeed;
+    this->state.size += sizeStep;
   } else if ((this->state.pattern & 1u) != 0 || frame > this->state.fadeInCnt) {
     Forward(this->state.speed3d, this->state.speed, this->state.transform.values);
 
@@ -1279,7 +1218,7 @@ bool CEffectPrim::Prim3DSlotParticle() {
   }
 
   if ((this->state.pattern & 2u) != 0) {
-    if (this->state.stateCnt % static_cast<int>(this->state.chCnt) == 0) {
+    if (this->state.stateCnt % this->state.chCnt == 0) {
       this->state.chCnt = ClampedRandom(8) + 12;
       this->state.deltaPos3.x = static_cast<float>(ClampedRandom(5) + 5) / 100.0f;
       this->state.deltaPos3.z = static_cast<float>(ClampedRandom(5) + 5) / 100.0f;
@@ -1297,7 +1236,7 @@ bool CEffectPrim::Prim3DSlotParticle() {
   }
 
   if ((this->state.pattern & 4u) != 0) {
-    if (this->state.stateCnt % static_cast<int>(this->state.chCnt) == 0) {
+    if (this->state.stateCnt % this->state.chCnt == 0) {
       this->state.speed = static_cast<float>(ClampedRandom(35) + 15) / 100.0f;
       this->state.longitude = (this->state.longitude - 40.0f) + static_cast<float>(ClampedRandom(80));
       this->state.latitude = (this->state.latitude - 40.0f) + static_cast<float>(ClampedRandom(80));
@@ -1308,7 +1247,7 @@ bool CEffectPrim::Prim3DSlotParticle() {
   }
 
   if ((this->state.pattern & 8u) != 0) {
-    if (this->state.stateCnt % static_cast<int>(this->state.chCnt) == 0) {
+    if (this->state.stateCnt % this->state.chCnt == 0) {
       this->state.longitude = (this->state.longitude - 5.0f) + static_cast<float>(ClampedRandom(10));
       this->state.latitude = (this->state.latitude - 5.0f) + static_cast<float>(ClampedRandom(10));
       this->state.transform.MakeXRotation(GetRadian(static_cast<int>(this->state.latitude)));
@@ -1317,9 +1256,10 @@ bool CEffectPrim::Prim3DSlotParticle() {
     }
   }
 
-  this->placement.position = this->state.orgPos + this->state.deltaPos;
+  const vector3d& offset = this->state.deltaPos;
+  this->placement.position = this->state.orgPos + offset;
 
-  if ((this->state.pattern & 0x100u) != 0 && 3.0f >= this->CalcDist(this->state.master->state.deltaPos.x, this->state.master->state.deltaPos.z)) {
+  if ((this->state.pattern & 0x100u) != 0 && 3.0f >= this->CalcDist(this->state.master->deltaPos.x, this->state.master->deltaPos.z)) {
     return false;
   }
 
@@ -1426,11 +1366,16 @@ void CEffectPrim::PrimSpiralCollapse() {
       }
     }
 
-    const float horizontal = this->state.slots[index].height[1] * g_cosTable[this->state.slots[index].riseAngle];
-    const float vertical = g_sinTable[this->state.slots[index].riseAngle] * this->state.slots[index].height[1];
-    pos.x -= horizontal * g_cosTable[this->state.slots[index].rotStart];
-    pos.y -= g_sinTable[this->state.slots[index].rotStart] * horizontal + 0.0f;
-    pos.z -= vertical;
+    vector3d delta;
+    const float riseCos = g_cosTable[this->state.slots[index].riseAngle];
+    const float riseSin = g_sinTable[this->state.slots[index].riseAngle];
+    const float horizontal = riseCos * this->state.slots[index].height[1];
+    delta.z = riseSin * this->state.slots[index].height[1];
+    const float spinCos = g_cosTable[this->state.slots[index].rotStart];
+    const float spinSin = g_sinTable[this->state.slots[index].rotStart];
+    delta.x = spinCos * horizontal;
+    delta.y = spinSin * horizontal + 0.0f;
+    pos -= delta;
   }
 }
 
@@ -1662,17 +1607,16 @@ bool CEffectPrim::PrimWanderingFlames() {
   EffectPrimitiveSlot* slots = this->state.slots;
   FaceCamera(slots);
 
-  for (int index = 0; index < 4; ++index) {
-    EffectPrimitiveSlot& slot = slots[index];
-
-    if (slot.life != 1) {
+  EffectPrimitiveSlot* slot = slots;
+  for (int index = 0; index < 4; ++index, ++slot) {
+    if (slot->life != 1) {
       continue;
     }
 
-    ++slot.process;
+    ++slot->process;
 
     for (int pair = 0; pair < 2; ++pair) {
-      float* values = &slot.height[pair * 5 + 1];
+      float* values = &slot->height[pair * 5 + 1];
 
       StepTowardAngle(values[1], values[0], 2.0f, [values] {
         values[0] = values[-1] - 45.0f + static_cast<float>(rand() % 91);
@@ -1684,27 +1628,27 @@ bool CEffectPrim::PrimWanderingFlames() {
     }
 
     for (int angle = 0; angle < 10; ++angle) {
-      WrapAngle(slot.height[angle]);
+      WrapAngle(slot->height[angle]);
     }
 
     for (int fade = 12; fade < 14; ++fade) {
-      if (slot.process < 10) {
+      if (slot->process < 10) {
         slots[index].height[fade] += 25.0f;
 
         if (slots[index].height[fade] >= 255.0f) {
           slots[index].height[fade] = 255.0f;
         }
-      } else if (slot.process > 20) {
+      } else if (slot->process > 20) {
         slots[index].height[fade] -= 3.0f;
 
         if (slots[index].height[fade] < 0.0f) {
-          slot.life = 0;
+          slot->life = 0;
           slots[index].height[fade] = 0.0f;
         }
       }
     }
 
-    MoveWanderingSlot(slots[index]);
+    MoveWanderingSlot(*slot);
   }
 
   return true;
@@ -1716,17 +1660,16 @@ bool CEffectPrim::PrimWanderingFlames2() {
   EffectPrimitiveSlot* slots = this->state.slots;
   FaceCamera(slots);
 
-  for (int index = 0; index < 4; ++index) {
-    EffectPrimitiveSlot& slot = slots[index];
-
-    if (slot.life != 1) {
+  EffectPrimitiveSlot* slot = slots;
+  for (int index = 0; index < 4; ++index, ++slot) {
+    if (slot->life != 1) {
       continue;
     }
 
-    ++slot.process;
+    ++slot->process;
 
     for (int pair = 0; pair < 2; ++pair) {
-      float* values = &slot.height[pair * 5 + 1];
+      float* values = &slot->height[pair * 5 + 1];
 
       StepTowardAngle(values[1], values[0], 2.0f, [values] {
         values[0] = static_cast<float>(rand() % 360) + values[-1];
@@ -1738,27 +1681,27 @@ bool CEffectPrim::PrimWanderingFlames2() {
     }
 
     for (int angle = 0; angle < 10; ++angle) {
-      WrapAngle(slot.height[angle]);
+      WrapAngle(slot->height[angle]);
     }
 
     for (int fade = 12; fade < 14; ++fade) {
-      if (slot.process < 50) {
+      if (slot->process < 50) {
         slots[index].height[fade] += 25.0f;
 
         if (slots[index].height[fade] >= 255.0f) {
           slots[index].height[fade] = 255.0f;
         }
-      } else if (slot.process > 60) {
+      } else if (slot->process > 60) {
         slots[index].height[fade] -= 3.0f;
 
         if (slots[index].height[fade] < 0.0f) {
-          slot.life = 0;
+          slot->life = 0;
           slots[index].height[fade] = 0.0f;
         }
       }
     }
 
-    MoveWanderingSlot(slots[index]);
+    MoveWanderingSlot(*slot);
   }
 
   return true;
@@ -1770,58 +1713,113 @@ void CEffectPrim::PrimFallingPetals2() {
   FaceCamera(this->state.slots);
 
   for (int index = 0; index < 4; ++index) {
-    EffectPrimitiveSlot& slot = this->state.slots[index];
-
-    if (slot.life != 1) {
+    if (this->state.slots[index].life != 1) {
       continue;
     }
 
     const std::int16_t angle = this->state.slots[index].fullDisplayAngle;
-    const float scale = static_cast<float>(slot.riseAngle) / 10.0f;
-    DriftSlotAngles(slot, 8);
+    const float scale = static_cast<float>(this->state.slots[index].riseAngle) / 10.0f;
+    DriftSlotAngles(this->state.slots[index], 8);
 
-    if (slot.vecBPre.y < 0.0f) {
-      slot.vecBPre.x = g_sinTable[static_cast<int>(slot.height[0])] * 0.01f + slot.vecBPre.x;
-      slot.vecBPre.z = g_sinTable[static_cast<int>(slot.height[2])] * 0.01f + slot.vecBPre.z;
+    if (this->state.slots[index].vecBPre.y < 0.0f) {
+      this->state.slots[index].vecBPre.x = g_sinTable[static_cast<int>(this->state.slots[index].height[0])] * 0.01f + this->state.slots[index].vecBPre.x;
+      this->state.slots[index].vecBPre.z = g_sinTable[static_cast<int>(this->state.slots[index].height[2])] * 0.01f + this->state.slots[index].vecBPre.z;
 
-      if (slot.vecBPre.y < scale * -8.0f) {
-        RespawnRotatedPoint(this->state.slots[index].vecBPre, scale, slot.flag1[12] != 0, angle);
+      if (this->state.slots[index].vecBPre.y < scale * -8.0f) {
+        if (this->state.slots[index].flag1[12] == 0) {
+          this->state.slots[index].vecBPre.x = static_cast<float>(ClampedRandom(45) - 22);
+        } else {
+          this->state.slots[index].vecBPre.x = static_cast<float>(ClampedRandom(25) - 12);
+        }
+
+        this->state.slots[index].vecBPre.y = static_cast<float>(ClampedRandom(30));
+        this->state.slots[index].vecBPre.z = static_cast<float>(ClampedRandom(11) - 5);
+        this->state.slots[index].vecBPre.x *= scale;
+        this->state.slots[index].vecBPre.z *= scale;
+        this->state.slots[index].vecBPre.y *= scale;
+
+        const float x = this->state.slots[index].vecBPre.x;
+        const float cosine = g_cosTable[angle];
+        const float sine = g_sinTable[angle];
+        const float rotatedZFromX = x * sine;
+        this->state.slots[index].vecBPre.x = cosine * x - this->state.slots[index].vecBPre.z * sine;
+        this->state.slots[index].vecBPre.z = rotatedZFromX + cosine * this->state.slots[index].vecBPre.z;
       }
     }
 
-    slot.vecBPre.y -= slot.maxHeight;
+    this->state.slots[index].vecBPre.y -= this->state.slots[index].maxHeight;
 
-    if (slot.vecBNow.y < 0.0f) {
-      slot.vecBNow.x -= g_sinTable[static_cast<int>(slot.height[4])] * 0.01f;
-      slot.vecBNow.z -= g_sinTable[static_cast<int>(slot.height[6])] * 0.01f;
+    if (this->state.slots[index].vecBNow.y < 0.0f) {
+      this->state.slots[index].vecBNow.x -= g_sinTable[static_cast<int>(this->state.slots[index].height[4])] * 0.01f;
+      this->state.slots[index].vecBNow.z -= g_sinTable[static_cast<int>(this->state.slots[index].height[6])] * 0.01f;
 
-      if (slot.vecBNow.y < scale * -8.0f) {
-        RespawnRotatedPoint(this->state.slots[index].vecBNow, scale, false, angle);
+      if (this->state.slots[index].vecBNow.y < scale * -8.0f) {
+        this->state.slots[index].vecBNow.x = static_cast<float>(ClampedRandom(45) - 22);
+
+        this->state.slots[index].vecBNow.y = static_cast<float>(ClampedRandom(30));
+        this->state.slots[index].vecBNow.z = static_cast<float>(ClampedRandom(11) - 5);
+        this->state.slots[index].vecBNow.x *= scale;
+        this->state.slots[index].vecBNow.z *= scale;
+        this->state.slots[index].vecBNow.y *= scale;
+
+        const float x = this->state.slots[index].vecBNow.x;
+        const float cosine = g_cosTable[angle];
+        const float sine = g_sinTable[angle];
+        const float rotatedZFromX = x * sine;
+        this->state.slots[index].vecBNow.x = cosine * x - this->state.slots[index].vecBNow.z * sine;
+        this->state.slots[index].vecBNow.z = rotatedZFromX + cosine * this->state.slots[index].vecBNow.z;
       }
     }
 
-    slot.vecBNow.y -= slot.maxHeight;
+    this->state.slots[index].vecBNow.y -= this->state.slots[index].maxHeight;
 
-    if (slot.vecTPre.y < 0.0f) {
-      slot.vecTPre.x = g_sinTable[static_cast<int>(slot.height[8])] * 0.01f + slot.vecTPre.x;
-      slot.vecTPre.z -= g_sinTable[static_cast<int>(slot.height[10])] * 0.01f;
+    if (this->state.slots[index].vecTPre.y < 0.0f) {
+      this->state.slots[index].vecTPre.x = g_sinTable[static_cast<int>(this->state.slots[index].height[8])] * 0.01f + this->state.slots[index].vecTPre.x;
+      this->state.slots[index].vecTPre.z -= g_sinTable[static_cast<int>(this->state.slots[index].height[10])] * 0.01f;
 
-      if (slot.vecTPre.y < scale * -8.0f) {
-        RespawnRotatedPoint(this->state.slots[index].vecTPre, scale, false, angle);
+      if (this->state.slots[index].vecTPre.y < scale * -8.0f) {
+        this->state.slots[index].vecTPre.x = static_cast<float>(ClampedRandom(45) - 22);
+
+        this->state.slots[index].vecTPre.y = static_cast<float>(ClampedRandom(30));
+        this->state.slots[index].vecTPre.z = static_cast<float>(ClampedRandom(11) - 5);
+        this->state.slots[index].vecTPre.x *= scale;
+        this->state.slots[index].vecTPre.z *= scale;
+        this->state.slots[index].vecTPre.y *= scale;
+
+        const float x = this->state.slots[index].vecTPre.x;
+        const float cosine = g_cosTable[angle];
+        const float sine = g_sinTable[angle];
+        const float rotatedXFromZ = this->state.slots[index].vecTPre.z * sine;
+        this->state.slots[index].vecTPre.x = x * cosine - rotatedXFromZ;
+        this->state.slots[index].vecTPre.z = sine * x + cosine * this->state.slots[index].vecTPre.z;
       }
     }
 
-    slot.vecTPre.y -= slot.maxHeight;
+    this->state.slots[index].vecTPre.y -= this->state.slots[index].maxHeight;
 
-    if (slot.vecTNow.y < 0.0f) {
-      slot.vecTNow.x -= g_sinTable[static_cast<int>(slot.height[12])] * 0.01f;
-      slot.vecTNow.z = g_sinTable[static_cast<int>(slot.height[14])] * 0.01f + slot.vecTNow.z;
+    if (this->state.slots[index].vecTNow.y < 0.0f) {
+      this->state.slots[index].vecTNow.x -= g_sinTable[static_cast<int>(this->state.slots[index].height[12])] * 0.01f;
+      this->state.slots[index].vecTNow.z = g_sinTable[static_cast<int>(this->state.slots[index].height[14])] * 0.01f + this->state.slots[index].vecTNow.z;
 
-      if (slot.vecTNow.y < scale * -8.0f) {
-        RespawnRotatedPoint(this->state.slots[index].vecTNow, scale, false, angle);
+      if (this->state.slots[index].vecTNow.y < scale * -8.0f) {
+        this->state.slots[index].vecTNow.x = static_cast<float>(ClampedRandom(45) - 22);
+
+        this->state.slots[index].vecTNow.y = static_cast<float>(ClampedRandom(30));
+        this->state.slots[index].vecTNow.z = static_cast<float>(ClampedRandom(11) - 5);
+        this->state.slots[index].vecTNow.x *= scale;
+        this->state.slots[index].vecTNow.z *= scale;
+        this->state.slots[index].vecTNow.y *= scale;
+
+        const float x = this->state.slots[index].vecTNow.x;
+        const float z = this->state.slots[index].vecTNow.z;
+        const float cosine = g_cosTable[angle];
+        const float sine = g_sinTable[angle];
+        const float rotatedZFromZ = cosine * z;
+        this->state.slots[index].vecTNow.x = cosine * x - sine * z;
+        this->state.slots[index].vecTNow.z = x * sine + rotatedZFromZ;
       }
     }
 
-    slot.vecTNow.y -= slot.maxHeight;
+    this->state.slots[index].vecTNow.y -= this->state.slots[index].maxHeight;
   }
 }

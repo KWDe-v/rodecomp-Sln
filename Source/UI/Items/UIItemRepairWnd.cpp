@@ -70,15 +70,15 @@ void UIMakeTargetResultWnd::Paint() {
   item.refiningLevel = 0;
   item.identified = 1;
 
-  const int firstWidth = this->DrawFittedItemName(0x10, 2, &item, 0, 0, 0xC, 0);
+  const int firstWidth = this->DrawFittedItemName(16, 2, &item, 0, 0, 12, 0);
   const char* result = LookupMessage(MSI_MAKE_TARGET_FAIL + (this->succeeded == 1));
-  this->DrawShadowedText(firstWidth + 0x10, 2, result, 0, 0, 0xFFFFFF, 0, 0xC, 0);
+  this->DrawShadowedText(firstWidth + 16, 2, result, 0, 0, 0xFFFFFF, 0, 12, 0);
 
-  const int secondWidth = this->DrawFittedItemName(0x10, 0x2A, &item, 0, 0, 0xC, 0);
+  const int secondWidth = this->DrawFittedItemName(16, 42, &item, 0, 0, 12, 0);
   if (this->succeeded == 1) {
-    this->DrawShadowedText(secondWidth + 0x10, 0x2A, LookupMessage(MSI_MAKE_TARGET_SUCCEESS_MSG), 0, 0, 0xFFFFFF, 0, 0xC, 0);
+    this->DrawShadowedText(secondWidth + 16, 42, LookupMessage(MSI_MAKE_TARGET_SUCCEESS_MSG), 0, 0, 0xFFFFFF, 0, 12, 0);
   } else {
-    this->DrawShadowedText(secondWidth + 0x10, 0x2A, LookupMessage(MSI_MAKE_TARGET_FAIL_MSG), 0, 0, 0xFFFFFF, 0, 0xC, 0);
+    this->DrawShadowedText(secondWidth + 16, 42, LookupMessage(MSI_MAKE_TARGET_FAIL_MSG), 0, 0, 0xFFFFFF, 0, 12, 0);
   }
 }
 
@@ -247,14 +247,14 @@ int UIItemRepairWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std
     return 0;
 
   case UM_COMMAND: {
-    const int response = static_cast<int>(a);
+    const int response = a;
     this->RecordResponse(response, b, c, this->m_list->selected);
 
     switch (response) {
     case ID_OK: {
       if (g_replayAnimationScaling) {
         UIListBox* list = this->m_list;
-        list->selected = static_cast<int>(d);
+        list->selected = d;
         list->Invalidate();
       }
 
@@ -340,7 +340,7 @@ int UIMakeTargetResultWnd::SendMsg(UIWindow* sender, int message, std::intptr_t 
     return 0;
 
   case UM_SETCURITEM:
-    this->makeType = static_cast<int>(a);
+    this->makeType = a;
     if (b) {
       this->succeeded = true;
     }

@@ -58,6 +58,7 @@ public:
   bool DecodeItemLink(const std::vector<int>& values, ITEM_INFO& item);
   int HasItemLinkTag(const std::string& text);
   int HasNaviLinkTag(const std::string& text);
+  void ClearLinks();
   // INLINED
   void SetTooltip(const char* text) {
     if (text) {
@@ -175,7 +176,7 @@ public:
 
 class CUIEditCtrl : public UIEditCtrl3 {
 public:
-  __declspec(noinline) ~CUIEditCtrl() override;
+  ~CUIEditCtrl() override;
   void Paint() override;
   void Invalidate() override;
   void DrawBlinkingCaret(const std::uint32_t& color) override;
@@ -214,7 +215,7 @@ public:
 class UIChatEditCtrl : public UIEditCtrl {
 public:
   UIChatEditCtrl();
-  __declspec(noinline) ~UIChatEditCtrl() override;
+  ~UIChatEditCtrl() override;
   void Paint() override;
   void OnLBtnDown(int x, int y) override;
   int SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intptr_t b, std::intptr_t c, std::intptr_t d) override;
@@ -279,8 +280,8 @@ public:
 protected:
 
 public:
-  /* 0084 */ int unknown_0084;
-  /* 0088 */ int unknown_0088;
+  /* 0084 */ int minute;
+  /* 0088 */ int second;
 };
 
 #if defined(_WIN32) && !defined(_WIN64)

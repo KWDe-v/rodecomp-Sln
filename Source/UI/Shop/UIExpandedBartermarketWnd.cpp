@@ -36,7 +36,6 @@
 #include <map>
 #include <new>
 #include <string>
-#include "Contents/Items/ItemDescription.h"
 
 // OFFSET: 0x00844BE0
 // FUNCTION: fn_10567
@@ -93,6 +92,87 @@ void UIExpandedBartermarketWnd::DragAndDrop(int x, int y, std::intptr_t value) {
   }
   g_windowMgr.ShowWindowById(WID_ITEMDROPCNTWND, 1);
   g_windowMgr.LookupWindow(WID_ITEMDROPCNTWND)->SendMsg(0, UM_SETSTATE, ITEM_DROP_COUNT_EXPANDED_BARTER_MARKET, 0, 0, 0);
+}
+
+// OFFSET: 0x00845A70
+// FUNCTION: fn_50848
+void UIExpandedBarterItemPurchaseWnd::DrawBackground() {
+  const int leftTiles = (this->geometry.height - 46) / 8 + ((this->geometry.height - 46) % 8 != 0);
+  for (int tile = 0; tile < leftTiles; ++tile) {
+    auto* bitmap = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\basic_interface\\itemwin_left.bmp")));
+    this->DrawBitmap(0, tile * 8 + 17, bitmap, false);
+  }
+  const int rightTiles = (this->geometry.height - 46) / 8 + ((this->geometry.height - 46) % 8 != 0);
+  for (int tile = 0; tile < rightTiles; ++tile) {
+    auto* bitmap = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\basic_interface\\itemwin_right.bmp")));
+    this->DrawBitmap(this->geometry.width - bitmap->image.width, tile * 8 + 17, bitmap, false);
+  }
+
+  this->DrawButtonBar(2, 0, 1);
+  unsigned red;
+  unsigned green;
+  unsigned blue;
+  g_skinInfo.PaletteChannels(2, 2, red, green, blue);
+  this->FillRegion(20, 17, this->geometry.width - 40, this->geometry.height - 46, RGB(red, green, blue));
+}
+
+// OFFSET: 0x00845BC0
+// FUNCTION: fn_50849
+void UIExpandedBartermarketWnd::DrawBackground() {
+  const int leftTiles = (this->geometry.height - 46) / 8 + ((this->geometry.height - 46) % 8 != 0);
+  for (int tile = 0; tile < leftTiles; ++tile) {
+    auto* bitmap = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\basic_interface\\itemwin_left.bmp")));
+    this->DrawBitmap(0, tile * 8 + 17, bitmap, false);
+  }
+  const int rightTiles = (this->geometry.height - 46) / 8 + ((this->geometry.height - 46) % 8 != 0);
+  for (int tile = 0; tile < rightTiles; ++tile) {
+    auto* bitmap = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\basic_interface\\itemwin_right.bmp")));
+    this->DrawBitmap(this->geometry.width - bitmap->image.width, tile * 8 + 17, bitmap, false);
+  }
+
+  unsigned red;
+  unsigned green;
+  unsigned blue;
+  g_skinInfo.PaletteChannels(2, 2, red, green, blue);
+  this->FillRegion(20, 17, this->geometry.width - 40, this->geometry.height - 46, RGB(red, green, blue));
+}
+
+// OFFSET: 0x00845D00
+// FUNCTION: fn_50861
+void UIExpandedBarterItemPurchaseWnd::DrawEntryFrames(const BarterMarketEntry& entry, int row) {
+  this->DrawItemSlotFrame(40, row * 64 + 17);
+  for (unsigned slot = 0; slot < entry.chunks.size(); ++slot) {
+    this->DrawItemSlotFrame(72 + slot * 42, row * 64 + 49);
+  }
+}
+
+// OFFSET: 0x00845D60
+// FUNCTION: fn_50862
+void UIExpandedBartermarketWnd::DrawEntryFrames(const BarterMarketEntry& entry, int row) {
+  this->DrawItemSlotFrame(40, row * 64 + 17);
+  for (unsigned slot = 0; slot < entry.chunks.size(); ++slot) {
+    this->DrawItemSlotFrame(72 + slot * 42, row * 64 + 49);
+  }
+}
+
+// OFFSET: 0x00845DC0
+// FUNCTION: fn_50863
+void UIExpandedBarterItemPurchaseWnd::DrawHoverRegion(int x, int y) {
+  unsigned hoverRed;
+  unsigned hoverGreen;
+  unsigned hoverBlue;
+  g_skinInfo.PaletteChannels(6, 2, hoverRed, hoverGreen, hoverBlue);
+  this->FillRegion(x + 32, y + 2, this->geometry.width - 90, 60, RGB(hoverRed, hoverGreen, hoverBlue));
+}
+
+// OFFSET: 0x00845E20
+// FUNCTION: fn_50864
+void UIExpandedBartermarketWnd::DrawHoverRegion(int x, int y) {
+  unsigned hoverRed;
+  unsigned hoverGreen;
+  unsigned hoverBlue;
+  g_skinInfo.PaletteChannels(6, 2, hoverRed, hoverGreen, hoverBlue);
+  this->FillRegion(x + 32, y + 2, this->geometry.width - 90, 60, RGB(hoverRed, hoverGreen, hoverBlue));
 }
 
 // OFFSET: 0x00845F60
@@ -332,7 +412,7 @@ int UIExpandedBarterItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std:
     found.second.value = mode->drag.quantity;
     for (std::vector<BarterChunk16>::iterator chunk = found.second.chunks.begin(); chunk != found.second.chunks.end(); ++chunk) {
       ITEM_INFO owned = g_session.LookupClientItemByIdentity(chunk->field_0);
-      if (owned.identity[1] > 0) {
+      if (owned.itemIndex > 0) {
         mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
         g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
         g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_CANNOT_EXCHANGE_ITEMS)), 255, 0, 0, 0);
@@ -340,20 +420,7 @@ int UIExpandedBarterItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std:
       }
 
       if (g_session.HasItemCount(chunk->field_0, chunk->field_4) == true) {
-        const int refine = chunk->field_4;
-        const int itemId = chunk->field_0;
-        const int count = g_session.GetNumInventoryItems();
-        int i = 0;
-        int quantity = 0;
-        for (; i < count; ++i) {
-          ITEM_INFO item = g_session.GetInventoryItemAt(i);
-          if (std::atoi(item.itemId.c_str()) == itemId && item.refiningLevel >= refine) {
-            quantity = item.quantity;
-            break;
-          }
-        }
-
-        if (i >= count || quantity <= 0) {
+        if (this->GetInventoryItemCount(chunk->field_0, chunk->field_4) <= 0) {
           mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
           g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
           g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_CANNOT_EXCHANGE_ITEMS)), 255, 0, 0, 0);
@@ -827,6 +894,32 @@ void UIExpandedBarterPurchaseButton::OnMouseHover(int x, int y) {
 }
 
 
+// OFFSET: 0x00846DB0
+// FUNCTION: fn_50865
+int UIExpandedBarterItemPurchaseWnd::GetInventoryItemCount(int itemId) {
+  const int count = g_session.GetNumInventoryItems();
+  for (int i = 0; i < count; ++i) {
+    ITEM_INFO item = g_session.GetInventoryItemAt(i);
+    if (std::atoi(item.itemId.c_str()) == itemId) {
+      return item.quantity;
+    }
+  }
+  return 0;
+}
+
+// OFFSET: 0x00846EB0
+// FUNCTION: fn_50866
+int UIExpandedBarterItemPurchaseWnd::GetInventoryItemCount(int itemId, int refine) {
+  const int count = g_session.GetNumInventoryItems();
+  for (int i = 0; i < count; ++i) {
+    ITEM_INFO item = g_session.GetInventoryItemAt(i);
+    if (std::atoi(item.itemId.c_str()) == itemId && item.refiningLevel >= refine) {
+      return item.quantity;
+    }
+  }
+  return 0;
+}
+
 // INLINED
 __forceinline static void PushItem(std::list<ITEM_INFO>& items, const ITEM_INFO& item) {
   items.push_back(item);
@@ -870,18 +963,6 @@ void UIExpandedBarterItemPurchaseWnd::OnCreate(int width, int height) {
   this->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
 }
 
-// INLINED
-static int CountInventoryItem(int itemId) {
-  const int count = g_session.GetNumInventoryItems();
-  for (int i = 0; i < count; ++i) {
-    ITEM_INFO item = g_session.GetInventoryItemAt(i);
-    if (std::atoi(item.itemId.c_str()) == itemId) {
-      return item.quantity;
-    }
-  }
-  return 0;
-}
-
 // OFFSET: 0x00845220
 // FUNCTION: fn_10575
 bool UIExpandedBarterItemPurchaseWnd::Purchase() {
@@ -921,7 +1002,7 @@ bool UIExpandedBarterItemPurchaseWnd::Purchase() {
   }
 
   for (std::map<std::string, int>::iterator it = totals.begin(); it != totals.end(); ++it) {
-    if (it->second + CountInventoryItem(std::atoi(it->first.c_str())) > 30000) {
+    if (it->second + this->GetInventoryItemCount(std::atoi(it->first.c_str())) > 30000) {
       g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
       const std::string text = FormatOwnedString(LookupMessage(MSI_LIMIT_HAVE_ITEM_CNT), 30000);
       g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text.c_str()), 255, 0, 0, 0);
@@ -963,27 +1044,7 @@ static void DrawEntryItemName(UIFrameWnd* window, int x, int y, int width, const
 void UIExpandedBarterItemPurchaseWnd::Paint() {
   this->DrawTitleBar(false, LookupMessage(MSI_BARTER_ITEMLIST), 0);
 
-  {
-    const int leftHeight = this->geometry.height - 46;
-    const int leftTiles = leftHeight / 8 + (leftHeight % 8 != 0);
-    for (int tile = 0; tile < leftTiles; ++tile) {
-      auto* bitmap = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\basic_interface\\itemwin_left.bmp")));
-      this->DrawBitmap(0, tile * 8 + 17, bitmap, false);
-    }
-    const int rightHeight = this->geometry.height - 46;
-    const int rightTiles = rightHeight / 8 + (rightHeight % 8 != 0);
-    for (int tile = 0; tile < rightTiles; ++tile) {
-      auto* bitmap = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\basic_interface\\itemwin_right.bmp")));
-      this->DrawBitmap(this->geometry.width - bitmap->image.width, tile * 8 + 17, bitmap, false);
-    }
-
-    this->DrawButtonBar(2, 0, 1);
-    unsigned red;
-    unsigned green;
-    unsigned blue;
-    g_skinInfo.PaletteChannels(2, 2, red, green, blue);
-    this->FillRegion(20, 17, this->geometry.width - 40, this->geometry.height - 46, RGB(red, green, blue));
-  }
+  this->DrawBackground();
   this->DrawButtonBar(2, 0, 1);
 
   int visible = 0;
@@ -994,16 +1055,9 @@ void UIExpandedBarterItemPurchaseWnd::Paint() {
     }
 
     const int y = visible * 64;
-    this->DrawItemSlotFrame(40, y + 17);
-    for (unsigned slot = 0; slot < it->chunks.size(); ++slot) {
-      this->DrawItemSlotFrame(72 + slot * 42, y + 49);
-    }
+    this->DrawEntryFrames(*it, visible);
     if (this->hoveredRow == index) {
-      unsigned hoverRed;
-      unsigned hoverGreen;
-      unsigned hoverBlue;
-      g_skinInfo.PaletteChannels(6, 2, hoverRed, hoverGreen, hoverBlue);
-      this->FillRegion(72, y + 19, this->geometry.width - 0x5A, 0x3C, RGB(hoverRed, hoverGreen, hoverBlue));
+      this->DrawHoverRegion(40, y + 17);
     }
 
     this->DrawItemAndQuantity(44, y + 21, it->ToItemInfo(), 0, 0);
@@ -1087,16 +1141,9 @@ void UIExpandedBartermarketWnd::Paint() {
     }
 
     const int y = visible * 64;
-    this->DrawItemSlotFrame(40, y + 17);
-    for (unsigned slot = 0; slot < it->chunks.size(); ++slot) {
-      this->DrawItemSlotFrame(72 + slot * 42, y + 49);
-    }
+    this->DrawEntryFrames(*it, visible);
     if (this->hoveredRow == index) {
-      unsigned hoverRed;
-      unsigned hoverGreen;
-      unsigned hoverBlue;
-      g_skinInfo.PaletteChannels(6, 2, hoverRed, hoverGreen, hoverBlue);
-      this->FillRegion(72, y + 19, this->geometry.width - 0x5A, 0x3C, RGB(hoverRed, hoverGreen, hoverBlue));
+      this->DrawHoverRegion(40, y + 17);
     }
 
     if (it->flag_30 == true) {

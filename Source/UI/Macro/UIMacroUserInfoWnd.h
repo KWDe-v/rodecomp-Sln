@@ -25,6 +25,7 @@ public:
   int SendMsg(
     UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4
   ) override;
+  __forceinline void SetUser(std::string name, unsigned short job);
 
   /* 00B4 */ std::string m_name;
   /* 00CC */ std::string m_message;
@@ -34,7 +35,7 @@ struct ActorPickInfo;
 
 struct MacroReporterEntry {
   MacroReporterEntry() = default;
-  MacroReporterEntry(std::string name, int id, short padding_001C);
+  MacroReporterEntry(std::string name, int id, short reportValue);
 
   /* 0000 */ std::string name;
   /* 0018 */ unsigned int id;
@@ -58,6 +59,7 @@ enum MacroReportMode : int {
 class UIMacroReporterWnd : public UIFrameWnd {
 public:
   UIMacroReporterWnd();
+  ~UIMacroReporterWnd() override;
   void StoreInfo() override;
   void OnCreate(int width, int height) override;
   void OnProcess() override;

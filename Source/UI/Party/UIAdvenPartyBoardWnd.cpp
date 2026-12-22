@@ -50,11 +50,6 @@ namespace {
   bool Digits(std::string text) {
     return !text.empty() && std::find_if(text.begin(), text.end(), [](char value) { return !std::isdigit(value); }) == text.end();
   }
-
-  // INLINED
-  std::string TextValue(UIEditCtrl* control) {
-    return control->Text();
-  }
 }
 
 // OFFSET: 0x007BAF30
@@ -65,7 +60,7 @@ UIRegisterPartyWnd::UIRegisterPartyWnd()
 
 // OFFSET: 0x007BB420
 // FUNCTION: fn_45802
-__declspec(noinline) UIRegisterPartyWnd::~UIRegisterPartyWnd() = default;
+UIRegisterPartyWnd::~UIRegisterPartyWnd() = default;
 
 // OFFSET: 0x007C2440
 // FUNCTION: fn_09326
@@ -297,7 +292,7 @@ int UIRegisterPartyWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, 
   switch (message) {
   case UM_COMBOBOX_SELECTED:
     if (sender == this->types) {
-      this->selectedType = static_cast<int>(a);
+      this->selectedType = a;
     }
 
     return 0;
@@ -357,7 +352,7 @@ UIApplyForPartyWnd::UIApplyForPartyWnd()
 
 // OFFSET: 0x007BB280
 // FUNCTION: fn_45801
-__declspec(noinline) UIApplyForPartyWnd::~UIApplyForPartyWnd() = default;
+UIApplyForPartyWnd::~UIApplyForPartyWnd() = default;
 
 // OFFSET: 0x007C2400
 // FUNCTION: fn_09325
@@ -492,7 +487,7 @@ void UIApplyForPartyWnd::OnMouseHover(int x, int y) {
 int UIApplyForPartyWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intptr_t b, std::intptr_t c, std::intptr_t d) {
   switch (message) {
   case UM_COMMAND:
-    switch (static_cast<int>(a)) {
+    switch (a) {
     case ID_CLOSE:
       g_windowMgr.CloseWindow(WID_APPLYFORPARTYWND);
       break;
@@ -546,7 +541,7 @@ UIAdvenPartyBoardWnd::UIAdvenPartyBoardWnd()
 
 // OFFSET: 0x007BB220
 // FUNCTION: fn_45800
-__declspec(noinline) UIAdvenPartyBoardWnd::~UIAdvenPartyBoardWnd() = default;
+UIAdvenPartyBoardWnd::~UIAdvenPartyBoardWnd() = default;
 
 // OFFSET: 0x007C23C0
 // FUNCTION: fn_09324
@@ -857,55 +852,6 @@ __forceinline void UIPartyInfoWnd::Reset() {
 }
 
 // INLINED
-__forceinline void UIAdvenPartyBoardWnd::Search(int trigger) {
-  this->searching = 1;
-
-  if (!Digits(TextValue(this->minimum))) {
-    char number[10] = {};
-    StringFormat(number, sizeof(number), _TRUNCATE, "%d", std::max(1, (g_session.m_level - 5)));
-    this->minimum->SetText(number);
-  }
-
-  if (!Digits(TextValue(this->maximum))) {
-    char number[10] = {};
-    StringFormat(number, sizeof(number), _TRUNCATE, "%d", (g_session.m_level + 5));
-    this->maximum->SetText(number);
-  }
-
-  CAdvenPartyInfo filter;
-  filter.tanker = this->jobs[0]->selected;
-  filter.healer = this->jobs[1]->selected;
-  filter.dealer = this->jobs[2]->selected;
-  filter.assist = this->jobs[3]->selected;
-
-  if (this->minimum->Length() > 0) {
-    filter.minimumLevel = std::atoi(this->minimum->Text());
-  }
-
-  if (this->minimum->Length() > 0) {
-    filter.maximumLevel = std::atoi(this->maximum->Text());
-  }
-
-  if (this->selectedType != 0) {
-    filter.type = this->selectedType;
-  }
-
-  filter.memo = this->memo->Text();
-  filter.characterName = g_session.DecodePlayerName();
-
-  this->SetPageButtonEnabled(PageButton::Previous, 0);
-  this->SetPageButtonEnabled(PageButton::Next, 0);
-  DisableButton(this->refresh, 1);
-  this->refresh->Invalidate();
-
-  if (trigger != 246 && trigger != 218) {
-    this->page = 1;
-  }
-
-  g_adventurerAgencyMgr->RequestSearch(filter, this->page);
-}
-
-// INLINED
 __forceinline void UIAdvenPartyBoardWnd::RefreshRows() {
   for (int index = 0; index < 10; ++index) {
     this->rows[index]->Reset();
@@ -987,7 +933,7 @@ void UIAdvenPartyBoardWnd::ResetSearch() {
 // OFFSET: 0x007C0420
 // FUNCTION: fn_09312
 int UIAdvenPartyBoardWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intptr_t b, std::intptr_t c, std::intptr_t d) {
-  const int value = static_cast<int>(a);
+  const int value = a;
 
   switch (message) {
   case UM_SETINFO:
@@ -1032,13 +978,10 @@ int UIAdvenPartyBoardWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a
       }
 
       break;
-    case ID_CLOSE:
-      g_windowMgr.CloseWindow(WID_ADVENPARTYBOARDWND);
-      break;
     case ID_SELECT_PARTY_LISTING: {
-      const auto& info = this->rows[static_cast<int>(b)]->info;
+      const auto& info = this->rows[b]->info;
 
-      if (g_session.m_aid == info.accountId) {
+      if (info.accountId == g_session.m_aid) {
         g_windowMgr.CloseWindow(WID_APPLYFORPARTYWND);
         auto* window = static_cast<UIRegisterPartyWnd*>(g_windowMgr.EnsureWindow(WID_REGISTERPARTYWND));
 
@@ -1051,7 +994,7 @@ int UIAdvenPartyBoardWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a
         auto* window = static_cast<UIApplyForPartyWnd*>(g_windowMgr.EnsureWindow(WID_APPLYFORPARTYWND));
 
         if (window) {
-          window->SetInfo(info);
+          window->SetInfo(this->rows[b]->info);
           g_windowMgr.Promote(window);
         }
       }
@@ -1069,6 +1012,60 @@ int UIAdvenPartyBoardWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a
 
       break;
     }
+    case ID_FIND: {
+      this->searching = 1;
+      std::string text = this->minimum->Text();
+
+      if (!Digits(text)) {
+        char number[10] = {};
+        StringFormat(number, sizeof(number), _TRUNCATE, "%d", g_session.m_level - 5 > 1 ? g_session.m_level - 5 : 1);
+        this->minimum->SetText(number);
+      }
+
+      text = this->maximum->Text();
+
+      if (!Digits(text)) {
+        char number[10] = {};
+        StringFormat(number, sizeof(number), _TRUNCATE, "%d", (g_session.m_level + 5));
+        this->maximum->SetText(number);
+      }
+
+      CAdvenPartyInfo filter;
+      filter.tanker = this->jobs[0]->selected;
+      filter.healer = this->jobs[1]->selected;
+      filter.dealer = this->jobs[2]->selected;
+      filter.assist = this->jobs[3]->selected;
+
+      if (this->minimum->Length() > 0) {
+        filter.minimumLevel = std::atoi(this->minimum->Text());
+      }
+
+      if (this->minimum->Length() > 0) {
+        filter.maximumLevel = std::atoi(this->maximum->Text());
+      }
+
+      if (this->selectedType != 0) {
+        filter.type = this->selectedType;
+      }
+
+      filter.memo = this->memo->Text();
+      filter.characterName = g_session.DecodePlayerName();
+
+      this->SetPageButtonEnabled(PageButton::Previous, 0);
+      this->SetPageButtonEnabled(PageButton::Next, 0);
+      DisableButton(this->refresh, 1);
+      this->refresh->Invalidate();
+
+      if (c != 246 && c != 218) {
+        this->page = 1;
+      }
+
+      g_adventurerAgencyMgr->RequestSearch(filter, this->page);
+      break;
+    }
+    case ID_CLOSE:
+      g_windowMgr.CloseWindow(WID_ADVENPARTYBOARDWND);
+      break;
     case ID_REGISTER_PARTY_LISTING: {
       g_windowMgr.CloseWindow(WID_APPLYFORPARTYWND);
       UIWindow* window = g_windowMgr.EnsureWindow(WID_REGISTERPARTYWND);
@@ -1086,9 +1083,6 @@ int UIAdvenPartyBoardWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a
       this->page = 1;
       this->searching = 0;
       this->LoadPage(1);
-      break;
-    case ID_FIND:
-      this->Search(static_cast<int>(c));
       break;
     default:
       break;

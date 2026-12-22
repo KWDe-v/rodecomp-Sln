@@ -74,6 +74,13 @@ namespace LineCutter {
         : UIWindow(0), m_style{0, 12, false, false}, m_outlined(0), m_outlineColor(0xFFFFFF), m_shadowed(0), m_shadowColor(0xFFFFFF) {
     }
 
+    // OFFSET: 0x00837550
+    // FUNCTION: fn_49393
+    // OFFSET: 0x008378E0
+    // FUNCTION: fn_10447
+    ~UIText() override {
+    }
+
     // OFFSET: 0x0083DA50
     // FUNCTION: fn_46527
     void SetText(std::string text, LineTextStyle style, unsigned char outlined, std::uint32_t outlineColor, unsigned char shadowed, std::uint32_t shadowColor) {
@@ -193,57 +200,109 @@ void DestroyNavigationLinkParser() {
   }
 }
 
+// OFFSET: 0x0047A850
+// FUNCTION: fn_49067
 // GLOBAL: gl_25500
 static const std::string g_parserItemLinkTag = "<ITEML>";
+// OFFSET: 0x0047A7F0
+// FUNCTION: fn_49068
 // GLOBAL: gl_25501
 static const std::string g_parserItemLinkCloseTag = "</ITEML>";
+// OFFSET: 0x0047A950
+// FUNCTION: fn_49069
 // GLOBAL: gl_25506
 static const std::string g_parserMessageTag = "<MSG>";
+// OFFSET: 0x0047A920
+// FUNCTION: fn_49070
 // GLOBAL: gl_25507
 static const std::string g_parserMessageCloseTag = "</MSG>";
 // STRING: st_13792
 static const std::string g_parserMessageIdPrefix = "MSI_";
 // STRING: st_13793
 static const std::string g_parserLineBreakTag = "<NR>";
+// OFFSET: 0x0047A970
+// FUNCTION: fn_49483
+// GLOBAL: gl_25541
+static const std::string g_parserNamelessTag = "<NAMELESS>";
+// OFFSET: 0x0047AA00
+// FUNCTION: fn_49071
 // GLOBAL: gl_25498
 static const std::string g_parserNaviLinkTag = "<NAVIL>";
+// OFFSET: 0x0047A9A0
+// FUNCTION: fn_49072
 // GLOBAL: gl_25499
 static const std::string g_parserNaviLinkCloseTag = "</NAVIL>";
 
+// OFFSET: 0x0047B1D0
+// FUNCTION: fn_49073
 // GLOBAL: gl_24818
 static const std::string g_urlTag = "<URL>";
+// OFFSET: 0x0047B1A0
+// FUNCTION: fn_49074
 // GLOBAL: gl_24819
 static const std::string g_urlCloseTag = "</URL>";
+// OFFSET: 0x0047B040
+// FUNCTION: fn_49075
 // GLOBAL: gl_24820
 static const std::string g_naviTag = "<NAVI>";
+// OFFSET: 0x0047B010
+// FUNCTION: fn_49076
 // GLOBAL: gl_24821
 static const std::string g_naviCloseTag = "</NAVI>";
+// OFFSET: 0x0047B110
+// FUNCTION: fn_49077
 // GLOBAL: gl_24822
 static const std::string g_infoTag = "<INFO>";
+// OFFSET: 0x0047B0E0
+// FUNCTION: fn_49078
 // GLOBAL: gl_24823
 static const std::string g_infoCloseTag = "</INFO>";
+// OFFSET: 0x0047AE90
+// FUNCTION: fn_49079
 // GLOBAL: gl_24824
 static const std::string g_itemTag = "<ITEM>";
+// OFFSET: 0x0047AE60
+// FUNCTION: fn_49080
 // GLOBAL: gl_24825
 static const std::string g_itemCloseTag = "</ITEM>";
+// OFFSET: 0x0047AE00
+// FUNCTION: fn_49081
 // GLOBAL: gl_24826
 static const std::string g_itemLinkTag = "<ITEML>";
+// OFFSET: 0x0047ADA0
+// FUNCTION: fn_49082
 // GLOBAL: gl_24827
 static const std::string g_itemLinkCloseTag = "</ITEML>";
+// OFFSET: 0x0047AF00
+// FUNCTION: fn_49083
 // GLOBAL: gl_24828
 static const std::string g_messageTag = "<MSG>";
+// OFFSET: 0x0047AED0
+// FUNCTION: fn_49084
 // GLOBAL: gl_24829
 static const std::string g_messageCloseTag = "</MSG>";
+// OFFSET: 0x0047AFB0
+// FUNCTION: fn_49085
 // GLOBAL: gl_24830
 static const std::string g_naviLinkTag = "<NAVIL>";
+// OFFSET: 0x0047AF50
+// FUNCTION: fn_49086
 // GLOBAL: gl_24831
 static const std::string g_naviLinkCloseTag = "</NAVIL>";
+// OFFSET: 0x0047B170
+// FUNCTION: fn_49087
 // GLOBAL: gl_24832
 static const std::string g_tipBoxTag = "<TIPBOX>";
+// OFFSET: 0x0047B140
+// FUNCTION: fn_49088
 // GLOBAL: gl_24833
 static const std::string g_tipBoxCloseTag = "</TIPBOX>";
+// OFFSET: 0x0047B0B0
+// FUNCTION: fn_49089
 // GLOBAL: gl_24834
 static const std::string g_questTag = "<QUEST>";
+// OFFSET: 0x0047B080
+// FUNCTION: fn_49174
 // GLOBAL: gl_24835
 static const std::string g_questCloseTag = "</QUEST>";
 
@@ -853,7 +912,8 @@ int CCreateLineInfo::LayoutEmotion(int x, const std::string& text) {
           emotion->m_animation = data->actionIndex;
           emotion->Invalidate();
           emotion->m_maxLoops = loops;
-          emotion->m_loops = 1;
+          unsigned& currentLoops = emotion->m_loops;
+          currentLoops = 1;
           int position = x;
           if (emotion->geometry.width + position > this->m_width) {
             this->NewLine();
@@ -1167,7 +1227,7 @@ void CCreateLineInfo::ApplyFont(std::string tag) {
       const unsigned char red = static_cast<unsigned char>(color >> 16);
       const unsigned char green = static_cast<unsigned char>(color >> 8);
       const unsigned char blue = static_cast<unsigned char>(color);
-      this->m_color = (((blue << 8) | green) << 8) | red;
+      this->m_color = RGB(red, green, blue);
     }
   }
 
@@ -1194,6 +1254,17 @@ int CCreateLineInfo::AddLink(int index, int type) {
   return index;
 }
 
+// OFFSET: 0x00839D30
+// FUNCTION: fn_48993
+std::pair<std::uint32_t, std::uint32_t> LinkColors(int type) {
+  switch (type) {
+  case LINE_SEGMENT_URL:
+    return std::make_pair(0xE6A300u, 0xEFB700u);
+  default:
+    return std::make_pair(0xF4934Au, 0xFF7864u);
+  }
+}
+
 // OFFSET: 0x0083A5F0
 // FUNCTION: fn_10463
 UITextButton* CCreateLineInfo::CreateLinkWindow(const std::string& text, const std::vector<std::string>& parts, int type, LineTextStyle style) {
@@ -1202,11 +1273,11 @@ UITextButton* CCreateLineInfo::CreateLinkWindow(const std::string& text, const s
   }
 
   const int width = MeasureText(this->m_parent, text, style).cx;
-  const std::uint32_t color = type == LINE_SEGMENT_URL ? 0xE6A300 : 0xF4934A;
-  const std::uint32_t hoverColor = type == LINE_SEGMENT_URL ? 0xEFB700 : 0xFF7864;
+  const std::pair<std::uint32_t, std::uint32_t> colors = LinkColors(type);
+
   UITextButton* button = new UITextButton();
-  button->Configure(text.c_str(), color, 0, 12, 0, 1);
-  button->m_hoverColor = hoverColor;
+  button->Configure(text.c_str(), colors.first, 0, 12, 0, 1);
+  button->m_hoverColor = colors.second;
   button->SetId(type);
   button->ResizeToTextClipped(width + 1, button->geometry.height);
 
@@ -1274,7 +1345,7 @@ void ShowTextButtonItem(UITextButton* button) {
   const int index = std::atoi(button->GetLine(1).c_str());
   ITEM_INFO item;
   item.identified = 1;
-  item.identity[0] = static_cast<std::uint32_t>(index);
+  item.itemType = static_cast<std::uint32_t>(index);
   item.itemId = itemId;
   UIWindow* window = g_windowMgr.EnsureWindow(WID_ITEMCOLLECTIONWND);
   if (window) {
@@ -1339,7 +1410,7 @@ int CCreateLineInfo::ParseEmotion(int index) {
     this->AppendText(matched);
   }
   this->m_newSegment = true;
-  return index + static_cast<int>(match[0].length());
+  return index + match[0].length();
 }
 
 // OFFSET: 0x0083A100
@@ -1473,7 +1544,7 @@ int CCreateLineInfo::ParseItemImage(int index) {
   }
 
   this->m_newSegment = true;
-  return index + static_cast<int>(match[0].length());
+  return index + match[0].length();
 }
 
 // OFFSET: 0x0083C890
@@ -1626,11 +1697,9 @@ void CCreateLineInfo::ArrangeLines() {
   for (auto lineIt = this->m_lines.begin(); lineIt != this->m_lines.end(); ++lineIt) {
     std::vector<UIWindow*>& line = lineIt->windows;
     unsigned lineHeight = 0;
-    unsigned maxHeight = 0;
-    for (UIWindow* window : line) {
-      lineHeight = static_cast<unsigned>(window->geometry.height) > maxHeight ? window->geometry.height : maxHeight;
-      maxHeight = lineHeight;
-    }
+    std::for_each(line.begin(), line.end(), [&lineHeight](UIWindow* window) {
+      lineHeight = static_cast<unsigned>(window->geometry.height) > lineHeight ? window->geometry.height : lineHeight;
+    });
 
     switch (this->m_align) {
     case TEXT_ALIGN_LEFT: {
@@ -1821,13 +1890,16 @@ bool NavigationLinkParser::HasUnownedItemLink(std::string text) {
     }
 
     const int itemId = ItemLinkMessageId(link);
-    const bool isTip = link.substr(0, 6) == "00000T";
+    bool isTip = false;
+    do {
+      isTip = link.substr(0, 6) == "00000T";
+    } while (false);
     if (isTip && g_itemTagOwner->maxTipId >= itemId) {
       offset += static_cast<int>(link.size() + g_parserItemLinkTag.size() + g_parserItemLinkCloseTag.size());
       continue;
     }
 
-    const bool unowned = !(g_session.LookupClientItem(itemId, 0).identity[1] > 0 || g_session.HasItemId(itemId) ||
+    const bool unowned = !(g_session.LookupClientItem(itemId, 0).itemIndex > 0 || g_session.HasItemId(itemId) ||
                            g_session.HasItem1740Number(itemId));
     if (!unowned) {
       offset += static_cast<int>(link.size() + g_parserItemLinkTag.size() + g_parserItemLinkCloseTag.size());

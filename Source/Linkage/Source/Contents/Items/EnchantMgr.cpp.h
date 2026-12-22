@@ -1,5 +1,9 @@
 #pragma once
 
+#include <map>
+template <>
+std::_Tree<std::_Tmap_traits<int, int, std::less<int>, std::allocator<std::pair<int const, int>>, 0>>::~_Tree() noexcept;
+
 #include "Contents/Items/EnchantMgr.h"
 #include "UI/Window/UIEnums.h"
 #include "UI/Window/WindowId.h"
@@ -25,6 +29,13 @@
 #include <vector>
 
 template <>
+template <>
+// OFFSET: 0x0067EA50
+// FUNCTION: fn_05498
+__declspec(noinline) std::pair<int const, EnchantRandomUpgradeInfo>::pair(std::piecewise_construct_t, std::tuple<int const&> _Val1, std::tuple<> _Val2)
+    : pair(_Val1, _Val2, std::index_sequence_for<int const&>{}, std::index_sequence_for<>{}) {}
+
+template <>
 // OFFSET: 0x00681C70
 // FUNCTION: fn_05531
 inline EnchantRandomUpgradeInfo & std::map<int,EnchantRandomUpgradeInfo,std::less<int>,std::allocator<std::pair<int const ,EnchantRandomUpgradeInfo> > >::operator[](int const & _Keyval) {
@@ -46,6 +57,13 @@ inline EnchantOptionInfo & std::map<unsigned int,EnchantOptionInfo,std::less<uns
 }
 
 template <>
+template <>
+// OFFSET: 0x0067EB10
+// FUNCTION: fn_05499
+__declspec(noinline) std::pair<unsigned __int64 const, EnchantInfo>::pair(std::piecewise_construct_t, std::tuple<unsigned __int64 const&> _Val1, std::tuple<> _Val2)
+    : pair(_Val1, _Val2, std::index_sequence_for<unsigned __int64 const&>{}, std::index_sequence_for<>{}) {}
+
+template <>
 // OFFSET: 0x00681FE0
 // FUNCTION: fn_05534
 inline EnchantInfo & std::map<unsigned __int64,EnchantInfo,std::less<unsigned __int64>,std::allocator<std::pair<unsigned __int64 const ,EnchantInfo> > >::operator[](unsigned __int64 const & _Keyval) {
@@ -53,8 +71,9 @@ inline EnchantInfo & std::map<unsigned __int64,EnchantInfo,std::less<unsigned __
 }
 
 template EnchantInfo& std::map<uint64_t, EnchantInfo>::operator[](uint64_t&&);
-template __forceinline std::map<int, EnchantPerfectInfo>& std::map<int, std::map<int, EnchantPerfectInfo>>::operator[](const int&);
+template __forceinline EnchantPerfectUpgradeInfo& std::map<int, EnchantPerfectUpgradeInfo>::operator[](const int&);
 template __forceinline std::map<std::string, int>::~map() noexcept;
+
 
 template <>
 // OFFSET: 0x006859A0
@@ -280,11 +299,9 @@ constexpr void std::vector<int,std::allocator<int> >::_Clear_and_reserve_geometr
   }
 
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   if (_Myfirst) {
     _Destroy(_Myfirst, _Mylast);
     _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));
-
     _Myfirst = nullptr;
     _Mylast = nullptr;
     _Myend = nullptr;
@@ -292,7 +309,6 @@ constexpr void std::vector<int,std::allocator<int> >::_Clear_and_reserve_geometr
 
   _Buy_raw(_Newcapacity);
 }
-
 
 #include "Contents/Items/EnchantMgr.h"
 #include <jsoncons/json.hpp>
@@ -317,6 +333,7 @@ constexpr void std::vector<int,std::allocator<int> >::_Clear_and_reserve_geometr
 
 template __forceinline void std::vector<int>::_Change_array(int* const, const std::size_t, const std::size_t);
 
+
 template <>
 template <>
 // OFFSET: 0x0067EE70
@@ -329,14 +346,12 @@ constexpr auto std::vector<int,std::allocator<int> >::_Emplace_reallocate<int>(c
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -378,13 +393,11 @@ inline auto std::map<std::basic_string<char,std::char_traits<char>,std::allocato
   }
 
   _Mybase::_Check_grow_by_1();
-
   const auto _Scary = _Mybase::_Get_scary();
   const auto _Inserted = std::_Tree_temp_node<_Alnode>(_Mybase::_Getal(), _Scary->_Myhead, std::piecewise_construct,
       std::forward_as_tuple(std::forward<std::basic_string<char,std::char_traits<char>,std::allocator<char> >>(_Keyval)),
       std::forward_as_tuple())
                              ._Release();
-
   return {_Scary->_Insert_node(_Loc._Location, _Inserted), true};
 }
 

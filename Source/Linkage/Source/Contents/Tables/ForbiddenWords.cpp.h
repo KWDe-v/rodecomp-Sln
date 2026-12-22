@@ -13,10 +13,20 @@
 #include <windows.h>
 
 template <>
+// OFFSET: 0x00AE5E50
+// FUNCTION: fn_18060
+__declspec(noinline) constexpr std::vector<ForbiddenWord>::~vector() noexcept {
+  this->_Tidy();
+}
+
+template __declspec(noinline) void std::vector<ForbiddenWord>::_Umove_if_noexcept(ForbiddenWord*, ForbiddenWord*, ForbiddenWord*);
+template __declspec(noinline) ForbiddenWord* std::vector<ForbiddenWord>::_Umove(ForbiddenWord*, ForbiddenWord*, ForbiddenWord*);
+
+template <>
 template <>
 // OFFSET: 0x00AE5C10
 // FUNCTION: fn_18059
-constexpr auto std::vector<char const *,std::allocator<char const *> >::_Emplace_reallocate<char *>(const pointer _Whereptr, char *&& _Val0) -> pointer {
+constexpr auto std::vector<ForbiddenWord>::_Emplace_reallocate<char *>(const pointer _Whereptr, char *&& _Val0) -> pointer {
   _Alty& _Al = _Getal();
   auto& _My_data = _Mypair._Myval2;
   pointer& _Myfirst = _My_data._Myfirst;
@@ -24,14 +34,12 @@ constexpr auto std::vector<char const *,std::allocator<char const *> >::_Emplace
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;

@@ -14,6 +14,7 @@
 class CParticle;
 class CEZ2STRParticle;
 class CSpriteParticle;
+class CRenderObject;
 
 struct EffectOffset : vector3d {
   // INLINED
@@ -138,6 +139,7 @@ public:
   void Close() override;
   void AddPlane(vector3d position);
   void ProcessEmitter(CParticle* particle);
+  void RenderEmitter(CParticle* particle);
 
   /* 00CC */ std::vector<CParticle*> emitters;
   /* 00D8 */ unsigned char fadingIn;
@@ -153,6 +155,7 @@ public:
   void Render() override;
   bool IsAlive() override;
   void Close() override;
+  void SpawnParticles();
   __forceinline void RenderParticle(CParticle* particle);
   void UpdateParticle(CParticle* particle);
 
@@ -273,6 +276,9 @@ public:
   bool IsAlive() override;
   bool IsVisible() override;
   void Close() override;
+  vector3d GetFootPosition();
+  CEZ2STRParticle* CreateBottomEmitter(vector3d position);
+  CEZ2STRParticle* CreateTopEmitter(vector3d position);
   void SpawnFootprint();
   bool ProcessEmitter(CEZ2STRParticle* emitter);
 
@@ -300,13 +306,16 @@ enum AbyssParticlePhase : int {
 class CFromTheAbyssEffect : public CEffect {
 public:
   struct AbyssParticle {
+    // INLINED
+    AbyssParticle() : kind(0), emitter(nullptr) {}
+
     /* 0000 */ int kind;
     /* 0004 */ CEZ2STRParticle* emitter;
   };
 
   struct AbyssWave {
     AbyssWave() : scale(0.0f), offset{0.0f, 0.0f, 0.0f} {}
-    AbyssWave(float scale, const vector3d& offset) : scale(scale), offset(offset) {}
+    AbyssWave(float scale, const ZeroVector3d& offset) : scale(scale), offset(offset) {}
 
     /* 0000 */ float scale;
     /* 0004 */ vector3d offset;
@@ -316,6 +325,7 @@ public:
   void CreateBall(long long index);
   void KillBall(long long index);
   void UpdateParticle(std::pair<long long, AbyssParticle> particle);
+  void ProcessEmitter(CEZ2STRParticle* emitter);
   void SetLevel(long long level);
   void OnProcess() override;
   void Open() override;
@@ -408,6 +418,8 @@ public:
   void SetParticleTexture(std::string name) override;
   void Close() override;
   void Init();
+  void UpdateParticle(CParticle* particle);
+  void RenderParticle(CParticle* particle);
 
   /* 00CC */ EffectOffset offsets[2];
   /* 00E4 */ std::vector<CParticle*> particles;
@@ -421,6 +433,10 @@ public:
   void Render() override;
   bool IsAlive() override;
   void Close() override;
+  void OpenLights(int count);
+  void RenderParticle(CParticle* particle);
+  void ProcessCoin(CParticle* coin);
+  void ProcessParticle(CParticle* particle);
 
   /* 00CC */ std::vector<CParticle*> particles;
   /* 00D8 */ std::vector<CParticle*> coins;
@@ -436,6 +452,7 @@ public:
   bool IsAlive() override;
   void Close() override;
   void ProcessEmitter(CEZ2STRParticle* emitter);
+  void RenderEmitter(CEZ2STRParticle* emitter);
 
   /* 00CC */ CEZ2STRParticle* emitter;
   /* 00D0 */ vector3d offset;
@@ -454,6 +471,9 @@ public:
   void SetSignShot(int column);
   void SetLoop(int column);
   void AddWeapon();
+  int WeaponCount();
+  void ProcessEmitter(CEZ2STRParticle* emitter, unsigned int column);
+  void RenderEmitter(CEZ2STRParticle* emitter);
 
   /* 00CC */ EffectOffset offsets[5];
   /* 0108 */ CEZ2STRParticle* emitters[3][5];
@@ -468,6 +488,7 @@ public:
   void OnProcess() override;
   void Render() override;
   void Close() override;
+  void OrbitEmitter(CEZ2STRParticle* emitter);
   void AddWeapon();
   CEZ2STRParticle* CreateShot(float angle, int skill);
   CEZ2STRParticle* CreateCast(float angle);
@@ -490,6 +511,8 @@ public:
 
   void SpawnParticles();
   void SpawnCrossRain();
+  void SpawnCrossRainDrop();
+  void SpawnDiamondStorm();
   void SpawnGrenades();
   void SpawnBombardHits();
   void SpawnCrystalRain();
@@ -498,6 +521,7 @@ public:
   void SpawnStarCannon();
   void SpawnGalaxyStar();
   void ProcessEmitter(CEZ2STRParticle* emitter);
+  void RenderEmitter(CEZ2STRParticle* emitter);
 
   /* 00CC */ std::list<CEZ2STRParticle*> emitters;
   /* 00D4 */ int elapsedFrames;
@@ -513,6 +537,7 @@ public:
   void Close() override;
   void SpawnArrow();
   void SpawnStorm();
+  void SpawnEmitters();
   void ProcessEmitter(CEZ2STRParticle* emitter);
   void RenderEmitter(CEZ2STRParticle* emitter);
 
@@ -538,6 +563,8 @@ public:
   void SpawnSpark();
   void ProcessEmitter(CParticle* particle);
   void ProcessHitEmitter(CParticle* particle);
+  void RenderEmitter(CParticle* particle);
+  void RenderHitEmitter(CParticle* particle);
 
   /* 00CC */ std::vector<CParticle*> emitters;
   /* 00D8 */ std::vector<CParticle*> hitEmitters;
@@ -553,6 +580,11 @@ public:
   void Render() override;
   bool IsAlive() override;
   void Close() override;
+  void CreateMistParticles();
+  void CreateCircleParticle();
+  void CreateCloudParticles();
+  void CreateLightningParticle();
+  void CreateSmokeParticles();
   void ResetMistParticle(CParticle* particle);
   void ResetCloudParticle(CParticle* particle);
   void ResetLightning(CParticle* particle);
@@ -562,6 +594,15 @@ public:
   void UpdateCloudParticle(CParticle* particle);
   void UpdateLightningParticle(CParticle* particle);
   void UpdateSmokeParticle(CParticle* particle);
+  void RenderCircleParticle(CParticle* particle);
+  void RenderCloudParticle(CParticle* particle);
+  void RenderSmokeParticle(CParticle* particle);
+  void RenderLightningParticle(CParticle* particle);
+  void RenderMistParticle(CParticle* particle);
+  // INLINED
+  void UpdateCloudParticleForProcess(CParticle* particle);
+  // INLINED
+  void UpdateLightningParticleForProcess(CParticle* particle);
 
   /* 00CC */ std::list<CParticle*> circleEmitters;
   /* 00D4 */ std::list<CParticle*> cloudEmitters;
@@ -579,10 +620,12 @@ public:
   void Open() override;
   void OnProcess() override;
   void Render() override;
+  void DebugDumpRenderInfo(CRenderObject* object);
   bool IsAlive() override;
   void Close() override;
   void InitEvents() override;
   void OpenEmitters();
+  void UpdatePosition();
 
   /* 00CC */ int padding_00CC;
   /* 00D0 */ int emitterCount;
@@ -603,6 +646,7 @@ public:
   void Close() override;
   void OnProcess() override;
   void RenderEmitter(CEZ2STRParticle* emitter);
+  void ProcessEmitter(CEZ2STRParticle* emitter);
 
   /* 00CC */ std::list<CEZ2STRParticle*> emitters;
   /* 00D4 */ std::list<CEZ2STRParticle*> finishedEmitters;

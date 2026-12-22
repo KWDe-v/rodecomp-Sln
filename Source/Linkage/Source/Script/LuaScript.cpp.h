@@ -47,6 +47,17 @@ template SubChatWndInfo& std::map<int, SubChatWndInfo>::operator[](int&&);
 template __declspec(noinline) std::vector<std::string>& std::map<std::string, std::vector<std::string>>::operator[](const std::string&);
 template __declspec(noinline) MiniMapPosition& std::map<std::string, MiniMapPosition>::operator[](const std::string&);
 
+extern template void std::vector<std::string>::_Tidy() noexcept;
+
+// OFFSET: 0x00912C80
+// FUNCTION: fn_49411
+template std::map<std::string, MiniMapPosition>::_Mybase::~_Tree() noexcept;
+
+// OFFSET: 0x00912CE0
+// FUNCTION: fn_49412
+template std::map<std::string, std::vector<std::string>>::_Mybase::~_Tree() noexcept;
+
+
 template <>
 // OFFSET: 0x00942130
 // FUNCTION: fn_12801
@@ -189,6 +200,7 @@ inline std::_Tree_val<std::_Tree_simple_types<std::pair<const unsigned int,Entry
 template __declspec(noinline) std::string* std::allocator<std::string>::allocate(const std::size_t);
 template __declspec(noinline) void std::vector<std::string>::_Change_array(std::string* const, const std::size_t, const std::size_t);
 
+
 template <>
 template <>
 // OFFSET: 0x0090E7E0
@@ -201,14 +213,12 @@ constexpr auto std::vector<std::basic_string<char,std::char_traits<char>,std::al
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -246,14 +256,12 @@ constexpr auto std::vector<std::pair<char const *,int>,std::allocator<std::pair<
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -278,7 +286,6 @@ constexpr auto std::vector<std::pair<char const *,int>,std::allocator<std::pair<
   _Change_array(_Newvec, _Newsize, _Newcapacity);
   return _Newvec + _Whereoff;
 }
-
 
 #include "UI/Window/WindowId.h"
 #include "Contents/Effects/Core/EffectMessageId.h"
@@ -318,6 +325,7 @@ constexpr auto std::vector<std::pair<char const *,int>,std::allocator<std::pair<
 #include <utility>
 #include <vector>
 #include <windows.h>
+template __declspec(noinline) int std::_Traits_compare<std::char_traits<char>>(const char* const, const std::size_t, const char* const, const std::size_t) noexcept;
 
 template <>
 template <>
@@ -331,14 +339,12 @@ constexpr auto std::vector<std::pair<std::basic_string<char,std::char_traits<cha
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -363,3 +369,8 @@ constexpr auto std::vector<std::pair<std::basic_string<char,std::char_traits<cha
   _Change_array(_Newvec, _Newsize, _Newcapacity);
   return _Newvec + _Whereoff;
 }
+
+template __forceinline std::pair<std::_Tree_node<std::pair<const std::string, std::vector<std::string>>, void*>*, bool> std::map<std::string, std::vector<std::string>>::_Try_emplace<const std::string&>(const std::string&);
+template __forceinline std::_Tree_temp_node<std::map<std::string, std::vector<std::string>>::_Mybase::_Alnode>::_Tree_temp_node(
+  std::map<std::string, std::vector<std::string>>::_Mybase::_Alnode&, std::map<std::string, std::vector<std::string>>::_Mybase::_Nodeptr, const std::piecewise_construct_t&, std::tuple<const std::string&>&&, std::tuple<>&&
+);

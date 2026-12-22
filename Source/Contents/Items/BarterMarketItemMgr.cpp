@@ -17,6 +17,13 @@
 #include <utility>
 #include <vector>
 
+template <>
+// OFFSET: 0x005D9220
+// FUNCTION: fn_49480
+inline std::multimap<int, ITEM_INFO>::_Mybase::~_Tree() noexcept {
+  this->_Get_scary()->_Erase_head(this->_Getal());
+}
+
 struct BarterTreeNode {
   /* 0000 */ BarterTreeNode* left;
   /* 0004 */ BarterTreeNode* parent;
@@ -395,7 +402,8 @@ float CBarterMarketItemMgr::GetTotalAmount()
   return total;
 }
 
-// INLINED
+// OFFSET: 0x005D82D0
+// FUNCTION: fn_03741
 void CBarterMarketItemMgr::PushItem(const BarterMarketItem& item)
 {
   this->items.push_back(item);
@@ -521,24 +529,40 @@ void CExpandedBarterMarketItemMgr::RecalculateTotal()
   }
 }
 
+// OFFSET: 0x005D9740
+// FUNCTION: fn_51008
+void CExpandedBarterMarketItemMgr::RestoreItemQuantity(const BarterMarketEntry& entry)
+{
+  for (std::vector<BarterMarketEntry>::iterator found = this->items.begin(); found != this->items.end(); ++found) {
+    if (entry.id == found->id) {
+      if (!found->flag_30) {
+        found->value += entry.value;
+      }
+      return;
+    }
+  }
+  this->items.push_back(entry);
+}
+
+// OFFSET: 0x005D97B0
+// FUNCTION: fn_51004
+void CExpandedBarterMarketItemMgr::AddEntryQuantity(const BarterMarketEntry& entry)
+{
+  for (std::vector<BarterMarketEntry>::iterator found = this->entries.begin(); found != this->entries.end(); ++found) {
+    if (entry.id == found->id) {
+      found->value += entry.value;
+      return;
+    }
+  }
+  this->entries.push_back(entry);
+}
+
 // OFFSET: 0x005D9E30
 // FUNCTION: fn_03761
 void CExpandedBarterMarketItemMgr::RemoveEntry(const BarterMarketEntry& entry)
 {
   RemoveEntryQuantity(entry);
-  std::vector<BarterMarketEntry>::iterator found = this->items.begin();
-  for (; found != this->items.end(); ++found) {
-    if (entry.id == found->id) {
-      break;
-    }
-  }
-  if (found != this->items.end()) {
-    if (!found->flag_30) {
-      found->value += entry.value;
-    }
-  } else {
-    this->items.push_back(entry);
-  }
+  RestoreItemQuantity(entry);
   for (auto it = entry.chunks.begin(); it != entry.chunks.end(); ++it) {
     int count = entry.value;
     alignas(16) BarterChunk16 chunk = *it;
@@ -551,17 +575,7 @@ void CExpandedBarterMarketItemMgr::RemoveEntry(const BarterMarketEntry& entry)
 // FUNCTION: fn_03762
 void CExpandedBarterMarketItemMgr::AddEntry(const BarterMarketEntry& entry)
 {
-  std::vector<BarterMarketEntry>::iterator found = this->entries.begin();
-  for (; found != this->entries.end(); ++found) {
-    if (entry.id == found->id) {
-      break;
-    }
-  }
-  if (found == this->entries.end()) {
-    this->entries.push_back(entry);
-  } else {
-    found->value += entry.value;
-  }
+  AddEntryQuantity(entry);
   TakeItemQuantity(entry);
   for (auto it = entry.chunks.begin(); it != entry.chunks.end(); ++it) {
     int count = entry.value;
@@ -941,21 +955,25 @@ bool CExpandedBarterMarketItemMgr::HasRequiredItems()
     std::multimap<int, ITEM_INFO>::iterator it = this->itemInfos.begin();
     bool found = false;
     while (it != this->itemInfos.end()) {
-      if (std::atoi(it->second.itemId.c_str()) == chunk->field_0 && (chunk->field_4 <= 0 || it->second.refiningLevel >= chunk->field_4)) {
-        const int available = it->second.quantity;
-        if (available > required) {
-          it->second.quantity = available - required;
-          found = true;
-          break;
+      if (std::atoi(it->second.itemId.c_str()) == chunk->field_0) {
+        if (chunk->field_4 <= 0 || it->second.refiningLevel >= chunk->field_4) {
+          const int available = it->second.quantity;
+          if (available > required) {
+            it->second.quantity = available - required;
+            found = true;
+            break;
+          }
+          if (available == required) {
+            const std::multimap<int, ITEM_INFO>::const_iterator used = it;
+            this->itemInfos.erase(used);
+            found = true;
+            break;
+          }
+          required -= available;
+          it = this->itemInfos.erase(it);
+        } else {
+          ++it;
         }
-        if (available == required) {
-          const std::multimap<int, ITEM_INFO>::const_iterator used = it;
-          this->itemInfos.erase(used);
-          found = true;
-          break;
-        }
-        required -= available;
-        it = this->itemInfos.erase(it);
       } else {
         ++it;
       }

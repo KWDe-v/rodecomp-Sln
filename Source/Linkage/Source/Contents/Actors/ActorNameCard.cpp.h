@@ -1,8 +1,18 @@
 #pragma once
 
-#include "Contents/Actors/ActorNameCard.h"
-
 #include <map>
+
+class CActorNameCard;
+
+template <>
+// OFFSET: 0x005BF220
+// FUNCTION: fn_49486
+inline std::map<unsigned int, CActorNameCard>::_Mybase::~_Tree() noexcept {
+  const auto scary = this->_Get_scary();
+  scary->_Erase_head(this->_Getal());
+}
+
+#include "Contents/Actors/ActorNameCard.h"
 
 template __declspec(noinline) std::_Tree_find_result<std::map<unsigned int, CActorNameCard>::_Mybase::_Nodeptr> std::map<unsigned int, CActorNameCard>::_Mybase::_Find_lower_bound<unsigned int>(const unsigned int&) const;
 template <>
@@ -40,7 +50,6 @@ inline std::_Tree_unchecked_const_iterator<std::_Tree_val<std::_Tree_simple_type
 }
 template __declspec(noinline) std::_Tree_unchecked_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<unsigned int const ,CActorNameCard> > >,std::_Iterator_base0>& std::_Tree_unchecked_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<unsigned int const ,CActorNameCard> > >,std::_Iterator_base0>::operator++() noexcept;
 
-
 template <>
 template <>
 // OFFSET: 0x005BED80
@@ -57,7 +66,6 @@ template <>
 // FUNCTION: fn_03521
 inline void std::deque<CActorNameCardHolder::Request,std::allocator<CActorNameCardHolder::Request> >::_Tidy() noexcept {
   _Orphan_all();
-
   _Alpty _Almap(_Getal());
   while (!empty()) {
     pop_back();

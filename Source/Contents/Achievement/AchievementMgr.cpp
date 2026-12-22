@@ -266,7 +266,7 @@ bool CAchievementMgr::LoadAchievementInfo() {
   lua_register(lua.GetState(), "InsertAchieveRewardBuff", CAchievementMgr::L_InsertAchieveRewardBuff);
   lua_register(lua.GetState(), "InsertAchieveUIType", CAchievementMgr::L_InsertAchieveUIType);
   lua_register(lua.GetState(), "SetAchieveIDByTab", CAchievementMgr::L_SetAchieveIDByTab);
-  if (luaL_loadfile(lua.GetState(), OBFUSCATE_TEXT_NAMED("system\\Achievement_list.lub", 0x490FFB43A12F0DB9ULL, path)) != 0) {
+  if (luaL_loadfile(lua.GetState(), OBFUSCATE_KEY_TEXT_NAMED("system\\Achievement_list.lub", 0x490FFB43A12F0DB9ULL, path)) != 0) {
     MessageBoxA(nullptr, lua_tostring(lua.GetState(), -1), "CAchievementMgr", 0);
     return false;
   }
@@ -306,14 +306,35 @@ std::pair<bool, std::string> CAchievementMgr::InsertAchieveInfo(int id, std::str
   }
 }
 
+struct HasAchievementRewardText {
+  // INLINED
+  explicit HasAchievementRewardText(const std::string& value) : text(value) {
+  }
+
+  /* 0000 */ std::string text;
+
+  // INLINED
+  bool operator()(const AchievementReward& reward) const {
+    return !this->text.compare(reward.text);
+  }
+
+  // OFFSET: 0x0066CA90
+  // FUNCTION: fn_48614
+  ~HasAchievementRewardText() = default;
+};
+
 // OFFSET: 0x0066F170
 // FUNCTION: fn_05324
 std::pair<bool, std::string> CAchievementMgr::InsertAchieveResource(int id, std::string text, int targetCount, int conditionId) {
-  const auto found = this->achievements.find(id);
-  if (found != this->achievements.end()) {
-    const auto end = found->second.rewards.end();
-    if (end == std::find_if(found->second.rewards.begin(), end, [text](const AchievementReward& reward) { return text.compare(reward.text) == 0; })) {
-      found->second.rewards.push_back(AchievementReward(text, targetCount, conditionId));
+  auto& achievements = this->achievements;
+  if (const auto found = achievements.find(id); found != achievements.end()) {
+    auto& [foundId, info] = *found;
+    const auto end = info.rewards.cend();
+    const auto begin = info.rewards.cbegin();
+    const auto existing = std::find_if(begin, end, HasAchievementRewardText{text});
+    const bool exists = end != existing;
+    if (!exists) {
+      info.rewards.push_back({text, targetCount, conditionId});
       return std::make_pair(true, "good");
     } else {
       return std::make_pair(false, static_cast<const std::string&>(FormatOwnedString("achievement info [%d] - resource info already exist", id)));
@@ -406,34 +427,42 @@ int CAchievementMgr::L_InsertAchieveInfo(lua_State* state) {
   if (!lua_isnumber(state, -5)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 1nd is must number");
-  } else if (!lua_isstring(state, -4)) {
+    return 2;
+  }
+  if (!lua_isstring(state, -4)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 2th is must string");
-  } else if (!lua_isstring(state, -3)) {
+    return 2;
+  }
+  if (!lua_isstring(state, -3)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 3th is must string");
-  } else if (!lua_isstring(state, -2)) {
+    return 2;
+  }
+  if (!lua_isstring(state, -2)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 4th is must string");
-  } else if (!lua_isnumber(state, -1)) {
+    return 2;
+  }
+  if (!lua_isnumber(state, -1)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 5th is must number");
-  } else {
-    const int id = static_cast<int>(lua_tonumber(state, -5));
-    const std::string title = lua_tostring(state, -4);
-    const std::string summaryText = lua_tostring(state, -3);
-    const std::string description = lua_tostring(state, -2);
-    const double value = lua_tonumber(state, -1);
-    CAchievementMgr* const manager = g_achievementMgr;
-    const std::pair<bool, std::string> result = manager->InsertAchieveInfo(id, title, summaryText, description, static_cast<int>(value));
-    if (!result.first) {
-      lua_pushboolean(state, 0);
-      lua_pushstring(state, FormatString("InsertAchieveInfo : %s", result.second.c_str()));
-    } else {
-      lua_pushboolean(state, 1);
-      lua_pushstring(state, "good");
-    }
+    return 2;
   }
+  const int id = static_cast<int>(lua_tonumber(state, -5));
+  const std::string title = lua_tostring(state, -4);
+  const std::string summaryText = lua_tostring(state, -3);
+  const std::string description = lua_tostring(state, -2);
+  const double value = lua_tonumber(state, -1);
+  CAchievementMgr* const manager = g_achievementMgr;
+  const std::pair<bool, std::string> result = manager->InsertAchieveInfo(id, title, summaryText, description, static_cast<int>(value));
+  if (!result.first) {
+    lua_pushboolean(state, 0);
+    lua_pushstring(state, FormatString("InsertAchieveInfo : %s", result.second.c_str()));
+    return 2;
+  }
+  lua_pushboolean(state, 1);
+  lua_pushstring(state, "good");
   return 2;
 }
 
@@ -443,30 +472,36 @@ int CAchievementMgr::L_InsertAchieveResource(lua_State* state) {
   if (!lua_isnumber(state, -4)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 1th is must number");
-  } else if (!lua_isstring(state, -3)) {
+    return 2;
+  }
+  if (!lua_isstring(state, -3)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 2th is must string");
-  } else if (!lua_isnumber(state, -2)) {
+    return 2;
+  }
+  if (!lua_isnumber(state, -2)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 3th is must number");
-  } else if (!lua_isnumber(state, -1)) {
+    return 2;
+  }
+  if (!lua_isnumber(state, -1)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 4th is must number");
-  } else {
-    const int id = static_cast<int>(lua_tonumber(state, -4));
-    const std::string text = lua_tostring(state, -3);
-    const int targetCount = static_cast<int>(lua_tonumber(state, -2));
-    const int value = static_cast<int>(lua_tonumber(state, -1));
-    CAchievementMgr* const manager = g_achievementMgr;
-    const std::pair<bool, std::string> result = manager->InsertAchieveResource(id, text, targetCount, value);
-    if (!result.first) {
-      lua_pushboolean(state, 0);
-      lua_pushstring(state, FormatString("InsertAchieveResource : %s", result.second.c_str()));
-    } else {
-      lua_pushboolean(state, 1);
-      lua_pushstring(state, "good");
-    }
+    return 2;
   }
+  const int id = static_cast<int>(lua_tonumber(state, -4));
+  const std::string text = lua_tostring(state, -3);
+  const int targetCount = static_cast<int>(lua_tonumber(state, -2));
+  const int value = static_cast<int>(lua_tonumber(state, -1));
+  CAchievementMgr* const manager = g_achievementMgr;
+  const std::pair<bool, std::string> result = manager->InsertAchieveResource(id, text, targetCount, value);
+  if (!result.first) {
+    lua_pushboolean(state, 0);
+    lua_pushstring(state, FormatString("InsertAchieveResource : %s", result.second.c_str()));
+    return 2;
+  }
+  lua_pushboolean(state, 1);
+  lua_pushstring(state, "good");
   return 2;
 }
 
@@ -476,20 +511,22 @@ int CAchievementMgr::L_InsertAchieveRewardBuff(lua_State* state) {
   if (!lua_isnumber(state, -2)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 1th is must number");
-  } else if (!lua_isnumber(state, -1)) {
+    return 2;
+  }
+  if (!lua_isnumber(state, -1)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 2th is must number");
-  } else {
-    const int id = static_cast<int>(lua_tonumber(state, -2));
-    const std::pair<bool, std::string> result = g_achievementMgr->InsertAchieveRewardBuff(id, static_cast<int>(lua_tonumber(state, -1)));
-    if (!result.first) {
-      lua_pushboolean(state, 0);
-      lua_pushstring(state, FormatString("InsertAchieveRewardBuff : %s", result.second.c_str()));
-    } else {
-      lua_pushboolean(state, 1);
-      lua_pushstring(state, "good");
-    }
+    return 2;
   }
+  const int id = static_cast<int>(lua_tonumber(state, -2));
+  const std::pair<bool, std::string> result = g_achievementMgr->InsertAchieveRewardBuff(id, static_cast<int>(lua_tonumber(state, -1)));
+  if (!result.first) {
+    lua_pushboolean(state, 0);
+    lua_pushstring(state, FormatString("InsertAchieveRewardBuff : %s", result.second.c_str()));
+    return 2;
+  }
+  lua_pushboolean(state, 1);
+  lua_pushstring(state, "good");
   return 2;
 }
 
@@ -499,20 +536,22 @@ int CAchievementMgr::L_InsertAchieveRewardItem(lua_State* state) {
   if (!lua_isnumber(state, -2)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 1th is must number");
-  } else if (!lua_isnumber(state, -1)) {
+    return 2;
+  }
+  if (!lua_isnumber(state, -1)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 2th is must number");
-  } else {
-    const int id = static_cast<int>(lua_tonumber(state, -2));
-    const std::pair<bool, std::string> result = g_achievementMgr->InsertAchieveRewardItem(id, static_cast<int>(lua_tonumber(state, -1)));
-    if (!result.first) {
-      lua_pushboolean(state, 0);
-      lua_pushstring(state, FormatString("InsertAchieveRewardItem : %s", result.second.c_str()));
-    } else {
-      lua_pushboolean(state, 1);
-      lua_pushstring(state, "good");
-    }
+    return 2;
   }
+  const int id = static_cast<int>(lua_tonumber(state, -2));
+  const std::pair<bool, std::string> result = g_achievementMgr->InsertAchieveRewardItem(id, static_cast<int>(lua_tonumber(state, -1)));
+  if (!result.first) {
+    lua_pushboolean(state, 0);
+    lua_pushstring(state, FormatString("InsertAchieveRewardItem : %s", result.second.c_str()));
+    return 2;
+  }
+  lua_pushboolean(state, 1);
+  lua_pushstring(state, "good");
   return 2;
 }
 
@@ -522,20 +561,22 @@ int CAchievementMgr::L_InsertAchieveRewardTitle(lua_State* state) {
   if (!lua_isnumber(state, -2)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 1th is must number");
-  } else if (!lua_isnumber(state, -1)) {
+    return 2;
+  }
+  if (!lua_isnumber(state, -1)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 2th is must number");
-  } else {
-    const int id = static_cast<int>(lua_tonumber(state, -2));
-    const std::pair<bool, std::string> result = g_achievementMgr->InsertAchieveRewardTitle(id, static_cast<int>(lua_tonumber(state, -1)));
-    if (!result.first) {
-      lua_pushboolean(state, 0);
-      lua_pushstring(state, FormatString("InsertAchieveRewardTitle : %s", result.second.c_str()));
-    } else {
-      lua_pushboolean(state, 1);
-      lua_pushstring(state, "good");
-    }
+    return 2;
   }
+  const int id = static_cast<int>(lua_tonumber(state, -2));
+  const std::pair<bool, std::string> result = g_achievementMgr->InsertAchieveRewardTitle(id, static_cast<int>(lua_tonumber(state, -1)));
+  if (!result.first) {
+    lua_pushboolean(state, 0);
+    lua_pushstring(state, FormatString("InsertAchieveRewardTitle : %s", result.second.c_str()));
+    return 2;
+  }
+  lua_pushboolean(state, 1);
+  lua_pushstring(state, "good");
   return 2;
 }
 
@@ -545,26 +586,30 @@ int CAchievementMgr::L_InsertAchieveUIType(lua_State* state) {
   if (!lua_isnumber(state, -3)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 1th is must number");
-  } else if (!lua_isnumber(state, -2)) {
+    return 2;
+  }
+  if (!lua_isnumber(state, -2)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 2th is must number");
-  } else if (!lua_isstring(state, -1)) {
+    return 2;
+  }
+  if (!lua_isstring(state, -1)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 3th is must string");
-  } else {
-    const int id = static_cast<int>(lua_tonumber(state, -3));
-    const lua_Number type = lua_tonumber(state, -2);
-    const std::string text = lua_tostring(state, -1);
-    CAchievementMgr* const manager = g_achievementMgr;
-    const std::pair<bool, std::string> result = manager->InsertAchieveUIType(id, static_cast<int>(type), text);
-    if (!result.first) {
-      lua_pushboolean(state, 0);
-      lua_pushstring(state, FormatString("InsertAchieveUIType : %s", result.second.c_str()));
-    } else {
-      lua_pushboolean(state, 1);
-      lua_pushstring(state, "good");
-    }
+    return 2;
   }
+  const int id = static_cast<int>(lua_tonumber(state, -3));
+  const lua_Number type = lua_tonumber(state, -2);
+  const std::string text = lua_tostring(state, -1);
+  CAchievementMgr* const manager = g_achievementMgr;
+  const std::pair<bool, std::string> result = manager->InsertAchieveUIType(id, static_cast<int>(type), text);
+  if (!result.first) {
+    lua_pushboolean(state, 0);
+    lua_pushstring(state, FormatString("InsertAchieveUIType : %s", result.second.c_str()));
+    return 2;
+  }
+  lua_pushboolean(state, 1);
+  lua_pushstring(state, "good");
   return 2;
 }
 
@@ -574,23 +619,27 @@ int CAchievementMgr::L_SetAchieveIDByTab(lua_State* state) {
   if (!lua_isnumber(state, -3)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 1nd is must number");
-  } else if (!lua_isnumber(state, -2)) {
+    return 2;
+  }
+  if (!lua_isnumber(state, -2)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 2th is must number");
-  } else if (!lua_isnumber(state, -1)) {
+    return 2;
+  }
+  if (!lua_isnumber(state, -1)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, "argment 3th is must number");
-  } else {
-    const int id = static_cast<int>(lua_tonumber(state, -3));
-    const int group = static_cast<int>(lua_tonumber(state, -2));
-    const std::pair<bool, std::string> result = g_achievementMgr->SetAchieveTab(id, group, static_cast<int>(lua_tonumber(state, -1)));
-    if (!result.first) {
-      lua_pushboolean(state, 0);
-      lua_pushstring(state, FormatString("SetAchieveTab : %s", result.second.c_str()));
-    } else {
-      lua_pushboolean(state, 1);
-      lua_pushstring(state, "good");
-    }
+    return 2;
   }
+  const int id = static_cast<int>(lua_tonumber(state, -3));
+  const int group = static_cast<int>(lua_tonumber(state, -2));
+  const std::pair<bool, std::string> result = g_achievementMgr->SetAchieveTab(id, group, static_cast<int>(lua_tonumber(state, -1)));
+  if (!result.first) {
+    lua_pushboolean(state, 0);
+    lua_pushstring(state, FormatString("SetAchieveTab : %s", result.second.c_str()));
+    return 2;
+  }
+  lua_pushboolean(state, 1);
+  lua_pushstring(state, "good");
   return 2;
 }

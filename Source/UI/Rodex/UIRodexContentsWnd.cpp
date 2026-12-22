@@ -43,8 +43,12 @@
 #include <cstring>
 #include <map>
 
+// OFFSET: 0x004763F0
+// FUNCTION: fn_48958
 // GLOBAL: gl_25979
 static const std::string g_rodexNaviLinkBegin = "<NAVIL>";
+// OFFSET: 0x00476390
+// FUNCTION: fn_48959
 // GLOBAL: gl_25980
 static const std::string g_rodexNaviLinkEnd = "</NAVIL>";
 
@@ -77,6 +81,13 @@ UIRodexContentsWnd::UIRodexContentsWnd()
   this->m_items.clear();
   this->m_itemIndex = 0;
   this->m_hasLineBreak = false;
+}
+
+// OFFSET: 0x00801E30
+// FUNCTION: fn_49353
+// OFFSET: 0x00801ED0
+// FUNCTION: fn_10016
+UIRodexContentsWnd::~UIRodexContentsWnd() {
 }
 
 // OFFSET: 0x00801F80
@@ -314,7 +325,7 @@ int UIRodexContentsWnd::SendMsg(UIWindow* sender, int message, std::intptr_t arg
         RodexMailMap::iterator mail = g_rodexMailStore->m_mails0.find(mailId);
         if (mail != g_rodexMailStore->m_mails0.end()) {
           if ((mail->second.type & (MAIL_TYPE_ZENY | MAIL_TYPE_ITEM)) == 0) {
-            if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_DELETE), 2, false, false, 0, "메시지", 0x118, 0x78, 0) == ID_YES) {
+            if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_DELETE), 2, false, false, 0, "메시지", 280, 120, 0) == ID_YES) {
               g_modeMgr.GetGameMode()->SendMsg(MM_DELETE_MAIL, static_cast<int>(g_rodexMailStore->currentMailId), g_rodexMailStore->inboxType, 0, 0);
               if (g_windowMgr.rodexContentsWnd != 0) {
                 g_windowMgr.CloseWindow(WID_RODEXCONTENTSWND);
@@ -329,7 +340,7 @@ int UIRodexContentsWnd::SendMsg(UIWindow* sender, int message, std::intptr_t arg
         RodexMailMap::iterator mail = g_rodexMailStore->m_mails1.find(mailId);
         if (mail != g_rodexMailStore->m_mails1.end()) {
           if ((mail->second.type & (MAIL_TYPE_ZENY | MAIL_TYPE_ITEM)) == 0) {
-            if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_DELETE), 2, false, false, 0, "메시지", 0x118, 0x78, 0) == ID_YES) {
+            if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_DELETE), 2, false, false, 0, "메시지", 280, 120, 0) == ID_YES) {
               g_modeMgr.GetGameMode()->SendMsg(MM_DELETE_MAIL, static_cast<int>(g_rodexMailStore->currentMailId), g_rodexMailStore->inboxType, 0, 0);
               if (g_windowMgr.rodexContentsWnd != 0) {
                 g_windowMgr.CloseWindow(WID_RODEXCONTENTSWND);
@@ -344,7 +355,7 @@ int UIRodexContentsWnd::SendMsg(UIWindow* sender, int message, std::intptr_t arg
         RodexMailMap::iterator mail = g_rodexMailStore->m_mails2.find(mailId);
         if (mail != g_rodexMailStore->m_mails2.end()) {
           if ((mail->second.type & (MAIL_TYPE_ZENY | MAIL_TYPE_ITEM)) == 0) {
-            if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_DELETE), 2, false, false, 0, "메시지", 0x118, 0x78, 0) == ID_YES) {
+            if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_DELETE), 2, false, false, 0, "메시지", 280, 120, 0) == ID_YES) {
               g_modeMgr.GetGameMode()->SendMsg(MM_DELETE_MAIL, static_cast<int>(g_rodexMailStore->currentMailId), g_rodexMailStore->inboxType, 0, 0);
               if (g_windowMgr.rodexContentsWnd != 0) {
                 g_windowMgr.CloseWindow(WID_RODEXCONTENTSWND);

@@ -18,7 +18,7 @@ enum RuneGradeUpdateResult : int {
 };
 
 enum RuneRewardEffectCommand : int {
-  RUNE_REWARD_EFFECT_PLAY = 0xE0,
+  RUNE_REWARD_EFFECT_PLAY = 224,
 };
 
 // VTABLE: vt_00501
@@ -66,6 +66,10 @@ public:
   const char* GetResName() const;
   int GetTagId() const;
   int GetActiveType() const;
+  void SetActive(std::uint8_t active);
+  void SetName(const std::string& name);
+  void SetId(std::int64_t id);
+  void SetResName(const std::string& resName);
 };
 
 #pragma pack(push, 1)
@@ -131,6 +135,7 @@ public:
     }
   }
 
+  void Reset();
   void UpdateActiveCount(int type);
   int GetRuneCount(int type) const;
   RuneData* FindRune(int type, std::int64_t id, unsigned int* index);
@@ -173,14 +178,16 @@ public:
   // OFFSET: 0x00766690
   // FUNCTION: fn_46510
   void InsertDecomItem(int itemId) { this->m_decomItems.push_back(itemId); }
+  void InsertItemDecom(int itemId, int firstType, int secondType);
+  void InsertDecomType(int type, int itemId, int minCount, int maxCount, int percent);
   void InsertGradeType(int gradeId, int index, int value);
   void InsertGradeFailType(int gradeId, int index, int value);
   void InsertItemList(int listId, int itemId, int count);
-  void InsertRuneDescription(int tagId, int runeSetId, int index, std::string description);
-  void InsertRuneGrade(int tagId, int runeSetId, int grade, int count);
-  void InsertRuneSlot(int tagId, int runeSetId, int runeId);
-  void SetRuneName(int tagId, int type, int runeId, const std::string& name);
-  void SetRuneUpGrade(int tagId, int runeSetId, int gradeType, int gradeFailType);
+  void InsertRuneDescription(int tagId, std::int64_t runeSetId, int index, std::string description);
+  void InsertRuneGrade(int tagId, std::int64_t runeSetId, int grade, int count);
+  void InsertRuneSlot(int tagId, std::int64_t runeSetId, int runeId);
+  void SetRuneName(int tagId, int type, std::int64_t runeId, const std::string& name);
+  void SetRuneUpGrade(int tagId, std::int64_t runeSetId, int gradeType, int gradeFailType);
   int GetTagCount() const;
   int GetOwnedDecomItemCount() const;
   CTagData* GetTag(int tagId);
@@ -197,6 +204,8 @@ public:
   RuneData* FindRune(int tagId, int type, std::int64_t id, unsigned int* index);
   RuneSetData* GetRuneSet(int tagId, int runeSetId);
   int GetSelectTag() const;
+  std::vector<Decom_ItemInfo>* FindDecomType(int typeId);
+  DecomTypes* FindItemDecom(int itemId);
   std::vector<Decom_ItemInfo>* GetDecomList(int itemId, int which);
   bool IsRequestPending() const;
   bool LoadScripts();

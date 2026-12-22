@@ -3,6 +3,7 @@
 
 #include "Contents/Messenger/EquipmentPropertyStore.h"
 #include "Script/LuaInstance.h"
+#include "Utility/Singleton.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -30,6 +31,11 @@ enum EquipmentExpansionKind : int {
 };
 
 struct EquipmentValueC {
+  // INLINED
+  EquipmentValueC() : value(0) {}
+  // INLINED
+  EquipmentValueC(int value) : value(value) {}
+
   /* 0000 */ int value;
 };
 
@@ -38,6 +44,9 @@ struct EquipmentEntryA {
 };
 
 struct EquipmentEntryB {
+  // INLINED
+  EquipmentEntryB() : value(0) {}
+
   /* 0000 */ int value;
 };
 
@@ -147,7 +156,7 @@ namespace EquipmentProperties {
 
   struct CEquipmentInfo;
 
-  class CEquipmentPropertiesMgr {
+  class CEquipmentPropertiesMgr : public Singleton<CEquipmentPropertiesMgr> {
   public:
     /* 0004 */ CLuaInstance script;
     /* 000C */ bool loadValid;
@@ -189,6 +198,7 @@ namespace EquipmentProperties {
     EquipmentPropertyDefinition* FindRandomOptionDefinition(const int& key);
     std::list<unsigned int>* FindSkillGroup(const unsigned int& key);
     std::unordered_map<int, EquipmentValueC>& GetDisplayValues();
+    void SetDisplayValue(const int& key, const unsigned int& value);
     bool HasFunctionPair(const std::uint64_t& key);
     EquipmentPropertyDefinition* FindDefinition(const std::uint64_t& key);
     int GetRefiningBonus(const int& first, const unsigned int& second, const unsigned int& third);

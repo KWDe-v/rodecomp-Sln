@@ -34,17 +34,25 @@ static __declspec(noinline) void DrawLineQuad(ScreenPoint p0, ScreenPoint p1, Sc
   g_renderer->Submit(primitive, 513);
 }
 
+// INLINED
+static float PerpendicularAngle(ScreenPoint direction) {
+  float angle = static_cast<float>(std::acos(static_cast<double>(direction.x)));
+  if (direction.y < 0.0f) {
+    angle = 6.283184f - angle;
+  }
+  return angle + 1.570796f;
+}
+
 // OFFSET: 0x0054E2B0
 // FUNCTION: fn_01951
 void DrawScreenLine(ScreenPoint start, ScreenPoint end, int thickness, CTexture* texture, std::uint32_t color) {
-  if (0.0f == SquareRoot((end.y - start.y) * (end.y - start.y) + (end.x - start.x) * (end.x - start.x))) {
+  if (0.0f == PointDistance(start, end)) {
     return;
   }
 
   ScreenPoint direction = {end.x - start.x, end.y - start.y};
   NormalizePoint(direction);
-  const float heading = static_cast<float>(std::acos(static_cast<double>(direction.x)));
-  const float angle = (direction.y < 0.0f ? 6.283184f - heading : heading) + 1.570796f;
+  const float angle = PerpendicularAngle(direction);
   const float width = static_cast<float>(thickness);
   const float offsetY = ClientSin(angle) * width;
   const float offsetX = ClientCos(angle) * width;
@@ -55,55 +63,59 @@ void DrawScreenLine(ScreenPoint start, ScreenPoint end, int thickness, CTexture*
   DrawLineQuad(p0, p1, p2, p3, texture, color);
 }
 
+// INLINED
+static ScreenPoint operator+(const ScreenPoint& a, const ScreenPoint& b) {
+  return ScreenPoint(a.x + b.x, a.y + b.y);
+}
+
+// INLINED
+static ScreenPoint operator*(const ScreenPoint& a, float s) {
+  return ScreenPoint(a.x * s, a.y * s);
+}
+
 // OFFSET: 0x0054E6D0
 // FUNCTION: fn_45915
 void DrawDashedScreenLine(
   ScreenPoint start, ScreenPoint end, int dashLength, int thickness, CTexture* texture, std::uint32_t color
 ) {
-  const float length = PointDistance(start, end);
+  const ScreenPoint delta(end.x - start.x, end.y - start.y);
+  const float length = SquareRoot(delta.x * delta.x + delta.y * delta.y);
   if (0.0f == length) {
     return;
   }
 
-  ScreenPoint direction = {end.x - start.x, end.y - start.y};
-  NormalizePoint(direction);
-  const float directionX = direction.x;
-  const float directionY = direction.y;
-  float angle = static_cast<float>(std::acos(static_cast<double>(directionX)));
-  if (0.0f > directionY) {
-    angle = 6.283184f - angle;
-  }
-
-  angle += 1.570796f;
+  float dx = end.x - start.x;
+  float dy = end.y - start.y;
+  const float inverse = 1.0f / SquareRoot(dx * dx + dy * dy);
+  dx = inverse * dx;
+  dy = inverse * dy;
+  const float angle = PerpendicularAngle(ScreenPoint(dx, dy));
   const float width = static_cast<float>(thickness);
-  const float sideY = ClientSin(angle) * width;
-  const float sideX = ClientCos(angle) * width;
+  ScreenPoint side(ClientCos(angle) * width, ClientSin(angle) * width);
   const float dash = static_cast<float>(dashLength);
-  const float dashY = dash * directionY;
-  float currentX = start.x;
-  const float dashX = dash * directionX;
-  float currentY = start.y;
-  float nextY = dashY + currentY;
-  float nextX = dashX + currentX;
-  float distance = PointDistance(start, ScreenPoint(nextX, nextY));
+  ScreenPoint current = start;
+  const ScreenPoint dashStep = ScreenPoint(dx, dy) * dash;
+  ScreenPoint next = current + dashStep;
+  float distance = PointDistance(start, next);
   if (!(length > distance)) {
     return;
   }
 
-  const float halfDashX = dashX * g_depthAverageHalf;
-  const float halfDashY = dashY * g_depthAverageHalf;
+  const ScreenPoint halfDash = dashStep * g_depthAverageHalf;
+  ScreenPoint p0;
+  ScreenPoint p1;
+  ScreenPoint p2;
+  ScreenPoint p3;
   do {
-    const ScreenPoint p0 = {currentX, currentY};
-    const ScreenPoint p1 = {currentX + sideX, currentY + sideY};
-    const ScreenPoint p2 = {nextX, nextY};
-    const ScreenPoint p3 = {nextX + sideX, nextY + sideY};
+    p0 = {current.x, current.y};
+    p1 = p0 + side;
+    p2 = next;
+    p3 = p2 + side;
     DrawLineQuad(p0, p1, p2, p3, texture, color);
-
-    currentX = halfDashX + nextX;
-    currentY = halfDashY + nextY;
-    nextX = dashX + currentX;
-    nextY = dashY + currentY;
-    distance = PointDistance(start, ScreenPoint(nextX, nextY));
+    current.x = halfDash.x + next.x;
+    current.y = halfDash.y + next.y;
+    next = current + dashStep;
+    distance = PointDistance(start, next);
   } while (length > distance);
 }
 

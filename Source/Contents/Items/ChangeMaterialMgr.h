@@ -3,6 +3,7 @@
 
 #include <map>
 #include <string>
+#include <string_view>
 #include <vector>
 
 struct lua_State;
@@ -15,6 +16,8 @@ struct ChangeMaterialEntry {
   // INLINED
   ChangeMaterialEntry(const ChangeMaterialEntry& other) : itemId(other.itemId), count(other.count) {}
   ChangeMaterialEntry& operator=(const ChangeMaterialEntry& other) = default;
+  // INLINED
+  ~ChangeMaterialEntry() {}
 
   /* 0000 */ int itemId;
   /* 0004 */ int count;
@@ -54,7 +57,7 @@ struct ChangeMaterialRecipe {
 
 struct ChangeMaterialResult {
   // INLINED
-  ChangeMaterialResult(bool success, const char* message) : success(success), message(message) {
+  ChangeMaterialResult(bool success, std::string_view message) : success(success), message(message) {
   }
 
   /* 0000 */ bool success;
@@ -87,6 +90,14 @@ public:
 
   /* 0000 */ std::vector<ChangeMaterialRecipe> m_recipes;
 };
+
+template <>
+// OFFSET: 0x005DC660
+// FUNCTION: fn_49420
+inline std::map<MaterialKey, ChangeMaterialRecipeList, MaterialKeyLess>::_Mybase::~_Tree() noexcept {
+  const auto scary = this->_Get_scary();
+  scary->_Erase_head(this->_Getal());
+}
 
 class CChangeMaterialMgr {
 public:

@@ -7,7 +7,6 @@
 
 struct ITEM_INFO;
 
-
 // VTABLE: vt_00291
 template <class T> class Singleton2 {
 public:
@@ -20,7 +19,6 @@ class CStoveMgr : public Singleton2<CStoveMgr> {
 public:
   CStoveMgr();
   ~CStoveMgr() override;
-
   /* 0004 */ bool m_initialized;
   /* 0008 */ int m_pendingOperation;
   /* 000C */ int m_environment;
@@ -39,6 +37,7 @@ public:
   void FetchStoveTermsAgreement();
   void RunCallback();
   bool Initialize();
+  void Uninitialize();
   void StartPurchase(const std::vector<ITEM_INFO>& items);
 };
 

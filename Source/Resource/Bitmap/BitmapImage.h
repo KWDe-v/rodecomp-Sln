@@ -4,7 +4,6 @@
 #include <cstdint>
 #include <cstdlib>
 
-
 struct BitmapImage {
   /* 0110 */ int alpha;
   /* 0114 */ int width;
@@ -12,9 +11,6 @@ struct BitmapImage {
   /* 011C */ std::uint32_t* pixels;
   /* 0120 */ void* auxiliary;
 
-  // INLINED
-  BitmapImage() : alpha(0), pixels(nullptr), auxiliary(nullptr) {
-  }
   void Clear();
 };
 

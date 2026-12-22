@@ -42,6 +42,29 @@
 #include <vector>
 
 template <>
+// OFFSET: 0x005AFD60
+// FUNCTION: fn_49467
+inline std::map<int, std::function<CEfstAction*()>>::_Mybase::~_Tree() noexcept {
+  const auto scary = this->_Get_scary();
+  scary->_Erase_head(this->_Getal());
+}
+
+template <>
+// OFFSET: 0x005AFDC0
+// FUNCTION: fn_49468
+inline std::map<int, std::function<CSkillObjectAction*()>>::_Mybase::~_Tree() noexcept {
+  const auto scary = this->_Get_scary();
+  scary->_Erase_head(this->_Getal());
+}
+
+template <>
+// OFFSET: 0x005AFE20
+// FUNCTION: fn_49469
+inline std::map<int, std::function<CSkillAction*()>>::_Mybase::~_Tree() noexcept {
+  const auto scary = this->_Get_scary();
+  scary->_Erase_head(this->_Getal());
+}
+template <>
 // OFFSET: 0x0077C680
 // FUNCTION: fn_08433
 std::_Tree_val<std::_Tree_simple_types<std::pair<const int,std::function<CEfstAction * __cdecl(void)>>>>::_Nodeptr std::_Tree_val<std::_Tree_simple_types<std::pair<const int,std::function<CEfstAction * __cdecl(void)>>>>::_Insert_node(const std::_Tree_id<_Nodeptr> _Loc, const _Nodeptr _Newnode) noexcept {
@@ -321,21 +344,31 @@ inline auto std::_Tree<std::_Tmap_traits<int,std::function<CSkillAction * __cdec
 // FUNCTION: fn_08395
 template <>
 template <>
-constexpr std::pair<int const ,std::function<CEfstAction * __cdecl(void)> >::pair(std::pair<int,std::function<CEfstAction * __cdecl(void)>>&& _Right) noexcept(std::is_nothrow_constructible_v<int const, int> && std::is_nothrow_constructible_v<std::function<CEfstAction * __cdecl(void)>, std::function<CEfstAction * __cdecl(void)>>)
+constexpr std::pair<int const, std::function<CEfstAction* __cdecl(void)>>::pair(std::pair<int, std::function<CEfstAction* __cdecl(void)>>&& _Right) noexcept(
+  std::is_nothrow_constructible_v<int const, int> &&
+  std::is_nothrow_constructible_v<std::function<CEfstAction* __cdecl(void)>, std::function<CEfstAction* __cdecl(void)>>
+)
     : first(std::forward<int>(_Right.first)), second(std::forward<std::function<CEfstAction * __cdecl(void)>>(_Right.second)) {}
 
 // OFFSET: 0x0077A4F0
 // FUNCTION: fn_08396
 template <>
 template <>
-constexpr std::pair<int const ,std::function<CSkillObjectAction * __cdecl(void)> >::pair(std::pair<int,std::function<CSkillObjectAction * __cdecl(void)>>&& _Right) noexcept(std::is_nothrow_constructible_v<int const, int> && std::is_nothrow_constructible_v<std::function<CSkillObjectAction * __cdecl(void)>, std::function<CSkillObjectAction * __cdecl(void)>>)
+constexpr std::pair<int const, std::function<CSkillObjectAction* __cdecl(void)>>::
+  pair(std::pair<int, std::function<CSkillObjectAction* __cdecl(void)>>&& _Right) noexcept(
+    std::is_nothrow_constructible_v<int const, int> &&
+    std::is_nothrow_constructible_v<std::function<CSkillObjectAction* __cdecl(void)>, std::function<CSkillObjectAction* __cdecl(void)>>
+  )
     : first(std::forward<int>(_Right.first)), second(std::forward<std::function<CSkillObjectAction * __cdecl(void)>>(_Right.second)) {}
 
 // OFFSET: 0x0077A590
 // FUNCTION: fn_08397
 template <>
 template <>
-constexpr std::pair<int const ,std::function<CSkillAction * __cdecl(void)> >::pair(std::pair<int,std::function<CSkillAction * __cdecl(void)>>&& _Right) noexcept(std::is_nothrow_constructible_v<int const, int> && std::is_nothrow_constructible_v<std::function<CSkillAction * __cdecl(void)>, std::function<CSkillAction * __cdecl(void)>>)
+constexpr std::pair<int const, std::function<CSkillAction* __cdecl(void)>>::pair(std::pair<int, std::function<CSkillAction* __cdecl(void)>>&& _Right) noexcept(
+  std::is_nothrow_constructible_v<int const, int> &&
+  std::is_nothrow_constructible_v<std::function<CSkillAction* __cdecl(void)>, std::function<CSkillAction* __cdecl(void)>>
+)
     : first(std::forward<int>(_Right.first)), second(std::forward<std::function<CSkillAction * __cdecl(void)>>(_Right.second)) {}
 
 template <>
@@ -348,11 +381,9 @@ constexpr void std::vector<SkillInfoEntry>::_Tidy() noexcept {
   pointer& _Myend = _My_data._Myend;
 
   _My_data._Orphan_all();
-
   if (_Myfirst) {
     _Destroy(_Myfirst, _Mylast);
     _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));
-
     _Myfirst = nullptr;
     _Mylast = nullptr;
     _Myend = nullptr;

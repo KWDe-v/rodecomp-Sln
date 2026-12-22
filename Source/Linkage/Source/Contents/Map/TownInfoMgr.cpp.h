@@ -4,9 +4,17 @@ struct TownInfo;
 template <>
 template <>
 constexpr auto std::vector<TownInfo,std::allocator<TownInfo> >::_Emplace_reallocate<TownInfo const &>(const pointer _Whereptr, TownInfo const & _Val0) -> pointer;
-
 #include <cstddef>
 #include <string>
+#include <map>
+
+template <>
+// OFFSET: 0x00AE1C20
+// FUNCTION: fn_49415
+inline std::map<std::string, std::vector<TownInfo>>::_Mybase::~_Tree() noexcept {
+  const auto scary = this->_Get_scary();
+  scary->_Erase_head(this->_Getal());
+}
 #include "Contents/Map/TownInfoMgr.h"
 #include "Script/NLuaState.h"
 extern "C" {
@@ -34,11 +42,9 @@ constexpr void std::vector<TownInfo,std::allocator<TownInfo> >::_Tidy() noexcept
   pointer& _Myend = _My_data._Myend;
 
   _My_data._Orphan_all();
-
   if (_Myfirst) {
     _Destroy(_Myfirst, _Mylast);
     _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));
-
     _Myfirst = nullptr;
     _Mylast = nullptr;
     _Myend = nullptr;
@@ -59,9 +65,10 @@ constexpr void std::vector<TownInfo,std::allocator<TownInfo> >::push_back(const 
   emplace_back(_Val);
 }
 
-extern template int std::_Traits_compare<std::char_traits<char>>(const char*, std::size_t, const char*, std::size_t) noexcept;
+template __declspec(noinline) int std::_Traits_compare<std::char_traits<char>>(const char* const, const std::size_t, const char* const, const std::size_t) noexcept;
 template __declspec(noinline) std::string std::operator+(std::string&&, const char* const);
-template __forceinline std::_Tree<std::_Tmap_traits<std::string, std::vector<TownInfo>, std::less<std::string>, std::allocator<std::pair<const std::string, std::vector<TownInfo>>>, false>>::iterator
+template __forceinline std::_Tree<std::_Tmap_traits<
+  std::string, std::vector<TownInfo>, std::less<std::string>, std::allocator<std::pair<const std::string, std::vector<TownInfo>>>, false>>::iterator
 std::_Tree<std::_Tmap_traits<std::string, std::vector<TownInfo>, std::less<std::string>, std::allocator<std::pair<const std::string, std::vector<TownInfo>>>, false>>::find(const std::string&);
 
 template <>
@@ -145,14 +152,12 @@ constexpr auto std::vector<TownInfo,std::allocator<TownInfo> >::_Emplace_realloc
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -205,5 +210,10 @@ inline auto std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits
 // FUNCTION: fn_18000
 template <>
 template <>
-constexpr std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::vector<TownInfo,std::allocator<TownInfo> > >::pair(std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::vector<TownInfo,std::allocator<TownInfo> >>&& _Right) noexcept(std::is_nothrow_constructible_v<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const, std::basic_string<char,std::char_traits<char>,std::allocator<char> >> && std::is_nothrow_constructible_v<std::vector<TownInfo,std::allocator<TownInfo> >, std::vector<TownInfo,std::allocator<TownInfo> >>)
-    : first(std::forward<std::basic_string<char,std::char_traits<char>,std::allocator<char> >>(_Right.first)), second(std::forward<std::vector<TownInfo,std::allocator<TownInfo> >>(_Right.second)) {}
+constexpr std::pair<std::basic_string<char, std::char_traits<char>, std::allocator<char>> const, std::vector<TownInfo, std::allocator<TownInfo>>>::
+  pair(std::pair<std::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::vector<TownInfo, std::allocator<TownInfo>>>&& _Right) noexcept(
+    std::is_nothrow_constructible_v<
+      std::basic_string<char, std::char_traits<char>, std::allocator<char>> const, std::basic_string<char, std::char_traits<char>, std::allocator<char>>&> &&
+    std::is_nothrow_constructible_v<std::vector<TownInfo, std::allocator<TownInfo>>, std::vector<TownInfo, std::allocator<TownInfo>>>
+  )
+    : first(_Right.first), second(std::forward<std::vector<TownInfo,std::allocator<TownInfo> >>(_Right.second)) {}

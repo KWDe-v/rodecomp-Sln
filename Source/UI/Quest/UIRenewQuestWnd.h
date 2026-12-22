@@ -33,10 +33,7 @@ class UITab;
 class UINpcSprWnd : public UIWindow {
 public:
   __declspec(noinline) UINpcSprWnd();
-  // INLINED
-  ~UINpcSprWnd() override {
-    this->m_mapName.clear();
-  }
+  ~UINpcSprWnd() override;
   void Paint() override;
   void ResetCursor(int x, int y) override;
   void OnLBtnUp(int x, int y) override;
@@ -90,6 +87,7 @@ public:
 class UIRenewDetailQuestInfoWnd : public UIFrameWnd {
 public:
   UIRenewDetailQuestInfoWnd();
+  ~UIRenewDetailQuestInfoWnd() override;
   void OnCreate(int width, int height) override;
   void Paint() override;
   void OnLBtnDown(int x, int y) override;
@@ -111,6 +109,7 @@ public:
 class UIRenewQuestScrollBar : public UIScrollBar {
 public:
   __declspec(noinline) UIRenewQuestScrollBar();
+  ~UIRenewQuestScrollBar() override;
   // INLINED
   explicit UIRenewQuestScrollBar(int) : UIScrollBar() {
     this->arrowLength = 3;
@@ -128,6 +127,7 @@ struct RenewQuestRowControls {
 class UIRenewQuestWnd : public UIFrameWnd {
 public:
   UIRenewQuestWnd();
+  ~UIRenewQuestWnd() override;
   void OnCreate(int width, int height) override;
   void Paint() override;
   void OnLBtnDown(int x, int y) override;
@@ -138,6 +138,7 @@ public:
   void RefreshRows();
   void UpdateScroll();
   void RefreshQuestLists(int type, unsigned int questId);
+  bool RowAt(int x, int y, unsigned int& row);
 
   /* 00B4 */ UITab* m_tabs;
   /* 00B8 */ UIRenewQuestScrollBar* m_scrollBar;

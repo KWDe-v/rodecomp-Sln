@@ -23,11 +23,15 @@ namespace {
 
 }
 
+// OFFSET: 0x004199B0
+// FUNCTION: fn_49154
 // GLOBAL: gl_25611
-const char* g_mcStoreInfoBackupLoadPoolName = OBFUSCATE_BYTES_TEXT("MerchantStoreInformation_Load", 0xA7471985F93F9BDFULL);
+const char* g_mcStoreInfoBackupLoadPoolName = OBFUSCATE_TEXT("MerchantStoreInformation_Load", 0xA7471985F93F9BDFULL);
 
+// OFFSET: 0x0041A010
+// FUNCTION: fn_49155
 // GLOBAL: gl_25612
-const char* g_mcStoreInfoBackupSavePoolName = OBFUSCATE_BYTES_TEXT("MerchantStoreInformation_Save", 0x73D1674B61DF7B0BULL);
+const char* g_mcStoreInfoBackupSavePoolName = OBFUSCATE_TEXT("MerchantStoreInformation_Save", 0x73D1674B61DF7B0BULL);
 
 // OFFSET: 0x00607B10
 // FUNCTION: fn_04241
@@ -38,7 +42,7 @@ CMCStoreInfoBackupLoadAsyncWork::CMCStoreInfoBackupLoadAsyncWork()
 
 // OFFSET: 0x00607E10
 // FUNCTION: fn_46406
-__declspec(noinline) CMCStoreInfoBackupLoadAsyncWork::~CMCStoreInfoBackupLoadAsyncWork() = default;
+CMCStoreInfoBackupLoadAsyncWork::~CMCStoreInfoBackupLoadAsyncWork() = default;
 
 // OFFSET: 0x00608270
 // FUNCTION: fn_04244
@@ -76,7 +80,7 @@ bool CMCStoreInfoBackupLoadAsyncWork::Execute() {
   CCURLPostHander handler(this->m_url);
   handler.AddField(OBFUSCATE_BYTES_TEXT("AID", 0x2B8725D7E95325F5ULL), account, 4);
   handler.AddField(OBFUSCATE_BYTES_TEXT("GID", 0x899D11BB83695B0DULL), character, 4);
-  handler.AddField(OBFUSCATE_BYTES_TEXT("AuthToken", 0xBDADDD87C5A50B6BULL), this->m_token, 4);
+  handler.AddField(OBFUSCATE_SOURCE_TEXT("AuthToken", 0xBDADDD87C5A50B6BULL), this->m_token, 4);
   handler.AddField(OBFUSCATE_BYTES_TEXT("Type", 0x7989830DE73B9DBDULL), type, 4);
   handler.AddField(OBFUSCATE_BYTES_TEXT("WorldName", 0x2F2701A7E56D3D89ULL), name, 4);
 
@@ -103,7 +107,7 @@ CMCStoreInfoBackupSaveAsyncWork::CMCStoreInfoBackupSaveAsyncWork()
 
 // OFFSET: 0x00609080
 // FUNCTION: fn_46407
-__declspec(noinline) CMCStoreInfoBackupSaveAsyncWork::~CMCStoreInfoBackupSaveAsyncWork() = default;
+CMCStoreInfoBackupSaveAsyncWork::~CMCStoreInfoBackupSaveAsyncWork() = default;
 
 // OFFSET: 0x00609520
 // FUNCTION: fn_04250
@@ -144,7 +148,7 @@ bool CMCStoreInfoBackupSaveAsyncWork::Execute() {
   handler.AddField(OBFUSCATE_BYTES_TEXT("AuthToken", 0xD98F03A52D35636DULL), this->m_token, 4);
   handler.AddField(OBFUSCATE_BYTES_TEXT("WorldName", 0x0F0F8B6B8F9D19D1ULL), name, 4);
   handler.AddField(OBFUSCATE_BYTES_TEXT("Type", 0x3375B1C7DBB5FD55ULL), type, 4);
-  handler.AddField(OBFUSCATE_BYTES_TEXT("data", 0x1D6D75EDE7CD311FULL), this->m_data, 4);
+  handler.AddField(OBFUSCATE_ARRAY("data", 0x1D6D75EDE7CD311FULL, char).Text(), this->m_data, 4);
 
   if (handler.Perform() != 0) {
     this->m_diagnostic = AsyncDiagnostic(false, std::string(OBFUSCATE_BYTES_TEXT("fail", 0x59278F63D79F3DA1ULL)), saveSource, 112);

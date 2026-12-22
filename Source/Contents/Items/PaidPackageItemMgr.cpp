@@ -19,6 +19,12 @@ namespace NEO_PACKAGEITEM {
 CPaidPackageItemMgr::CPaidPackageItemMgr() {
 }
 
+// OFFSET: 0x006D2D40
+// FUNCTION: fn_49345
+// OFFSET: 0x006D2DC0
+// FUNCTION: fn_06535
+CPaidPackageItemMgr::~CPaidPackageItemMgr() = default;
+
 // OFFSET: 0x006D2D30
 // FUNCTION: fn_06533
 void CPaidPackageItemMgr::Init() {

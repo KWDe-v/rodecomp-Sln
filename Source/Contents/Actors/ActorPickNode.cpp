@@ -15,7 +15,6 @@
 
 #include <map>
 #include <string>
-#include "Contents/Movement/MovementRouteInterpolation.h"
 
 // OFFSET: 0x00AD9530
 // FUNCTION: fn_17878
@@ -33,14 +32,6 @@ bool MovementRouteInterpolation::Empty() const {
 // FUNCTION: fn_17881
 bool CPathFinder::Walkable(int column, int row) const {
   return this->attr->Walkable(column, row);
-}
-
-// OFFSET: 0x00ADA4F0
-// FUNCTION: fn_45894
-CActorPickNode::CActorPickNode() {
-  for (int index = 0; index < 4; ++index) {
-    this->children[index] = nullptr;
-  }
 }
 
 // OFFSET: 0x00ADA690
@@ -211,7 +202,7 @@ int g_worldViewDrawn;
 
 // OFFSET: 0x00ADAEA0
 // FUNCTION: fn_45884
-__declspec(noinline) CView::~CView() {
+CView::~CView() {
   if (this->skyBox) {
     delete this->skyBox;
   }

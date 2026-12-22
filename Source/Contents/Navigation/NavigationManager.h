@@ -10,6 +10,8 @@
 #include <utility>
 #include <vector>
 
+struct tagPOINT;
+
 enum NavigationTargetType : int {
   NAVIGATION_TARGET_NONE = -1,
   NAVIGATION_TARGET_CELL = 0,
@@ -148,6 +150,11 @@ class LuaScript;
 struct NavigationTarget;
 
 struct NaviCell {
+  // INLINED
+  NaviCell() {}
+  // INLINED
+  NaviCell(int x, int y) : x(x), y(y) {}
+
   /* 0000 */ int x;
   /* 0004 */ int y;
 
@@ -200,9 +207,9 @@ struct NaviDataEntry {
 struct NaviRouteLine {
   // OFFSET: 0x00B92950
   // FUNCTION: fn_19552
-  NaviRouteLine(int kind, int x, int y, const char* text, int color, int shadowColor) {
+  NaviRouteLine(int kind, std::pair<int, int> position, const char* text, int color, int shadowColor) {
     this->kind = kind;
-    this->position = std::make_pair(x, y);
+    this->position = position;
     this->text = text;
     this->color = color;
     this->shadowColor = shadowColor;
@@ -244,8 +251,7 @@ public:
   /* 0010 */ std::string name;
   /* 0028 */ std::string title;
   /* 0040 */ CNaviInfo* info;
-  /* 0044 */ int cellX;
-  /* 0048 */ int cellY;
+  /* 0044 */ std::pair<int, int> cell;
   /* 004C */ std::vector<NaviLink> links;
   /* 0058 */ NaviNpcLook look;
 
@@ -258,7 +264,7 @@ public:
   virtual int GetFlag() const;
   virtual const char* GetName() const;
   virtual const char* GetTitle() const;
-  virtual NaviCell* GetCell(NaviCell* out) const;
+  virtual std::pair<int, int> GetCell() const;
   virtual CNaviInfo* GetInfo() const;
   virtual bool SetId(int id);
   virtual void SetType(int type);
@@ -273,21 +279,26 @@ public:
 
   bool HasId(const unsigned int& id) const;
   bool IsNamed(const char* name) const;
+  bool IsNamed2(const char* name) const;
   std::vector<NaviLink> CopyLinks() const;
 };
 
 // VTABLE: vt_01778
-class CNavi_Link : public CNavi_Object {
+class CNavi_Link : private CNavi_Object {
 public:
+  using CNavi_Object::HasId;
+  using CNavi_Object::cell;
+  using CNavi_Object::id;
+  using CNavi_Object::info;
+
   /* 007C */ CNaviInfo* linkedInfo;
-  /* 0080 */ int linkedCellX;
-  /* 0084 */ int linkedCellY;
+  /* 0080 */ std::pair<int, int> linkedCell;
   /* 0088 */ int depth;
   /* 008C */ std::vector<NaviLink> linkedLinks;
 
   CNaviInfo* GetLinkedInfo() const;
   const char* GetLinkedName() const;
-  NaviCell GetLinkedCell() const;
+  std::pair<int, int> GetLinkedCell() const;
   void SetDepth(int depth);
   int GetDepth() const;
   std::vector<NaviLink>::iterator LinkedBegin();
@@ -296,7 +307,7 @@ public:
   void ClearLinkedLinks();
   int LinkedLinkCount() const;
   CNavi_Link();
-  CNavi_Link(int type, int index, const char* name, const char* title, int cellX, int cellY, CNaviInfo* info, CNaviInfo* linkedInfo, int linkedCellX, int linkedCellY);
+  CNavi_Link(int type, int index, const char* name, const char* title, tagPOINT cell, CNaviInfo* info, CNaviInfo* linkedInfo, tagPOINT linkedCell);
 
   ~CNavi_Link() override;
   int GetId() const override;
@@ -304,7 +315,7 @@ public:
   int GetIndex() const override;
   const char* GetName() const override;
   const char* GetTitle() const override;
-  NaviCell* GetCell(NaviCell* out) const override;
+  std::pair<int, int> GetCell() const override;
   CNaviInfo* GetInfo() const override;
   bool SetId(int id) override;
   void SetType(int type) override;
@@ -383,6 +394,7 @@ public:
   CNavi_Object* FindNpc(unsigned int key, bool byId);
   CNavi_Object* FindNpcAt(int cellX, int cellY);
   CNavi_Object* FindMobByName(const char* name);
+  CNavi_Object* FindMobByTitle(std::string title);
   std::vector<CNavi_Object*>* Npcs();
   int LinkCount() const;
   int MobCount() const;
@@ -480,14 +492,17 @@ public:
 
   bool SetDestination(CNaviInfo* info, int cellX, int cellY);
   CNaviInfo* GetInfo();
-  NaviCell* GetCell(NaviCell* out);
+  std::pair<int, int> GetCell();
   void Clear();
   void ClearAll();
   __declspec(noinline) bool AddDestination(CNaviInfo* info);
   __declspec(noinline) bool AddObject(CNavi_Link* link);
   CNavi_Link* FindLink(unsigned int key, bool byId);
+  bool IsLinkBlocked(CNavi_Link* link, bool allowGates, bool allowWarps, int side);
+  bool SelectFinalEntry(int index, int* best, bool direct);
   int FindRoute(std::vector<CNavi_Link*>* route, bool direct, bool allowGates, bool includeObjects, bool allowWarps, int side);
   __declspec(noinline) void ResetLinkDepths();
+  int AddObjectEntries();
   __declspec(noinline) bool CollectLinksTo(CNaviInfo* target, std::vector<CNavi_Link*>* out);
   bool Search(std::string query, int type, std::vector<NavigationTarget>& out);
   int ParseSearchKind(std::vector<std::string>& tokens);
@@ -515,12 +530,14 @@ public:
   std::string GetCurrentTargetName() const;
   NavigationTarget GetSavedTarget() const;
   CNaviInfo* GetDestinationInfo();
-  NaviCell* GetDestinationCell(NaviCell* out);
+  std::pair<int, int> GetDestinationCell();
   void ClearData();
   bool IsCurrentTarget(const char* name) const;
   int GetCurrentTargetType() const;
   int SaveCurrentTarget();
   CNaviInfo* FindObject(const char* name) const;
+  std::pair<int, int> GetMapCell(const char* name) const;
+  bool SetSavedDestination(std::pair<int, int> cell);
   std::string SelectedNodeText();
   std::string SubDestinationText();
   std::string DestinationText();
@@ -539,10 +556,11 @@ public:
   bool BuildRoute(int startX, int startY, int destX, int destY, bool collectCells);
   void RequestPrivateAirship(std::string mapName, int itemId);
   bool SavedTargetText(char* out, int size);
-  int RequestRoute(int cellX, int cellY);
+  int RequestRoute(std::pair<int, int> cell);
   NaviCell* MapCellToView(NaviCell* out, const char* mapName, int cellX, int cellY, float size);
   std::string RouteText();
   __declspec(noinline) void ShowRouteResult(int result, int mode);
+  void ShowSearchNotice();
   __declspec(noinline) void Reset(bool clearAll);
   __declspec(noinline) void ClearRouteNodes();
   void ClearNodePaths();
@@ -559,7 +577,7 @@ public:
   std::vector<char> WriteTarget(NavigationTarget target);
   std::vector<char> WriteObject(CNavi_Object* object);
   std::vector<unsigned char> WriteReplayState();
-  std::vector<unsigned char> WriteStates();
+  std::vector<char> WriteStates();
   CNavi_Link* ReadObject(const char* record);
   NavigationTarget ReadTarget(const char* data, int size);
   __declspec(noinline) CNavi_Object* ReadTargetObject(const char* record);
@@ -581,19 +599,27 @@ public:
   int GetSelectedNode() const;
   CNavi_Link* GetNode(int index) const;
   void ResetCurrentTarget();
-  int AddWrappedRouteLines(int kind, int x, int y, const char* text);
+  int AddWrappedRouteLines(int kind, std::pair<int, int> position, const char* text);
   bool SelectState(int index);
   bool SelectNodeState();
   bool SetDestinationMap(std::string mapName, int x, int y);
+  int RecordDestination(std::string name, int x, int y);
   bool LoadTargetPreview();
+  bool BuildRouteLinesFor(NavigationTarget target, int x, int y, int size);
+  bool CollectReachableLinks(std::string mapName, int x, int y, std::vector<NaviLink>& links);
   bool BuildTargetRouteLines();
-  bool RouteToSavedTarget(int cellX, int cellY);
+  bool RouteToSavedTarget(std::pair<int, int> cell);
+  void SetRouteOptions(unsigned char mode);
+  NavigationTarget ChooseTarget(int nodeIndex);
   bool SelectTarget(int nodeIndex);
   void CancelRoute();
   void DrawRoute(const float* matrix);
+  void DrawLocationMarker(const float* matrix, int x, int y, std::uint32_t color);
   void CheckArrival(int cellX, int cellY);
+  bool SelectRouteFrom(CNaviInfo* info, std::pair<int, int> cell);
   int RouteFromPlayer();
-  int Navigate(int cellX, int cellY);
+  bool IsPlayerAtTarget(std::pair<int, int> cell);
+  int Navigate(std::pair<int, int> cell);
   int LoadReplayState(const std::vector<unsigned char>& data);
   void ResumeRoute();
 
@@ -625,8 +651,7 @@ public:
   /* 1280 */ int routeSide;
   /* 1284 */ int previewType;
   /* 1288 */ CTexture* previewTexture;
-  /* 128C */ int previewX = 0;
-  /* 1290 */ int previewY = 0;
+  /* 128C */ std::pair<int, int> previewCell;
   /* 1294 */ std::vector<NaviCell> cells;
   /* 12A0 */ CActRes* previewAction;
   /* 12A4 */ CSprRes* previewSprite;
@@ -665,7 +690,7 @@ static_assert(offsetof(CNavi_Object, id) == 0x04);
 static_assert(offsetof(CNavi_Object, name) == 0x10);
 static_assert(offsetof(CNavi_Object, title) == 0x28);
 static_assert(offsetof(CNavi_Object, info) == 0x40);
-static_assert(offsetof(CNavi_Object, cellX) == 0x44);
+static_assert(offsetof(CNavi_Object, cell) == 0x44);
 static_assert(offsetof(CNavi_Object, links) == 0x4C);
 static_assert(sizeof(CNaviInfo) == 0x68);
 static_assert(offsetof(CNaviInfo, name) == 0x08);

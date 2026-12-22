@@ -82,56 +82,51 @@ void UISelCharForUServerWnd::OnCreate(int, int) {
 
   for (int index = 0; index < g_session.characterCount; ++index) {
     CharacterInfo* info = reinterpret_cast<CharacterInfo*>(g_modeMgr.currentMode->SendMsg(MM_QUERYCHARICTORINFO, index, 0, 0, 0));
-    if (!info) {
-      continue;
+    if (info) {
+      this->m_checkBoxes[index]->Move(index % this->m_columns * 81 + 63, index / this->m_columns * 149 + 77);
+
+      unsigned char slotIndex = info->slot;
+      this->m_slots[slotIndex].job = info->job;
+      this->m_slots[slotIndex].robe = info->robe;
+      this->m_slotEnabled[slotIndex] = 0;
+      this->m_slots[slotIndex].x = slotIndex % this->m_columns * 81 + 68;
+      this->m_slots[slotIndex].y = slotIndex / this->m_columns * 149 + 191;
+      this->m_slots[slotIndex].actionBase = 0;
+      this->m_slots[slotIndex].action = 0;
+      this->m_slots[slotIndex].frame = 0;
+
+      this->m_slots[slotIndex].actionNames[0] = static_cast<const std::string&>(g_session.GetBodyActionResourceName(info->job, g_session.GetCurrentSex(), info->bodyCostume, 0));
+      this->m_slots[slotIndex].spriteNames[0] = static_cast<const std::string&>(g_session.GetBodySprName(info->job, g_session.GetCurrentSex(), info->bodyCostume, 0));
+
+      int head = info->head;
+      this->m_slots[slotIndex].actionNames[1] = static_cast<const std::string&>(g_session.GetHeadActName(info->job, g_session.GetCurrentSex(), &head));
+      this->m_slots[slotIndex].spriteNames[1] = static_cast<const std::string&>(g_session.GetHeadSprName(info->job, g_session.GetCurrentSex(), &head));
+      this->m_slots[slotIndex].actionNames[2] = static_cast<const std::string&>(g_session.GetAccessoryActName(info->job, g_session.GetCurrentSex(), head, info->accessory3));
+      this->m_slots[slotIndex].spriteNames[2] = static_cast<const std::string&>(g_session.GetAccessorySprName(info->job, g_session.GetCurrentSex(), head, info->accessory3));
+      info->head = static_cast<std::int16_t>(head);
+      this->m_slots[slotIndex].actionNames[3] = static_cast<const std::string&>(g_session.GetAccessoryActName(info->job, g_session.GetCurrentSex(), head, info->accessory2));
+      this->m_slots[slotIndex].spriteNames[3] = static_cast<const std::string&>(g_session.GetAccessorySprName(info->job, g_session.GetCurrentSex(), head, info->accessory2));
+      this->accessory2[slotIndex] = info->accessory2;
+      this->m_slots[slotIndex].actionNames[4] = static_cast<const std::string&>(g_session.GetAccessoryActName(info->job, g_session.GetCurrentSex(), head, info->accessory));
+      this->m_slots[slotIndex].spriteNames[4] = static_cast<const std::string&>(g_session.GetAccessorySprName(info->job, g_session.GetCurrentSex(), head, info->accessory));
+
+      if (info->bodyCostume <= 0) {
+        this->m_slots[slotIndex].bodyPalette = g_session.GetBodyStyle(info->job, info->bodyStyle, info->bodyCostume);
+      } else {
+        this->m_slots[slotIndex].bodyPalette = info->bodyStyle;
+      }
+      if (this->m_slots[slotIndex].bodyPalette != 0) {
+        this->m_slots[slotIndex].bodyPaletteName = static_cast<const std::string&>(
+          g_session.GetBodyPalName(info->job, g_session.GetCurrentSex(), this->m_slots[slotIndex].bodyPalette, info->bodyCostume, 0, 0));
+      }
+
+      this->m_slots[slotIndex].headPalette = info->headPalette;
+      if (this->m_slots[slotIndex].headPalette != 0) {
+        this->m_slots[slotIndex].headPaletteName = static_cast<const std::string&>(g_session.GetHeadPalName(head, info->job, g_session.GetCurrentSex(), this->m_slots[slotIndex].headPalette));
+      }
+
+      this->m_slots[slotIndex].imfName = g_session.GetBodyImfName(info->job, g_session.GetCurrentSex(), info->head, info->bodyCostume);
     }
-
-    this->m_checkBoxes[index]->Move(index % this->m_columns * 81 + 63, index / this->m_columns * 149 + 77);
-
-    const int slotIndex = info->slot;
-    this->m_slots[slotIndex].job = info->job;
-    this->m_slots[slotIndex].action = 0;
-    this->m_slots[slotIndex].frame = 0;
-    this->m_slots[slotIndex].robe = info->robe;
-    this->m_slots[slotIndex].x = slotIndex % this->m_columns * 81 + 68;
-    this->m_slots[slotIndex].y = slotIndex / this->m_columns * 149 + 191;
-    this->m_slots[slotIndex].actionBase = 0;
-    this->m_slotEnabled[slotIndex] = 0;
-
-    const int sex = g_session.GetCurrentSex();
-    const int costume = info->bodyCostume;
-    this->m_slots[slotIndex].actionNames[0] = static_cast<const std::string&>(g_session.GetBodyActionResourceName(info->job, sex, costume, 0));
-    this->m_slots[slotIndex].spriteNames[0] = static_cast<const std::string&>(g_session.GetBodySprName(info->job, g_session.GetCurrentSex(), info->bodyCostume, 0));
-
-    int head = info->head;
-    this->m_slots[slotIndex].actionNames[1] = static_cast<const std::string&>(g_session.GetHeadActName(info->job, g_session.GetCurrentSex(), &head));
-    this->m_slots[slotIndex].spriteNames[1] = static_cast<const std::string&>(g_session.GetHeadSprName(info->job, g_session.GetCurrentSex(), &head));
-    this->m_slots[slotIndex].actionNames[2] = static_cast<const std::string&>(g_session.GetAccessoryActName(info->job, g_session.GetCurrentSex(), head, info->accessory3));
-    this->m_slots[slotIndex].spriteNames[2] = static_cast<const std::string&>(g_session.GetAccessorySprName(info->job, g_session.GetCurrentSex(), head, info->accessory3));
-    info->head = static_cast<std::int16_t>(head);
-    this->m_slots[slotIndex].actionNames[3] = static_cast<const std::string&>(g_session.GetAccessoryActName(info->job, g_session.GetCurrentSex(), head, info->accessory2));
-    this->m_slots[slotIndex].spriteNames[3] = static_cast<const std::string&>(g_session.GetAccessorySprName(info->job, g_session.GetCurrentSex(), head, info->accessory2));
-    this->accessory2[slotIndex] = info->accessory2;
-    this->m_slots[slotIndex].actionNames[4] = static_cast<const std::string&>(g_session.GetAccessoryActName(info->job, g_session.GetCurrentSex(), head, info->accessory));
-    this->m_slots[slotIndex].spriteNames[4] = static_cast<const std::string&>(g_session.GetAccessorySprName(info->job, g_session.GetCurrentSex(), head, info->accessory));
-
-    int bodyPalette = info->bodyStyle;
-    if (info->bodyCostume <= 0) {
-      bodyPalette = g_session.GetBodyStyle(info->job, bodyPalette, info->bodyCostume);
-    }
-
-    this->m_slots[slotIndex].bodyPalette = bodyPalette;
-    if (bodyPalette != 0) {
-      this->m_slots[slotIndex].bodyPaletteName = static_cast<const std::string&>(
-        g_session.GetBodyPalName(info->job, g_session.GetCurrentSex(), bodyPalette, info->bodyCostume, 0, 0));
-    }
-
-    this->m_slots[slotIndex].headPalette = info->headPalette;
-    if (this->m_slots[slotIndex].headPalette != 0) {
-      this->m_slots[slotIndex].headPaletteName = static_cast<const std::string&>(g_session.GetHeadPalName(head, info->job, g_session.GetCurrentSex(), this->m_slots[slotIndex].headPalette));
-    }
-
-    this->m_slots[slotIndex].imfName = g_session.GetBodyImfName(info->job, g_session.GetCurrentSex(), info->head, info->bodyCostume);
   }
 }
 
@@ -210,10 +205,10 @@ CharacterInfo* UISelCharForUServerWnd::GetCharacterInfoAt(int x, int y) {
 // OFFSET: 0x0093F1F0
 // FUNCTION: fn_12777
 void UISelCharForUServerWnd::UpdateCharInfoBalloon(int x, int y, std::uint32_t color) {
-  const int red = (color >> 16) & 0xFF;
-  const int green = (color >> 8) & 0xFF;
-  const int blue = color & 0xFF;
-  const std::uint32_t textColor = RGB(red, green, blue);
+  int rgb[3];
+  rgb[0] = static_cast<std::uint8_t>(color >> 16);
+  rgb[1] = static_cast<std::uint8_t>(color >> 8);
+  rgb[2] = static_cast<std::uint8_t>(color);
   if (!this->characterInfoBalloon) {
     this->characterInfoBalloon = new UICharInfoBalloonText();
     this->characterInfoBalloon->SetSize(140, 200);
@@ -222,7 +217,11 @@ void UISelCharForUServerWnd::UpdateCharInfoBalloon(int x, int y, std::uint32_t c
 
   this->characterInfoBalloon->Move(-400, -400);
   this->characterInfoLines.clear();
-  if (CharacterInfo* info = this->GetCharacterInfoAt(x, y)) {
+  CharacterInfo* info = nullptr;
+  if (x >= 27 && x < this->geometry.width - 26 && y >= 95 && y <= 364 && (y >= 250 || y <= 210)) {
+    info = reinterpret_cast<CharacterInfo*>(g_modeMgr.currentMode->SendMsg(MM_QUERYCHARICTORINFO, (y - 95) / 135 * this->m_columns + (x - 27) / 81, 0, 0, 0));
+  }
+  if (info) {
     char name[25];
     std::memcpy(name, info->name, sizeof(info->name));
     name[24] = '\0';
@@ -259,7 +258,7 @@ void UISelCharForUServerWnd::UpdateCharInfoBalloon(int x, int y, std::uint32_t c
     }
 
     this->characterInfoBalloon->Resize(width, 200);
-    this->characterInfoBalloon->SetColors(textColor, 0);
+    this->characterInfoBalloon->SetColors(RGB(rgb[0], rgb[1], rgb[2]), 0);
     this->characterInfoBalloon->SetBackground(0x88000000);
     this->characterInfoBalloon->m_lines = this->characterInfoLines;
 

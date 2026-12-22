@@ -192,6 +192,8 @@ static_assert(sizeof(ItemListChunkHeader) == 6);
 UIEditCtrlWheel::UIEditCtrlWheel() : UIEditCtrl() {
 }
 
+// OFFSET: 0x0096F670
+// FUNCTION: fn_50916
 UIEditCtrlWheel::~UIEditCtrlWheel() = default;
 
 struct ItemTypeNameLess {
@@ -293,7 +295,7 @@ void UIItemStoreSubWnd::DragAndDrop(int x, int y, std::intptr_t value) {
     return;
   }
 
-  if (static_cast<CGameMode*>(mode)->ConfirmDraggedItemUse()) {
+  if (mode->ConfirmDraggedItemUse()) {
     return;
   }
 
@@ -342,7 +344,7 @@ void UIItemStoreWnd::DragAndDrop(int x, int y, std::intptr_t value) {
     return;
   }
 
-  if (static_cast<CGameMode*>(mode)->ConfirmDraggedItemUse()) {
+  if (mode->ConfirmDraggedItemUse()) {
     return;
   }
 
@@ -698,9 +700,10 @@ UIMerchantShopMakeWnd::UIMerchantShopMakeWnd(int mode) : UIFrameWnd(0), mode(mod
 // OFFSET: 0x00990090
 // FUNCTION: fn_13427
 int UIMerchantItemMyShopWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intptr_t b, std::intptr_t c, std::intptr_t d) {
+  char text[200];
+
   switch (message) {
   case UM_SETTITLE: {
-    char text[200];
     if (this->buyingShop != 0) {
       std::sprintf(text, "%s : %s", LookupMessage(MSI_BUYINGSTORE_MYSHOPWND_TITLE), g_session.storeTitle.c_str());
     } else {
@@ -743,7 +746,10 @@ int UIMerchantItemMyShopWnd::SendMsg(UIWindow* sender, int message, std::intptr_
         } else {
           this->saleAlarm->Move(12, this->geometry.height - 18);
         }
-        this->buttons[0]->Move(this->geometry.width - 61, this->geometry.height - 24);
+        const int positions[1][2] = {{this->geometry.width - 61, this->geometry.height - 24}};
+        for (int i = 0; i < 1; ++i) {
+          this->buttons[i]->Move(positions[i][0], positions[i][1]);
+        }
         if (this->actionButton) {
           this->actionButton->Move(this->geometry.width - this->actionButton->geometry.width - 66, this->geometry.height - 24);
         }
@@ -759,7 +765,7 @@ int UIMerchantItemMyShopWnd::SendMsg(UIWindow* sender, int message, std::intptr_
     break;
   case UM_COMMAND: {
     CMode* mode = g_modeMgr.currentMode;
-    this->RecordResponse(static_cast<int>(a), b, c, d);
+    this->RecordResponse(a, b, c, d);
     switch (a) {
     case ID_CLOSE: {
       mode = g_modeMgr.currentMode;
@@ -767,35 +773,32 @@ int UIMerchantItemMyShopWnd::SendMsg(UIWindow* sender, int message, std::intptr_
         if (this->shopOpen == 1) {
           g_windowMgr.CloseWindow(WID_MERCHANTITEMMYSHOPWND_MODE_1);
           mode->SendMsg(MM_RELEASE_QUEST, 0, 0, 0, 0);
-          goto closed;
-        }
-
-        mode->SendMsg(MM_REQ_CLOSE_BUYING_STORE, 0, 0, 0, 0);
-        mode->SendMsg(MM_RELEASE_QUEST, 0, 0, 0, 0);
-        g_windowMgr.CloseWindow(WID_MERCHANTITEMMYSHOPWND_MODE_1);
-        UIWindow* window = g_windowMgr.EnsureWindow(WID_MERCHANTITEMLOGWND_MODE_1);
-        if (window) {
-          window->Show(WINDOW_VISIBLE);
-          window->Move(this->geometry.x, this->geometry.y);
+        } else {
+          mode->SendMsg(MM_REQ_CLOSE_BUYING_STORE, 0, 0, 0, 0);
+          mode->SendMsg(MM_RELEASE_QUEST, 0, 0, 0, 0);
+          g_windowMgr.CloseWindow(WID_MERCHANTITEMMYSHOPWND_MODE_1);
+          UIWindow* window = g_windowMgr.EnsureWindow(WID_MERCHANTITEMLOGWND_MODE_1);
+          if (window) {
+            window->Show(WINDOW_VISIBLE);
+            window->Move(this->geometry.x, this->geometry.y);
+          }
         }
       } else {
         if (this->shopOpen == 1) {
           g_windowMgr.CloseWindow(WID_MERCHANTITEMMYSHOPWND);
           mode->SendMsg(MM_RELEASE_QUEST, 0, 0, 0, 0);
-          goto closed;
-        }
-
-        mode->SendMsg(MM_REQ_CLOSESTORE, 0, 0, 0, 0);
-        mode->SendMsg(MM_RELEASE_QUEST, 0, 0, 0, 0);
-        g_windowMgr.CloseWindow(WID_MERCHANTITEMMYSHOPWND);
-        UIWindow* window = g_windowMgr.EnsureWindow(WID_MERCHANTITEMLOGWND_MODE_0);
-        if (window) {
-          window->Show(WINDOW_VISIBLE);
-          window->Move(this->geometry.x, this->geometry.y);
+        } else {
+          mode->SendMsg(MM_REQ_CLOSESTORE, 0, 0, 0, 0);
+          mode->SendMsg(MM_RELEASE_QUEST, 0, 0, 0, 0);
+          g_windowMgr.CloseWindow(WID_MERCHANTITEMMYSHOPWND);
+          UIWindow* window = g_windowMgr.EnsureWindow(WID_MERCHANTITEMLOGWND_MODE_0);
+          if (window) {
+            window->Show(WINDOW_VISIBLE);
+            window->Move(this->geometry.x, this->geometry.y);
+          }
         }
       }
 
-    closed:
       if (this->shopOpen == 0) {
         g_session.m_storeInfoBackup.Save(this->buyingShop);
       }
@@ -836,15 +839,16 @@ int UIMerchantItemMyShopWnd::SendMsg(UIWindow* sender, int message, std::intptr_
     return 0;
   }
   case UM_SET_BUYING_SHOP_ZENY: {
-    char texts[2][80];
-    std::sprintf(texts[1], LookupMessage(MSI_BUYINGSTORE_MYSHOPWND_LIMITZENY), FormatGroupedInteger(static_cast<int>(a), texts[0], 80));
-    this->notice->SetTextAutoWidth(texts[1]);
+    char* grouped = text + sizeof(text) - 160;
+    char* noticeText = text + sizeof(text) - 80;
+    std::sprintf(noticeText, LookupMessage(MSI_BUYINGSTORE_MYSHOPWND_LIMITZENY), FormatGroupedInteger(a, grouped, 80));
+    this->notice->SetTextAutoWidth(noticeText);
     this->notice->Move(12, this->geometry.height - 26);
-    this->buyingZeny = static_cast<int>(a);
+    this->buyingZeny = a;
     return 0;
   }
   case UM_SETNAID:
-    this->offlineStoreId = static_cast<int>(a);
+    this->offlineStoreId = a;
     return 0;
   case UM_REPLAY_FRAMED_DATA: {
     const auto* bytes = reinterpret_cast<const unsigned char*>(a);
@@ -887,12 +891,6 @@ int UIMerchantItemMyShopWnd::SendMsg(UIWindow* sender, int message, std::intptr_
 // OFFSET: 0x0098B980
 // FUNCTION: fn_13420
 int UIItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intptr_t b, std::intptr_t c, std::intptr_t d) {
-  char applyText[12];
-  char limitText[200];
-  char priceText[80];
-  char titleText[16];
-  char priceGrouped[64];
-
   switch (message) {
   case UM_SETTITLE: {
     this->cashShopMode = a;
@@ -915,6 +913,7 @@ int UIItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
       format = "Total : %d Zeny";
     }
 
+    char titleText[80];
     std::sprintf(titleText, format, 0);
     this->title->SetTextAutoWidth(titleText);
     return 0;
@@ -952,40 +951,48 @@ int UIItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
 
     ITEM_INFO item;
     item.Assign(drag);
-    int total = g_session.GetPurchaseItemTotalPrice();
+    const int total = g_session.GetPurchaseItemTotalPrice();
     int budget = g_session.m_zeny;
     if (this->cashShopMode) {
       if (g_session.GetNumPurchaseItems() == 10) {
         g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
         g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>("한 번에 10개 이상 구매 할 수 없습니다."), 0xFF, 0, 0, 0);
-        return 0;
+        break;
       }
-      budget = g_session.m_pendingGid + g_session.m_pendingAid;
+      budget = g_session.m_cashPoints + g_session.m_kafraPoints;
     }
 
-    total += drag.quantity * drag.price;
+    const int cost = total + drag.quantity * drag.price;
     int owned = 0;
-    for (std::list<ITEM_INFO>::iterator it = this->items.begin(); it != this->items.end(); ++it) {
-      if (it->itemId == item.itemId) {
+    std::list<ITEM_INFO>::iterator it = this->items.begin();
+    while (it != this->items.end()) {
+      if (item.itemId == it->itemId) {
         owned = it->quantity;
         break;
       }
+      ++it;
     }
 
-    if (owned + item.quantity > 30000) {
-      item.quantity += 30000 - (owned + item.quantity);
+    owned += item.quantity;
+    if (owned > 30000) {
+      item.quantity += 30000 - owned;
+      char limitText[200];
       std::sprintf(limitText, LookupMessage(MSI_LIMIT_BUY_ITEM2), 30000);
       g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
       g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(limitText), 0xFF, 0, 0, 0);
     }
 
     if (item.quantity > 0) {
-      if (budget >= total) {
+      if (budget >= cost) {
         g_session.MergeItem1720ByName(item);
         this->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
       } else {
         g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
-        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(this->cashShopMode ? MSI_BUY_CASH_FAIL_MONEY : MSI_INSUFFICIENT_MONEY)), 0xFF, 0, 0, 0);
+        if (this->cashShopMode) {
+          g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_BUY_CASH_FAIL_MONEY)), 0xFF, 0, 0, 0);
+        } else {
+          g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_INSUFFICIENT_MONEY)), 0xFF, 0, 0, 0);
+        }
       }
     }
 
@@ -993,6 +1000,7 @@ int UIItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
     return 0;
   }
   case UM_COMMAND: {
+    char applyText[12];
     this->RecordResponse(static_cast<int>(a), b, c, d);
     CMode* mode = g_modeMgr.currentMode;
     switch (a) {
@@ -1002,50 +1010,52 @@ int UIItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
           return 0;
         }
 
-        char amountText[12];
         int amount = std::atoi(this->quantityEdit->Text());
         if (amount < 0) {
           amount = 0;
         }
-        if (amount > g_session.m_pendingGid) {
-          amount = g_session.m_pendingGid;
+        if (amount > g_session.m_kafraPoints) {
+          amount = g_session.m_kafraPoints;
         }
         if (amount > g_session.GetPurchaseItemTotalPrice()) {
           amount = g_session.GetPurchaseItemTotalPrice();
         }
 
-        _itoa(amount, amountText, 10);
-        g_windowMgr.SetFocus(this->quantityEdit);
-        this->quantityEdit->SetText(amountText);
-        g_windowMgr.SetFocus(nullptr);
+        {
+          char amountText[12];
+          _itoa(amount, amountText, 10);
+          g_windowMgr.SetFocus(this->quantityEdit);
+          this->quantityEdit->SetText(amountText);
+          g_windowMgr.SetFocus(nullptr);
+        }
 
         const int total = g_session.GetPurchaseItemTotalPrice();
-        if (g_session.m_pendingGid + g_session.m_pendingAid < total) {
-          g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_BUY_CASH_FAIL_MONEY)), 0xFF, 0, 0, 0);
-          return 0;
-        }
-
-        if (amount == 0 && g_session.m_pendingAid < total) {
-          if (g_windowMgr.Confirm(LookupMessage(MSI_BUY_TO_FREE_POINT), 0, true, false, 0, "메시지", 280, 120, 0)) {
-            return 0;
+        if (g_session.m_kafraPoints + g_session.m_cashPoints >= total) {
+          if (amount == 0 && g_session.m_cashPoints < total) {
+            if (g_windowMgr.Confirm(LookupMessage(MSI_BUY_TO_FREE_POINT), 0, true, false, 0, "메시지", 280, 120, 0)) {
+              return 0;
+            }
           }
-        }
 
-        std::string confirm;
-        const int price = g_session.GetPurchaseItemTotalPrice();
-        if (amount > 0) {
-          const std::string text = FormatOwnedString(LookupMessage(MSI_BUY_RECONFIRM2_2019), price - amount, amount);
-          confirm = text;
+          std::string confirm;
+          const int price = g_session.GetPurchaseItemTotalPrice();
+          if (amount > 0) {
+            const char* message = LookupMessage(MSI_BUY_RECONFIRM2_2019);
+            const int charged = price - amount;
+            confirm = static_cast<const std::string&>(FormatOwnedString(message, charged, amount));
+          } else {
+            const char* message = LookupMessage(MSI_BUY_RECONFIRM1_2019);
+            confirm = static_cast<const std::string&>(FormatOwnedString(message, price));
+          }
+
+          if (g_windowMgr.Confirm(confirm.c_str(), 2, true, true, 0, "메시지", 280, 120, 0) == ID_YES) {
+            g_windowMgr.SetFocus(this->quantityEdit);
+            this->quantityEdit->SetText("0");
+            mode->SendMsg(MM_REQ_BUY_CASH_POINT, amount, 0, 0, 0);
+            this->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
+          }
         } else {
-          const std::string text = FormatOwnedString(LookupMessage(MSI_BUY_RECONFIRM1_2019), price);
-          confirm = text;
-        }
-
-        if (g_windowMgr.Confirm(confirm.c_str(), 2, true, true, 0, "메시지", 280, 120, 0) == ID_YES) {
-          g_windowMgr.SetFocus(this->quantityEdit);
-          this->quantityEdit->SetText("0");
-          mode->SendMsg(MM_REQ_BUY_CASH_POINT, amount, 0, 0, 0);
-          this->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
+          g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_BUY_CASH_FAIL_MONEY)), 0xFF, 0, 0, 0);
         }
         return 0;
       } else {
@@ -1063,8 +1073,8 @@ int UIItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
         if (amount < 0) {
           amount = 0;
         }
-        if (amount > g_session.m_pendingGid) {
-          amount = g_session.m_pendingGid;
+        if (amount > g_session.m_kafraPoints) {
+          amount = g_session.m_kafraPoints;
         }
 
         _itoa(amount, applyText, 10);
@@ -1094,8 +1104,7 @@ int UIItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
 
       const int newWidth = (width - 280) / 32 * 32 + 280;
       const int newHeight = (height - 120) / 32 * 32 + 120;
-      int windowHeight = this->geometry.height;
-      if (newWidth != this->geometry.width || newHeight != windowHeight) {
+      if (newWidth != this->geometry.width || newHeight != this->geometry.height) {
         this->Resize(newWidth, newHeight);
         this->columns = 1;
         const int contentHeight = this->geometry.height - 58;
@@ -1104,20 +1113,16 @@ int UIItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
         this->scrollBar->Move(this->geometry.width - 15, 14);
         this->scrollBar->Resize(this->scrollBar->geometry.width, contentHeight);
         this->UpdateScrollBar();
-        windowHeight = this->geometry.height;
       }
 
-      this->title->Move(12, windowHeight - 20);
+      this->title->Move(12, this->geometry.height - 20);
       if (this->cashShopMode) {
         this->quantityEdit->Move(110, this->geometry.height - 50);
       } else {
         this->quantityEdit->Move(-100, -100);
       }
 
-      const int positions[2][2] = {
-        {this->geometry.width - 106, this->geometry.height - 24},
-        {this->geometry.width - 61, this->geometry.height - 24},
-      };
+      int positions[2][2] = {{this->geometry.width - 106, this->geometry.height - 24}, {this->geometry.width - 61, this->geometry.height - 24}};
       for (int i = 0; i < 2; ++i) {
         this->buttons[i]->Move(positions[i][0], positions[i][1]);
       }
@@ -1127,13 +1132,14 @@ int UIItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
     }
     break;
   case UM_REFRESHITEM: {
+    int total = 0;
     this->items.erase(this->items.begin(), this->items.end());
     const int size = g_session.GetNumPurchaseItems();
-    int total = 0;
     for (int i = 0; i < size; ++i) {
       ITEM_INFO item = g_session.GetPurchaseItemInfoBySequence(i);
       if (item.itemIndex > 0) {
-        total += item.quantity * item.realPrice;
+        const auto price = item.realPrice;
+        total += item.quantity * price;
         this->items.push_back(item);
       }
     }
@@ -1151,6 +1157,8 @@ int UIItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
       format = "Total : %s Zeny";
     }
 
+    char priceText[80];
+    char priceGrouped[64];
     std::sprintf(priceText, format, FormatGroupedInteger(total, priceGrouped, 64));
     this->title->SetTextAutoWidth(priceText);
     this->Invalidate();
@@ -1162,8 +1170,9 @@ int UIItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
     ItemListChunkHeader header;
     header = *reinterpret_cast<const ItemListChunkHeader*>(bytes);
     unsigned offset = 6;
-    if (header.type == REPLAY_CHUNK_ITEM_PURCHASE_BEGIN) {
-      while (static_cast<unsigned>(b) > offset) {
+    if (REPLAY_CHUNK_ITEM_PURCHASE_BEGIN == header.type) {
+      bool scanning = true;
+      while (scanning && static_cast<unsigned>(b) > offset) {
         header = *reinterpret_cast<const ItemListChunkHeader*>(bytes + offset);
         offset += 6;
         if (header.type == REPLAY_CHUNK_ITEM_PURCHASE_END) {
@@ -1175,10 +1184,10 @@ int UIItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
 
           this->SendMsg(nullptr, UM_SETTITLE, 0, 0, 0, 0);
           this->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
-          break;
+          scanning = false;
+        } else {
+          offset += header.size;
         }
-
-        offset += header.size;
       }
     }
     break;
@@ -1207,7 +1216,7 @@ int UIItemDropCntWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, st
       this->m_edit->SetText(text);
     }
     if (this->geometry.state == ITEM_DROP_COUNT_CASH_SHOP) {
-      this->m_edit->SetText(IntToString(static_cast<int>(b), 0).c_str());
+      this->m_edit->SetText(IntToString(b, 0).c_str());
     }
     break;
   case UM_SETTEXT:
@@ -1227,7 +1236,7 @@ int UIItemDropCntWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, st
     if (g_replayAnimationScaling != 0 && b == 100) {
       this->geometry.state = d;
       mode->isDragAllowed = 0;
-      quantity = static_cast<int>(c);
+      quantity = c;
     }
 
     UIWindow* window;
@@ -1277,20 +1286,20 @@ int UIItemDropCntWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, st
     }
     case ITEM_DROP_COUNT_PARA_SHOP: {
       const int owned = g_session.GetPurchaseItemNumByItemId(mode->drag.name.c_str());
-      if (owned == 0) {
+      if (owned != 0) {
+        if (quantity <= 0) {
+          mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
+        }
+        if (quantity > owned) {
+          quantity = owned;
+        }
+        mode->drag.quantity = quantity;
+        UIParaItemShopWnd* shop = dynamic_cast<UIParaItemShopWnd*>(g_windowMgr.LookupWindow(WID_PARAITEMSHOPWND));
+        if (shop) {
+          shop->SendMsg(nullptr, UM_DROP, 0, 0, 0, 0);
+        }
+      } else {
         mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
-        break;
-      }
-      if (quantity <= 0) {
-        mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
-      }
-      if (quantity > owned) {
-        quantity = owned;
-      }
-      mode->drag.quantity = quantity;
-      UIParaItemShopWnd* shop = dynamic_cast<UIParaItemShopWnd*>(g_windowMgr.LookupWindow(WID_PARAITEMSHOPWND));
-      if (shop) {
-        shop->SendMsg(nullptr, UM_DROP, 0, 0, 0, 0);
       }
       break;
     }
@@ -1437,71 +1446,71 @@ int UIItemDropCntWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, st
     case ITEM_DROP_COUNT_NPC_SELL:
     case ITEM_DROP_COUNT_NPC_SELL2: {
       const int owned = g_session.GetShopItemNum(mode->drag.id);
-      if (owned == 0) {
-        mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
-        break;
-      }
-      if (quantity <= 0) {
-        mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
-      }
-      if (quantity > owned) {
-        quantity = owned;
-      }
-      mode->drag.quantity = quantity;
-      if (this->geometry.state == ITEM_DROP_COUNT_NPC_SELL) {
-        window = g_windowMgr.itemSellWnd;
-      } else if (this->geometry.state == ITEM_DROP_COUNT_NPC_SELL2) {
-        window = g_windowMgr.itemSellWnd2;
+      if (owned != 0) {
+        if (quantity <= 0) {
+          mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
+        }
+        if (quantity > owned) {
+          quantity = owned;
+        }
+        mode->drag.quantity = quantity;
+        if (this->geometry.state == ITEM_DROP_COUNT_NPC_SELL) {
+          window = g_windowMgr.itemSellWnd;
+        } else if (this->geometry.state == ITEM_DROP_COUNT_NPC_SELL2) {
+          window = g_windowMgr.itemSellWnd2;
+        } else {
+          break;
+        }
+        if (window) {
+          window->SendMsg(nullptr, UM_DROP, 0, 0, 0, 0);
+        }
       } else {
-        break;
-      }
-      if (window) {
-        window->SendMsg(nullptr, UM_DROP, 0, 0, 0, 0);
+        mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
       }
       break;
     }
     case ITEM_DROP_COUNT_NPC_SHOP: {
       const int owned = g_session.GetPurchaseItemNumByItemId(mode->drag.name.c_str());
-      if (owned == 0) {
+      if (owned != 0) {
+        if (quantity <= 0) {
+          mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
+        }
+        if (quantity > owned) {
+          quantity = owned;
+        }
+        mode->drag.quantity = quantity;
+        window = g_windowMgr.itemShopWnd;
+        if (window) {
+          window->SendMsg(nullptr, UM_DROP, ITEM_SHOP_DROP_INVENTORY, 0, 0, 0);
+        }
+      } else {
         mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
-        break;
-      }
-      if (quantity <= 0) {
-        mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
-      }
-      if (quantity > owned) {
-        quantity = owned;
-      }
-      mode->drag.quantity = quantity;
-      window = g_windowMgr.itemShopWnd;
-      if (window) {
-        window->SendMsg(nullptr, UM_DROP, ITEM_SHOP_DROP_INVENTORY, 0, 0, 0);
       }
       break;
     }
     case ITEM_DROP_COUNT_STORAGE_SHOP:
     case ITEM_DROP_COUNT_STORAGE_SHOP2: {
       const int owned = g_session.GetStorageItemNum(mode->drag.id);
-      if (owned == 0) {
-        mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
-        break;
-      }
-      if (quantity <= 0) {
-        mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
-      }
-      if (quantity > owned) {
-        quantity = owned;
-      }
-      mode->drag.quantity = quantity;
-      if (this->geometry.state == ITEM_DROP_COUNT_STORAGE_SHOP) {
-        window = g_windowMgr.itemShopWnd;
-      } else if (this->geometry.state == ITEM_DROP_COUNT_STORAGE_SHOP2) {
-        window = g_windowMgr.itemShopWnd2;
+      if (owned != 0) {
+        if (quantity <= 0) {
+          mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
+        }
+        if (quantity > owned) {
+          quantity = owned;
+        }
+        mode->drag.quantity = quantity;
+        if (this->geometry.state == ITEM_DROP_COUNT_STORAGE_SHOP) {
+          window = g_windowMgr.itemShopWnd;
+        } else if (this->geometry.state == ITEM_DROP_COUNT_STORAGE_SHOP2) {
+          window = g_windowMgr.itemShopWnd2;
+        } else {
+          break;
+        }
+        if (window) {
+          window->SendMsg(nullptr, UM_DROP, ITEM_SHOP_DROP_STORAGE, 0, 0, 0);
+        }
       } else {
-        break;
-      }
-      if (window) {
-        window->SendMsg(nullptr, UM_DROP, ITEM_SHOP_DROP_STORAGE, 0, 0, 0);
+        mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
       }
       break;
     }
@@ -1791,13 +1800,13 @@ void UIMerchantShopMakeWnd::OnCreate(int width, int height) {
   int y = 54;
   for (int index = 0; index < this->slotCount; ++index, y += 42) {
     if (this->mode != MERCHANT_SHOP_VENDING) {
-      this->quantityEdits[index] = new UIEditCtrlWheel();
-      this->quantityEdits[index]->SetSize(42, 16);
-      this->quantityEdits[index]->Move(this->geometry.width - 231, y);
-      this->quantityEdits[index]->maximum = 5;
-      this->quantityEdits[index]->SetText("0");
-      this->quantityEdits[index]->Background(232, 232, 232);
-      this->AddChild(this->quantityEdits[index]);
+      this->quantityEdits[static_cast<long long>(index)] = new UIEditCtrlWheel();
+      this->quantityEdits[static_cast<long long>(index)]->SetSize(42, 16);
+      this->quantityEdits[static_cast<long long>(index)]->Move(this->geometry.width - 231, y);
+      this->quantityEdits[static_cast<long long>(index)]->maximum = 5;
+      this->quantityEdits[static_cast<long long>(index)]->SetText("0");
+      this->quantityEdits[static_cast<long long>(index)]->Background(232, 232, 232);
+      this->AddChild(this->quantityEdits[static_cast<long long>(index)]);
     }
 
     this->priceEdits[index] = new UIEditCtrlWheel();
@@ -2196,8 +2205,8 @@ void UISkillListWnd::Paint() {
       continue;
     }
 
-    int x = drawn % this->columns * 32;
-    const int top = drawn / this->columns * 32;
+    const int x = drawn % this->columns * 32 + 40;
+    const int top = drawn / this->columns * 32 + 17;
     if (this->hovered == index) {
       unsigned selectRed, selectGreen, selectBlue;
       g_skinInfo.PaletteChannels(6, 2, selectRed, selectGreen, selectBlue);
@@ -2206,20 +2215,19 @@ void UISkillListWnd::Paint() {
       } else if (it->spCost == 0) {
         g_skinInfo.PaletteChannels(14, 2, selectRed, selectGreen, selectBlue);
       }
-      this->FillRegion(x + 104, top + 19, 164, 28, RGB(selectRed, selectGreen, selectBlue));
+      this->FillRegion(x + 64, top + 2, 164, 28, RGB(selectRed, selectGreen, selectBlue));
     }
 
     g_session.ItemBitmapPath(it->name, text);
     auto* icon = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(text)));
-    this->DrawBitmap(x + 44, top + 21, icon, true);
+    this->DrawBitmap(x + 4, top + 4, icon, true);
 
     int shade;
     if (it->level != 0) {
-      const char* format;
       int levelX;
       if (CSkillInfo::UsesLevel(static_cast<int>(it->id))) {
         std::sprintf(text, g_serviceType == ServiceBrazil ? "Nv :" : "Lv :");
-        this->DrawTextAt(x + 124, top + 34, text, 0, 0, 12, 0, 0, 0);
+        this->DrawTextAt(x + 84, top + 17, text, 0, 0, 12, 0, 0, 0);
         if (this->skillTab == SKILL_LIST_TAB_HOMUNCULUS) {
           skillLevel = g_session.HomunSkillLevel(static_cast<int>(it->id));
         } else if (this->skillTab == SKILL_LIST_TAB_MERCENARY) {
@@ -2229,28 +2237,32 @@ void UISkillListWnd::Paint() {
           skillLevel = it->level;
         }
         std::sprintf(text, "%2d", skillLevel);
-        this->DrawTextAt(x + 149, top + 34, text, 0, 0, 12, skillLevel != it->level ? 0xFF : 0, 0, 0);
-        format = "/ %2d";
-        levelX = 168;
+        this->DrawTextAt(x + 109, top + 17, text, 0, 0, 12, skillLevel != it->level ? 0xFF : 0, 0, 0);
+        std::sprintf(text, "/ %2d", it->level);
+        levelX = 128;
       } else {
-        format = g_serviceType == ServiceBrazil ? "Nv : %d" : "Lv : %d";
-        levelX = 113;
+        if (g_serviceType == ServiceBrazil) {
+          std::sprintf(text, "Nv : %d", it->level);
+        } else {
+          std::sprintf(text, "Lv : %d", it->level);
+        }
+        levelX = 73;
       }
-      std::sprintf(text, format, it->level);
-      this->DrawTextAt(levelX + x, top + 34, text, 0, 0, 12, 0, 0, 0);
+      this->DrawTextAt(levelX + x, top + 17, text, 0, 0, 12, 0, 0, 0);
 
       if (it->type == SKILLTYPE_PASSIVE) {
         std::sprintf(text, LookupMessage(MSI_PASSIVE));
       } else {
         int sp = static_cast<int>(it->spCost);
         if (CSkillInfo::UsesLevel(static_cast<int>(it->id))) {
+          const CSkillInfo& skill = *it;
           if (this->skillTab == SKILL_LIST_TAB_HOMUNCULUS) {
             spLevel = g_session.HomunSkillLevel(static_cast<int>(it->id));
           } else if (this->skillTab == SKILL_LIST_TAB_MERCENARY) {
             spLevel = g_session.MercSkillLevel(static_cast<int>(it->id));
           }
-          const int amount = it->UseSpAmount(spLevel);
-          if (amount != 0 && spLevel <= it->level) {
+          const int amount = skill.UseSpAmount(spLevel);
+          if (amount != 0 && spLevel <= skill.level) {
             sp = amount;
           }
         }
@@ -2261,15 +2273,15 @@ void UISkillListWnd::Paint() {
           std::sprintf(text, "Sp : %d", sp);
         }
       }
-      this->DrawTextAt(x + 212, top + 34, text, 0, 0, 12, 0, 0, 0);
+      this->DrawTextAt(x + 172, top + 17, text, 0, 0, 12, 0, 0, 0);
       shade = 0;
     } else {
       shade = 120;
     }
 
-    const int nameX = x + 112;
+    const int nameX = x + 72;
     std::string name = this->FitDisplayText(this->geometry.width - nameX - 20, it->DisplayName(), 0, 12, 0);
-    this->DrawTextAt(nameX, top + 22, name.c_str(), 0, 0, 12, RGB(shade, shade, shade), 0, 0);
+    this->DrawTextAt(nameX, top + 5, name.c_str(), 0, 0, 12, (shade << 8 | shade) << 8 | shade, 0, 0);
     if (++drawn == this->visibleRows * this->columns) {
       break;
     }
@@ -2478,50 +2490,48 @@ void UIMerchantShopMakeWnd::OnProcess() {
   }
 
   if (this->editIndex == index) {
-    if (index == -1) {
-      return;
-    }
-
-    const int length = this->priceEdits[index]->Length();
-    if (length == this->previousPriceLength) {
-      return;
-    }
-    this->previousPriceLength = length;
-    if (!length) {
-      return;
-    }
-
-    UIEditCtrl* edit = this->priceEdits[index];
-    char text[24];
-    std::sprintf(text, "%s ", edit->Text());
-    if (!g_session.IsNumberWithCommas(text)) {
-      g_windowMgr.Confirm(LookupMessage(MSI_CAN_INPUT_NUMBER_ONLY), 0, true, false, 0, "메시지", 280, 120, 0);
-      edit->SetText(this->previousPriceText.c_str());
-      g_windowMgr.SetFocus(edit);
-      return;
-    }
-
-    std::int64_t price = _atoi64(text);
-    if (price < 0) {
-      price = 0;
-    } else if (price > 1000000000) {
-      if (g_windowMgr.Confirm(LookupMessage(MSI_OVERPRICE_MAX), 2, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
-        price = 1000000000;
-        edit->SetText(_itoa(static_cast<int>(price), text, 10));
-      } else {
-        price = 1000000000;
-        edit->SetText(_itoa(static_cast<int>(price), text, 10));
-        g_windowMgr.SetFocus(edit);
+    if (index != -1) {
+      const int length = this->priceEdits[index]->Length();
+      if (length == this->previousPriceLength) {
+        return;
       }
-    }
+      this->previousPriceLength = length;
+      if (!length) {
+        return;
+      }
 
-    const PriceColors colors = PriceColor(price);
-    edit->TextColor(GetRValue(colors.primary), GetGValue(colors.primary), GetBValue(colors.primary), colors.secondary);
-    FormatGroupedInteger(price, text, sizeof(text));
-    edit->SetText(text);
-    this->previousPriceText = this->priceEdits[index]->Text();
-    this->previousPriceLength = this->priceEdits[index]->Length();
-    edit->SetCursor(edit->Length());
+      UIEditCtrl* edit = this->priceEdits[index];
+      char text[24];
+      std::sprintf(text, "%s ", edit->Text());
+      if (!g_session.IsNumberWithCommas(text)) {
+        g_windowMgr.Confirm(LookupMessage(MSI_CAN_INPUT_NUMBER_ONLY), 0, true, false, 0, "메시지", 280, 120, 0);
+        edit->SetText(this->previousPriceText.c_str());
+        g_windowMgr.SetFocus(edit);
+        return;
+      }
+
+      std::int64_t price = _atoi64(text);
+      if (price < 0) {
+        price = 0;
+      } else if (price > 1000000000) {
+        if (g_windowMgr.Confirm(LookupMessage(MSI_OVERPRICE_MAX), 2, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
+          price = 1000000000;
+          edit->SetText(_itoa(static_cast<int>(price), text, 10));
+        } else {
+          price = 1000000000;
+          edit->SetText(_itoa(static_cast<int>(price), text, 10));
+          g_windowMgr.SetFocus(edit);
+        }
+      }
+
+      const PriceColors colors = PriceColor(price);
+      edit->TextColor(GetRValue(colors.primary), GetGValue(colors.primary), GetBValue(colors.primary), colors.secondary);
+      FormatGroupedInteger(price, text, sizeof(text));
+      edit->SetText(text);
+      this->previousPriceText = this->priceEdits[index]->Text();
+      this->previousPriceLength = this->priceEdits[index]->Length();
+      edit->SetCursor(edit->Length());
+    }
   } else {
     if (index != -1) {
       this->previousPriceText = this->priceEdits[index]->Text();
@@ -3185,8 +3195,8 @@ void UIItemWnd::ReleaseSelection(unsigned char keep) {
 // FUNCTION: fn_45727
 bool UIItemStoreSubWnd::FilterItem(ITEM_INFO& item) {
   CItemInfoMgr* itemInfoMgr = g_itemInfoMgr;
-  item.saleData.costume = itemInfoMgr->IsCostume(std::stoi(item.itemId));
-  if (item.saleData.costume != 0) {
+  item.costume = itemInfoMgr->IsCostume(std::stoi(item.itemId));
+  if (item.costume != 0) {
     if (this->tabIndex == STORAGE_ITEM_TAB_COSTUME) {
       return true;
     }
@@ -3246,8 +3256,8 @@ bool UIItemStoreSubWnd::FilterItem(ITEM_INFO& item) {
 // FUNCTION: fn_45728
 bool UIItemStoreWnd::FilterItem(ITEM_INFO& item) {
   CItemInfoMgr* itemInfoMgr = g_itemInfoMgr;
-  item.saleData.costume = itemInfoMgr->IsCostume(std::stoi(item.itemId));
-  if (item.saleData.costume != 0) {
+  item.costume = itemInfoMgr->IsCostume(std::stoi(item.itemId));
+  if (item.costume != 0) {
     if (this->m_sortMode == STORAGE_ITEM_TAB_COSTUME) {
       return true;
     }
@@ -3792,7 +3802,7 @@ void UIMerchantItemWnd::DragAndDrop(int x, int y, std::intptr_t value) {
     return;
   }
 
-  if (static_cast<CGameMode*>(mode)->ConfirmDraggedItemUse()) {
+  if (mode->ConfirmDraggedItemUse()) {
     return;
   }
 
@@ -4149,7 +4159,7 @@ void UISkillListWnd::UpdateRowButtons() {
     }
 
     if (row < this->visibleRows && this->scroll + row < this->skills.size() && skill.available != 0 && skill.level != 0 &&
-        CSkillInfo::UsesLevel(static_cast<int>(skill.id))) {
+        CSkillInfo::UsesLevel(skill.id)) {
       this->levelButtons[row]->Move(112, y);
       this->levelLabels[row]->Move(192, y);
     } else {
@@ -4752,7 +4762,7 @@ int UISkillListWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std:
           break;
         }
       }
-      const int index = this->scroll - 0xEF + a;
+      const int index = this->scroll - 239 + a;
       if (g_skillTooltipActive == 0) {
         CSkillInfo skill = this->GetSkillByIndex(index);
         g_skillUpgradeId = skill.id;
@@ -4761,7 +4771,7 @@ int UISkillListWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std:
         }
       } else {
         CSkillInfo skill = this->GetSkillByIndex(index);
-        if (g_skillUpgradeId == static_cast<int>(skill.id) && skill.available != 0) {
+        if (g_skillUpgradeId == skill.id && skill.available != 0) {
           g_modeMgr.currentMode->SendMsg(MM_UPGRADE_SKILLLEVEL, skill.id, 0, 0, 0);
         }
       }
@@ -5423,23 +5433,21 @@ int UIMerchantMirrorItemWnd::SendMsg(UIWindow* sender, int message, std::intptr_
     ModeDragState& drag = mode->drag;
     ITEM_INFO item;
     item.Assign(drag);
-    CSession* lists = &g_session;
-
     switch (drag.source) {
     case DRAG_VENDING_PURCHASE_LIST:
       if (g_session.GetMerchantPurchaseSavedItemNum(drag.id)) {
-        lists->AddMerchantMyShopItem(item, MERCHANT_MIRROR_VENDING, 1);
-        lists->RemoveMerchantPurchaseSavedItem(item, 0);
+        g_session.AddMerchantMyShopItem(item, MERCHANT_MIRROR_VENDING, 1);
+        g_session.RemoveMerchantPurchaseSavedItem(item, 0);
       }
       break;
     case DRAG_BUYINGSTORE_PURCHASE_LIST:
-      if (lists->AddMerchantMyShopItem(item, this->mode, 1)) {
-        lists->RemoveMerchantPurchaseSavedItem(item, this->mode != MERCHANT_MIRROR_VENDING);
+      if (g_session.AddMerchantMyShopItem(item, this->mode, 1)) {
+        g_session.RemoveMerchantPurchaseSavedItem(item, this->mode != MERCHANT_MIRROR_VENDING);
       }
       break;
     case DRAG_BUYINGSTORE_ITEM_PURCHASE:
-      lists->AddMerchantMyShopItem(item, this->mode, 1);
-      lists->RemoveMerchantHopeToSellItem(item);
+      g_session.AddMerchantMyShopItem(item, this->mode, 1);
+      g_session.RemoveMerchantHopeToSellItem(item);
       if (g_windowMgr.buyingShopPurchaseWnd) {
         static_cast<UIWindow*>(g_windowMgr.buyingShopPurchaseWnd)->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
       }
@@ -5548,9 +5556,8 @@ int UIItemSellWnd2::SendMsg(UIWindow* sender, int message, std::intptr_t a, std:
     ITEM_INFO item;
     item.Assign(drag);
     if (g_session.HasShopItemIdentity(drag.id)) {
-      CSession* lists = &g_session;
-      lists->AddStorageItem(item);
-      lists->ReduceShopItemQuantity(item);
+      g_session.AddStorageItem(item);
+      g_session.ReduceShopItemQuantity(item);
       if (g_windowMgr.itemShopWnd2) {
         g_windowMgr.itemShopWnd2->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
       }
@@ -5779,7 +5786,7 @@ int UIMerchantItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intpt
     return 0;
   }
   case UM_COMMAND: {
-    this->RecordResponse(static_cast<int>(a), b, c, d);
+    this->RecordResponse(a, b, c, d);
     CMode* mode = g_modeMgr.currentMode;
     switch (a) {
     case ID_OK:
@@ -5787,7 +5794,7 @@ int UIMerchantItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intpt
         int sum = 0;
         for (std::list<ITEM_INFO>::iterator it = this->items.begin(); it != this->items.end(); ++it) {
           if (it->itemIndex > 0) {
-            sum += static_cast<int>(it->realPrice) * it->quantity;
+            sum += it->realPrice * it->quantity;
           }
         }
         if (sum > g_windowMgr.buyingShopItemsWnd->buyingZeny) {
@@ -5997,7 +6004,7 @@ int UIMerchantItemShopWnd::SendMsg(UIWindow* sender, int message, std::intptr_t 
     this->buyingZeny = a;
     char grouped[80];
     char text[80];
-    std::sprintf(text, LookupMessage(MSI_BUYINGSTORE_MYSHOPWND_LIMITZENY), FormatGroupedInteger(static_cast<int>(a), grouped, 80));
+    std::sprintf(text, LookupMessage(MSI_BUYINGSTORE_MYSHOPWND_LIMITZENY), FormatGroupedInteger(a, grouped, 80));
     this->notice->SetTextAutoWidth(text);
     this->notice->Move(12, this->geometry.height - 21);
     return 0;
@@ -6057,16 +6064,10 @@ void UIMerchantItemPurchaseWnd::OnCreate(int width, int height) {
   this->AddChild(title);
 
   const std::string prefix("유저인터페이스\\");
-  const char* names[2][3];
-  names[1][0] = "btn_cancel";
-  names[1][1] = "btn_cancel_a";
-  names[1][2] = "btn_cancel_b";
-  int ids[2] = {ID_OK, ID_CANCEL};
-  int positions[2][2] = {{this->geometry.width - 106, this->geometry.height - 24}, {this->geometry.width - 61, this->geometry.height - 24}};
   if (this->buyingStore) {
-    names[0][0] = "btn_sell";
-    names[0][1] = "btn_sell_a";
-    names[0][2] = "btn_sell_b";
+    const char* names[2][3] = {{"btn_sell", "btn_sell_a", "btn_sell_b"}, {"btn_cancel", "btn_cancel_a", "btn_cancel_b"}};
+    int ids[2] = {ID_OK, ID_CANCEL};
+    int positions[2][2] = {{this->geometry.width - 106, this->geometry.height - 24}, {this->geometry.width - 61, this->geometry.height - 24}};
     for (int index = 0; index < 2; ++index) {
       this->buttons[index] = new UIBitmapButton();
       this->buttons[index]->SetBitmap((prefix + names[index][0] + ".bmp").c_str(), 0, 0);
@@ -6078,9 +6079,9 @@ void UIMerchantItemPurchaseWnd::OnCreate(int width, int height) {
       this->AddChild(this->buttons[index]);
     }
   } else {
-    names[0][0] = "btn_buy";
-    names[0][1] = "btn_buy_a";
-    names[0][2] = "btn_buy_b";
+    const char* names[2][3] = {{"btn_buy", "btn_buy_a", "btn_buy_b"}, {"btn_cancel", "btn_cancel_a", "btn_cancel_b"}};
+    int ids[2] = {ID_OK, ID_CANCEL};
+    int positions[2][2] = {{this->geometry.width - 106, this->geometry.height - 24}, {this->geometry.width - 61, this->geometry.height - 24}};
     for (int index = 0; index < 2; ++index) {
       this->buttons[index] = new UIBitmapButton();
       this->buttons[index]->SetBitmap((prefix + names[index][0] + ".bmp").c_str(), 0, 0);
@@ -6511,10 +6512,10 @@ void UIItemPurchaseWnd::OnMouseHover(int x, int y) {
     char price[64];
     if (item.price != item.realPrice) {
       text = static_cast<const std::string&>(FormatOwnedString("%s %d %s %d -> %s %s", item.DisplayName(0).c_str(), item.quantity, LookupMessage(MSI_EA4), item.price,
-                               FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64), currency));
+                               FormatGroupedInteger(item.realPrice, price, 64), currency));
     } else {
       text = static_cast<const std::string&>(FormatOwnedString("%s %d %s %s %s", item.DisplayName(0).c_str(), item.quantity, LookupMessage(MSI_EA4),
-                               FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64), currency));
+                               FormatGroupedInteger(item.realPrice, price, 64), currency));
     }
 
     CMode* mode = g_modeMgr.currentMode;
@@ -6536,13 +6537,13 @@ void UIItemSellWnd2::OnMouseHover(int x, int y) {
     std::string text;
     char price[64];
     if (item.price != item.realPrice) {
-      const char* groupedPrice = FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64);
+      const char* groupedPrice = FormatGroupedInteger(item.realPrice, price, 64);
       const char* quantityLabel = LookupMessage(MSI_EA4);
       text = static_cast<const std::string&>(FormatOwnedString("%s %d %s %d -> %s Zeny", item.DisplayName(0).c_str(), item.quantity,
                                quantityLabel, item.price, groupedPrice));
     } else {
       text = static_cast<const std::string&>(FormatOwnedString("%s %d %s %s Zeny", item.DisplayName(0).c_str(), item.quantity, LookupMessage(MSI_EA4),
-                               FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64)));
+                               FormatGroupedInteger(item.realPrice, price, 64)));
     }
 
     CMode* mode = g_modeMgr.currentMode;
@@ -6569,18 +6570,18 @@ void UIItemSellWnd::OnMouseHover(int x, int y) {
   if (item.price != item.realPrice) {
     if (item.identified == 1 && item.optionCount != 0) {
       text = static_cast<const std::string&>(FormatOwnedString(LookupMessage(MSI_EA9), item.DisplayName(0).c_str(), item.optionCount, item.quantity, LookupMessage(MSI_EA4),
-                               item.price, FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64), "Zeny"));
+                               item.price, FormatGroupedInteger(item.realPrice, price, 64), "Zeny"));
     } else {
       text = static_cast<const std::string&>(FormatOwnedString("%s %d %s %d -> %s Zeny", item.DisplayName(0).c_str(), item.quantity, LookupMessage(MSI_EA4), item.price,
-                               FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64)));
+                               FormatGroupedInteger(item.realPrice, price, 64)));
     }
   } else {
     if (item.identified == 1 && item.optionCount != 0) {
       text = static_cast<const std::string&>(FormatOwnedString(LookupMessage(MSI_EA10), item.DisplayName(0).c_str(), item.optionCount, item.quantity, LookupMessage(MSI_EA4),
-                               FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64), "Zeny"));
+                               FormatGroupedInteger(item.realPrice, price, 64), "Zeny"));
     } else {
       text = static_cast<const std::string&>(FormatOwnedString("%s %d %s %s Zeny", item.DisplayName(0).c_str(), item.quantity, LookupMessage(MSI_EA4),
-                               FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64)));
+                               FormatGroupedInteger(item.realPrice, price, 64)));
     }
   }
 
@@ -6607,17 +6608,17 @@ void UIItemShopWnd2::OnMouseHover(int x, int y) {
   if (this->interactionDisabled != 0) {
     if (item.price != item.realPrice) {
       text = static_cast<const std::string&>(FormatOwnedString("%s %d %s %d -> %s Zeny", item.DisplayName(0).c_str(), item.quantity, LookupMessage(MSI_EA4), item.price,
-                               FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64)));
+                               FormatGroupedInteger(item.realPrice, price, 64)));
     } else {
       text = static_cast<const std::string&>(FormatOwnedString("%s %d %s %s Zeny", item.DisplayName(0).c_str(), item.quantity, LookupMessage(MSI_EA4),
-                               FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64)));
+                               FormatGroupedInteger(item.realPrice, price, 64)));
     }
   } else {
     if (item.price != item.realPrice) {
       text = static_cast<const std::string&>(FormatOwnedString("%s %d -> %s Zeny", item.DisplayName(0).c_str(), item.price,
-                               FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64)));
+                               FormatGroupedInteger(item.realPrice, price, 64)));
     } else {
-      text = static_cast<const std::string&>(FormatOwnedString("%s %s Zeny", item.DisplayName(0).c_str(), FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64)));
+      text = static_cast<const std::string&>(FormatOwnedString("%s %s Zeny", item.DisplayName(0).c_str(), FormatGroupedInteger(item.realPrice, price, 64)));
     }
   }
 
@@ -6658,35 +6659,35 @@ void UIItemShopWnd::OnMouseHover(int x, int y) {
       if (item.price != item.realPrice) {
         if (item.identified == 1 && item.optionCount != 0) {
           text = static_cast<const std::string&>(FormatOwnedString(LookupMessage(MSI_EA9), item.DisplayName(0).c_str(), item.optionCount, item.quantity, LookupMessage(MSI_EA4),
-                                   item.price, FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64), currency));
+                                   item.price, FormatGroupedInteger(item.realPrice, price, 64), currency));
         } else {
           text = static_cast<const std::string&>(FormatOwnedString("%s %d %s %d -> %s %s", item.DisplayName(0).c_str(), item.quantity, LookupMessage(MSI_EA4), item.price,
-                                   FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64), currency));
+                                   FormatGroupedInteger(item.realPrice, price, 64), currency));
         }
       } else {
         if (item.identified == 1 && item.optionCount != 0) {
           text = static_cast<const std::string&>(FormatOwnedString(LookupMessage(MSI_EA10), item.DisplayName(0).c_str(), item.optionCount, item.quantity, LookupMessage(MSI_EA4),
-                                   FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64), currency));
+                                   FormatGroupedInteger(item.realPrice, price, 64), currency));
         } else {
           text = static_cast<const std::string&>(FormatOwnedString("%s %d %s %s %s", item.DisplayName(0).c_str(), item.quantity, LookupMessage(MSI_EA4),
-                                   FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64), currency));
+                                   FormatGroupedInteger(item.realPrice, price, 64), currency));
         }
       }
     } else {
       if (item.price != item.realPrice) {
         if (item.identified == 1 && item.optionCount != 0) {
           text = static_cast<const std::string&>(FormatOwnedString(LookupMessage(MSI_EA11), item.DisplayName(0).c_str(), item.optionCount, item.price,
-                                   FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64), currency));
+                                   FormatGroupedInteger(item.realPrice, price, 64), currency));
         } else {
           text = static_cast<const std::string&>(FormatOwnedString("%s %d -> %s %s", item.DisplayName(0).c_str(), item.price,
-                                   FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64), currency));
+                                   FormatGroupedInteger(item.realPrice, price, 64), currency));
         }
       } else {
         if (item.identified == 1 && item.optionCount != 0) {
           text = static_cast<const std::string&>(FormatOwnedString(LookupMessage(MSI_EA12), item.DisplayName(0).c_str(), item.optionCount,
-                                   FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64), currency));
+                                   FormatGroupedInteger(item.realPrice, price, 64), currency));
         } else {
-          text = static_cast<const std::string&>(FormatOwnedString("%s %s %s", item.DisplayName(0).c_str(), FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64),
+          text = static_cast<const std::string&>(FormatOwnedString("%s %s %s", item.DisplayName(0).c_str(), FormatGroupedInteger(item.realPrice, price, 64),
                                    currency));
         }
       }
@@ -6805,14 +6806,14 @@ void UIMerchantItemMyShopWnd::OnMouseHover(int x, int y) {
     std::string text;
     char price[64];
     if (this->buyingShop != 0) {
-      text = static_cast<const std::string&>(FormatOwnedString(LookupMessage(MSI_BUYINGSTORE_MYSHOPWND_ITEMINFO), item.DisplayName(0).c_str(), FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64),
+      text = static_cast<const std::string&>(FormatOwnedString(LookupMessage(MSI_BUYINGSTORE_MYSHOPWND_ITEMINFO), item.DisplayName(0).c_str(), FormatGroupedInteger(item.realPrice, price, 64),
                                item.quantity));
     } else {
       if (item.identified == 1 && item.optionCount != 0) {
         text = static_cast<const std::string&>(FormatOwnedString(LookupMessage(MSI_EA8), item.DisplayName(0).c_str(), item.optionCount,
-                                 FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64)));
+                                 FormatGroupedInteger(item.realPrice, price, 64)));
       } else {
-        text = static_cast<const std::string&>(FormatOwnedString("%s %s Zeny", item.DisplayName(0).c_str(), FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64)));
+        text = static_cast<const std::string&>(FormatOwnedString("%s %s Zeny", item.DisplayName(0).c_str(), FormatGroupedInteger(item.realPrice, price, 64)));
       }
     }
 
@@ -6838,7 +6839,7 @@ void UIMerchantItemPurchaseWnd::OnMouseHover(int x, int y) {
     int screenX = tooltipX;
     char price[64];
     mode->ShowTooltip(FormatOwnedString("%s %d %s %s Zeny", item.DisplayName(0).c_str(), item.quantity, LookupMessage(MSI_EA4),
-                                 FormatGroupedInteger(static_cast<int>(item.realPrice), price, 64))
+                                 FormatGroupedInteger(item.realPrice, price, 64))
                    .c_str(),
                screenX, screenY, color, 0, 1);
   }
@@ -6954,6 +6955,10 @@ UIItemBaseWnd::UIItemBaseWnd()
     this->buttons[index] = nullptr;
   }
 }
+
+// OFFSET: 0x0096F6C0
+// FUNCTION: fn_13234
+UIItemBaseWnd::~UIItemBaseWnd() {}
 
 // OFFSET: 0x0096E750
 // FUNCTION: fn_13215
@@ -7150,7 +7155,7 @@ void UIItemStoreWnd::OnCreate(int width, int height) {
   this->sortCombo->AddOption(LookupMessage(MSI_ASCENDING_ORDER), 0);
   this->sortCombo->AddOption(LookupMessage(MSI_DESENDING_ORDER), 0);
 
-  const bool* sortModes = &g_session.m_itemDefaultSort;
+  const bool* sortModes = g_session.m_itemSortModes;
   for (int index = 0; index < 3; ++index) {
     if (sortModes[index] == true) {
       this->sortCombo->Select(index);
@@ -7402,9 +7407,8 @@ int UIItemShopWnd2::SendMsg(UIWindow* sender, int message, std::intptr_t a, std:
       ModeDragState& drag = mode->drag;
       ITEM_INFO item;
       item.Assign(drag);
-      CSession* lists = &g_session;
-      lists->MergeShopItem(item);
-      lists->RemoveStorageItem(item);
+      g_session.MergeShopItem(item);
+      g_session.RemoveStorageItem(item);
       if (g_windowMgr.itemSellWnd2) {
         g_windowMgr.itemSellWnd2->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
       }
@@ -7484,7 +7488,7 @@ int UIItemShopWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::
     this->Move(this->saved->x, this->saved->y);
     return 0;
   case UM_COMMAND: {
-    this->RecordResponse(static_cast<int>(a), b, c, d);
+    this->RecordResponse(a, b, c, d);
     if (a == ID_CHECK) {
       if (g_replayAnimationScaling != 0) {
         UICheckBox* box = this->checkBox;
@@ -7518,9 +7522,8 @@ int UIItemShopWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::
       ModeDragState& drag = mode->drag;
       ITEM_INFO item;
       item.Assign(drag);
-      CSession* lists = &g_session;
-      lists->MergeShopItem(item);
-      lists->RemoveStorageItem(item);
+      g_session.MergeShopItem(item);
+      g_session.RemoveStorageItem(item);
       if (g_windowMgr.itemSellWnd) {
         g_windowMgr.itemSellWnd->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
       }
@@ -7719,6 +7722,27 @@ int UIItemStoreSubWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
   }
 }
 
+// INLINED
+static __forceinline void ScanItemStoreReplay(UIItemStoreWnd& wnd, std::intptr_t a, std::intptr_t b) {
+  const auto* bytes = reinterpret_cast<const unsigned char*>(a);
+  ItemListChunkHeader header;
+  header = *reinterpret_cast<const ItemListChunkHeader*>(bytes);
+  unsigned offset = 6;
+  if (REPLAY_CHUNK_ITEM_STORE_BEGIN == header.type) {
+    bool scanning = true;
+    while (scanning && static_cast<unsigned>(b) > offset) {
+      header = *reinterpret_cast<const ItemListChunkHeader*>(bytes + offset);
+      offset += 6;
+      if (header.type == REPLAY_CHUNK_ITEM_STORE_END) {
+        wnd.SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
+        scanning = false;
+      } else {
+        offset += header.size;
+      }
+    }
+  }
+}
+
 // OFFSET: 0x0098E6C0
 // FUNCTION: fn_45490
 int UIItemStoreWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intptr_t b, std::intptr_t c, std::intptr_t d) {
@@ -7729,7 +7753,7 @@ int UIItemStoreWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std:
     this->m_capacityText = FormatThreadText("%d/%d", a, b);
     this->Invalidate();
     return 0;
-  case UM_SETINFO:
+  case UM_SETINFO: {
     this->saved = reinterpret_cast<ItemStoreFindListInfo*>(a);
     if (!this->saved->IsValid()) {
       this->saved->Reset();
@@ -7737,11 +7761,12 @@ int UIItemStoreWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std:
 
     this->Move(this->saved->x, this->saved->y);
     this->SendMsg(nullptr, UM_RESIZE, RESIZE_BOTTOM, this->saved->width, this->saved->height, 0);
-    this->m_sortOptionA = 3;
-    this->m_sortOptionB = 3;
-    this->m_sortOptionC = 3;
-    this->m_sortOptionD = 3;
-    this->m_sortOptionE = 4;
+    int* sortOptions = &this->m_sortOptionA;
+    sortOptions[0] = 3;
+    sortOptions[1] = 3;
+    sortOptions[2] = 3;
+    sortOptions[3] = 3;
+    sortOptions[4] = 4;
     for (int index = 0; index < 8; ++index) {
       if ((this->saved->openTabs & (1 << index)) != 0 && this->tabs[index]) {
         this->tabs[index]->SetChecked(CHECKBOX_CHECKED);
@@ -7750,6 +7775,7 @@ int UIItemStoreWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std:
 
     this->Invalidate();
     return 0;
+  }
   case UM_COMMAND:
     switch (a) {
     case ID_CLOSE: {
@@ -7950,29 +7976,12 @@ int UIItemStoreWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std:
     this->Invalidate();
     this->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
     return 0;
-  case UM_REPLAY_FRAMED_DATA: {
-    const auto* bytes = reinterpret_cast<const unsigned char*>(a);
-    ItemListChunkHeader header;
-    header = *reinterpret_cast<const ItemListChunkHeader*>(bytes);
-    unsigned offset = 6;
-    if (REPLAY_CHUNK_ITEM_STORE_BEGIN == header.type) {
-      bool scanning = true;
-      while (scanning && static_cast<unsigned>(b) > offset) {
-        header = *reinterpret_cast<const ItemListChunkHeader*>(bytes + offset);
-        offset += 6;
-        if (header.type == REPLAY_CHUNK_ITEM_STORE_END) {
-          this->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
-          scanning = false;
-        } else {
-          offset += header.size;
-        }
-      }
-    }
+  case UM_REPLAY_FRAMED_DATA:
+    ScanItemStoreReplay(*this, a, b);
     return 0;
-  }
   case UM_COMBOBOX_SELECTED:
     if (sender == this->sortCombo) {
-      bool* sortModes = &g_session.m_itemDefaultSort;
+      bool* sortModes = g_session.m_itemSortModes;
       int index = 0;
       do {
         sortModes[index] = index == a;
@@ -8341,7 +8350,7 @@ void UIItemSellWnd::Paint() {
 
     int nameWidth = 100;
     const int amount = static_cast<int>(it->price);
-    if (amount != static_cast<int>(it->realPrice)) {
+    if (amount != it->realPrice) {
       if (amount >= 10000) {
         nameWidth = 45;
       } else if (amount >= 1000) {
@@ -8366,7 +8375,7 @@ void UIItemSellWnd::Paint() {
 
     int length;
     if (it->price != it->realPrice) {
-      length = sprintf(text, " %d -> %s Zeny", it->price, FormatGroupedInteger(static_cast<int>(it->realPrice), price, 64));
+      length = sprintf(text, " %d -> %s Zeny", it->price, FormatGroupedInteger(it->realPrice, price, 64));
     } else {
       length = sprintf(text, " %s Zeny", FormatGroupedInteger(static_cast<int>(it->price), price, 64));
     }
@@ -8455,7 +8464,7 @@ void UIItemShopWnd::Paint() {
 
     int nameWidth = 100;
     const int amount = static_cast<int>(it->price);
-    if (amount != static_cast<int>(it->realPrice)) {
+    if (amount != it->realPrice) {
       if (amount >= 10000) {
         nameWidth = 45;
       } else if (amount >= 1000) {
@@ -8494,7 +8503,7 @@ void UIItemShopWnd::Paint() {
     char text[64];
     int length;
     if (it->price != it->realPrice) {
-      const char* grouped = FormatGroupedInteger(static_cast<int>(it->realPrice), price, 64);
+      const char* grouped = FormatGroupedInteger(it->realPrice, price, 64);
       length = sprintf(text, " %d -> %s %s", it->price, grouped, currency);
     } else {
       const char* grouped = FormatGroupedInteger(static_cast<int>(it->price), price, 64);
@@ -8516,12 +8525,12 @@ void UIItemShopWnd::Paint() {
     }
 
     char text[352];
-    const int aid = g_session.m_pendingAid;
+    const int aid = g_session.m_cashPoints;
     const char* player = g_session.DecodePlayerName();
     int length = sprintf(text, LookupMessage(message), this->ClipTextToWidth(player, 100, 0, 12, 0), aid);
     this->DrawTextAt(12, this->geometry.height - 21, text, length, 0, 12, 0, 0, 0);
 
-    length = sprintf(text, LookupMessage(MSI_POINT_SHOP2), this->ClipTextToWidth(g_session.DecodePlayerName(), 100, 0, 12, 0), g_session.m_pendingGid);
+    length = sprintf(text, LookupMessage(MSI_POINT_SHOP2), this->ClipTextToWidth(g_session.DecodePlayerName(), 100, 0, 12, 0), g_session.m_kafraPoints);
     this->DrawTextAt(12, this->geometry.height - this->bottomPadding - 21, text, length, 0, 12, 0, 0, 0);
   }
 }
@@ -8697,7 +8706,7 @@ void UIMerchantItemPurchaseWnd::Paint() {
     char text[64];
     int length;
     if (it->price != it->realPrice) {
-      length = sprintf(text, " %d -> %s Zeny", it->price, FormatGroupedInteger(static_cast<int>(it->realPrice), price, 64));
+      length = sprintf(text, " %d -> %s Zeny", it->price, FormatGroupedInteger(it->realPrice, price, 64));
     } else {
       length = sprintf(text, " %s Zeny", FormatGroupedInteger(static_cast<int>(it->price), price, 64));
     }
@@ -8759,10 +8768,12 @@ void UIMerchantShopMakeWnd::Paint() {
       count = this->minimumRows;
     }
 
-    for (int i = 0, y = 72; i < count; ++i, y += 42) {
-      this->DrawTextAt(this->geometry.width - 155, y - 15, LookupMessage(MSI_BUYINGSTORE_MAKEWND_PRICE), 0, 0, 12, 0, 0, 0);
-      this->DrawTextAt(this->geometry.width - 176, y - 15, LookupMessage(MSI_EA4), 0, 0, 12, 0, 0, 0);
-      this->DrawItemSlotFrame(3, y - 18);
+    for (int i = 0; i < count; ++i) {
+      const int labelY = i * 42 + 57;
+      this->DrawTextAt(this->geometry.width - 155, labelY, LookupMessage(MSI_BUYINGSTORE_MAKEWND_PRICE), 0, 0, 12, 0, 0, 0);
+      this->DrawTextAt(this->geometry.width - 176, labelY, LookupMessage(MSI_EA4), 0, 0, 12, 0, 0, 0);
+      this->DrawItemSlotFrame(3, labelY - 3);
+      const int y = labelY + 15;
       if (i >= this->slotCount) {
         continue;
       }
@@ -8796,12 +8807,13 @@ void UIMerchantShopMakeWnd::Paint() {
     this->DrawTextAt(16, 3, LookupMessage(MSI_BUYINGSTORE_MAKEWND_TITLE), 0, 0, 12, 0, 0, 0);
     this->DrawTextAt(2, 25, LookupMessage(MSI_STALL_NAME), 0, 0, 12, 0, 0, 0);
 
-    const int labelWidth = this->TextWidth(LookupMessage(MSI_BUYINGSTORE_MAKEWND_LIMITZENY), 0, 0, 12, 0, 0) + 10;
-    this->zenyLimitEdit->Move(labelWidth, this->geometry.height - barHeight + 5);
+    const int labelWidth = this->TextWidth(LookupMessage(MSI_BUYINGSTORE_MAKEWND_LIMITZENY), 0, 0, 12, 0, 0);
+    this->zenyLimitEdit->Move(labelWidth + 10, this->geometry.height - barHeight + 5);
     this->DrawTextAt(5, this->geometry.height - barHeight + 5, LookupMessage(MSI_BUYINGSTORE_MAKEWND_LIMITZENY), 0, 0, 12, 0, 0, 0);
     const int unitY = this->geometry.height - barHeight;
     const int unitX = this->zenyLimitEdit->geometry.width + (this->zenyLimitEdit->geometry.x + 5);
-    this->DrawTextAt(unitX, unitY + 5, "Zeny", 0, 0, 12, 0, 0, 0);
+    const int unitTextY = unitY + 5;
+    this->DrawTextAt(unitX, unitTextY, "Zeny", 0, 0, 12, 0, 0, 0);
 
     char grouped[16] = {};
     char text[32] = {};
@@ -8823,7 +8835,8 @@ void UIMerchantShopMakeWnd::Paint() {
 
     this->DrawTextAt(5, this->geometry.height - 72, LookupMessage(MSI_WARNING_METCHANT_SHOP_BUY), 0, 0, 12, 0xFF, 0, 0);
   } else {
-    for (int i = 0, y = 72; i < this->visibleRows; ++i, y += 42) {
+    for (int i = 0; i < this->visibleRows; ++i) {
+      int y = 72 + i * 42;
       this->DrawTextAt(this->geometry.width - 165, y - 15, LookupMessage(MSI_SELLPRICE), 0, 0, 12, 0, 0, 0);
       this->DrawItemSlotFrame(3, y - 18);
       if (i >= this->slotCount) {
@@ -8831,7 +8844,8 @@ void UIMerchantShopMakeWnd::Paint() {
       }
 
       char text[24] = {};
-      std::strcpy(text, this->priceEdits[this->scroll + i]->Text());
+      const int index = this->scroll + i;
+      [&] { std::strcpy(text, this->priceEdits[index]->Text()); }();
       if (g_session.IsNumberWithCommas(text) != 1) {
         continue;
       }
@@ -8865,7 +8879,8 @@ void UIMerchantShopMakeWnd::Paint() {
   int visible = 0;
   int index = 0;
   for (auto it = this->items.begin(); it != this->items.end(); ++it, ++index) {
-    if (index < this->scroll * this->columns) {
+    auto& scrollRef = this->scroll;
+    if (index < scrollRef * this->columns) {
       continue;
     }
 
@@ -8875,13 +8890,12 @@ void UIMerchantShopMakeWnd::Paint() {
 
     const int column = visible % this->columns * 42;
     const int top = visible / this->columns * 42;
-    const int x = column + 7;
-    this->DrawItemAndQuantity(x, top + 48, *it, 0, 0);
+    this->DrawItemAndQuantity((column + 7), top + 48, *it, 0, 0);
     this->DrawWrappedItemName(column + 39, top + 57, 100, &*it, 0, 0, 12);
 
     if (0 < it->grade) {
       this->DrawBitmap(
-        x, top + 60,
+        (column + 7), top + 60,
         static_cast<CBitmapRes*>(
           ResourceMgr::Instance().Load(Resolve(FormatOwnedString("유저인터페이스\\grade_enchant\\grade_icon%d.bmp", it->grade).c_str()))
         ),
@@ -8899,7 +8913,7 @@ void UIMerchantShopMakeWnd::Paint() {
 // FUNCTION: fn_13426
 int UIItemWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intptr_t b, std::intptr_t c, std::intptr_t d) {
   switch (message) {
-  case UM_SETINFO:
+  case UM_SETINFO: {
     this->saved = reinterpret_cast<ItemWndInfo*>(a);
     if (this->saved->IsValid() == 0) {
       this->saved->Reset();
@@ -8908,7 +8922,8 @@ int UIItemWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intp
     this->categoryFilter = this->saved->selectedTab;
     this->usableFilter = INVENTORY_USABLE_FILTER_ALL;
     this->equipmentFilter = INVENTORY_EQUIPMENT_FILTER_ALL;
-    this->miscFilter = INVENTORY_MISC_FILTER_ALL;
+    int& miscFilter = this->miscFilter;
+    miscFilter = INVENTORY_MISC_FILTER_ALL;
     this->tabs->activeTabIndex = this->saved->selectedTab;
     this->Invalidate();
     this->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
@@ -8917,23 +8932,21 @@ int UIItemWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intp
     }
     this->Move(this->saved->x, this->saved->y);
     break;
+  }
   case UM_COMMAND:
     switch (a) {
     case ID_ITEM_COMPARE:
       Singleton<CGameSettingsMgr>::GetInstance()->ToggleOption(TT_ITEM_COMPARE_ON_OFF);
       break;
-    case ID_TOGGLE_ITEM_TRADE_LOCK: {
-      const char* normal;
-      const char* over;
-      const char* press;
+    case ID_TOGGLE_ITEM_TRADE_LOCK:
       if (g_session.m_blockPrivateTab == 1) {
         if (this->filterWindow) {
           this->SendMsg(this->filterWindow, UM_COMMAND, ID_CLOSE, 0, 0, 0);
         }
         g_session.m_blockPrivateTab = 0;
-        press = "유저인터페이스\\inventory\\bt_itemDeal_lock_press.bmp";
-        over = "유저인터페이스\\inventory\\bt_itemDeal_lock_over.bmp";
-        normal = "유저인터페이스\\inventory\\bt_itemDeal_lock_off.bmp";
+        this->dealLockButton->SetBitmap("유저인터페이스\\inventory\\bt_itemDeal_lock_off.bmp", 0, 0);
+        this->dealLockButton->SetBitmap("유저인터페이스\\inventory\\bt_itemDeal_lock_over.bmp", 1, 0);
+        this->dealLockButton->SetBitmap("유저인터페이스\\inventory\\bt_itemDeal_lock_press.bmp", 2, 0);
       } else {
         if (!this->filterWindow) {
           this->filterWindow = new UINoticeMessageBox_LockSellItem();
@@ -8942,17 +8955,13 @@ int UIItemWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intp
           this->AddChild(this->filterWindow);
         }
         g_session.m_blockPrivateTab = 1;
-        press = "유저인터페이스\\inventory\\bt_itemDeal_lock_on_press.bmp";
-        over = "유저인터페이스\\inventory\\bt_itemDeal_lock_on_over.bmp";
-        normal = "유저인터페이스\\inventory\\bt_itemDeal_lock_on.bmp";
+        this->dealLockButton->SetBitmap("유저인터페이스\\inventory\\bt_itemDeal_lock_on.bmp", 0, 0);
+        this->dealLockButton->SetBitmap("유저인터페이스\\inventory\\bt_itemDeal_lock_on_over.bmp", 1, 0);
+        this->dealLockButton->SetBitmap("유저인터페이스\\inventory\\bt_itemDeal_lock_on_press.bmp", 2, 0);
       }
-      this->dealLockButton->SetBitmap(normal, 0, 0);
-      this->dealLockButton->SetBitmap(over, 1, 0);
-      this->dealLockButton->SetBitmap(press, 2, 0);
       this->dealLockButton->Invalidate();
       this->Invalidate();
       break;
-    }
     case ID_EXTEND_INVENTORY:
       if (CGameMode* mode = g_modeMgr.GetGameMode()) {
         mode->SendMsg(MM_REQ_OPEN_MSGBOX_EXTEND_BODYITEM_SIZE, 0, 0, 0, 0);
@@ -8999,7 +9008,7 @@ int UIItemWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intp
     }
     break;
   case UM_TAB:
-    this->categoryFilter = static_cast<int>(a);
+    this->categoryFilter = a;
     this->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
     break;
   case UM_RESIZE: {
@@ -9019,9 +9028,11 @@ int UIItemWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intp
       height = tabHeight + 38;
     }
     const int rowsHeight = tabHeight + (height - tabHeight - 38) / 32 * 32;
-    const int newWidth = (width - 280) / 32 * 32 + 280;
-    if (newWidth != this->geometry.width || rowsHeight + 38 != this->geometry.height) {
-      this->Resize(newWidth, rowsHeight + 38);
+    const int newHeight = rowsHeight + 38;
+    const int columnsWidth = (width - 280) / 32 * 32;
+    const int newWidth = columnsWidth + 280;
+    if (newWidth != this->geometry.width || newHeight != this->geometry.height) {
+      this->Resize(newWidth, newHeight);
       this->columns = (newWidth - 40) / 32;
       this->visibleRows = rowsHeight / 32;
       this->resizer->Move(this->geometry.width - 15, this->geometry.height - 15);
@@ -9066,10 +9077,14 @@ int UIItemWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intp
             if (type == TYPE_HEAL || type == TYPE_SCHANGE || type == TYPE_SPECIAL || type == TYPE_CASH_POINT_ITEM) {
               switch (this->usableFilter) {
               case INVENTORY_USABLE_FILTER_HEAL:
-                include = type == TYPE_HEAL;
+                if (type == TYPE_HEAL) {
+                  include = true;
+                }
                 break;
               case INVENTORY_USABLE_FILTER_OTHER:
-                include = type == TYPE_SCHANGE || type == TYPE_SPECIAL;
+                if (type == TYPE_SCHANGE || type == TYPE_SPECIAL) {
+                  include = true;
+                }
                 break;
               case INVENTORY_USABLE_FILTER_ALL:
                 include = true;
@@ -9120,7 +9135,9 @@ int UIItemWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intp
             break;
           case INVENTORY_ITEM_TAB_MISC:
             if (type == TYPE_CARD || type == TYPE_EVENT || type == TYPE_PETEGG || type == TYPE_ARROW || type == TYPE_AMMO || type == TYPE_THROWWEAPON || type == TYPE_CANNONBALL) {
-              include = this->miscFilter == INVENTORY_MISC_FILTER_ALL;
+              if (this->miscFilter == INVENTORY_MISC_FILTER_ALL) {
+                include = true;
+              }
             }
             break;
           }
@@ -9136,7 +9153,7 @@ int UIItemWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intp
   }
   case UM_DROP: {
     CGameMode* mode = g_modeMgr.GetGameMode();
-    ModeDragState& drag = static_cast<CGameMode*>(mode)->drag;
+    ModeDragState& drag = mode->drag;
     switch (drag.source) {
     case DRAG_ITEM_EQUIP:
       mode->SendMsg(MM_TAKE_OFF_EQUIP, drag.slot, 0, 0, 0);
@@ -9471,7 +9488,7 @@ void UIMerchantItemShopWnd::Paint() {
 
     char text[128];
     if (it->price != it->realPrice) {
-      sprintf(text, " %d -> %s ", it->price, FormatGroupedInteger(static_cast<int>(it->realPrice), price, 128));
+      sprintf(text, " %d -> %s ", it->price, FormatGroupedInteger(it->realPrice, price, 128));
     } else {
       sprintf(text, " %s ", FormatGroupedInteger(static_cast<int>(it->price), price, 128));
     }
@@ -9602,7 +9619,7 @@ void UIItemWnd::OnLBtnDown(int x, int y) {
           } else if (g_windowMgr.GetHoverWindow()->geometry.id == ID_WHISPER_EDIT) {
             static_cast<UIChatEditCtrl*>(g_windowMgr.GetHoverWindow())->InsertItemLink(item);
           } else if (g_windowMgr.GetHoverWindow()->geometry.id == ID_CHAT_EDIT) {
-            static_cast<UIChatEditCtrl*>(ChatWindow()->m_chatEdit)->InsertItemLink(item);
+            ChatWindow()->m_chatEdit->InsertItemLink(item);
           } else if (g_windowMgr.GetHoverWindow()->geometry.id == ID_RODEX_COMPOSE_EDIT) {
             g_windowMgr.rodexComposeWnd->InsertItemTag(item);
           } else if (g_windowMgr.GetHoverWindow()->geometry.id == ID_CHATROOM_EDIT) {
@@ -9639,7 +9656,7 @@ void UIMerchantItemWnd::OnLBtnDown(int x, int y) {
         } else if (g_windowMgr.GetHoverWindow()->geometry.id == ID_WHISPER_EDIT) {
           static_cast<UIChatEditCtrl*>(g_windowMgr.GetHoverWindow())->InsertItemLink(item);
         } else if (g_windowMgr.GetHoverWindow()->geometry.id == ID_CHAT_EDIT) {
-          static_cast<UIChatEditCtrl*>(ChatWindow()->m_chatEdit)->InsertItemLink(item);
+          ChatWindow()->m_chatEdit->InsertItemLink(item);
         } else if (g_windowMgr.GetHoverWindow()->geometry.id == ID_RODEX_COMPOSE_EDIT) {
           g_windowMgr.rodexComposeWnd->InsertItemTag(item);
         } else if (g_windowMgr.GetHoverWindow()->geometry.id == ID_CHATROOM_EDIT) {
@@ -9867,9 +9884,8 @@ int UIItemSellWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::
     ITEM_INFO item;
     item.Assign(drag);
     if (g_session.HasShopItemIdentity(drag.id)) {
-      CSession* lists = &g_session;
-      lists->AddStorageItem(item);
-      lists->ReduceShopItemQuantity(item);
+      g_session.AddStorageItem(item);
+      g_session.ReduceShopItemQuantity(item);
       if (g_windowMgr.itemShopWnd) {
         g_windowMgr.itemShopWnd->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
       }
@@ -9881,7 +9897,7 @@ int UIItemSellWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::
     return 0;
   }
   case UM_COMMAND: {
-    this->RecordResponse(static_cast<int>(a), b, c, d);
+    this->RecordResponse(a, b, c, d);
     CMode* mode = g_modeMgr.currentMode;
     switch (a) {
     case ID_OK:
@@ -10104,14 +10120,13 @@ void UIItemWnd::Paint() {
       continue;
     }
 
-    const int column = visible % this->columns * 32;
-    const int top = visible / this->columns * 32;
-    const int x = column + 44;
-    this->DrawItemAndQuantity(x, top + 21, *it, 0, 0);
+    const int itemX = visible % this->columns * 32 + 40;
+    const int itemY = visible / this->columns * 32 + 17;
+    this->DrawItemAndQuantity(itemX + 4, itemY + 4, *it, 0, 0);
 
     if (0 < it->grade) {
       this->DrawBitmap(
-        x, top + 33,
+        itemX + 4, itemY + 16,
         static_cast<CBitmapRes*>(
           ResourceMgr::Instance().Load(Resolve(FormatOwnedString("유저인터페이스\\grade_enchant\\grade_icon%d.bmp", it->grade).c_str()))
         ),
@@ -10123,14 +10138,14 @@ void UIItemWnd::Paint() {
       CTexture* background = g_texMgr.Load("유저인터페이스\\swap_equipment\\bg_change.bmp", 0, false, true, false);
       if (background) {
         this->geometry.surface->DrawScaledSurface(
-          x, top + 21, 24, 24, background, background->Width(), background->Height(), 1.0f, 1.0f, 0x22FFFFFF, false, 0, 0, 0, 0
+          itemX + 4, itemY + 4, 24, 24, background, background->Width(), background->Height(), 1.0f, 1.0f, 0x22FFFFFF, false, 0, 0, 0, 0
         );
       }
 
       CTexture* icon = g_texMgr.Load("유저인터페이스\\swap_equipment\\ico_change.bmp", 0, false, true, false);
       if (icon) {
         this->geometry.surface->DrawScaledSurface(
-          x, top + 21, icon->Width(), icon->Height(), icon, icon->Width(), icon->Height(), 1.0f, 1.0f, 0xFFFFFFFF, false, 0, 0, 0, 0
+          itemX + 4, itemY + 4, icon->Width(), icon->Height(), icon, icon->Width(), icon->Height(), 1.0f, 1.0f, 0xFFFFFFFF, false, 0, 0, 0, 0
         );
       }
     }
@@ -10286,8 +10301,11 @@ int UIItemStoreFindWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, 
       this->SortReversed();
     }
     if (!this->searchText.empty()) {
-      this->FilterByName(this->searchText);
-      this->Invalidate();
+      if (this->FilterByName(this->searchText)) {
+        this->Invalidate();
+      } else {
+        this->Invalidate();
+      }
       this->UpdateScrollBar();
       return 0;
     }
@@ -10328,10 +10346,14 @@ int UIItemStoreFindWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, 
     return 0;
   case UM_DROP: {
     CGameMode* mode = g_modeMgr.GetGameMode();
-    if (mode->drag.source == DRAG_ITEM_INVENTORY) {
-      mode->SendMsg(MM_ADD_ITEM_TO_STORE, mode->drag.id, mode->drag.quantity, 0, 0);
-    } else if (mode->drag.source == DRAG_ITEM_MERCHANT_INVENTORY) {
-      mode->SendMsg(MM_MOVE_ITEM_FROM_CART_TO_STORE, mode->drag.id, mode->drag.quantity, 0, 0);
+    const ModeDragState& drag = mode->drag;
+    switch (drag.source) {
+    case DRAG_ITEM_INVENTORY:
+      mode->SendMsg(MM_ADD_ITEM_TO_STORE, drag.id, drag.quantity, 0, 0);
+      break;
+    case DRAG_ITEM_MERCHANT_INVENTORY:
+      mode->SendMsg(MM_MOVE_ITEM_FROM_CART_TO_STORE, drag.id, drag.quantity, 0, 0);
+      break;
     }
 
     mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
@@ -10426,7 +10448,8 @@ void UIMerchantShopMakeWnd::UpdateScrollBar() {
     maximum = 0;
   }
 
-  this->scrollable = maximum != 0;
+  auto& scrollable = this->scrollable;
+  scrollable = maximum != 0;
   if (maximum != 0) {
     bar->SetRange(maximum, visible, count);
     int position = this->scroll;
@@ -10453,6 +10476,7 @@ void UIMerchantShopMakeWnd::UpdateScrollBar() {
 // OFFSET: 0x00992130
 // FUNCTION: fn_13433
 int UIMerchantShopMakeWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intptr_t b, std::intptr_t c, std::intptr_t d) {
+  char priceText[24];
   switch (message) {
   case UM_SETINFO:
     this->saved = reinterpret_cast<MerchantShopMakeWndInfo*>(a);
@@ -10574,7 +10598,7 @@ int UIMerchantShopMakeWnd::SendMsg(UIWindow* sender, int message, std::intptr_t 
       }
     }
     if (a > 0 && this->mode == MERCHANT_SHOP_VENDING) {
-      int index = static_cast<int>(a) - 1;
+      int index = a - 1;
       PriceColors colors;
       if (this->editIndex >= index) {
         --this->editIndex;
@@ -10619,32 +10643,10 @@ int UIMerchantShopMakeWnd::SendMsg(UIWindow* sender, int message, std::intptr_t 
     } else if (message == UM_SCROLLVERTPAGEDOWN) {
       this->scroll = previous + this->minimumRows - 1;
     } else {
-      this->scroll = previous + static_cast<int>(a);
+      this->scroll += a;
     }
     if (previous != this->scroll) {
-      if (this->scrollBar) {
-        int maximum = static_cast<int>(this->items.size()) - this->maxVisibleRows;
-        const int visible = this->maxVisibleRows;
-        const int count = static_cast<int>(this->items.size());
-        if (maximum < 0) {
-          maximum = 0;
-        }
-        this->scrollable = maximum != 0;
-        if (maximum != 0) {
-          this->scrollBar->SetRange(maximum, visible, count);
-          if (this->scroll < 0) {
-            this->scroll = 0;
-          }
-          if (this->scroll > count - this->maxVisibleRows) {
-            this->scroll = count - this->maxVisibleRows;
-          }
-          this->scrollBar->SetPosition(this->scroll);
-        } else {
-          this->scroll = 0;
-          this->scrollBar->SetRange(0, visible, count);
-        }
-        this->scrollBar->Invalidate();
-      }
+      this->UpdateScrollBar();
       this->Invalidate();
     }
     return this->scroll - previous;
@@ -10654,29 +10656,33 @@ int UIMerchantShopMakeWnd::SendMsg(UIWindow* sender, int message, std::intptr_t 
     ItemListChunkHeader header;
     std::memcpy(&header, data, sizeof(header));
     unsigned offset = 6;
-    if (header.type == REPLAY_CHUNK_SHOP_MAKE_BEGIN || header.type == REPLAY_CHUNK_BUYING_SHOP_MAKE_BEGIN) {
-      while (offset < static_cast<unsigned>(b)) {
-        std::memcpy(&header, data + offset, sizeof(header));
-        offset += 6;
-        switch (header.type) {
-        case REPLAY_CHUNK_SHOP_MAKE_END: {
-          UIWindow* window = g_windowMgr.EnsureWindow(WID_MERCHANTMIRRORITEMWND);
-          if (window) {
-            window->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
-          }
-          return 0;
+    if (REPLAY_CHUNK_SHOP_MAKE_BEGIN != header.type && REPLAY_CHUNK_BUYING_SHOP_MAKE_BEGIN != header.type) {
+      break;
+    }
+    bool scanning = true;
+    while (scanning && static_cast<unsigned>(b) > offset) {
+      std::memcpy(&header, data + offset, sizeof(header));
+      offset += 6;
+      switch (header.type) {
+      case REPLAY_CHUNK_SHOP_MAKE_END: {
+        UIWindow* window = g_windowMgr.EnsureWindow(WID_MERCHANTMIRRORITEMWND);
+        if (window) {
+          window->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
         }
-        case REPLAY_CHUNK_BUYING_SHOP_MAKE_END: {
-          UIWindow* window = g_windowMgr.EnsureWindow(WID_MERCHANTMIRRORITEMWND_MODE_1);
-          if (window) {
-            window->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
-          }
-          return 0;
+        scanning = false;
+        break;
+      }
+      case REPLAY_CHUNK_BUYING_SHOP_MAKE_END: {
+        UIWindow* window = g_windowMgr.EnsureWindow(WID_MERCHANTMIRRORITEMWND_MODE_1);
+        if (window) {
+          window->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
         }
-        default:
-          offset += header.size;
-          break;
-        }
+        scanning = false;
+        break;
+      }
+      default:
+        offset += header.size;
+        break;
       }
     }
     break;
@@ -10706,9 +10712,20 @@ int UIMerchantShopMakeWnd::SendMsg(UIWindow* sender, int message, std::intptr_t 
         mode->SendMsg(MM_REQ_OPENSTORE, reinterpret_cast<std::intptr_t>(this->titleEdit->Text()), 0, 0, 0);
         g_windowMgr.CloseWindow(WID_MERCHANTSHOPMAKEWND);
       }
-      this->RecordResponse(185, static_cast<int>(b), static_cast<int>(c), static_cast<int>(d));
+      this->RecordResponse(185, b, c, d);
       break;
     }
+    case ID_CHECK:
+      g_session.m_skipPriceWarning = !g_session.m_skipPriceWarning;
+      break;
+    case ID_RESTORE_STORE_INFO:
+      {
+        auto* button = this->actionButton;
+        button->SetDisabled(1);
+        button->Invalidate();
+      }
+      g_session.m_storeInfoBackup.Load(g_session.m_aid, g_session.m_gid, std::string(g_session.m_accountName.c_str()), this->mode);
+      break;
     case ID_OK: {
       CGameMode* mode = g_modeMgr.GetGameMode();
       if (g_windowMgr.HasTitleAtActorCell(g_session.m_aid)) {
@@ -10739,33 +10756,24 @@ int UIMerchantShopMakeWnd::SendMsg(UIWindow* sender, int message, std::intptr_t 
       }
       auto current = this->items.begin();
       for (int i = 0; i < this->slotCount; ++i) {
-        char text[24];
-        std::sprintf(text, "%s ", this->priceEdits[i]->Text());
-        if (!g_session.IsNumberWithCommas(text)) {
+        std::sprintf(priceText, "%s ", this->priceEdits[i]->Text());
+        if (!g_session.IsNumberWithCommas(priceText)) {
           g_windowMgr.Confirm(LookupMessage(MSI_CAN_INPUT_NUMBER_ONLY), 0, true, false, 0, "메시지", 280, 120, 0);
           return 0;
         }
-        std::int64_t price = _atoi64(text);
-        if (price > 0x7FFFFFFF) {
-          price = 0x7FFFFFFF;
-        }
-        if (price < 0) {
-          price = 0;
-        }
+        std::int64_t price = _atoi64(priceText);
+        price = std::min<std::int64_t>(price, 0x7FFFFFFF);
+        price = std::max<std::int64_t>(price, 0);
         if (this->mode != MERCHANT_SHOP_VENDING) {
-          if (static_cast<unsigned>(i) >= this->items.size()) {
+          if (this->items.size() <= static_cast<unsigned>(i)) {
             break;
           }
-          if (price == 0) {
-            const std::string& name = current->DisplayName(0);
-            const std::string message = FormatOwnedString(LookupMessage(MSI_BUYINGSTORE_MAKEWND_INPUTPRICE), name.c_str());
-            g_windowMgr.Confirm(message.c_str(), 0, true, false, 0, "메시지", 280, 120, 0);
+          if (0 == price) {
+            g_windowMgr.Confirm(FormatOwnedString(LookupMessage(MSI_BUYINGSTORE_MAKEWND_INPUTPRICE), current->DisplayName(0).c_str()).c_str(), 0, true, false, 0, "메시지", 280, 120, 0);
             return 0;
           }
           if (price > 99990000) {
-            const std::string& name = current->DisplayName(0);
-            const std::string message = FormatOwnedString(LookupMessage(MSI_BUYINGSTORE_MAKEWND_REINPUTPRICE), name.c_str());
-            g_windowMgr.Confirm(message.c_str(), 0, true, false, 0, "메시지", 280, 120, 0);
+            g_windowMgr.Confirm(FormatOwnedString(LookupMessage(MSI_BUYINGSTORE_MAKEWND_REINPUTPRICE), current->DisplayName(0).c_str()).c_str(), 0, true, false, 0, "메시지", 280, 120, 0);
             return 0;
           }
           ++current;
@@ -10775,19 +10783,19 @@ int UIMerchantShopMakeWnd::SendMsg(UIWindow* sender, int message, std::intptr_t 
             return 0;
           }
           ITEM_INFO item = g_session.GetMerchantPurchaseSavedItemInfoBySequence(i);
-          if (static_cast<unsigned>(i) < this->items.size()) {
-            if (item.itemIndex == 0) {
+          if (this->items.size() > static_cast<unsigned>(i)) {
+            if (item.itemIndex <= 0) {
               return 0;
             }
             if (item.identified == 0) {
               g_windowMgr.Confirm(LookupMessage(MSI_CANT_SELL_UNIDENTIFIED_ITEM), 0, true, false, 0, "메시지", 280, 120, 0);
               return 0;
             }
-            if (price == 0) {
+            if (0 == price) {
               freeItem = TRUE;
             }
           }
-          if (!g_session.m_skipPriceWarning && static_cast<unsigned>(i) < this->items.size() && price > 1000000000) {
+          if (!g_session.m_skipPriceWarning && this->items.size() > static_cast<unsigned>(i) && price > 1000000000) {
             highPrice = TRUE;
           }
         }
@@ -10804,29 +10812,25 @@ int UIMerchantShopMakeWnd::SendMsg(UIWindow* sender, int message, std::intptr_t 
       if (this->mode != MERCHANT_SHOP_VENDING) {
         current = this->items.begin();
         for (int i = 0; i < this->slotCount; ++i) {
-          char text[24];
-          std::sprintf(text, "%s ", this->quantityEdits[i]->Text());
-          if (!g_session.IsNumberWithCommas(text)) {
+          std::sprintf(priceText, "%s ", this->quantityEdits[i]->Text());
+          if (!g_session.IsNumberWithCommas(priceText)) {
             g_windowMgr.Confirm(LookupMessage(MSI_CAN_INPUT_NUMBER_ONLY), 0, true, false, 0, "메시지", 280, 120, 0);
             return 0;
           }
-          if (static_cast<unsigned>(i) >= this->items.size()) {
+          if (this->items.size() <= static_cast<unsigned>(i)) {
             break;
           }
-          int quantity = std::atoi(text);
+          int quantity = std::atoi(priceText);
+          const ITEM_INFO& item = *current;
           if (quantity < 0) {
             quantity = 0;
           }
           if (quantity == 0) {
-            const std::string& name = current->DisplayName(0);
-            const std::string message = FormatOwnedString(LookupMessage(MSI_BUYINGSTORE_MAKEWND_INPUTNUM), name.c_str());
-            g_windowMgr.Confirm(message.c_str(), 0, true, false, 0, "메시지", 280, 120, 0);
+            g_windowMgr.Confirm(FormatOwnedString(LookupMessage(MSI_BUYINGSTORE_MAKEWND_INPUTNUM), item.DisplayName(0).c_str()).c_str(), 0, true, false, 0, "메시지", 280, 120, 0);
             return 0;
           }
-          if (std::atoi(text) + current->quantity > 9999) {
-            const std::string& name = current->DisplayName(0);
-            const std::string message = FormatOwnedString(LookupMessage(MSI_BUYINGSTORE_MAKEWND_REINPUTNUM), name.c_str());
-            g_windowMgr.Confirm(message.c_str(), 0, true, false, 0, "메시지", 280, 120, 0);
+          if (std::atoi(priceText) + item.quantity > 9999) {
+            g_windowMgr.Confirm(FormatOwnedString(LookupMessage(MSI_BUYINGSTORE_MAKEWND_REINPUTNUM), current->DisplayName(0).c_str()).c_str(), 0, true, false, 0, "메시지", 280, 120, 0);
             return 0;
           }
           ++current;
@@ -10843,19 +10847,18 @@ int UIMerchantShopMakeWnd::SendMsg(UIWindow* sender, int message, std::intptr_t 
       }
       if (this->titleEdit->Length() == 0) {
         g_windowMgr.Confirm(LookupMessage(MSI_ENTER_SHOP_TITLE), 0, true, false, 0, "메시지", 280, 120, 0);
-        return 0;
+        break;
       }
       if (!g_forbiddenWords.Allows(this->titleEdit->Text())) {
         g_windowMgr.Confirm(LookupMessage(MSI_BAD_SENTANGE), 0, true, false, 0, "메시지", 280, 120, 0);
         return 0;
       }
       for (int i = 0; i < this->slotCount; ++i) {
-        char text[24];
         int price = 0;
-        std::sprintf(text, "%s ", this->priceEdits[i]->Text());
-        g_session.IsNumberWithCommas(text);
+        std::sprintf(priceText, "%s ", this->priceEdits[i]->Text());
+        g_session.IsNumberWithCommas(priceText);
         if (this->priceEdits[i]->Length() != 0) {
-          price = std::atoi(text);
+          price = std::atoi(priceText);
         }
         if (g_serviceType == ServiceJapan && this->priceEdits[i]->Length() == 0 && this->priceEdits[i]->Text() != nullptr) {
           g_windowMgr.Confirm(LookupMessage(MSI_CAN_INPUT_NUMBER_ONLY), 0, true, false, 0, "메시지", 280, 120, 0);
@@ -10865,12 +10868,11 @@ int UIMerchantShopMakeWnd::SendMsg(UIWindow* sender, int message, std::intptr_t 
       }
       if (this->mode != MERCHANT_SHOP_VENDING) {
         for (int i = 0; i < this->slotCount; ++i) {
-          char text[24];
           int quantity = 0;
-          std::sprintf(text, "%s ", this->quantityEdits[i]->Text());
-          g_session.IsNumberWithCommas(text);
+          std::sprintf(priceText, "%s ", this->quantityEdits[i]->Text());
+          g_session.IsNumberWithCommas(priceText);
           if (this->quantityEdits[i]->Length() != 0) {
-            quantity = std::atoi(text);
+            quantity = std::atoi(priceText);
           }
           if (g_serviceType == ServiceJapan && this->quantityEdits[i]->Length() == 0 && this->quantityEdits[i]->Text() != nullptr) {
             g_windowMgr.Confirm(LookupMessage(MSI_CAN_INPUT_NUMBER_ONLY), 0, true, false, 0, "메시지", 280, 120, 0);
@@ -10881,15 +10883,15 @@ int UIMerchantShopMakeWnd::SendMsg(UIWindow* sender, int message, std::intptr_t 
         if (this->itemsSet == 1) {
           this->SetSuspended(1);
         } else {
-          const int budget = static_cast<int>(_atoi64(this->zenyLimitEdit->Text()));
-          mode->SendMsg(MM_REQ_OPEN_BUYING_STORE, reinterpret_cast<std::intptr_t>(this->titleEdit->Text()), 1, budget, 0);
+          const std::int64_t budget = _atoi64(this->zenyLimitEdit->Text());
+          mode->SendMsg(MM_REQ_OPEN_BUYING_STORE, reinterpret_cast<std::intptr_t>(this->titleEdit->Text()), 1, static_cast<int>(budget), 0);
         }
       } else {
         std::int64_t total = g_session.m_zeny;
         for (std::int64_t i = 0; i < g_session.GetNumMerchantPurchaseSavedItems(); ++i) {
           ITEM_INFO item = g_session.GetMerchantPurchaseSavedItemInfoBySequence(static_cast<int>(i));
-          const std::int64_t price = static_cast<int>(item.realPrice);
           const std::int64_t quantity = item.quantity;
+          const std::int64_t price = item.realPrice;
           total += price * quantity;
         }
         if (total > 0x7FFFFFFF) {
@@ -10903,17 +10905,10 @@ int UIMerchantShopMakeWnd::SendMsg(UIWindow* sender, int message, std::intptr_t 
         }
       }
       this->RecordText(0, this->titleEdit->Text());
-      g_session.m_storeInfoBackup.title = this->titleEdit->Text();
+      const std::string title = this->titleEdit->Text();
+      g_session.m_storeInfoBackup.title.assign(title.data(), title.size());
       break;
     }
-    case ID_CHECK:
-      g_session.m_skipPriceWarning = !g_session.m_skipPriceWarning;
-      break;
-    case ID_RESTORE_STORE_INFO:
-      this->actionButton->SetDisabled(1);
-      this->actionButton->Invalidate();
-      g_session.m_storeInfoBackup.Load(g_session.m_aid, g_session.m_gid, std::string(g_session.m_accountName.c_str()), this->mode);
-      break;
     case ID_HELP:
       if (!g_windowMgr.LookupWindow(WID_NOTEWND)) {
         g_windowMgr.EnsureWindow(WID_NOTEWND);

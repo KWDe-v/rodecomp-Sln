@@ -1,5 +1,75 @@
 #include "Contents/Navigation/NavigationManager.h"
 
+// OFFSET: 0x00B8A790
+// FUNCTION: fn_48807
+bool CNaviData::IsLinkBlocked(CNavi_Link* link, bool allowGates, bool allowWarps, int side) {
+  const int type = link->GetType();
+  if (type == NAVIGATION_OBJECT_SERVICE_WARP && !allowGates) {
+    return true;
+  }
+  if (type == NAVIGATION_OBJECT_AIRSHIP && !allowWarps) {
+    return true;
+  }
+  if (type != NAVIGATION_OBJECT_UNKNOWN_202 && type != NAVIGATION_OBJECT_UNKNOWN_203) {
+    if (link->GetLinkedInfo()->IsVisited()) {
+      return true;
+    }
+  } else {
+    if (allowGates != true) {
+      return true;
+    }
+    if (type == NAVIGATION_OBJECT_UNKNOWN_202) {
+      if (side == NAVIGATION_ROUTE_SIDE_UNKNOWN_2) {
+        return false;
+      }
+    } else if (type == NAVIGATION_OBJECT_UNKNOWN_203) {
+      if (side == NAVIGATION_ROUTE_SIDE_UNKNOWN_1) {
+        return false;
+      }
+    }
+    return true;
+  }
+  return false;
+}
+
+// OFFSET: 0x00B8A810
+// FUNCTION: fn_48809
+bool CNaviData::SelectFinalEntry(int index, int* best, bool direct) {
+  NaviDataEntry& entry = this->entries[index];
+  if (this->info != entry.link->GetLinkedInfo()) {
+    return false;
+  }
+
+  if (direct) {
+    if (this->range > entry.cost) {
+      this->range = entry.cost;
+      *best = index;
+    }
+    return true;
+  }
+  for (std::vector<NaviLink>::iterator it = this->endLinks.begin(); it != this->endLinks.end(); ++it) {
+    if (entry.link == it->link) {
+      if (this->range > entry.cost + it->cost) {
+        this->range = entry.cost + it->cost;
+        *best = index;
+      }
+      return true;
+    }
+  }
+  return false;
+}
+
+// OFFSET: 0x00B8A890
+// FUNCTION: fn_50937
+int CNaviData::AddObjectEntries() {
+  for (std::vector<CNavi_Link*>::iterator it = this->objects.begin(); it != this->objects.end(); ++it) {
+    (*it)->SetDepth(0);
+    NaviDataEntry entry(-1, *it, 1);
+    this->entries.push_back(entry);
+  }
+  return static_cast<int>(this->entries.size());
+}
+
 // OFFSET: 0x00B89990
 // FUNCTION: fn_19390
 int CNaviData::FindRoute(std::vector<CNavi_Link*>* route, bool direct, bool allowGates, bool includeObjects, bool allowWarps, int side) {
@@ -12,80 +82,37 @@ int CNaviData::FindRoute(std::vector<CNavi_Link*>* route, bool direct, bool allo
   if (includeObjects) {
     for (std::vector<CNavi_Link*>::iterator it = this->objects.begin(); it != this->objects.end(); ++it) {
       (*it)->SetDepth(0);
-      NaviDataEntry entry = {-1, *it, 1};
+      NaviDataEntry entry(-1, *it, 1);
       this->entries.push_back(entry);
     }
   }
 
   for (std::vector<NaviLink>::iterator it = this->startLinks.begin(); it != this->startLinks.end(); ++it) {
     CNavi_Link* link = it->link;
-    const int type = link->GetType();
-    if (type == NAVIGATION_OBJECT_SERVICE_WARP && !allowGates) {
+    if (IsLinkBlocked(link, allowGates, allowWarps, side)) {
       continue;
-    }
-    if (type == NAVIGATION_OBJECT_AIRSHIP && !allowWarps) {
-      continue;
-    }
-    if (type != NAVIGATION_OBJECT_UNKNOWN_202 && type != NAVIGATION_OBJECT_UNKNOWN_203) {
-      if (link->GetLinkedInfo()->IsVisited()) {
-        continue;
-      }
-    } else {
-      if (allowGates != true) {
-        continue;
-      }
-      if (type == NAVIGATION_OBJECT_UNKNOWN_202) {
-        if (side != NAVIGATION_ROUTE_SIDE_UNKNOWN_2) {
-          continue;
-        }
-      } else if (type == NAVIGATION_OBJECT_UNKNOWN_203) {
-        if (side != NAVIGATION_ROUTE_SIDE_UNKNOWN_1) {
-          continue;
-        }
-      } else {
-        continue;
-      }
     }
     it->link->SetDepth(0);
-    NaviDataEntry entry = {-1, it->link, it->cost};
+    NaviDataEntry entry(-1, it->link, it->cost);
     this->entries.push_back(entry);
   }
 
   int first = 0;
+  int depth = 1;
   int count = static_cast<int>(this->entries.size());
   int best = -1;
-  int result = 0;
+  bool found = false;
 
-  for (int depth = 1; depth < 100; ++depth) {
+  for (; depth < 100; ++depth) {
     for (int i = first; i < count; ++i) {
-      NaviDataEntry& entry = this->entries[i];
-      if (this->info != entry.link->GetLinkedInfo()) {
-        continue;
+      if (this->SelectFinalEntry(i, &best, direct)) {
+        found = true;
+        break;
       }
+    }
 
-      int cost;
-      if (direct) {
-        cost = entry.cost;
-      } else {
-        bool found = false;
-        for (NaviLink& end : this->endLinks) {
-          if (entry.link == end.link) {
-            cost = end.cost + entry.cost;
-            found = true;
-            break;
-          }
-        }
-        if (!found) {
-          continue;
-        }
-      }
-
-      if (this->range > cost) {
-        this->range = cost;
-        best = i;
-      }
-
-      goto found;
+    if (found) {
+      break;
     }
 
     for (int i = first; i < count; ++i) {
@@ -113,35 +140,11 @@ int CNaviData::FindRoute(std::vector<CNavi_Link*>* route, bool direct, bool allo
           continue;
         }
 
-        const int type = next->GetType();
-        if (type == NAVIGATION_OBJECT_SERVICE_WARP && !allowGates) {
+        if (IsLinkBlocked(next, allowGates, allowWarps, side)) {
           continue;
-        }
-        if (type == NAVIGATION_OBJECT_AIRSHIP && !allowWarps) {
-          continue;
-        }
-        if (type != NAVIGATION_OBJECT_UNKNOWN_202 && type != NAVIGATION_OBJECT_UNKNOWN_203) {
-          if (next->GetLinkedInfo()->IsVisited()) {
-            continue;
-          }
-        } else {
-          if (allowGates != true) {
-            continue;
-          }
-          if (type == NAVIGATION_OBJECT_UNKNOWN_202) {
-            if (side != NAVIGATION_ROUTE_SIDE_UNKNOWN_2) {
-              continue;
-            }
-          } else if (type == NAVIGATION_OBJECT_UNKNOWN_203) {
-            if (side != NAVIGATION_ROUTE_SIDE_UNKNOWN_1) {
-              continue;
-            }
-          } else {
-            continue;
-          }
         }
         next->SetDepth(depth);
-        this->entries.push_back({i, next, this->entries[i].cost + it->cost});
+        this->entries.push_back(static_cast<const NaviDataEntry&>(NaviDataEntry(i, next, this->entries[i].cost + it->cost)));
       }
     }
 
@@ -152,10 +155,8 @@ int CNaviData::FindRoute(std::vector<CNavi_Link*>* route, bool direct, bool allo
     }
   }
 
-  goto cleanup;
-
-found:
-  {
+  int result = 0;
+  if (found) {
     result = this->range;
     std::vector<CNavi_Link*> path;
     for (int index = best; index != -1; index = this->entries[index].previous) {
@@ -168,7 +169,6 @@ found:
     }
   }
 
-cleanup:
   this->range = 50000;
   this->entries.clear();
   this->ResetLinkDepths();
@@ -183,9 +183,8 @@ __declspec(noinline) CNaviInfo* CNaviData::GetInfo() {
 
 // OFFSET: 0x00B888F0
 // FUNCTION: fn_19378
-__declspec(noinline) NaviCell* CNaviData::GetCell(NaviCell* out) {
-  *out = NaviCell{this->cellX, this->cellY};
-  return out;
+__declspec(noinline) std::pair<int, int> CNaviData::GetCell() {
+  return std::make_pair(this->cellX, this->cellY);
 }
 
 // OFFSET: 0x00B8A720

@@ -369,7 +369,7 @@ void UIQuickSlotWnd::Paint() {
       }
     } else {
       ITEM_INFO item = g_session.LookupClientItem(static_cast<int>(this->m_entries[index].id), 1);
-      if (item.identity[1] > 0) {
+      if (item.itemIndex > 0) {
         this->DrawItemAndQuantity(x, 5, item, item.identified, 1);
         if (0 < item.grade) {
           this->DrawBitmap(
@@ -545,10 +545,10 @@ void CGameMode::LoadCooldownRecords(const void* packet) {
 }
 
 // GLOBAL: gl_24794
-int g_charViewOffsetX;
+static int g_charViewOffsetX;
 
 // GLOBAL: gl_24795
-int g_charViewOffsetY;
+static int g_charViewOffsetY;
 
 // OFFSET: 0x0092E570
 // FUNCTION: fn_12678
@@ -591,15 +591,15 @@ void UISelCharForUServerWnd::Paint() {
           item = info->accessory3;
         }
 
-        int direction = 0;
+        int step = 0;
         if (this->m_slots[index].frame == 2) {
-          direction = -1;
+          step = -1;
         } else if (this->m_slots[index].frame == 1) {
-          direction = 1;
+          step = 1;
         }
 
-        direction += this->m_slots[index].action;
-        direction -= this->m_slots[index].actionBase;
+        const int actionBase = this->m_slots[index].actionBase;
+        int direction = step - actionBase + this->m_slots[index].action;
         direction = direction < 0 ? 7 : direction;
         direction = direction > 7 ? 0 : direction;
 

@@ -13,7 +13,7 @@ CMagnumBreak::CMagnumBreak() : CEffect(EF_MAGNUMBREAK), fadeStep(16.933333f), fa
 
 // OFFSET: 0x00B499D0
 // FUNCTION: fn_45968
-__declspec(noinline) CMagnumBreak::~CMagnumBreak() {
+CMagnumBreak::~CMagnumBreak() {
 }
 
 // OFFSET: 0x00B49AD0
@@ -92,16 +92,16 @@ bool CMagnumBreak::IsAlive() {
 // OFFSET: 0x00B4A030
 // FUNCTION: fn_45970
 __forceinline void CMagnumBreak::AdvanceRing(CParticle* ring) {
-  const float angle = ring->animationParameters[1];
   float speed = ring->animationParameter + ring->speedParameter;
+  const float angle = ring->animationParameters[1];
   speed = 0.0f > speed ? 0.0f : speed;
   float scale = speed + ring->scale;
   scale = ring->animationParameters[0] < scale ? ring->animationParameters[0] : scale;
   matrix rotation;
   rotation.MakeXRotation(1.570796f);
+  ring->speedParameter = speed;
   ring->scale = scale;
   ring->animationParameters[1] = angle + speed;
-  ring->speedParameter = speed;
   ring->alpha = this->alpha;
   ring->transform = rotation;
 }
@@ -159,14 +159,14 @@ void CMagnumBreak::RenderRing(CParticle* ring) {
 // OFFSET: 0x00B49E60
 // FUNCTION: fn_18942
 void CMagnumBreak::OnProcess() {
-  for (std::vector<CParticle*>::iterator it = this->rings.begin(); it != this->rings.end();) {
-    CParticle* ring = *it++;
+  for (std::vector<CParticle*>::const_iterator it = this->rings.cbegin(); it != this->rings.cend(); ++it) {
+    CParticle* ring = *it;
     this->AdvanceRing(ring);
     ++ring->elapsedFrames;
   }
 
-  for (std::vector<CParticle*>::iterator it = this->waves.begin(); it != this->waves.end();) {
-    CParticle* wave = *it++;
+  for (std::vector<CParticle*>::iterator it = this->waves.begin(); it != this->waves.end(); ++it) {
+    CParticle* wave = *it;
     this->AdvanceWave(wave);
     ++wave->elapsedFrames;
   }
@@ -175,7 +175,7 @@ void CMagnumBreak::OnProcess() {
     this->fadeStep = static_cast<float>(-(this->alpha / (this->effectLifetime - this->frame)));
   }
 
-  this->alpha = static_cast<int>(static_cast<float>(this->alpha) + this->fadeStep);
+  this->alpha = static_cast<int>(this->alpha + this->fadeStep);
   if (static_cast<float>(this->alpha) < 0.0f) {
     this->alpha = 0;
   } else if (this->alpha > 255) {
@@ -188,7 +188,7 @@ void CMagnumBreak::OnProcess() {
 __forceinline void CMagnumBreak::RenderWave(CParticle* wave) {
   CMagnumBreak::UpdateWave(wave);
   const float column = static_cast<float>(wave->columnIndex / 36);
-  const float row = static_cast<float>(static_cast<int>((static_cast<float>(wave->rowIndex) + 90.0f) / 36.0f));
+  const float row = static_cast<float>(static_cast<int>((wave->rowIndex + 90.0f) / 36.0f));
   ParticleQuad quad;
   quad.billboard = false;
   quad.unused = false;
@@ -229,7 +229,7 @@ void CMagnumBreak::UpdateWave(CParticle* particle) {
   const int spin = static_cast<int>(particle->animationParameters[1]);
   const float yaw0 = GetRadian(spin + yaw);
   const float pitch0 = GetRadian(pitch);
-  const float yaw1 = GetRadian(static_cast<int>(static_cast<float>(yaw + 36) + 0.25f + static_cast<float>(spin)));
+  const float yaw1 = GetRadian(static_cast<int>(yaw + 36 + 0.25f + spin));
   const float pitch1 = GetRadian(pitch + 36);
   const float scale = particle->scale;
 

@@ -40,12 +40,29 @@
 #include <vector>
 
 #pragma pack(push, 1)
+struct PACKET_CZ_CLOSE_REFORM_UI {
+  /* 0000 */ std::int16_t packetType;
+};
+
 struct PACKET_CZ_ITEM_REFORM {
   /* 0000 */ std::int16_t packetType;
   /* 0002 */ int itemId;
   /* 0006 */ std::int16_t index;
 };
 #pragma pack(pop)
+
+// OFFSET: 0x005FC340
+// FUNCTION: fn_49329
+// OFFSET: 0x005FC4C0
+// FUNCTION: fn_04100
+UIItemReformWnd::~UIItemReformWnd() {
+  if (this->detailMsg) {
+    g_windowMgr.Schedule(this->detailMsg);
+  }
+  PACKET_CZ_CLOSE_REFORM_UI packet;
+  packet.packetType = ID_CZ_CLOSE_REFORM_UI;
+  GetRagConnection().Send(GetRagConnection().GetPacketSize(packet.packetType), &packet);
+}
 
 // OFFSET: 0x005FC010
 // FUNCTION: fn_04095
@@ -319,6 +336,11 @@ void UIItemReformWnd_Item::OnRBtnDown(int x, int y) {
   }
 }
 
+// OFFSET: 0x005FDD00
+// FUNCTION: fn_04125
+void UIItemReformWnd_List::OnRBtnDown(int, int) {
+}
+
 // OFFSET: 0x005FDD10
 // FUNCTION: fn_04126
 void UIItemReformWnd_List::OnRBtnUp(int x, int y) {
@@ -390,9 +412,11 @@ void UIItemReformWnd::SelectItem(ITEM_INFO* item) {
   }
 
   this->resultItem.SetItemId(info->resultItem);
-  this->resultItem.refiningLevel = this->selectedItem->refiningLevel + static_cast<int>(info->changeRefineValue);
-  this->resultItem.identity[0] = 5;
+  this->resultItem.itemType = 5;
   this->resultItem.identified = 1;
+  ITEM_INFO* const& selected = this->selectedItem;
+  const ITEM_INFO& source = *selected;
+  this->resultItem.refiningLevel = source.refiningLevel + static_cast<int>(info->changeRefineValue);
   SecureZeroMemory(this->resultItem.options, sizeof(this->resultItem.options));
   if (info->randomOptionCode.size() == 0) {
     this->resultItem.optionCount = this->selectedItem->optionCount;
@@ -410,15 +434,13 @@ void UIItemReformWnd::SelectItem(ITEM_INFO* item) {
     this->resultItem.grade = this->selectedItem->grade;
   }
 
-  for (std::map<int, std::uint64_t>::iterator it = info->materials.begin(), end = info->materials.end(); it != end; ++it) {
-    const int id = it->first;
-    const int quantity = static_cast<int>(it->second);
+  std::for_each(info->materials.begin(), info->materials.end(), [this](std::pair<int, std::uint64_t> entry) {
     ITEM_INFO material;
-    material.SetItemId(id);
-    material.quantity = quantity;
+    material.SetItemId(entry.first);
+    material.quantity = static_cast<int>(entry.second);
     material.identified = 1;
     this->materials.push_back(material);
-  }
+  });
 
   {
     UIButton* button = this->reformButton;
@@ -486,7 +508,7 @@ int UIItemReformWnd::SendMsg(
         PACKET_CZ_ITEM_REFORM packet;
         packet.packetType = ID_CZ_ITEM_REFORM;
         packet.itemId = this->reformItem.GetItemId();
-        packet.index = static_cast<std::int16_t>(this->selectedItem->identity[1]);
+        packet.index = static_cast<std::int16_t>(this->selectedItem->itemIndex);
         GetRagConnection().Send(GetRagConnection().GetPacketSize(packet.packetType), &packet);
       }
       break;
@@ -539,7 +561,7 @@ int UIItemReformWnd_List::SendMsg(
   }
   case UM_REFRESHITEM: {
     this->items.clear();
-    const int reformItemId = static_cast<int>(argument1);
+    const int reformItemId = argument1;
     std::vector<int> baseItems = CItemReformMgr::Instance()->GetReformBaseItems(reformItemId);
     for (std::vector<int>::iterator base = baseItems.begin(); base != baseItems.end(); ++base) {
       ItemReformInfo* info = CItemReformMgr::Instance()->FindReform(reformItemId, *base);

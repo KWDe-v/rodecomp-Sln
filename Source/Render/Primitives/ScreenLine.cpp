@@ -9,6 +9,7 @@
 #include "UI/Window/WindowBorder.h"
 
 #include "Contents/Map/MapSkyMgr.h"
+#include "Contents/Effects/Primitives/EffectPrim.h"
 #include "Render/Primitives/AlphaRectangle.h"
 #include "Render/Renderer.h"
 #include "Render/Projection/RenderProjection.h"
@@ -32,6 +33,21 @@
 #include <windows.h>
 #include <timeapi.h>
 
+// INLINED
+static ScreenPoint operator+(ScreenPoint a, ScreenPoint b) {
+  return ScreenPoint(a.x + b.x, a.y + b.y);
+}
+
+// INLINED
+static ScreenPoint operator-(ScreenPoint a, ScreenPoint b) {
+  return ScreenPoint(a.x - b.x, a.y - b.y);
+}
+
+// INLINED
+static ScreenPoint operator*(ScreenPoint a, float s) {
+  return ScreenPoint(a.x * s, a.y * s);
+}
+
 // OFFSET: 0x00918380
 // FUNCTION: fn_12594
 void UIRoMapWnd::DrawDashedArrow(
@@ -51,52 +67,48 @@ void UIRoMapWnd::DrawDashedArrow(
   const float cosine = ClientCos(angle);
   ScreenPoint normal = {cosine, sine};
   NormalizePoint(normal);
+
   std::uint32_t segmentColor = 0x33FFFFFF;
-  const float sideX = static_cast<float>(thickness) * normal.x;
-  const float sideY = static_cast<float>(thickness) * normal.y;
-  ScreenPoint current = {start.x - static_cast<float>(offset) * normal.x, start.y - static_cast<float>(offset) * normal.y};
-  const float stepX = static_cast<float>(stepWidth) * direction.x;
-  const float stepY = static_cast<float>(stepWidth) * direction.y;
-  ScreenPoint next = {stepX + current.x, stepY + current.y};
-  const ScreenPoint visibleEnd = {direction.x * visibleDistance + start.x, direction.y * visibleDistance + start.y};
+  const ScreenPoint side = normal * static_cast<float>(thickness);
+  ScreenPoint current = start - normal * static_cast<float>(offset);
+  const ScreenPoint step = direction * static_cast<float>(stepWidth);
+  ScreenPoint next = {step.x + current.x, step.y + current.y};
+  const ScreenPoint visibleEnd = start + direction * visibleDistance;
 
   if (PointDistance(start, next) < visibleDistance) {
-    const float halfStepX = stepX * 0.5f;
-    const float halfStepY = stepY * 0.5f;
+    const ScreenPoint halfStep = step * 0.5f;
     do {
-      const ScreenPoint p0 = {current.x, current.y};
-      const ScreenPoint p1 = {current.x + sideX, current.y + sideY};
-      const ScreenPoint p2 = {next.x, next.y};
-      const ScreenPoint p3 = {next.x + sideX, next.y + sideY};
+      ScreenPoint p0;
+      ScreenPoint p1;
+      ScreenPoint p2;
+      ScreenPoint p3;
+      p0 = current;
+      p1 = {current.x + side.x, current.y + side.y};
+      p2 = next;
+      p3 = next + side;
       if (PointDistance(current, visibleEnd) < 100.0f) {
         DrawScreenQuad(p0, p1, p2, p3, body, segmentColor);
         segmentColor += 0x33000000;
       }
 
-      current.x = halfStepX + next.x;
-      current.y = halfStepY + next.y;
-      next.x = current.x + stepX;
-      next.y = current.y + stepY;
+      current = {halfStep.x + next.x, halfStep.y + next.y};
+      next = current + step;
     } while (PointDistance(start, next) < visibleDistance);
   }
 
   if (progress < g_projectionDepthNumerator) {
-    const float tipBaseX = (sideX * 0.5f + next.x) - static_cast<float>(thickness) * direction.x;
-    const float tipBaseY = (sideY * 0.5f + next.y) - static_cast<float>(thickness) * direction.y;
-    const int headX = headSize;
-    const float otherBaseX = tipBaseX - headX * normal.x;
-    const float tipX = tipBaseX + headX * normal.x;
-    const float otherBaseY = tipBaseY - headX * normal.y;
-    const float tipY = tipBaseY + headX * normal.y;
-    const float doubledStepX = headX * direction.x + headX * direction.x;
-    const float doubledStepY = headX * direction.y + headX * direction.y;
-    const ScreenPoint p0 = {otherBaseX, otherBaseY};
-    const ScreenPoint p1 = {tipX, tipY};
-    const ScreenPoint p2 = {doubledStepX + otherBaseX, doubledStepY + otherBaseY};
-    const ScreenPoint p3 = {tipX + doubledStepX, tipY + doubledStepY};
+    const float size = static_cast<float>(headSize);
+    const ScreenPoint center = side * 0.5f + next;
+    const ScreenPoint tipBase = {center.x - static_cast<float>(thickness) * direction.x, center.y - static_cast<float>(thickness) * direction.y};
+    const ScreenPoint reach = {size * direction.x * 2.0f, size * direction.y * 2.0f};
+    const ScreenPoint p1 = {tipBase.x + size * normal.x, tipBase.y + size * normal.y};
+    const ScreenPoint p3 = p1 + reach;
+    const ScreenPoint p0 = {tipBase.x - size * normal.x, tipBase.y - size * normal.y};
+    const ScreenPoint p2 = reach + p0;
     DrawScreenQuad(p3, p2, p1, p0, head, color);
   }
 }
+
 // GLOBAL: gl_25021
 std::uint32_t g_roMapRecordColors[12] = {
   0x66DC143C, 0x66FFA500, 0x66FFFF00, 0x66ADFF2F, 0x6600BFFF, 0x66483D8B, 0x669400D3, 0x66FF1493, 0x66FFF5EE, 0x66F5FFFA, 0x66F0F8FF, 0x66778899,
@@ -156,7 +168,7 @@ void UIRoMapWnd::DrawKafraIcon(ScreenPoint point) {
     return;
   }
 
-  const std::vector<ActionFrame>& frames = action->Animation(0);
+  const std::vector<ActionFrame>& frames = action->Animation(0).frames;
   const int count = static_cast<int>(frames.size());
   if (count == 0) {
     return;
@@ -258,22 +270,23 @@ void UIRoMapWnd::DrawArrow(
   const float cosine = ClientCos(angle);
   const float normal = 1.0f / SquareRoot(cosine * cosine + sine * sine);
   const float normalX = normal * cosine;
-  const float offsetX = static_cast<float>(bodyWidth) * normalX;
   const float normalY = normal * sine;
+  ScreenPoint start = from;
+  const float offsetX = static_cast<float>(bodyWidth) * normalX;
   const float offsetY = static_cast<float>(bodyWidth) * normalY;
-  ScreenPoint end = {to.x, to.y};
-  ScreenPoint sideStart = {offsetX + from.x, offsetY + from.y};
+  const float sideStartX = offsetX + from.x;
+  const float sideStartY = offsetY + from.y;
   ScreenPoint sideEnd = {offsetX + to.x, offsetY + to.y};
-  ScreenPoint start = {from.x, from.y};
 
   while (start.x > startMin.x && startMax.x > start.x && start.y > startMin.y && startMax.y > start.y) {
-    start.x += dirX;
-    start.y += dirY;
+    start = {start.x + dirX, start.y + dirY};
   }
+  ScreenPoint end = to;
   while (end.x > endMin.x && endMax.x > end.x && end.y > endMin.y && endMax.y > end.y) {
     end.x -= dirX;
     end.y -= dirY;
   }
+  ScreenPoint sideStart = {sideStartX, sideStartY};
   while (sideStart.x > startMin.x && startMax.x > sideStart.x && sideStart.y > startMin.y && startMax.y > sideStart.y) {
     sideStart.x += dirX;
     sideStart.y += dirY;
@@ -291,28 +304,39 @@ void UIRoMapWnd::DrawArrow(
     corner.x = mid.x + offsetX;
     corner.y = mid.y + offsetY;
   } else {
-    corner.y = (sideEnd.y - sideStart.y) + sideStart.y;
     corner.x = (sideEnd.x - sideStart.x) + sideStart.x;
+    corner.y = (sideEnd.y - sideStart.y) + sideStart.y;
   }
   DrawScreenQuad(start, sideStart, mid, corner, body, color);
-
+  ScreenPoint tip;
+  ScreenPoint left;
+  ScreenPoint right;
+  ScreenPoint point;
   if (progress < g_projectionDepthNumerator) {
     const float width = static_cast<float>(bodyWidth);
     const float size = static_cast<float>(headWidth);
-    ScreenPoint tip;
     tip.x = (offsetX * g_depthAverageHalf + mid.x) - width * dirX;
     tip.y = (offsetY * g_depthAverageHalf + mid.y) - width * dirY;
     const float halfX = size * normalX * g_depthAverageHalf;
     const float halfY = size * normalY * g_depthAverageHalf;
-    ScreenPoint left = {tip.x - halfX, tip.y - halfY};
-    ScreenPoint right = {tip.x + halfX, tip.y + halfY};
-    ScreenPoint point = {size * dirX + tip.x, size * dirY + tip.y};
+    left = {tip.x - halfX, tip.y - halfY};
+    right = {tip.x + halfX, tip.y + halfY};
+    point = {size * dirX + tip.x, size * dirY + tip.y};
     DrawScreenQuad(tip, left, right, point, head, color);
   }
 }
 
-// GLOBAL: gl_24803
-std::uint32_t g_worldMapNameColor;
+// OFFSET: 0x009160A0
+// FUNCTION: fn_49059
+void UIRoMapWnd::ApplyExceptionMiniMapOffset(WorldViewRecord* record) {
+  if (g_exceptionMiniMapPosList.find(record->name) != g_exceptionMiniMapPosList.end()) {
+    const MiniMapPosition offset = g_exceptionMiniMapPosList[record->name];
+    record->area.left = static_cast<int>(static_cast<float>(record->area.left) + offset.x);
+    record->area.top = static_cast<int>(static_cast<float>(record->area.top) + offset.y);
+    record->area.right = static_cast<int>(static_cast<float>(record->area.right) + offset.x);
+    record->area.bottom = static_cast<int>(static_cast<float>(record->area.bottom) + offset.y);
+  }
+}
 
 // OFFSET: 0x00918D70
 // FUNCTION: fn_12596
@@ -327,7 +351,7 @@ void UIRoMapWnd::DrawSelectedMapPreview() {
     const int left = record->screenArea.left;
     const int top = record->screenArea.top;
     const int bottom = record->screenArea.bottom;
-    this->DrawRoundedOutline(left, top, right - left, bottom - top, g_worldMapNameColor);
+    this->DrawRoundedOutline(left, top, right - left, bottom - top, g_worldViewMgr.dungeonSelectTextColor);
   }
 
   {
@@ -336,7 +360,7 @@ void UIRoMapWnd::DrawSelectedMapPreview() {
     const int left = record->area.left;
     const int top = record->area.top;
     const int bottom = record->area.bottom;
-    this->DrawRoundedOutline(left, top, right - left, bottom - top, g_worldMapNameColor);
+    this->DrawRoundedOutline(left, top, right - left, bottom - top, g_worldViewMgr.dungeonSelectTextColor);
   }
 
   {
@@ -349,14 +373,7 @@ void UIRoMapWnd::DrawSelectedMapPreview() {
       hasKafraService = g_kafraServiceMapList.find(mapName) != g_kafraServiceMapList.end();
     }
     if (hasKafraService) {
-      WorldViewRecord* current = this->selectedRecord;
-      if (g_exceptionMiniMapPosList.find(current->name) != g_exceptionMiniMapPosList.end()) {
-        const MiniMapPosition offset = g_exceptionMiniMapPosList[current->name];
-        current->area.left = static_cast<int>(static_cast<float>(current->area.left) + offset.x);
-        current->area.top = static_cast<int>(static_cast<float>(current->area.top) + offset.y);
-        current->area.right = static_cast<int>(static_cast<float>(current->area.right) + offset.x);
-        current->area.bottom = static_cast<int>(static_cast<float>(current->area.bottom) + offset.y);
-      }
+      this->ApplyExceptionMiniMapOffset(this->selectedRecord);
     }
 
     this->selectedRecord->area = savedArea;
@@ -381,14 +398,12 @@ void UIRoMapWnd::DrawSelectedMapPreview() {
   {
     tagRECT area = {x, y, x + 130, y + 130};
     this->FillSurface(0xFFFF00FF, &area);
-
     std::string name = this->selectedRecord->name;
     if (name.size() > 4) {
       name.resize(name.size() - 4);
     }
 
     this->DrawOutlinedText(x + 3, y + 115, name.c_str(), 0, 0xFFFFFF, 0x5C5C5C, 0, 12, 1, 0);
-
     {
       std::string path = "유저인터페이스\\map\\";
       path += name;

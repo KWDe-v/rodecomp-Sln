@@ -46,13 +46,14 @@
 void CGameActor::ProcessDamageMessages() {
   for (auto it = this->willBeAttackedList.begin(); it != this->willBeAttackedList.end();) {
     if (timeGetTime() >= it->time) {
-      if (it->damage > 0) {
+      ActorDamageMessage& message = *it;
+      if (message.damage > 0) {
         char partyNotice[500];
         char notice[500];
         notice[0] = '\0';
         partyNotice[0] = '\0';
-        const std::uint32_t targetAid = it->targetAid;
-        const std::uint32_t attackerAid = it->attackerAid;
+        const std::uint32_t targetAid = message.targetAid;
+        const std::uint32_t attackerAid = message.attackerAid;
 
         std::string targetName = g_modeMgr.GetGameMode()->ActorName(targetAid);
         std::string attackerName = g_modeMgr.GetGameMode()->ActorName(attackerAid);
@@ -79,15 +80,15 @@ void CGameActor::ProcessDamageMessages() {
 
         if (g_session.IsPlayerJob(this->GetEffectiveJob(-1))) {
           if (g_session.m_aid == targetAid) {
-            std::sprintf(notice, LookupMessage(MSI_I_RECEIVED_DAMAGE), attackerName.c_str(), it->damage);
+            std::sprintf(notice, LookupMessage(MSI_I_RECEIVED_DAMAGE), attackerName.c_str(), message.damage);
           } else if (g_session.IsPartyMember(targetAid, true)) {
-            std::sprintf(partyNotice, LookupMessage(MSI_PARTY_RECEIVED_DAMAGE), targetName.c_str(), attackerName.c_str(), it->damage);
+            std::sprintf(partyNotice, LookupMessage(MSI_PARTY_RECEIVED_DAMAGE), targetName.c_str(), attackerName.c_str(), message.damage);
           }
         } else {
           if (g_session.m_aid == attackerAid) {
-            std::sprintf(notice, LookupMessage(MSI_I_GAVE_DAMAGE), targetName.c_str(), it->damage);
+            std::sprintf(notice, LookupMessage(MSI_I_GAVE_DAMAGE), targetName.c_str(), message.damage);
           } else if (g_session.IsPartyMember(attackerAid, true)) {
-            std::sprintf(partyNotice, LookupMessage(MSI_PARTY_GAVE_DAMAGE), attackerName.c_str(), targetName.c_str(), it->damage);
+            std::sprintf(partyNotice, LookupMessage(MSI_PARTY_GAVE_DAMAGE), attackerName.c_str(), targetName.c_str(), message.damage);
           }
         }
 
@@ -100,7 +101,6 @@ void CGameActor::ProcessDamageMessages() {
         }
       }
 
-      ActorDamageMessage& message = *it;
       this->SendMsg(nullptr, message.action, reinterpret_cast<int>(&message.targetAid), 0, 0, 0, 0, 0);
       it = this->willBeAttackedList.erase(it);
     } else {
@@ -122,16 +122,16 @@ void CGameActor::RegisterPos() {
 // OFFSET: 0x00CB0FD0
 // FUNCTION: fn_21097
 bool CGameActor::ProcessState() {
-  if (static_cast<std::uint32_t>(this->freezeEndTick) > 0 && timeGetTime() > static_cast<std::uint32_t>(this->freezeEndTick)) {
+  if (this->freezeEndTick > 0 && timeGetTime() > this->freezeEndTick) {
     this->render.isMotionFreezed = false;
     this->freezeEndTick = 0;
   }
 
-  if (static_cast<std::uint32_t>(this->vanishTime) > 0) {
-    if (timeGetTime() > static_cast<std::uint32_t>(this->vanishTime)) {
+  if (this->vanishTime > 0) {
+    if (timeGetTime() > this->vanishTime) {
       return false;
     }
-    const unsigned int alpha = (static_cast<std::uint32_t>(this->vanishTime) - timeGetTime()) >> 1;
+    const unsigned int alpha = (this->vanishTime - timeGetTime()) >> 1;
     this->render.colorChannels.alpha = alpha > 255 ? 255 : static_cast<unsigned char>(alpha);
   }
 
@@ -169,8 +169,8 @@ bool CGameActor::ProcessState() {
   case ST_STAND:
     if (this->render.motionType == 1 && this->render.isMotionFinished) {
       this->SetState(ST_STAND, 1);
-    } else if (this->objectType == NPC_PET_TYPE && this->render.accountId == g_session.petGid && static_cast<std::uint32_t>(this->petEmotionStartTick) > 0 &&
-               timeGetTime() > static_cast<std::uint32_t>(this->petEmotionStartTick) + 3000) {
+    } else if (this->objectType == NPC_PET_TYPE && this->render.accountId == g_session.petGid && this->petEmotionStartTick > 0 &&
+               timeGetTime() > this->petEmotionStartTick + 3000) {
       if (rand() % 100 < 25) {
         const int hungry = g_session.GetPetHungryState(g_session.petHunger);
         const int friendly = g_session.GetPetFriendlyState(g_session.m_petFriendly);
@@ -262,9 +262,8 @@ bool CGameActor::ProcessState() {
         this->SetFrameSequence(0x60, 2, 2, 0x60, 2, 1, 3000, 0);
       }
       mode->SetFollowTicks(0, 0);
-      this->lastProcessStateTime = timeGetTime();
-      this->lastServerTime = serverTime;
-      goto applyHeight;
+      moved = 1;
+      break;
     }
 
   case ST_ATTACK:
@@ -320,8 +319,8 @@ bool CGameActor::ProcessState() {
     this->ProcessMotion();
     {
       const vector3d old = this->placement.position;
-      const float deltaX = this->damageDestX - this->placement.position.x;
-      const float deltaZ = this->damageDestZ - this->placement.position.z;
+      const float deltaX = this->damageDest.x - this->placement.position.x;
+      const float deltaZ = this->damageDest.z - this->placement.position.z;
       const unsigned int remaining = this->render.motionStartTime - timeGetTime() + 200;
       const unsigned int elapsed = timeGetTime() - this->lastProcessStateTime;
       if (remaining != 0) {
@@ -330,8 +329,8 @@ bool CGameActor::ProcessState() {
         this->placement.position.z = deltaZ * static_cast<float>(elapsed) / static_cast<float>(remaining) + old.z;
       }
       if (this->render.isMotionFinished) {
-        this->placement.position.x = this->damageDestX;
-        this->placement.position.z = this->damageDestZ;
+        this->placement.position.x = this->damageDest.x;
+        this->placement.position.z = this->damageDest.z;
         moved = 1;
         this->SetState(ST_STAND, 1);
       }
@@ -406,9 +405,9 @@ bool CGameActor::ProcessState() {
   this->lastProcessStateTime = timeGetTime();
   this->lastServerTime = serverTime;
   if (moved != 0) {
-  applyHeight:
     this->placement.position.y = world->terrain->Height(this->placement.position.x, this->placement.position.z);
-    this->placement.position += this->positionDelta;
+    const vector3d& delta = this->positionDelta;
+    this->placement.position += delta;
   }
   return true;
 }
@@ -522,7 +521,7 @@ void CGameActor::ResetState() {
   this->hasHp = 0;
   this->maxHp = 0;
   this->hpGaugeWindow = nullptr;
-  this->hpGaugeFlags = 0;
+  this->isBoss = 0;
   this->hasSp = 0;
   this->spGaugeValue = 0;
   this->mountedState = 0;
@@ -591,13 +590,12 @@ void CGameActor::UpdateGaugePositions() {
         this->render.screenX - 30,
         static_cast<int>(static_cast<float>(this->render.screenY) - s_gaugeOffsetY * this->render.distanceScale)
       );
-      const std::uint32_t total = this->skillRechargeEndTick - this->skillRechargeStartTick;
-      const std::uint32_t elapsed = timeGetTime() - this->skillRechargeStartTick;
+      const std::int64_t total = this->skillRechargeEndTick - this->skillRechargeStartTick;
+      std::int64_t elapsed = timeGetTime() - this->skillRechargeStartTick;
       if (elapsed > total) {
-        static_cast<UIRechargeGage*>(this->actorWindows[3])->SetValues(total, total);
-      } else {
-        static_cast<UIRechargeGage*>(this->actorWindows[3])->SetValues(elapsed, total);
+        elapsed = total;
       }
+      static_cast<UIRechargeGage*>(this->actorWindows[3])->SetValues(static_cast<int>(elapsed), static_cast<int>(total));
     }
   }
 
@@ -691,19 +689,19 @@ void CGameActor::UpdateStateEffects() {
   }
 
   const std::uint64_t now = timeGetTime();
-  if (IsSightActive(this->stateFlags) && static_cast<unsigned>(this->effectLaunchCnt) >= static_cast<unsigned>(EffectLifetime(EF_SIGHT))) {
+  if (IsSightActive(this->stateFlags) && this->effectLaunchCnt >= static_cast<unsigned>(EffectLifetime(EF_SIGHT))) {
     this->effectLaunchCnt = 0;
     CRagEffect* effect = this->LaunchEffect(EF_SIGHT, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
     if (effect) {
-      effect->SendMsg(nullptr, AM_SETCOUNT, 0, static_cast<std::int64_t>((now >> 4) % 10 + 1), 0, 0, 0, 0);
+      effect->SendMsg(nullptr, AM_SETCOUNT, static_cast<std::int64_t>((now >> 4) % 10 + 1), 0, 0);
     }
   }
 
-  if (IsRuwachActive(this->stateFlags) && static_cast<unsigned>(this->effectLaunchCnt) >= static_cast<unsigned>(EffectLifetime(EF_RUWACH))) {
+  if (IsRuwachActive(this->stateFlags) && this->effectLaunchCnt >= static_cast<unsigned>(EffectLifetime(EF_RUWACH))) {
     this->effectLaunchCnt = 0;
     CRagEffect* effect = this->LaunchEffect(EF_RUWACH, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
     if (effect) {
-      effect->SendMsg(nullptr, AM_SETCOUNT, 0, static_cast<std::int64_t>((now >> 4) % 10 + 1), 0, 0, 0, 0);
+      effect->SendMsg(nullptr, AM_SETCOUNT, static_cast<std::int64_t>((now >> 4) % 10 + 1), 0, 0);
     }
   }
 
@@ -744,12 +742,12 @@ void CGameActor::ProcessMotionWithDist() {
 // OFFSET: 0x00CB18E0
 // FUNCTION: fn_21098
 bool CGameActor::UpdateFadeOut() {
-  if (static_cast<std::uint32_t>(this->vanishTime) > 0) {
-    if (timeGetTime() > static_cast<std::uint32_t>(this->vanishTime)) {
+  if (this->vanishTime > 0) {
+    if (timeGetTime() > this->vanishTime) {
       return false;
     }
 
-    const std::uint32_t remaining = (static_cast<std::uint32_t>(this->vanishTime) - timeGetTime()) / 2;
+    const std::uint32_t remaining = (this->vanishTime - timeGetTime()) / 2;
     this->render.colorChannels.alpha = static_cast<unsigned char>(remaining > 0xFF ? 0xFF : remaining);
   }
 
@@ -986,7 +984,7 @@ float CGameActor::GetNameOffset() {
     if (this->isRiding) {
       return g_effectIconRadius;
     }
-    return g_heightSpeedSign;
+    return -1.0f;
   }
 
   if (g_session.IsDoramJob(this->GetEffectiveJob(-1))) {
@@ -1135,16 +1133,6 @@ void CGameActor::ResetTransformJobs() {
   this->transformJobs[2] = -1;
   this->monsterTransformJob = -1;
   this->transformPriority = 0;
-}
-
-// OFFSET: 0x00CADC90
-// FUNCTION: fn_21065
-__declspec(noinline) bool CSession::IsMonsterClass(int job) {
-  if ((job > JT_MON_BEGIN && job < JT_MONSTER_LAST) ||
-      static_cast<unsigned int>(job - JT_EXTENDED_JOB_NAME_START) <= JT_EXTENDED_JOB_NAME_END - JT_EXTENDED_JOB_NAME_START - 1u) {
-    return true;
-  }
-  return false;
 }
 
 // OFFSET: 0x00CADC80

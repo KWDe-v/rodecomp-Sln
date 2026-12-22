@@ -12,12 +12,12 @@
 bool IsIndexedSkill(int id);
 
 // INLINED
-std::size_t SkillIdHash::operator()(const int& id) const {
+std::size_t SkillIdHash::operator()(const int& id) const noexcept {
   return std::hash<int>()(id);
 }
 
 // INLINED
-CPlayerSkillBundle::lcEXCInfo::lcEXCInfo() {
+CPlayerSkillBundle::lcEXCInfo::lcEXCInfo() : previous(0), target(0) {
 }
 
 // INLINED

@@ -25,6 +25,12 @@ public:
   bool Init();
   void Clear();
   std::string GetBodyRacePrefix(int job);
+  std::string GetRobeName(int robe, int);
+  std::string GetAccessoryName(int id, int);
+  std::string GetBodyJobName(int job, int);
+  std::string GetSexName(int sex, int);
+  std::string GetWeaponName(int weapon, int);
+  std::string GetImfName(int job, int);
   std::string GetBodyResourceName(int type, int job, int sex, int costumeJob, int costume);
   std::string GetBodyImfName(int job, int sex, int, int costumeJob);
   std::string GetRaceBodyResourceName(int type, int raceJob, int job, int sex, int costumeJob);

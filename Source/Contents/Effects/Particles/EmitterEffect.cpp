@@ -22,7 +22,7 @@ __forceinline bool IsParticleAlive(const CParticle* particle) {
 // OFFSET: 0x00B4FAF0
 // FUNCTION: fn_19008
 CEmitterEffect::CEmitterEffect()
-    : CEffect(EF_EMITTER), velocityMin{-2.0f, 2.0f, -2.0f}, velocityMax{2.0f, -1.0f, 2.0f}, acceleration{0.7f, -2.0f, 1.0f}, spread{-1.0f, 2.0f, -1.0f},
+    : CEffect(EF_EMITTER), velocityMin({-2.0f, 2.0f, -2.0f}), velocityMax({2.0f, -1.0f, 2.0f}), acceleration({0.7f, -2.0f, 1.0f}), spread({-1.0f, 2.0f, -1.0f}),
       emitCarry(0.0f), timeScale(1.0f / 60.0f), scaleMin(3.0f), scaleMax(8.0f), lifeMin(5.0f), lifeMax(10.0f), rateMin(20.0f), rateMax(100.0f),
       width(1.0f), height(1.0f), red(255), green(255), blue(255), alpha(255), texture("smoke2.bmp"), sourceBlend(5), destinationBlend(2), count(40),
       particleSpeed(1.0f), depth(1), billboard(0), rotation{0.0f, 0.0f, 0.0f}, fixedAlpha(0), particles(), pool(), duration(-1) {
@@ -30,7 +30,7 @@ CEmitterEffect::CEmitterEffect()
 
 // OFFSET: 0x00B4FD90
 // FUNCTION: fn_19009
-__declspec(noinline) CEmitterEffect::~CEmitterEffect() {
+CEmitterEffect::~CEmitterEffect() {
 }
 
 // OFFSET: 0x00B50010
@@ -117,7 +117,7 @@ bool CEmitterEffect::IsAlive() {
 // FUNCTION: fn_19016
 void CEmitterEffect::OnProcess() {
   if (!this->emissionStopped) {
-    const float rate = static_cast<float>(static_cast<int>(RandomRange(this->rateMin, this->rateMax))) * this->timeScale;
+    const float rate = static_cast<int>(RandomRange(this->rateMin, this->rateMax)) * this->timeScale;
     int spawn = static_cast<int>(rate);
     float carry = rate - static_cast<float>(spawn) + this->emitCarry;
     this->emitCarry = carry;
@@ -156,7 +156,7 @@ void CEmitterEffect::MoveParticle(CParticle* particle) {
 
   if (!this->fixedAlpha) {
     const float value = static_cast<float>(particle->alpha);
-    const float fade = this->timeScale * g_unshadedColorScale;
+    const float fade = this->timeScale * 255.0f;
 
     int alpha;
     if (60.0f > particle->life * 60.0f - static_cast<float>(age)) {
@@ -169,9 +169,14 @@ void CEmitterEffect::MoveParticle(CParticle* particle) {
     particle->alpha = alpha;
   }
 
-  particle->offset += particle->motionVelocity * particle->speedParameter * this->timeScale;
-  particle->position += particle->offset;
-  particle->motionVelocity += this->acceleration * this->timeScale;
+  vector3d& motion = particle->motionVelocity;
+  const float speed = particle->speedParameter;
+  vector3d next = motion * speed * this->timeScale;
+  next += particle->offset;
+  particle->offset = next;
+  next += particle->position;
+  particle->position = next;
+  motion += this->acceleration * this->timeScale;
 
   if (this->billboard == 1) {
     matrix transform;
@@ -195,20 +200,28 @@ void CEmitterEffect::MoveParticle(CParticle* particle) {
   }
 }
 
+// OFFSET: 0x00B50850
+// FUNCTION: fn_50913
+void CEmitterEffect::RenderParticle(CParticle* particle) {
+  if (particle) {
+    ParticleQuad quad;
+    quad.billboard = this->billboard;
+    quad.unused = false;
+    quad.top = 0.0f;
+    quad.bottom = 1.0f;
+    quad.left = 0.0f;
+    quad.right = 1.0f;
+    quad.depth = this->depth;
+    particle->Render(quad);
+  }
+}
+
 // OFFSET: 0x00B507E0
 // FUNCTION: fn_19017
 void CEmitterEffect::Render() {
   for (std::vector<CParticle*>::iterator it = this->particles.begin(); it != this->particles.end(); ++it) {
     if (CParticle* particle = *it) {
-      ParticleQuad quad;
-      quad.billboard = this->billboard;
-      quad.unused = false;
-      quad.top = 0.0f;
-      quad.bottom = 1.0f;
-      quad.left = 0.0f;
-      quad.right = 1.0f;
-      quad.depth = this->depth;
-      particle->Render(quad);
+      this->RenderParticle(particle);
     }
   }
 }
@@ -230,7 +243,7 @@ void CEmitterEffect::UpdateParticle(CParticle* particle) {
 
       if (!this->fixedAlpha) {
         const float value = static_cast<float>(particle->alpha);
-        const float fade = this->timeScale * g_unshadedColorScale;
+        const float fade = this->timeScale * 255.0f;
 
         int alpha;
         if (60.0f > particle->life * 60.0f - static_cast<float>(age)) {
@@ -243,13 +256,14 @@ void CEmitterEffect::UpdateParticle(CParticle* particle) {
         particle->alpha = alpha;
       }
 
-      vector3d nextOffset = particle->motionVelocity * particle->speedParameter * this->timeScale;
-      nextOffset += particle->offset;
-      particle->offset = nextOffset;
-      vector3d nextPosition = nextOffset;
-      nextPosition += particle->position;
-      particle->position = nextPosition;
-      particle->motionVelocity += this->acceleration * this->timeScale;
+      vector3d& motion = particle->motionVelocity;
+      const float speed = particle->speedParameter;
+      vector3d next = motion * speed * this->timeScale;
+      next += particle->offset;
+      particle->offset = next;
+      next += particle->position;
+      particle->position = next;
+      motion += this->acceleration * this->timeScale;
 
       if (this->billboard == 1) {
         matrix transform;

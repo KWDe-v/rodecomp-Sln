@@ -16,6 +16,8 @@
 #include "Render/Primitives/RenderPrimitivePool.h"
 #include "Render/Primitives/RenderQueues.h"
 #include "Render/Renderer.h"
+#include "Render/Projection/RenderProjection.h"
+#include "Contents/Effects/Primitives/EffectPrim.h"
 #include "Render/Primitives/TextureQuad.h"
 #include "Render/Textures/TextureCache.h"
 #include "Resource/ResourceMgr.h"
@@ -36,6 +38,7 @@
 #include "UI/Navigation/UIMiniMapWnd.h"
 #include "UI/Navigation/UIMinimapZoomWnd.h"
 
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -54,14 +57,14 @@ enum MiniMapMarkerKind : int {
 
 namespace {
 
-// INLINED
+  // INLINED
 __forceinline const char* TimeFontActionName() {
   // GLOBAL: gl_25508
   OBFUSCATE_DECLARE_ARRAY("이팩트\\TimeFont.act", 0x7D5D0F110B6B8371ULL, name);
   return name.Text();
 }
 
-// INLINED
+  // INLINED
 __forceinline const char* TimeFontSpriteName() {
   // GLOBAL: gl_25509
   OBFUSCATE_DECLARE_ARRAY("이팩트\\TimeFont.spr", 0x114901C7E37F6D49ULL, name);
@@ -76,22 +79,22 @@ CFile g_whisperFile;
 // GLOBAL: gl_26029
 float g_angleDivisor = 180.0f;
 namespace {
-struct PrimitivePoolAccess : RenderPrimitivePool {
-  // INLINED
+  struct PrimitivePoolAccess : RenderPrimitivePool {
+    // INLINED
   inline RenderPrimitive* AcquireLocal() {
-    if (this->m_commands.end() == this->m_current) {
+    PrimitivePoolAccess* self = this;
+    if (self->m_commands.end() == self->m_current) {
       this->m_commands.emplace_back();
       this->m_current = this->m_commands.end();
       return &this->m_commands.back();
     }
 
     RenderPrimitive* command = &*this->m_current;
-    ++this->m_current;
+    this->m_current++;
     new (command) RenderPrimitive;
-
     return command;
   }
-};
+  };
 }
 
 // OFFSET: 0x00CCFCE0
@@ -102,7 +105,7 @@ void MiniMapNoOp() {
 // OFFSET: 0x00CCFF10
 // FUNCTION: fn_21249
 void CGameMode::CloseWhisperRecord() {
-  if (g_session.m_whisperRecord != 0) {
+  if (g_session.m_autoSaveChat != 0) {
     if (g_session.IsAdminSubMode(ADMIN_SUBMODE_PRIVILEGED) != 0) {
       char path[256];
       char backup[256];
@@ -134,7 +137,6 @@ void CGameMode::StepTowardWalkableCell(const int& targetX, const int& targetY, i
   const int startX = x;
   const int startY = y;
   this->StepTowardCell(targetX, targetY, x, y, 1);
-
   const TerrainHeightCell* cell = this->scene->terrain->CellAt(x, y);
   if (cell != nullptr && cell->type != TERRAIN_CELL_BLOCKED && cell->type != TERRAIN_CELL_CLIFF) {
     return;
@@ -159,7 +161,6 @@ void CGameMode::FindWalkableCellToward(float x, float z, float originX, float or
   const float inverse = 1.0f / SquareRoot(deltaZ * deltaZ + deltaX * deltaX);
   const float step = static_cast<float>(distance * 5);
   this->WorldCell(inverse * deltaX * step + originX, inverse * deltaZ * step + originZ, column, row);
-
   const int startY = row;
   const int startX = column;
   const TerrainHeightCell* cell = this->scene->terrain->CellAt(startX, startY);
@@ -221,19 +222,22 @@ void CGameMode::DrawMiniMapMembers(const TextureRegion& view) {
     }
   }
 
-  if (g_session.storeSearchX > -1) {
-    const int y = g_session.storeSearchY;
-    if (y > -1) {
-      this->DrawMiniMapMarker(view, g_session.storeSearchX, y, 4, "유저인터페이스\\basic_interface\\search_store.bmp", MINIMAP_MARKER_TEXTURE, 0, true);
+  [&]() {
+    if (g_session.storeSearchX > -1) {
+      const int y = g_session.storeSearchY;
+      if (y > -1) {
+        this->DrawMiniMapMarker(view, g_session.storeSearchX, y, 4, "유저인터페이스\\basic_interface\\search_store.bmp", MINIMAP_MARKER_TEXTURE, 0, true);
+      }
     }
-  }
+  }();
 }
 
 // OFFSET: 0x00CD0840
 // FUNCTION: fn_46331
 __forceinline void CGameMode::DrawMiniMapPings(const TextureRegion& view) {
   if (this->compassPosList.size() != 0) {
-    for (auto it = this->compassPosList.begin(); it != this->compassPosList.end();) {
+    auto it = this->compassPosList.begin();
+    while (it != this->compassPosList.end()) {
       const std::uint32_t tick = it->second.tick;
       if (it->second.persistent == COMPASS_TEMPORARY && timeGetTime() > tick + 15000) {
         it = this->compassPosList.erase(it);
@@ -241,7 +245,7 @@ __forceinline void CGameMode::DrawMiniMapPings(const TextureRegion& view) {
         ++it;
       }
     }
-    for (auto it = this->compassPosList.begin(); it != this->compassPosList.end(); ++it) {
+    for (it = this->compassPosList.begin(); it != this->compassPosList.end(); ++it) {
       const std::uint32_t tick = it->second.tick;
       const int elapsed = timeGetTime() - tick;
       if (elapsed % 1000 < 500) {
@@ -267,11 +271,10 @@ void CGameMode::DrawMiniMap() {
     const CPlayer* player = this->scene->player;
     const float worldX = player->placement.position.x;
     const float worldZ = player->placement.position.z;
-    int row;
     int column;
+    int row;
     this->WorldCell(worldX, worldZ, column, row);
-
-    const float half = 1.0f / (g_windowMgr.minimapZoom * 2.0f);
+    const float half = g_projectionDepthNumerator / (2.0f * g_windowMgr.minimapZoom);
     const float u = static_cast<float>(column) / static_cast<float>(width);
     const float v = static_cast<float>(height - row) / static_cast<float>(height);
     view.left = u - half;
@@ -281,27 +284,27 @@ void CGameMode::DrawMiniMap() {
     if (view.left < 0.0f) {
       view.left = 0.0f;
       view.right = half + half;
-      if (view.right > 1.0f) {
-        view.right = 1.0f;
+      if (view.right > g_projectionDepthNumerator) {
+        view.right = g_projectionDepthNumerator;
       }
     }
     if (view.top < 0.0f) {
       view.top = 0.0f;
       view.bottom = half + half;
-      if (view.bottom > 1.0f) {
-        view.bottom = 1.0f;
+      if (view.bottom > g_projectionDepthNumerator) {
+        view.bottom = g_projectionDepthNumerator;
       }
     }
-    if (view.right > 1.0f) {
+    if (view.right > g_projectionDepthNumerator) {
       view.right = 1.0f;
-      view.left = 1.0f - (half + half);
+      view.left = g_projectionDepthNumerator - (half + half);
       if (view.left < 0.0f) {
         view.left = 0.0f;
       }
     }
-    if (view.bottom > 1.0f) {
+    if (view.bottom > g_projectionDepthNumerator) {
       view.bottom = 1.0f;
-      view.top = 1.0f - (half + half);
+      view.top = g_projectionDepthNumerator - (half + half);
       if (view.top < 0.0f) {
         view.top = 0.0f;
       }
@@ -316,14 +319,13 @@ void CGameMode::DrawMiniMap() {
     rect.right = static_cast<int>(centerX + 64.0f);
     rect.bottom = 144;
     this->DrawTexture(rect, 0, 0.0998f, g_windowMgr.minimapColor, texture, view);
-
     this->DrawMiniMapMarker(view, column, row, 5, "유저인터페이스\\map\\map_arrow.bmp", MINIMAP_MARKER_PLAYER, 0xFFFFFFFF, false);
   }
 
-  for (auto it = g_miniMapEffectMarkers.begin(); it != g_miniMapEffectMarkers.end();) {
+  for (auto it = g_session.miniMapEffectMarkers.begin(); it != g_session.miniMapEffectMarkers.end();) {
     this->DrawMiniMapMarker(view, it->second.x, it->second.y, 2, std::string(""), MINIMAP_MARKER_SQUARE, 0xFFFF0000, false);
     if (--it->second.count <= 0) {
-      it = g_miniMapEffectMarkers.erase(it);
+      it = g_session.miniMapEffectMarkers.erase(it);
     } else {
       ++it;
     }
@@ -351,9 +353,7 @@ void CGameMode::DrawMiniMap() {
   }
 
   this->DrawMiniMapMembers(view);
-
   this->DrawMiniMapPings(view);
-
   g_textureReduction = reduction;
 }
 
@@ -365,7 +365,6 @@ void CGameMode::DrawMiniMapTriangle(float x, float y, float size, std::uint32_t 
   RenderVertex* vertices = primitive->vertices;
   const float bottomZ = RhwToDepth(0.0999f);
   const float topZ = RhwToDepth(0.0999f);
-
   vertices[0].x = x;
   vertices[0].y = y - (size + size);
   vertices[1].x = x - SquareRoot(3.0f) * size;
@@ -420,28 +419,25 @@ void CGameMode::DrawMiniMapMarker(
   const int height = this->scene->terrain->height;
   const double originX = static_cast<double>(g_renderer->viewport.width - 144) + 64.0;
   const float widthF = static_cast<float>(width);
-  const float heightF = static_cast<float>(height);
   const int longest = width >= height ? width : height;
   const float longestF = static_cast<float>(longest);
   const double mapWidth = widthF * scale / longestF;
+  const float heightF = static_cast<float>(height);
   const double mapHeight = heightF * scale / longestF;
   const float yF = static_cast<float>(y);
   if (xF < 0.0f || yF < 0.0f) {
     return;
   }
 
-  const float viewWidth = view.right - view.left;
-  const double marginX = (scale - static_cast<float>(mapWidth)) * g_depthAverageHalf;
-  const double marginY = (scale - static_cast<float>(mapHeight)) * g_depthAverageHalf;
-  const float viewLeft = view.left * scale / viewWidth;
-  const double offsetX = (xF * static_cast<float>(mapWidth) / widthF + marginX) / viewWidth;
-  const float viewHeight = view.bottom - view.top;
-  const float viewTop = view.top * scale / viewHeight;
-  const double offsetY = (mapHeight - static_cast<double>(yF * static_cast<float>(mapHeight) / heightF) + marginY) / viewHeight;
+  const float mapWidthF = static_cast<float>(mapWidth);
+  const double marginX = (scale - mapWidthF) * g_depthAverageHalf;
+  const float mapHeightF = static_cast<float>(mapHeight);
+  const double marginY = (scale - mapHeightF) * g_depthAverageHalf;
+  const double offsetX = (static_cast<float>(x) * mapWidthF / widthF + marginX) / (view.right - view.left);
+  const double offsetY = (mapHeight - static_cast<float>(y) * mapHeightF / heightF + marginY) / (view.bottom - view.top);
+  double drawX = originX - 64.0 - scale * view.left / (view.right - view.left) + offsetX;
+  double drawY = 16.0 - scale * view.top / (view.bottom - view.top) + offsetY;
   const double left = originX - 64.0;
-  double drawX = (left - viewLeft) + offsetX;
-  double drawY = (16.0 - viewTop) + offsetY;
-
   if (clamp) {
     int direction = 0;
     if (drawX - size < left) {
@@ -453,18 +449,13 @@ void CGameMode::DrawMiniMapMarker(
     }
     if (drawY - size < 16.0) {
       drawY = size + 16.0;
-      if (direction == 0) {
-        direction = 3;
-      }
+      direction = direction == 0 ? 3 : direction;
     } else if (drawY + size > 144.0) {
       drawY = 144.0 - size;
-      if (direction == 0) {
-        direction = 4;
-      }
+      direction = direction == 0 ? 4 : direction;
     }
     if (kind != MINIMAP_MARKER_BOSS && direction != 0) {
-      const std::string arrow = FormatOwnedString("유저인터페이스\\basic_interface\\quest_arrow%d.bmp", direction);
-      texture = arrow;
+      texture = static_cast<const std::string&>(FormatOwnedString("유저인터페이스\\basic_interface\\quest_arrow%d.bmp", direction));
     }
   } else if (kind != MINIMAP_MARKER_PLAYER) {
     if (drawX - size < left || drawX + size > originX + 64.0 || drawY - size < 16.0 || drawY + size > 144.0) {
@@ -478,7 +469,6 @@ void CGameMode::DrawMiniMapMarker(
   rect.top = static_cast<int>(drawY - size);
   rect.right = static_cast<int>(size + drawX);
   rect.bottom = static_cast<int>(size + drawY);
-
   if (kind == MINIMAP_MARKER_TEXTURE) {
     CTexture* marker = g_texMgr.Load(texture.c_str(), 0, false, true, false);
     this->DrawTexture(rect, 0, 0.0999f, 0xFFFFFFFF, marker, TextureRegion{0.0f, 0.0f, 1.0f, 1.0f});
@@ -519,6 +509,7 @@ void CGameMode::DrawMiniMapMarker(
     vertical.bottom = static_cast<int>(arm + drawY);
     CTexture* white = g_texMgr.Default();
     this->DrawTexture(horizontal, 0, 0.0999f, color, white, TextureRegion{0.0f, 0.0f, 1.0f, 1.0f});
+    white = g_texMgr.Default();
     this->DrawTexture(vertical, 0, 0.0999f, color, white, TextureRegion{0.0f, 0.0f, 1.0f, 1.0f});
   } else if (kind == MINIMAP_MARKER_PLAYER) {
     const int angle = static_cast<int>(g_angleDivisor - this->scene->player->render.angle);
@@ -563,7 +554,6 @@ void CGameMode::DrawMiniMapCoordinates() {
 
   CActRes* action = static_cast<CActRes*>(ResourceMgr::Instance().Load("이팩트\\RankFont.act"));
   CSprRes* sprite = static_cast<CSprRes*>(ResourceMgr::Instance().Load("이팩트\\RankFont.spr"));
-
   int number = total;
   if (number > 9999) {
     number = 9999;
@@ -599,7 +589,6 @@ void CGameMode::DrawMiniMapCoordinates() {
   x = g_renderer->viewport.width - 80;
   y = g_renderer->viewport.height - 40;
   this->DrawActionSprite(x, y, action, sprite, 10, 0, 1.0f, 0.0f, 0xFFFFFFFF, 0x201);
-
   number = rank;
   if (number < 0) {
     number = 0;
@@ -630,11 +619,11 @@ void CGameMode::DrawMiniMapCoordinates() {
 }
 
 // GLOBAL: gl_25044
-int g_minimapCoordinateValue;
+int g_minimapCoordinateValue = -1;
 // GLOBAL: gl_25045
-int g_minimapCoordinateDigits;
+int g_minimapCoordinateDigits = 1;
 // GLOBAL: gl_25046
-int g_minimapCoordinateDigitValues[4];
+int g_minimapCoordinateDigitValues[4] = {9, 9, 9, 9};
 
 // OFFSET: 0x00CD2A10
 // FUNCTION: fn_21261
@@ -674,13 +663,10 @@ void CGameMode::DrawMiniMapNumber() {
   CSprRes* sprite = static_cast<CSprRes*>(ResourceMgr::Instance().Load("이팩트\\숫자.spr"));
   for (int index = 0; index < g_minimapCoordinateDigits; ++index) {
     const int x = static_cast<int>(
-      static_cast<float>(g_mouse.x) + this->cursorOffsetX + 24.0f - static_cast<float>(index * 16) +
-      static_cast<float>(g_minimapCoordinateDigits * 16 - 16)
+      static_cast<float>(g_mouse.x) + this->cursorOffsetX + 24.0f - static_cast<float>(index * 16) + static_cast<float>(g_minimapCoordinateDigits * 16 - 16)
     );
     const int y = static_cast<int>(static_cast<float>(g_mouse.y) + this->cursorOffsetY);
-    this->DrawActionSprite(
-    x, y, action, sprite, 0, g_minimapCoordinateDigitValues[index], 2.0f, 0.0f, 0xFAFFFFFF, 0x201
-    );
+    this->DrawActionSprite(x, y, action, sprite, 0, g_minimapCoordinateDigitValues[index], 2.0f, 0.0f, 0xFAFFFFFF, 0x201);
   }
 }
 
@@ -713,7 +699,6 @@ void CGameMode::DrawTimeAttackTimer() {
   }
 
   this->DrawTimeAttackCountdown(g_session.m_timeAttackStart, TIME_ATTACK_ELAPSED);
-
   if (g_session.m_timeAttackStart != 0 && timeGetTime() - g_session.m_timeAttackStart < 3000) {
     this->DrawTimeAttackTitle();
   }
@@ -724,37 +709,37 @@ void CGameMode::DrawTimeAttackTimer() {
 void CGameMode::DrawTimeAttackCountdown(std::uint32_t value, int mode) {
   std::uint32_t current = 0;
   switch (mode) {
-    case TIME_ATTACK_STATIC:
-      current = value;
-      if (this->countdownStartTick == 0) {
-        this->countdownStartTick = timeGetTime();
-      }
-      if (timeGetTime() - this->countdownStartTick > 5000) {
-        this->countdownStartTick = 0;
-        g_session.m_timeAttackVisible = 0;
-      }
-      break;
-    case TIME_ATTACK_ELAPSED:
-      current = timeGetTime() - value;
-      if (value == 0) {
-        g_session.m_timeAttackVisible = 0;
-      }
-      break;
-    case TIME_ATTACK_REMAINING:
-      current = value - timeGetTime();
-      if (current == 0) {
-        g_session.m_timeAttackVisible = 0;
-      }
-      break;
-    case TIME_ATTACK_FRAME_COUNTDOWN:
-      current = g_session.m_timeAttackCountdown / 30;
-      --g_session.m_timeAttackCountdown;
-      if (current <= 0) {
-        g_session.m_timeAttackVisible = 0;
-      }
-      break;
-    default:
-      break;
+  case TIME_ATTACK_STATIC:
+    current = value;
+    if (this->countdownStartTick == 0) {
+      this->countdownStartTick = timeGetTime();
+    }
+    if (timeGetTime() - this->countdownStartTick > 5000) {
+      this->countdownStartTick = 0;
+      g_session.m_timeAttackVisible = 0;
+    }
+    break;
+  case TIME_ATTACK_ELAPSED:
+    current = timeGetTime() - value;
+    if (value == 0) {
+      g_session.m_timeAttackVisible = 0;
+    }
+    break;
+  case TIME_ATTACK_REMAINING:
+    current = value - timeGetTime();
+    if (current == 0) {
+      g_session.m_timeAttackVisible = 0;
+    }
+    break;
+  case TIME_ATTACK_FRAME_COUNTDOWN:
+    current = g_session.m_timeAttackCountdown / 30;
+    --g_session.m_timeAttackCountdown;
+    if (current <= 0) {
+      g_session.m_timeAttackVisible = 0;
+    }
+    break;
+  default:
+    break;
   }
 
   int seconds = current / 1000;
@@ -777,7 +762,6 @@ void CGameMode::DrawTimeAttackCountdown(std::uint32_t value, int mode) {
 
   CActRes* action = static_cast<CActRes*>(ResourceMgr::Instance().Load(TimeFontActionName()));
   CSprRes* sprite = static_cast<CSprRes*>(ResourceMgr::Instance().Load(TimeFontSpriteName()));
-
   int number;
   if (mode == TIME_ATTACK_FRAME_COUNTDOWN) {
     number = current;
@@ -846,16 +830,18 @@ char g_miniMapTooltipText[256];
 // FUNCTION: fn_21257
 void CGameMode::RefreshMiniMapTooltips() {
   if (this->miniMapIllustration.id == ILLUSTRATION_CLEAR) {
-    if (this->miniMapTooltipWindows.size() == 0) {
-      return;
-    }
-
     if (this->miniMapIllustration.text.size() == 0) {
+      if (this->miniMapTooltipWindows.size() == 0) {
+        return;
+      }
       for (auto it = this->miniMapTooltipWindows.begin(), end = this->miniMapTooltipWindows.end(); it != end; ++it) {
         g_windowMgr.CloseWindow(it->first);
       }
       this->miniMapTooltipWindows.clear();
     } else {
+      if (this->miniMapTooltipWindows.size() == 0) {
+        return;
+      }
       auto& windows = this->miniMapTooltipWindows;
       for (auto it = windows.begin(), end = windows.end(); it != end; ++it) {
         if (it->second.text == this->miniMapIllustration.text) {
@@ -894,36 +880,36 @@ void CGameMode::RefreshMiniMapTooltips() {
   int x;
   int y = 0;
   switch (this->miniMapIllustration.id) {
-    case ILLUSTRATION_MULTI_CENTER:
-      g_windowMgr.CycleWindowVisibilityTwice();
-      window->SendMsg(nullptr, UM_SET_BITMAP, reinterpret_cast<std::intptr_t>(this->miniMapIllustration.text.c_str()), 0, 0, 0);
-      window->SendMsg(nullptr, UM_SETINFO, ILLUSTRATION_MULTI_CENTER, 0, 0, 0);
-      x = g_renderer->viewport.centerX - window->geometry.width / 2;
-      y = g_renderer->viewport.centerY - window->geometry.height / 2;
-      break;
-    case ILLUSTRATION_CLEAR:
-    case ILLUSTRATION_MULTI_RESTORE:
-      g_windowMgr.RestoreHiddenWindows();
-      this->miniMapTooltipWindows.clear();
-      this->miniMapIllustration.id = ILLUSTRATION_CLEAR;
-    default:
-      x = 160;
-      break;
-    case ILLUSTRATION_MULTI_BOTTOM_LEFT:
-      window->SendMsg(nullptr, UM_SET_BITMAP, reinterpret_cast<std::intptr_t>(this->miniMapIllustration.text.c_str()), 0, 0, 0);
-      x = 0;
-      y = g_renderer->viewport.height - window->geometry.height;
-      break;
-    case ILLUSTRATION_MULTI_BOTTOM_CENTER:
-      window->SendMsg(nullptr, UM_SET_BITMAP, reinterpret_cast<std::intptr_t>(this->miniMapIllustration.text.c_str()), 0, 0, 0);
-      x = g_renderer->viewport.centerX - window->geometry.width / 2;
-      y = g_renderer->viewport.height - window->geometry.height;
-      break;
-    case ILLUSTRATION_MULTI_BOTTOM_RIGHT:
-      window->SendMsg(nullptr, UM_SET_BITMAP, reinterpret_cast<std::intptr_t>(this->miniMapIllustration.text.c_str()), 0, 0, 0);
-      x = g_renderer->viewport.width - window->geometry.width;
-      y = g_renderer->viewport.height - window->geometry.height;
-      break;
+  case ILLUSTRATION_MULTI_CENTER:
+    g_windowMgr.CycleWindowVisibilityTwice();
+    window->SendMsg(nullptr, UM_SET_BITMAP, reinterpret_cast<std::intptr_t>(this->miniMapIllustration.text.c_str()), 0, 0, 0);
+    window->SendMsg(nullptr, UM_SETINFO, ILLUSTRATION_MULTI_CENTER, 0, 0, 0);
+    x = g_renderer->viewport.centerX - window->geometry.width / 2;
+    y = g_renderer->viewport.centerY - window->geometry.height / 2;
+    break;
+  case ILLUSTRATION_CLEAR:
+  case ILLUSTRATION_MULTI_RESTORE:
+    g_windowMgr.RestoreHiddenWindows();
+    this->miniMapTooltipWindows.clear();
+    this->miniMapIllustration.id = ILLUSTRATION_CLEAR;
+  default:
+    x = 160;
+    break;
+  case ILLUSTRATION_MULTI_BOTTOM_LEFT:
+    window->SendMsg(nullptr, UM_SET_BITMAP, reinterpret_cast<std::intptr_t>(this->miniMapIllustration.text.c_str()), 0, 0, 0);
+    x = 0;
+    y = g_renderer->viewport.height - window->geometry.height;
+    break;
+  case ILLUSTRATION_MULTI_BOTTOM_CENTER:
+    window->SendMsg(nullptr, UM_SET_BITMAP, reinterpret_cast<std::intptr_t>(this->miniMapIllustration.text.c_str()), 0, 0, 0);
+    x = g_renderer->viewport.centerX - window->geometry.width / 2;
+    y = g_renderer->viewport.height - window->geometry.height;
+    break;
+  case ILLUSTRATION_MULTI_BOTTOM_RIGHT:
+    window->SendMsg(nullptr, UM_SET_BITMAP, reinterpret_cast<std::intptr_t>(this->miniMapIllustration.text.c_str()), 0, 0, 0);
+    x = g_renderer->viewport.width - window->geometry.width;
+    y = g_renderer->viewport.height - window->geometry.height;
+    break;
   }
 
   window->Move(x, y);
@@ -939,19 +925,13 @@ void CGameMode::UpdateMiniMapTooltip() {
     if (id == ILLUSTRATION_CLEAR && g_windowMgr.illustWnd != nullptr) {
       g_windowMgr.CloseWindow(WID_ILLUSTWND);
     }
-    return;
-  }
-
-  if (id == ILLUSTRATION_CLEAR) {
+  } else if (id == ILLUSTRATION_CLEAR) {
     this->RefreshMiniMapTooltips();
     id = this->miniMapIllustration.id;
     if (id == ILLUSTRATION_CLEAR && g_windowMgr.illustWnd != nullptr) {
       g_windowMgr.CloseWindow(WID_ILLUSTWND);
     }
-    return;
-  }
-
-  if (this->miniMapIllustration.text.size() != 0) {
+  } else if (this->miniMapIllustration.text.size() != 0) {
     UIWindow* window = g_windowMgr.illustWnd;
     if (window == nullptr) {
       window = g_windowMgr.EnsureWindow(WID_ILLUSTWND);
@@ -968,7 +948,6 @@ void CGameMode::UpdateMiniMapTooltip() {
     int x = 160;
     int y = 0;
     window->SendMsg(nullptr, UM_SETINFO, ILLUSTRATION_CLEAR, 0, 0, 0);
-
     switch (this->miniMapIllustration.id) {
     case ILLUSTRATION_BOTTOM_LEFT_INSET:
       window->SendMsg(nullptr, UM_SET_BITMAP, reinterpret_cast<std::intptr_t>(this->miniMapIllustration.text.c_str()), 0, 0, 0);
@@ -1004,4 +983,16 @@ void CGameMode::UpdateMiniMapTooltip() {
 
     window->Move(x - window->geometry.width / 2, y);
   }
+}
+
+// OFFSET: 0x00CD5230
+// FUNCTION: fn_21278
+void CGameMode::WorldCell(float x, float z, int& column, int& row) const {
+  const float size = static_cast<float>(this->scene->terrain->cellSize);
+  const float first = static_cast<float>(this->scene->terrain->width / 2) + x / size;
+  const float flooredX = std::floor(first);
+  column = static_cast<int>(flooredX);
+  const float second = static_cast<float>(this->scene->terrain->height / 2) + z / size;
+  const float flooredZ = std::floor(second);
+  row = static_cast<int>(flooredZ);
 }

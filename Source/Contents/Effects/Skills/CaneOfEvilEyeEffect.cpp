@@ -17,10 +17,10 @@
 namespace {
 // INLINED
 __forceinline bool IsParticleActive(const CEZ2STRParticle* particle) {
-  if (particle->life == 0.0f) {
+  if (0.0f == particle->life) {
     return true;
   }
-  return particle->life * 60.0f > particle->elapsedFrames;
+  return particle->elapsedFrames < particle->life * 60.0f;
 }
 
 }
@@ -33,7 +33,7 @@ CCaneOfEvilEyeEffect::CCaneOfEvilEyeEffect() : CEffect(EF_NONE) {
 
 // OFFSET: 0x006F8800
 // FUNCTION: fn_46161
-__declspec(noinline) CCaneOfEvilEyeEffect::~CCaneOfEvilEyeEffect() {
+CCaneOfEvilEyeEffect::~CCaneOfEvilEyeEffect() {
 }
 
 // OFFSET: 0x006F8900
@@ -261,16 +261,13 @@ void CCaneOfEvilEyeEffect::UpdateLights() {
   for (auto it = this->lights.begin(); it != this->lights.end(); ++it) {
     CEZ2STRParticle* light = *it;
     if (IsParticleActive(light) != true) {
-      CEZ2STRParticle* next;
       if (light->animationState == CANE_OF_EVIL_EYE_START) {
-        next = this->CreateLight(CANE_OF_EVIL_EYE_END, &light->originX);
+        *it = this->CreateLight(CANE_OF_EVIL_EYE_END, &light->originX);
       } else if (light->animationState == CANE_OF_EVIL_EYE_LOOP) {
-        next = this->CreateLight(CANE_OF_EVIL_EYE_END, &light->originX);
+        *it = this->CreateLight(CANE_OF_EVIL_EYE_END, &light->originX);
       } else {
-        next = nullptr;
+        *it = nullptr;
       }
-
-      *it = next;
       FreeParticle(light);
     }
   }
@@ -278,25 +275,21 @@ void CCaneOfEvilEyeEffect::UpdateLights() {
   for (auto it = this->lights.begin(); it != this->lights.end(); ++it) {
     CEZ2STRParticle* light = *it;
     if (light) {
-      vector3d from;
-      from.x = this->position[0] + light->originX;
-      from.y = light->originY + this->position[1];
-      from.z = light->originZ + this->position[2];
+      ZeroVector3d from;
+      from = vector3d{this->positionVector.x + light->originX, light->originY + this->positionVector.y, light->originZ + this->positionVector.z};
 
-      float toReciprocalDepth = 0.0f;
       float fromReciprocalDepth = 0.0f;
-      float fromX;
-      float fromY;
-      float toX;
-      float toY;
-      g_renderer->ProjectViewport(&from.x, g_modeMgr.GetGameMode()->camera->frame.view.values, &fromX, &fromY, &fromReciprocalDepth);
-      g_renderer->ProjectViewport(this->position, g_modeMgr.GetGameMode()->camera->frame.view.values, &toX, &toY, &toReciprocalDepth);
+      float toReciprocalDepth = 0.0f;
+      float fromScreen[2];
+      float toScreen[2];
+      g_renderer->ProjectViewport(&from.x, g_modeMgr.GetGameMode()->camera->frame.view.values, &fromScreen[0], &fromScreen[1], &fromReciprocalDepth);
+      g_renderer->ProjectViewport(this->position, g_modeMgr.GetGameMode()->camera->frame.view.values, &toScreen[0], &toScreen[1], &toReciprocalDepth);
 
-      const float dx = toX - fromX;
-      const float dy = toY - fromY;
+      const float dx = toScreen[0] - fromScreen[0];
+      const float dy = toScreen[1] - fromScreen[1];
       const float distance = dy * dy + dx * dx;
       double angle = static_cast<float>(std::acos(static_cast<double>(dx / SquareRoot(distance)))) / 3.141592f * 180.0f;
-      if (fromY > toY) {
+      if (fromScreen[1] > toScreen[1]) {
         angle = 360.0 - angle;
       }
 

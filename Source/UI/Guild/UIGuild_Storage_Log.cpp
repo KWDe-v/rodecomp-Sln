@@ -23,16 +23,36 @@ UIGuild_Storage_Log::UIGuild_Storage_Log() : UIFrameWnd(0) {
   this->m_offset = 0;
   this->m_state = 1;
   this->m_logTextHeight = 0;
-  const int first = static_cast<int>(g_session.guildStorageAllLogs.size());
-  this->m_categoryCounts[0] = first;
-  const int second = static_cast<int>(g_session.guildStorageDepositLogs.size());
-  this->m_categoryCounts[1] = second;
-  const int third = static_cast<int>(g_session.guildStorageWithdrawLogs.size());
+  const auto initCounts = [this]() {
+    const int first = static_cast<int>(g_session.guildStorageAllLogs.size());
+    this->m_categoryCounts[0] = first;
+    const int second = static_cast<int>(g_session.guildStorageDepositLogs.size());
+    this->m_categoryCounts[1] = second;
+    const int third = static_cast<int>(g_session.guildStorageWithdrawLogs.size());
+    this->m_page = 1;
+    this->m_categoryCounts[2] = third;
+    this->m_pageCounts[0] = (first + 9) / 10;
+    this->m_pageCounts[1] = (second + 9) / 10;
+    this->m_pageCounts[2] = (third + 9) / 10;
+  };
+  initCounts();
+}
+
+// OFFSET: 0x00947700
+// FUNCTION: fn_51108
+UIGuild_Storage_Log::~UIGuild_Storage_Log() {
+  this->m_category = 0;
+  g_session.guildStorageAllLogs.clear();
+  g_session.guildStorageDepositLogs.clear();
+  g_session.guildStorageWithdrawLogs.clear();
+  this->m_rowFlags.clear();
+  this->m_offset = 0;
+  this->m_state = 1;
+  this->m_logTextHeight = 0;
   this->m_page = 1;
-  this->m_categoryCounts[2] = third;
-  this->m_pageCounts[0] = (first + 9) / 10;
-  this->m_pageCounts[1] = (second + 9) / 10;
-  this->m_pageCounts[2] = (third + 9) / 10;
+  this->m_pageCounts[0] = 1;
+  this->m_pageCounts[1] = 1;
+  this->m_pageCounts[2] = 1;
 }
 
 // INLINED
@@ -102,7 +122,7 @@ int UIGuild_Storage_Log::SendMsg(UIWindow* sender, int message, std::intptr_t a,
     return 0;
 
   case UM_TAB:
-    select(static_cast<int>(a));
+    select(a);
     this->m_rowFlags.clear();
     this->SendMsg(this, UM_REFRESH, 0, 0, 0, 0);
     return 0;

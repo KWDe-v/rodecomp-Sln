@@ -24,14 +24,13 @@
 // FUNCTION: fn_45701
 int UISecondCostumeWnd::SelectedEntryValue(int tab) const {
   const std::vector<SecondCostumeEntry>& entries = this->m_entries[tab];
-  const int& selected = this->m_selected[tab];
   if (entries.empty()) {
     return 0;
   }
-  if (entries.size() <= static_cast<unsigned>(selected)) {
+  if (entries.size() <= static_cast<unsigned>(this->m_selected[tab])) {
     return 0;
   }
-  return entries[selected].value;
+  return entries[this->m_selected[tab]].value;
 }
 
 // OFFSET: 0x0094F3B0
@@ -241,8 +240,8 @@ int UISecondCostumeWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, 
     return 0;
 
   case UM_COMBOBOX_SELECTED:
-    this->m_tab = static_cast<int>(a);
-    this->RefreshList(static_cast<int>(a));
+    this->m_tab = a;
+    this->RefreshList(a);
     return 0;
 
   default:
@@ -268,6 +267,17 @@ void UISecondCostumeWnd::RefreshList(int tab) {
 // FUNCTION: fn_12888
 bool UISecondCostumeWnd::NeedsFrameRefresh() {
   return true;
+}
+
+// OFFSET: 0x00947AD0
+// FUNCTION: fn_49396
+// OFFSET: 0x009483C0
+// FUNCTION: fn_12875
+UISecondCostumeWnd::~UISecondCostumeWnd() {
+  this->m_entries[0].clear();
+  this->m_entries[1].clear();
+  this->m_entries[2].clear();
+  this->m_entries[3].clear();
 }
 
 // OFFSET: 0x00946FB0

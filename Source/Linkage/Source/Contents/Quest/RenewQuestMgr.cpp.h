@@ -62,11 +62,9 @@ constexpr void std::vector<std::pair<unsigned int,unsigned int>,std::allocator<s
   pointer& _Myend = _My_data._Myend;
 
   _My_data._Orphan_all();
-
   if (_Myfirst) {
     _Destroy(_Myfirst, _Mylast);
     _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));
-
     _Myfirst = nullptr;
     _Mylast = nullptr;
     _Myend = nullptr;
@@ -422,7 +420,6 @@ inline void std::_Tree_val<std::_Tree_simple_types<std::pair<unsigned int const 
   }
 }
 
-
 #include "UI/Window/WindowId.h"
 #include "UI/Window/UIEnums.h"
 #include "Contents/Quest/RenewQuestMgr.h"
@@ -451,6 +448,11 @@ inline void std::_Tree_val<std::_Tree_simple_types<std::pair<unsigned int const 
 #include <format>
 #include <new>
 #include <utility>
+template <>
+template <>
+inline __declspec(noinline) std::string* std::vector<std::string>::_Ucopy<std::string*>(std::string* _First, std::string* _Last, std::string* _Dest) {
+  return std::_Uninitialized_copy(_First, _Last, _Dest, _Getal());
+}
 
 template <>
 template <>
@@ -464,14 +466,12 @@ constexpr auto std::vector<std::pair<unsigned int,unsigned int>,std::allocator<s
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -496,7 +496,6 @@ constexpr auto std::vector<std::pair<unsigned int,unsigned int>,std::allocator<s
   _Change_array(_Newvec, _Newsize, _Newcapacity);
   return _Newvec + _Whereoff;
 }
-
 
 template <>
 template <>
@@ -868,7 +867,9 @@ inline auto std::_Tree_val<std::_Tree_simple_types<std::pair<unsigned int const 
 // FUNCTION: fn_05388
 template <>
 template <>
-constexpr std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >::pair(std::piecewise_construct_t, std::tuple<std::basic_string<char,std::char_traits<char>,std::allocator<char> > &&> _Val1, std::tuple<> _Val2)
+constexpr std::pair<
+  std::basic_string<char, std::char_traits<char>, std::allocator<char>> const, std::basic_string<char, std::char_traits<char>, std::allocator<char>>>::
+  pair(std::piecewise_construct_t, std::tuple<std::basic_string<char, std::char_traits<char>, std::allocator<char>>&&> _Val1, std::tuple<> _Val2)
     : pair(_Val1, _Val2, std::index_sequence_for<std::basic_string<char,std::char_traits<char>,std::allocator<char> > &&>{}, std::index_sequence_for<>{}) {}
 
 template <>

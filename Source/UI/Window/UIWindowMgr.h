@@ -227,7 +227,9 @@ struct SavedWindowRectangle {
   /* 000C */ int height;
 };
 
-struct ModalWindowStack : std::deque<UIWindow*> {};
+struct ModalWindowStack : std::deque<UIWindow*> {
+  ~ModalWindowStack();
+};
 
 struct WindowPolicyEntry {
   /* 0000 */ int actions[8];
@@ -276,71 +278,9 @@ public:
   /* 0060 */ int drawCompass;
   /* 0064 */ int dragAllItems;
   /* 0068 */ int compactCompositionLayout;
-  /* 006C */ int rightToLeftChatEnabled;
-  /* 0070 */ int padding_0070;
-  /* 0074 */ int padding_0074;
-  /* 0078 */ int padding_0078;
-  /* 007C */ int padding_007C;
-  /* 0080 */ int padding_0080;
-  /* 0084 */ int padding_0084;
-  /* 0088 */ int padding_0088;
-  /* 008C */ int padding_008C;
-  /* 0090 */ int padding_0090;
-  /* 0094 */ int padding_0094;
-  /* 0098 */ int padding_0098;
-  /* 009C */ int padding_009C;
-  /* 00A0 */ int padding_00A0;
-  /* 00A4 */ int padding_00A4;
-  /* 00A8 */ int padding_00A8;
-  /* 00AC */ int padding_00AC;
-  /* 00B0 */ int padding_00B0;
-  /* 00B4 */ int padding_00B4;
-  /* 00B8 */ int padding_00B8;
-  /* 00BC */ int padding_00BC;
-  /* 00C0 */ int padding_00C0;
-  /* 00C4 */ int padding_00C4;
-  /* 00C8 */ int padding_00C8;
-  /* 00CC */ int padding_00CC;
-  /* 00D0 */ int padding_00D0;
-  /* 00D4 */ int padding_00D4;
-  /* 00D8 */ int padding_00D8;
-  /* 00DC */ int padding_00DC;
-  /* 00E0 */ int padding_00E0;
-  /* 00E4 */ int padding_00E4;
-  /* 00E8 */ int padding_00E8;
-  /* 00EC */ int padding_00EC;
-  /* 00F0 */ int padding_00F0;
-  /* 00F4 */ int padding_00F4;
-  /* 00F8 */ int padding_00F8;
-  /* 00FC */ int padding_00FC;
-  /* 0100 */ int padding_0100;
-  /* 0104 */ int padding_0104;
-  /* 0108 */ int padding_0108;
-  /* 010C */ int padding_010C;
-  /* 0110 */ int padding_0110;
-  /* 0114 */ int padding_0114;
-  /* 0118 */ int padding_0118;
-  /* 011C */ int padding_011C;
-  /* 0120 */ int padding_0120;
-  /* 0124 */ int padding_0124;
-  /* 0128 */ int padding_0128;
-  /* 012C */ int padding_012C;
-  /* 0130 */ int padding_0130;
-  /* 0134 */ int padding_0134;
-  /* 0138 */ int padding_0138;
-  /* 013C */ int padding_013C;
-  /* 0140 */ int padding_0140;
-  /* 0144 */ int padding_0144;
-  /* 0148 */ int padding_0148;
-  /* 014C */ int padding_014C;
-  /* 0150 */ int padding_0150;
-  /* 0154 */ int padding_0154;
-  /* 0158 */ int padding_0158;
-  /* 015C */ int padding_015C;
-  /* 0160 */ int padding_0160;
-  /* 0164 */ int padding_0164;
-  /* 0168 */ int padding_0168;
-  /* 016C */ int padding_016C;
+  /* 006C */ bool tipOfTheDayEnglish;
+  /* 006D */ char homepageUrl[256];
+  /* 016D */ unsigned char padding_016D[3];
   /* 0170 */ std::set<UIWindow*> persistentWindows;
   /* 0178 */ bool retainedPersistentWindow;
   /* 017C */ std::list<UIWindow*> rendered;
@@ -674,12 +614,18 @@ public:
   int WindowPolicy(int action, int id) const;
   void ResetWindows();
   void Shutdown();
+  void PollBrowsers();
+  void DestroyBrowsers();
+  void ClearSavedRectangles();
+  void SaveWindowRectangle(int id);
+  void RecordCloseWindow(int id);
   void ClearMapWindows();
   void SetScreenSize(int width, int height);
   void ArrangeMiniPartyWindows();
   __declspec(noinline) void AddMiniPartyWindow(UIWindow* window);
   void RearrangeMiniPartyWindows();
   void RebuildMiniPartyWindows();
+  void RetireMiniPartyWindows();
   void RestoreMiniPartyWindows();
   static int ScaleToViewportWidth(int value);
   static int CenterOnViewportX(int x);
@@ -694,12 +640,14 @@ public:
   void ResetUIRectInfo();
   UIWindow* LookupWindow(WindowId id);
   void Promote(UIWindow* window);
+  void NotifyAcceptWindow(int id);
   void InvalidateFrames();
   UIWindow* FindRenderedUid(std::uint32_t uid);
   UIWindow* HitTestWindows(int x, int y);
   void ShowDropDown(UIWindow* owner, UIWindow* child, int x, int y);
   bool CloseDropDown();
   void RefreshGameSettingOption(int option);
+  void ToggleGameSettingsTab4();
   void RefreshGameSettings();
   void RefreshGameSettingHotkeys();
   UIWindow* EnsureWindow(int id);
@@ -722,6 +670,7 @@ public:
   void AddMessageBox(
     const char* text, int type, int defaultAccept, int unused, int timeout, const char* caption, int width, int height, const char* icon, bool track
   );
+  int DoModal(UIWindow* window);
   int RunModal(UIWindow* window);
   int RunEmailAddress();
   void DismissTransient();
@@ -730,6 +679,7 @@ public:
   void ClearPreviousMouseWnd();
   void ClearChatInputText();
   int ProcessMouse();
+  void DeleteDeferredWindows();
   void UpdateFrameWindows();
   CWebBrowser* CreateBrowser(int width, int height);
   CWebBrowser* EnsureSpecialBrowser(int width, int height);
@@ -813,6 +763,7 @@ public:
   void DrawCenteredBackground();
   void DrawLoginOverlay();
   void DrawWindows();
+  void DrawOverlays();
   void RefreshWindow01C8Edits();
   void SetBackgroundSurface(CBitmapRes* bitmap);
   void DrawBitmapResource(int x, int y, const CBitmapRes* bitmap);
@@ -843,10 +794,13 @@ public:
 };
 
 extern UIWindowMgr g_windowMgr;
-extern volatile int g_renderDiagnosticLine;
-extern const char* volatile g_renderDiagnosticFile;
-extern const int* g_windowCloseValue;
-extern const int* g_savedWindowCloseValue;
+
+struct RenderDiagnostic {
+  int line;
+  const char* file;
+};
+
+extern RenderDiagnostic g_renderDiagnostic;
 
 void __fastcall RefreshItemWindows(UIWindowMgr* mgr);
 

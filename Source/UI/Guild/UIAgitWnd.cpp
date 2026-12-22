@@ -48,7 +48,7 @@ void UIAgitMessageBox::Paint() {
 // FUNCTION: fn_13122
 int UIAgitMessageBox::SendMsg(UIWindow*, int message, std::intptr_t a, std::intptr_t b, std::intptr_t c, std::intptr_t d) {
   if (message == UM_COMMAND) {
-    const int response = static_cast<int>(a);
+    const int response = a;
     this->RecordResponse(response, b, c, d);
     switch (response) {
     case ID_YES:
@@ -174,8 +174,7 @@ int UIListBoxAgitMenu::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
     }
 
     char* agitName = nullptr;
-    GuildInfo* guildInfo = &g_guildInfo;
-    uint16_t agitId = static_cast<uint16_t>(guildInfo->GetAgitId(this->m_agitIndex));
+    uint16_t agitId = static_cast<uint16_t>(g_guildInfo.GetAgitId(this->m_agitIndex));
 
     g_session.m_hotkeyScript->Call("get_agit_name", "d>s", agitId, &agitName);
     if (strnlen(agitName, 256) != 0) {

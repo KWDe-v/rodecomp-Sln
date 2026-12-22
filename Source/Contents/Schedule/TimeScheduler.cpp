@@ -2,9 +2,8 @@
 #include "Contents/Events/ShowRankingScheduler.h"
 
 #include <new>
-#include "Contents/Schedule/Schedule.h"
 
-extern "C" long long _Xtime_get_ticks() noexcept;
+extern "C" long long _Xtime_get_ticks();
 
 // GLOBAL: gl_24852
 CTimeScheduler* g_timeScheduler;

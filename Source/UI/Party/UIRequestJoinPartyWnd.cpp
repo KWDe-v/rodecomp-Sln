@@ -37,7 +37,7 @@ UIRequestJoinPartyWnd::UIRequestJoinPartyWnd()
 
 // OFFSET: 0x007BB540
 // FUNCTION: fn_45795
-__declspec(noinline) UIRequestJoinPartyWnd::~UIRequestJoinPartyWnd() = default;
+UIRequestJoinPartyWnd::~UIRequestJoinPartyWnd() = default;
 
 // OFFSET: 0x007BEFD0
 // FUNCTION: fn_09301
@@ -132,8 +132,8 @@ int UIRequestJoinPartyWnd::SendMsg(UIWindow* sender, int message, std::intptr_t 
   case UM_SET_JOIN_PARTY_MSG: {
     const auto& request = *reinterpret_cast<const PartyJoinRequest*>(a);
     this->characterId = request.characterId;
-    this->level = request.job;
-    this->job = request.level;
+    this->level = request.level;
+    this->job = request.job;
     this->accountId = request.accountId;
     char path[500] = {};
     _snprintf_s(path, sizeof(path), _TRUNCATE, "유저인터페이스\\renewalparty\\icon_jobs_%lu.bmp", this->job);

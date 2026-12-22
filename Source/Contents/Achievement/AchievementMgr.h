@@ -28,8 +28,6 @@ struct AchievementReward {
   AchievementReward& operator=(AchievementReward&& other) = default;
   // OFFSET: 0x0066CF40
   // FUNCTION: fn_48583
-  // OFFSET: 0x0066CA90
-  // FUNCTION: fn_48614
   ~AchievementReward() = default;
 };
 
@@ -105,8 +103,8 @@ public:
   int GetAchievementCount(int group, int index);
   int GetCompletedCount(int group, int index);
   bool FindTab(int id, int& group, int& index);
-  std::pair<bool, std::string> InsertAchieveInfo(int id, std::string title, std::string padding_0018, std::string description, int points);
-  std::pair<bool, std::string> InsertAchieveResource(int id, std::string text, int padding_0018, int padding_001C);
+  std::pair<bool, std::string> InsertAchieveInfo(int id, std::string title, std::string summaryText, std::string description, int points);
+  std::pair<bool, std::string> InsertAchieveResource(int id, std::string text, int targetCount, int conditionId);
   std::pair<bool, std::string> InsertAchieveRewardBuff(int id, int value);
   std::pair<bool, std::string> InsertAchieveRewardItem(int id, int value);
   std::pair<bool, std::string> InsertAchieveRewardTitle(int id, int value);

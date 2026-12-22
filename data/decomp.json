@@ -1,0 +1,220 @@
+{
+ "name": "rodecomp",
+ "sourceDirs": [
+  "Source",
+  "ThirdParty"
+ ],
+ "includeDirs": [],
+ "headerGlobs": [
+  "Source/**/*.h",
+  "Source/**/*.hpp",
+  "Source/**/*.inl"
+ ],
+ "toolchain": "ragnarok",
+ "globalRules": true,
+ "offsetAnnotations": true,
+ "allowedAsm": [
+  ["fld radians", "fcos", "fstp radians"],
+  ["fld radians", "fsin", "fstp radians"],
+  ["fld value", "fsqrt", "fstp value"],
+  ["__asm fld d __asm fistp i"],
+  ["__asm fld num __asm fistp res"],
+  ["__asm fld n __asm fistp k"]
+ ],
+ "allowedPragmas": [
+  "once",
+  "pack",
+  "warning",
+  "intrinsic",
+  "function",
+  "inline_depth",
+  "inline_recursion",
+  "optimize",
+  "push_macro",
+  "pop_macro",
+  "auto_inline",
+  "check_stack",
+  "pointers_to_members",
+  "vtordisp",
+  "init_seg",
+  "message"
+ ],
+ "vendored": {
+  "ThirdParty/libpng/pngread.c": "fdeacd88ffb94e3bcab34e53b0fad59395b66bde892b191d41604c0c7bb58f7d",
+  "ThirdParty/libpng/pngrio.c": "e82f31b39701aa872f9c38a66e98d3d58fa2c681e2d027543404d5e52312a92d",
+  "ThirdParty/libpng/pngrtran.c": "f946780faf74b933d27da2dcf86713d828af100ba3ac6baefb2858b7d39c0632",
+  "ThirdParty/libpng/pngwio.c": "c598db8a3d4232c23418199c047a784a735307dd655486fcb7d4edc34b753418",
+  "ThirdParty/lua/src/lapi.c": "6aa0d9fdd88b13fe46568ad6722ecf44164fb84476cfdf6480cf05b5704935f8",
+  "ThirdParty/lua/src/lauxlib.c": "bde32f9075bfd86fb7f3c43c680d6fc0b4486ba28e4ff30f86b4f3c716cf60ce",
+  "ThirdParty/lua/src/lbaselib.c": "703b8c0de8142d486bc6d6082cf6427583189319a4aed3a02dd8c1653e0fd42b",
+  "ThirdParty/lua/src/ldblib.c": "af409caede6f69cfaa98384d3338af815f4dd2d7337d3bb349b50a3ec8e5e06a",
+  "ThirdParty/lua/src/ldo.c": "1839bd9227430c5344b348f57e5cd680f56e854932abde31f402282d95882326",
+  "ThirdParty/lua/src/ldump.c": "30d83d766351bb053b3d20793a6bcd2ef0210e8fad76a7032abbe574bafa0ca3",
+  "ThirdParty/lua/src/lfunc.c": "525681d79098958530e5c937f7cbe94a4dafa679746ffdb16258f82b7ece29ce",
+  "ThirdParty/lua/src/linit.c": "c0c97c45862f6c978620a9682cd2201f0fc29c2afbcab824ba20d26cc1745e56",
+  "ThirdParty/lua/src/liolib.c": "0ced9012bfb8e579f6fbb0090ba875ee1dfb202ff4cff7ff8ac1f9eefd63b3e5",
+  "ThirdParty/lua/src/llex.c": "e807fde177922052292de6efbc8bd9c738eaa1d5f37807cd0b9af0202ee5e8a5",
+  "ThirdParty/lua/src/lmathlib.c": "e2933a56332d567cdd69f0fe514d638a8f82da6878754ff259e77cf2157263c3",
+  "ThirdParty/lua/src/lmem.c": "e63c50cb1c75356bd4123c9ca05f77bd0cd99e05c099cf6d1bf472086761e9c5",
+  "ThirdParty/lua/src/loadlib.c": "7f7759ea3997d5caa3db2550977ee0561a72d4e923652772b34893ec7684d348",
+  "ThirdParty/lua/src/lobject.c": "d704915c79c721556cc5850d741ed3bef1611221356f0e3a2f0ee5cfd5fd3632",
+  "ThirdParty/lua/src/loslib.c": "f0d5892f152cf7e1001b086e48774ccb6e567d11f1bf521f27050c15d9a0f040",
+  "ThirdParty/lua/src/lparser.c": "61c85a7c4f5387d36b91d53a60df3802d7639928b1d76675ede6fb0868ad2510",
+  "ThirdParty/lua/src/lstate.c": "c36d6b9354aaa30b5323b4984f3172783f69e0deb3186c2ef6f16a8281c59c29",
+  "ThirdParty/lua/src/lstring.c": "aa7e934c435d870b9d937ac2fb03dbfa15d367012d46e7e995a2ad8d440f2f6d",
+  "ThirdParty/lua/src/lstrlib.c": "35e9378840681a5f7ddcdc364224ad464cf271bd60c6cf3cb1a9f91a72398591",
+  "ThirdParty/lua/src/ltable.c": "3a853ce89bf5e834ec53f2a0dd2386eb8b84accbe5fdc18dabd7515b819f0f7c",
+  "ThirdParty/lua/src/ltablib.c": "e934dc4b2fc117a501c717302a00147f7b44eea978ef87a58a3e40e9bfe45d20",
+  "ThirdParty/lua/src/ltm.c": "9759ae5d1aa3b11e1c7faa6c0f65e05c7126417f7f8f3f989d82fc170b07f891",
+  "ThirdParty/lua/src/lundump.c": "55ccb55abde44e94e6c4d0bafc94f5870d2674d1944e9a81f6537d9ac92e8ebc",
+  "ThirdParty/lua/src/lzio.c": "892bc24d898c19cbedceba419c68f910b99321c0b462be2c2c00b9d763563173",
+  "ThirdParty/lz4/lz4.c": "b6a85fd8f9be0fedb568abd1338719b23b999583ccda6f3404d5ae11e4ce7b8e",
+  "ThirdParty/lz4/lz4.h": "c1614ecf7ada7b0be1acb560d4239595f96fbb7aa6a79a7c40cb358753830be6",
+  "ThirdParty/xxhash/xxhash.c": "0ae36c075eb8ae22769f0ea38f4f892413499c347d0ffd50cccca338d138c58d",
+  "ThirdParty/xxhash/xxhash.h": "d4f2b91b547c79061649186721a6b331609f2bf8595485a21ea631c82ec3ef93",
+  "ThirdParty/zlib/compress.c": "6d0f0d0784744acca2678ce325c8d7c4c030e86f057adb78adcee111d2248c0d",
+  "ThirdParty/zlib/crc32.c": "ec3ff0f97858b228513027a490e4330cbb23c6fbdd24d839902ffa89854f209c",
+  "ThirdParty/zlib/deflate.c": "4470e36709ce7d6067fa3e8f60bb7f693b055bee42a0d6655ed71faa2db87fde",
+  "ThirdParty/zlib/inffast.c": "41d93aefdbfee5455809130af74fcc76cf7259b1aa8b34d0060d14e57463e8bb",
+  "ThirdParty/zlib/inflate.c": "f1679575fef1717d908dd09d7bfe8fff89c21941cadd7c255a2ccccfba3a287e",
+  "ThirdParty/zlib/inftrees.c": "b9db40bbb68b63dccbcdfa78d687751e33178af8669f1c1236309cfd5d2edc0e",
+  "ThirdParty/zlib/trees.c": "b338f1ec9038bd77efc09c8fdb99ef27b5db5b3da9baa301e544adc8e3b6a662",
+  "ThirdParty/zlib/uncompr.c": "7b3d8ca0f10ef7c74044c3172ca8f9f50389cd0f270ee4517f438e7e06be5623"
+ },
+ "vmLiterals": [
+  "C:\\repositories\\RagnarokClient\\RagnarokClient\\3dlib\\Renderer.cpp",
+  "정상적인 라그나로크 클라이언트를 실행시켜 주시기 바랍니다.",
+  "Failed to load Winsock library!",
+  "kro-qm-1a.ragnarok.co.kr:6900",
+  "kro-acc1.ragnarok.co.kr:6900",
+  "kro-agency.ragnarok.co.kr",
+  "GetProcAddress(\"send\") Failed.",
+  "GetProcAddress(\"recv\") Failed.",
+  "Module Hooking Error"
+ ],
+ "encodedLiterals": [
+  {
+   "macro": "CRYPT_NAME",
+   "kind": "xor-repeating-key",
+   "keyBytes": 8,
+   "includeTerminator": true
+  },
+  {
+   "macro": "CRYPT_CHARS",
+   "kind": "xor-repeating-key",
+   "keyBytes": 8,
+   "includeTerminator": true,
+   "lengthArgument": true
+  },
+  {
+   "macro": "CRYPT_BYTES",
+   "kind": "xor-repeating-key",
+   "keyBytes": 8,
+   "includeTerminator": true,
+   "lengthArgument": true
+  },
+  {
+   "macro": "OBFUSCATE_STRING",
+   "kind": "xor-repeating-key",
+   "keyBytes": 8,
+   "includeTerminator": true
+  },
+  {
+   "macro": "OBFUSCATE_STRING_BODY",
+   "kind": "xor-repeating-key",
+   "keyBytes": 8,
+   "includeTerminator": true
+  },
+  {
+   "macro": "OBFUSCATE_ARRAY",
+   "kind": "xor-repeating-key",
+   "keyBytes": 8,
+   "includeTerminator": true
+  },
+  {
+   "macro": "OBFUSCATE_ARRAY_BODY",
+   "kind": "xor-repeating-key",
+   "keyBytes": 8,
+   "includeTerminator": true
+  },
+  {
+   "macro": "OBFUSCATE_TEXT",
+   "kind": "xor-repeating-key",
+   "keyBytes": 8,
+   "includeTerminator": true
+  },
+  {
+   "macro": "OBFUSCATE_TEXT_NAMED",
+   "kind": "xor-repeating-key",
+   "keyBytes": 8,
+   "includeTerminator": true
+  },
+  {
+   "macro": "OBFUSCATE_SOURCE_TEXT",
+   "kind": "xor-repeating-key",
+   "keyBytes": 8,
+   "includeTerminator": true
+  },
+  {
+   "macro": "OBFUSCATE_SOURCE_TEXT_NAMED",
+   "kind": "xor-repeating-key",
+   "keyBytes": 8,
+   "includeTerminator": true
+  },
+  {
+   "macro": "OBFUSCATE_BYTES_TEXT",
+   "kind": "xor-repeating-key",
+   "keyBytes": 8,
+   "includeTerminator": true
+  },
+  {
+   "macro": "OBFUSCATE_SOURCE_ARRAY_CHAR",
+   "kind": "xor-repeating-key",
+   "keyBytes": 8,
+   "includeTerminator": true
+  },
+  {
+   "macro": "OBFUSCATE_SOURCE_ARRAY_BYTE",
+   "kind": "xor-repeating-key",
+   "keyBytes": 8,
+   "includeTerminator": true
+  },
+  {
+   "macro": "OBFUSCATE_SOURCE",
+   "kind": "xor-repeating-key",
+   "keyBytes": 8,
+   "includeTerminator": true
+  },
+  {
+   "macro": "OBFUSCATE_SOURCE_CHARS",
+   "kind": "xor-repeating-key",
+   "keyBytes": 8,
+   "includeTerminator": true,
+   "lengthArgument": true
+  },
+  {
+   "macro": "OBFUSCATE_SOURCE_BYTES",
+   "kind": "xor-repeating-key",
+   "keyBytes": 8,
+   "includeTerminator": true,
+   "lengthArgument": true
+  }
+ ],
+ "matchPolicy": {
+  "reviewAt": "match_unresolved",
+  "maxCleanupCycles": 5,
+  "approvals": 1,
+  "approvalsWithHeaderChanges": 2
+ },
+ "exeBuild": [
+  "python",
+  "scripts/exe/build_exe.py"
+ ],
+ "lintLimits": {
+  "maxInitializerNumbers": 65536,
+  "maxFiles": 2048
+ },
+ "compileCommands": "data/compile.json",
+ "targetManifest": "data/target.json",
+ "unitPrelude": "Source/Linkage"
+}

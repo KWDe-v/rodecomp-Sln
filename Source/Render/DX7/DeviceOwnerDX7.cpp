@@ -67,26 +67,6 @@ namespace {
   }
 
   // INLINED
-  __forceinline void ChannelMask(DeviceOwnerDX7::Channel& channel, DWORD mask) {
-    while (mask) {
-      if (mask & 1) {
-        DWORD expansion = 8;
-
-        do {
-          --expansion;
-          mask >>= 1;
-        } while (mask);
-
-        channel.expansion = expansion;
-        return;
-      }
-
-      ++channel.shift;
-      mask >>= 1;
-    }
-  }
-
-  // INLINED
   HRESULT SurfaceError(HRESULT status, unsigned code) {
     return status == DDERR_OUTOFVIDEOMEMORY ? status : DeviceError(code);
   }
@@ -261,22 +241,32 @@ HRESULT DeviceOwnerDX7::CreateSurfaces(const DDSURFACEDESC2* mode, DWORD flags) 
 
   SurfaceDescription(&this->primaryDescription, DDSD_CAPS, 0);
   this->primary->GetSurfaceDesc(&this->primaryDescription);
-  const DWORD alphaBits = this->primaryDescription.ddpfPixelFormat.dwRGBAlphaBitMask;
-  const DWORD greenBits = this->primaryDescription.ddpfPixelFormat.dwGBitMask;
-  const DWORD blueBits = this->primaryDescription.ddpfPixelFormat.dwBBitMask;
-  this->bitDepth = this->primaryDescription.ddpfPixelFormat.dwRGBBitCount;
+  this->red.shift = 0, this->red.expansion = 8;
+  this->green.shift = 0, this->green.expansion = 8;
+  this->blue.shift = 0, this->blue.expansion = 8;
+  this->alpha.shift = 0, this->alpha.expansion = 8;
+  this->alphaMask = this->primaryDescription.ddpfPixelFormat.dwRGBAlphaBitMask;
   this->redMask = this->primaryDescription.ddpfPixelFormat.dwRBitMask;
-  this->red = {0, 8};
-  this->green = {0, 8};
-  this->blue = {0, 8};
-  this->alpha = {0, 8};
-  this->alphaMask = alphaBits;
-  this->greenMask = greenBits;
-  this->blueMask = blueBits;
-  ChannelMask(this->red, this->primaryDescription.ddpfPixelFormat.dwRBitMask);
-  ChannelMask(this->green, greenBits);
-  ChannelMask(this->blue, blueBits);
-  ChannelMask(this->alpha, alphaBits);
+  this->greenMask = this->primaryDescription.ddpfPixelFormat.dwGBitMask;
+  this->blueMask = this->primaryDescription.ddpfPixelFormat.dwBBitMask;
+  this->bitDepth = this->primaryDescription.ddpfPixelFormat.dwRGBBitCount;
+  DWORD mask;
+  for (mask = this->redMask; mask && !(mask & 1); mask >>= 1)
+    this->red.shift++;
+  for (; mask; mask >>= 1)
+    this->red.expansion--;
+  for (mask = this->greenMask; mask && !(mask & 1); mask >>= 1)
+    this->green.shift++;
+  for (; mask; mask >>= 1)
+    this->green.expansion--;
+  for (mask = this->blueMask; mask && !(mask & 1); mask >>= 1)
+    this->blue.shift++;
+  for (; mask; mask >>= 1)
+    this->blue.expansion--;
+  for (mask = this->alphaMask; mask && !(mask & 1); mask >>= 1)
+    this->alpha.shift++;
+  for (; mask; mask >>= 1)
+    this->alpha.expansion--;
   if (flags & 2) {
     this->renderTarget = this->backBuffer;
   } else {
@@ -293,19 +283,55 @@ HRESULT DeviceOwnerDX7::CreateSurfaces(const DDSURFACEDESC2* mode, DWORD flags) 
   return FAILED(status) ? E_OUTOFMEMORY : S_OK;
 }
 
-// INLINED
-static HRESULT CreateDirectDraw(DeviceOwnerDX7* owner, GUID* drawIdentity, DWORD flags) {
-  if (FAILED(DirectDrawCreateEx(drawIdentity, reinterpret_cast<void**>(&owner->draw), IID_IDirectDraw7, nullptr))) {
+// OFFSET: 0x00549E10
+// FUNCTION: fn_48898
+HRESULT DeviceOwnerDX7::CreateDirect3D(const GUID* renderIdentity, DWORD flags) {
+  if (FAILED(this->draw->QueryInterface(IID_IDirect3D7, reinterpret_cast<void**>(&this->direct3D)))) {
+    return DeviceError(3);
+  }
+
+  if (FAILED(this->direct3D->CreateDevice(*renderIdentity, this->renderTarget, &this->device))) {
+    return DeviceError(4);
+  }
+
+  D3DVIEWPORT7 viewport{};
+  viewport.dwWidth = this->width;
+  viewport.dwHeight = this->height;
+  viewport.dvMaxZ = 1.0f;
+
+  if (FAILED(this->device->SetViewport(&viewport))) {
+    return DeviceError(6);
+  }
+
+  std::memset(&this->depthFormat, 0, sizeof(this->depthFormat));
+  if (flags & 8) {
+    this->depthFormat.dwFlags = DDPF_ZBUFFER | DDPF_STENCILBUFFER;
+  } else {
+    this->depthFormat.dwFlags = DDPF_ZBUFFER;
+  }
+  this->direct3D->EnumZBufferFormats(*renderIdentity, SelectDepthFormat, &this->depthFormat);
+
+  if (this->depthFormat.dwSize != sizeof(this->depthFormat)) {
+    return DeviceError(5);
+  }
+
+  return S_OK;
+}
+
+// OFFSET: 0x00549F30
+// FUNCTION: fn_48897
+HRESULT DeviceOwnerDX7::CreateDirectDraw(GUID* drawIdentity, DWORD flags) {
+  if (FAILED(DirectDrawCreateEx(drawIdentity, reinterpret_cast<void**>(&this->draw), IID_IDirectDraw7, nullptr))) {
     return DeviceError(1);
   }
 
   DDSURFACEDESC2 description{};
   description.dwSize = sizeof(description);
-  owner->draw->GetDisplayMode(&description);
-  owner->desktopBitDepth = description.ddpfPixelFormat.dwRGBBitCount;
+  this->draw->GetDisplayMode(&description);
+  this->desktopBitDepth = description.ddpfPixelFormat.dwRGBBitCount;
   DWORD cooperative = DDSCL_NORMAL;
 
-  if (owner->fullscreen) {
+  if (this->fullscreen) {
     cooperative = DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT | DDSCL_EXCLUSIVE;
   }
 
@@ -313,7 +339,7 @@ static HRESULT CreateDirectDraw(DeviceOwnerDX7* owner, GUID* drawIdentity, DWORD
     cooperative |= DDSCL_FPUSETUP;
   }
 
-  if (FAILED(owner->draw->SetCooperativeLevel(owner->window, cooperative | DDSCL_MULTITHREADED))) {
+  if (FAILED(this->draw->SetCooperativeLevel(this->window, cooperative | DDSCL_MULTITHREADED))) {
     return DeviceError(2);
   }
 
@@ -321,41 +347,7 @@ static HRESULT CreateDirectDraw(DeviceOwnerDX7* owner, GUID* drawIdentity, DWORD
 }
 
 // INLINED
-static HRESULT CreateDirect3D(DeviceOwnerDX7* owner, const GUID* renderIdentity) {
-  if (FAILED(owner->draw->QueryInterface(IID_IDirect3D7, reinterpret_cast<void**>(&owner->direct3D)))) {
-    return DeviceError(3);
-  }
-
-  if (FAILED(owner->direct3D->CreateDevice(*renderIdentity, owner->renderTarget, &owner->device))) {
-    return DeviceError(4);
-  }
-
-  D3DVIEWPORT7 viewport{};
-  viewport.dwWidth = owner->width;
-  viewport.dwHeight = owner->height;
-  viewport.dvMaxZ = 1.0f;
-
-  if (FAILED(owner->device->SetViewport(&viewport))) {
-    return DeviceError(6);
-  }
-
-  return S_OK;
-}
-
-// INLINED
-static HRESULT CreateDepth(DeviceOwnerDX7* owner, const GUID* renderIdentity, DWORD flags) {
-  std::memset(&owner->depthFormat, 0, sizeof(owner->depthFormat));
-  if (flags & 8) {
-    owner->depthFormat.dwFlags = DDPF_ZBUFFER | DDPF_STENCILBUFFER;
-  } else {
-    owner->depthFormat.dwFlags = DDPF_ZBUFFER;
-  }
-  owner->direct3D->EnumZBufferFormats(*renderIdentity, SelectDepthFormat, &owner->depthFormat);
-
-  if (owner->depthFormat.dwSize != sizeof(owner->depthFormat)) {
-    return DeviceError(5);
-  }
-
+static HRESULT CreateDepth(DeviceOwnerDX7* owner) {
   owner->device->GetCaps(&owner->caps);
 
   if (!(owner->caps.dpcTriCaps.dwRasterCaps & D3DPRASTERCAPS_ZBUFFERLESSHSR)) {
@@ -398,7 +390,7 @@ HRESULT DeviceOwnerDX7::CreateDevice(GUID* drawIdentity, const GUID* renderIdent
     this->depthMemory = DDSCAPS_SYSTEMMEMORY;
   }
 
-  HRESULT status = CreateDirectDraw(this, drawIdentity, flags);
+  HRESULT status = this->CreateDirectDraw(drawIdentity, flags);
 
   if (FAILED(status)) {
     return status;
@@ -414,13 +406,13 @@ HRESULT DeviceOwnerDX7::CreateDevice(GUID* drawIdentity, const GUID* renderIdent
     return S_OK;
   }
 
-  status = CreateDirect3D(this, renderIdentity);
+  status = this->CreateDirect3D(renderIdentity, flags);
 
   if (FAILED(status)) {
     return status;
   }
 
-  return CreateDepth(this, renderIdentity, flags);
+  return CreateDepth(this);
 }
 
 // OFFSET: 0x0054A7D0

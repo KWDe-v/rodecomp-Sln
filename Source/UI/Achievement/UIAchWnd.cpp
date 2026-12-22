@@ -26,9 +26,6 @@
 #include <cstring>
 #include <new>
 
-// GLOBAL: gl_25003
-std::vector<AchTracingEntry> g_achievementTracking;
-
 #pragma pack(push, 1)
 struct PACKET_CZ_REQ_ACH_REWARD {
   /* 0000 */ std::int16_t packetType;
@@ -63,7 +60,7 @@ UIAchievementWnd::UIAchievementWnd() : UIFrameWnd(0) {
 
 // OFFSET: 0x007B2E80
 // FUNCTION: fn_09192
-__declspec(noinline) UIAchievementWnd::~UIAchievementWnd() {
+UIAchievementWnd::~UIAchievementWnd() {
 }
 
 // OFFSET: 0x007B37F0
@@ -120,6 +117,27 @@ void UIAchListWnd::Create(int width, int height, int rows) {
 
   this->OnCreate(width, height);
   this->Resize(width, height);
+}
+
+// OFFSET: 0x007B3AD0
+// FUNCTION: fn_49758
+void UIAchTab::Create(int tabWidth, int groupHeight, int subHeight, unsigned char tabState, std::uint32_t selectedGroupColor, std::uint32_t groupColor,
+                      std::uint32_t selectedSubColor, std::uint32_t subColor) {
+  this->OnCreate(0, 0);
+  this->tabWidth = tabWidth;
+  this->groupHeight = groupHeight;
+  this->subHeight = subHeight;
+  this->tabState = tabState;
+  this->selectedGroupColor = selectedGroupColor ? selectedGroupColor : 0x9C1810;
+  this->groupColor = groupColor ? groupColor : 0x9C6B5A;
+  this->selectedSubColor = selectedSubColor ? selectedSubColor : 0x9B6A59;
+  this->subColor = subColor ? subColor : 0x9B6A59;
+  UIAchTab* tabs[1] = {this};
+  tabs[0]->ClearGroups();
+
+  this->scrollBar = new UIAchScrollBar();
+  this->scrollBar->Configure(this->scrollBarX, 0, 1, this->visibleSubs * this->subHeight);
+  this->AddChild(this->scrollBar);
 }
 
 // OFFSET: 0x007B3DA0
@@ -214,25 +232,28 @@ bool UIAchTab::HitTestTab(int x, int y, int* a, int* b) {
   return true;
 }
 
+// OFFSET: 0x007B3C80
+// FUNCTION: fn_50884
+void UIToolTipBitmapWnd::DrawItem(int itemId, int x, int y) {
+  this->iconX = x;
+  this->iconY = y;
+  ITEM_INFO info;
+  info.SetItemId(itemId);
+  char path[260];
+  std::memset(path, 0, sizeof(path));
+  g_session.IconPath(info.itemId.c_str(), path, 1);
+  CBitmapRes* icon = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(path)));
+  if (icon) {
+    this->DrawBitmap(x, y, icon, true);
+  }
+}
+
 // OFFSET: 0x007B4470
 // FUNCTION: fn_09212
 void UIAchievementWnd::CreateTab() {
   UIAchTab* tab = new (std::nothrow) UIAchTab();
   this->tab = tab;
-  tab->OnCreate(0, 0);
-  tab->tabWidth = 102;
-  tab->groupHeight = 40;
-  tab->subHeight = 26;
-  tab->selectedGroupColor = 0x9C1810;
-  tab->groupColor = 0x9C6B5A;
-  tab->selectedSubColor = 0x9B6A59;
-  tab->subColor = 0x9B6A59;
-  tab->tabState = 0;
-  tab->ClearGroups();
-
-  tab->scrollBar = new UIAchScrollBar();
-  tab->scrollBar->Configure(tab->scrollBarX, 0, 1, tab->visibleSubs * tab->subHeight);
-  tab->AddChild(tab->scrollBar);
+  tab->Create(102, 40, 26, 0, 0, 0, 0, 0);
 
   this->tab->Move(0, 63);
   this->AddChild(this->tab);
@@ -260,6 +281,14 @@ void UIAchievementWnd::CreateTab() {
   this->tab->SetLabel(LookupMessage(MSI_ACHIEVEMENT_TAB_MEMORIAL_ANOTHERWORLD), 5, 1);
   this->tab->SetLabel(LookupMessage(MSI_ACHIEVEMENT_TAB_MEMORIAL_REST), 5, 2);
   this->tab->SetLabel(LookupMessage(MSI_ACHIEVEMENT_TAB_ACHIEVEMENT), 6, -1);
+}
+
+// OFFSET: 0x007B5070
+// FUNCTION: fn_50844
+void UIAchievementWnd::SetTabLabel(int messageId, int group, int sub, bool always) {
+  if (this->tab && (always || g_achievementMgr->GetAchievementCount(group, sub) > 0)) {
+    this->tab->SetLabel(LookupMessage(messageId), group, sub);
+  }
 }
 
 // OFFSET: 0x007B52E0
@@ -673,17 +702,7 @@ void UIToolTipBitmapWnd::Paint() {
 
   const int item = this->itemId;
   if (item > 0) {
-    this->iconX = 20;
-    this->iconY = 15;
-    ITEM_INFO info;
-    info.SetItemId(item);
-    char path[260];
-    std::memset(path, 0, sizeof(path));
-    g_session.IconPath(info.itemId.c_str(), path, 1);
-    CBitmapRes* icon = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(path)));
-    if (icon) {
-      this->DrawBitmap(20, 15, icon, true);
-    }
+    this->DrawItem(item, 20, 15);
   }
 }
 
@@ -804,11 +823,13 @@ void UIAchListWnd::UpdateScroll() {
   this->scrollBar->Invalidate();
 
   for (int index = 0; index < this->rowCount; ++index) {
-    UIButton* button = this->buttons[index];
-    if (static_cast<unsigned>(this->firstRow + index) >= this->achievementList->size()) {
+    UIButton** buttons = this->buttons;
+    if (static_cast<size_t>(this->firstRow + index) >= this->achievementList->size()) {
+      UIButton* button = buttons[index];
       button->SetDisabled(1);
       button->Invalidate();
     } else {
+      UIButton* button = buttons[index];
       button->SetDisabled(0);
       button->Invalidate();
     }
@@ -1122,38 +1143,38 @@ void UIAchTracingWnd::Paint() {
   }
 
   for (int pass = 0; pass < 2; ++pass) {
-    for (unsigned int index = 0; index < g_achievementTracking.size(); ++index) {
+    for (unsigned int index = 0; index < g_session.trackedAchievements.size(); ++index) {
       if (pass == 0) {
-        if (g_achievementTracking[index].pinned == 1) {
+        if (g_session.trackedAchievements[index].completed == 1) {
           continue;
         }
-      } else if (g_achievementTracking[index].pinned != 1) {
+      } else if (g_session.trackedAchievements[index].completed != 1) {
         continue;
       }
 
       this->toggleButtons[index]->Enable(1);
       this->openButtons[index]->Enable(1);
-      this->toggleButtons[index]->SetLabel(FormatOwnedString("● [%s]", g_achievementTracking[index].name.c_str()));
+      this->toggleButtons[index]->SetLabel(FormatOwnedString("● [%s]", g_session.trackedAchievements[index].title.c_str()));
       this->toggleButtons[index]->ResizeToText();
       this->toggleButtons[index]->Move(10, y);
       UITextButton* toggleButton = this->toggleButtons[index];
-      toggleButton->m_value = g_achievementTracking[index].id;
+      toggleButton->m_value = g_session.trackedAchievements[index].id;
       this->openButtons[index]->Move(this->geometry.width - 20, y);
       UITextButton* openButton = this->openButtons[index];
-      openButton->m_value = g_achievementTracking[index].id;
+      openButton->m_value = g_session.trackedAchievements[index].id;
 
-      if (!g_achievementTracking[index].expanded) {
+      if (!g_session.trackedAchievements[index].expanded) {
         this->DrawTextAt(this->toggleButtons[index]->geometry.width + 16, y + 1,
-          FormatOwnedString("(+%d)", g_achievementTracking[index].conditions.size()).c_str(), 0, 0, 12, 0xFFFFFF, 1, 0
+          FormatOwnedString("(+%d)", g_session.trackedAchievements[index].objectives.size()).c_str(), 0, 0, 12, 0xFFFFFF, 1, 0
         );
         this->DrawTextAt(this->toggleButtons[index]->geometry.width + 15, y,
-          FormatOwnedString("(+%d)", g_achievementTracking[index].conditions.size()).c_str(), 0, 0, 12, 0, 1, 0
+          FormatOwnedString("(+%d)", g_session.trackedAchievements[index].objectives.size()).c_str(), 0, 0, 12, 0, 1, 0
         );
       }
 
       y += 15;
-      if (g_achievementTracking[index].expanded == 1) {
-        for (auto conditionIt = g_achievementTracking[index].conditions.begin(); conditionIt != g_achievementTracking[index].conditions.end(); ++conditionIt) {
+      if (g_session.trackedAchievements[index].expanded == 1) {
+        for (auto conditionIt = g_session.trackedAchievements[index].objectives.begin(); conditionIt != g_session.trackedAchievements[index].objectives.end(); ++conditionIt) {
           this->DrawTextAt(21, y + 1, conditionIt->text.c_str(), 0, 0, 12, 0, 0, 0);
           const std::uint32_t color = conditionIt->completed ? 0xDFF6F : 0xFFFFFF;
           this->DrawTextAt(20, y, conditionIt->text.c_str(), 0, 0, 12, color, 0, 0);
@@ -1179,10 +1200,10 @@ int UIAchTracingWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argume
   case UM_TEXT_LBTN_UP:
     switch (argument1) {
     case ID_TOGGLE_TRACKED_ACHIEVEMENT: {
-      auto it = std::find_if(g_achievementTracking.begin(), g_achievementTracking.end(), [argument2](AchTracingEntry entry) {
+      auto it = std::find_if(g_session.trackedAchievements.begin(), g_session.trackedAchievements.end(), [argument2](SessionRecord6178 entry) {
         return argument2 == entry.id;
       });
-      if (it != g_achievementTracking.end()) {
+      if (it != g_session.trackedAchievements.end()) {
         it->expanded = !it->expanded;
         this->Invalidate();
         return 0;
@@ -1467,11 +1488,11 @@ void UIAchViewWnd::UpdateInfo() {
 
     for (unsigned int index = 0; index < this->info->rewards.size(); ++index) {
       this->conditions[index]->Show(WINDOW_VISIBLE);
-      this->conditions[index]->SetId(this->info->rewards[index].conditionId);
+      this->conditions[index]->SetId((this->info->rewards.begin() + index)->conditionId);
 
       if (this->info->progressMode == 1) {
         const int progress = record.objectives[index];
-        const int target = this->info->rewards[index].targetCount;
+        const int target = (this->info->rewards.begin() + index)->targetCount;
         const std::string text = FormatOwnedString("%s ( %d / %d )", this->info->rewards[index].text.c_str(), progress, target);
         this->conditions[index]->SendMsg(nullptr, UM_SETTEXT, reinterpret_cast<std::intptr_t>(text.c_str()), 56, 0, 0);
         this->gauges[index]->Show(WINDOW_VISIBLE);
@@ -1550,7 +1571,7 @@ UIAchListWnd::UIAchListWnd() : UIWindow(0), rowHeight(0), rowCount(0), firstRow(
 
 // OFFSET: 0x007B2BC0
 // FUNCTION: fn_46398
-__declspec(noinline) UIAchListWnd::~UIAchListWnd() {
+UIAchListWnd::~UIAchListWnd() {
   if (this->buttons) {
     delete[] this->buttons;
   }
@@ -1570,6 +1591,13 @@ UIAchScrollBar::~UIAchScrollBar() = default;
 // OFFSET: 0x007B2D00
 // FUNCTION: fn_48521
 UIAchTV::~UIAchTV() = default;
+
+// OFFSET: 0x007B2C90
+// FUNCTION: fn_49338
+// OFFSET: 0x007B33B0
+// FUNCTION: fn_09197
+UIAchSummaryWnd::~UIAchSummaryWnd() {
+}
 
 // OFFSET: 0x007B1FB0
 // FUNCTION: fn_09183

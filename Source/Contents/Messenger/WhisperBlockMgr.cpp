@@ -18,7 +18,7 @@ CWhisperBlockMgr::CWhisperBlockMgr() : m_tracking(false), m_changes(0) {
 
 // OFFSET: 0x00610F00
 // FUNCTION: fn_46471
-__declspec(noinline) CWhisperBlockMgr::~CWhisperBlockMgr() = default;
+CWhisperBlockMgr::~CWhisperBlockMgr() = default;
 
 // OFFSET: 0x00611040
 // FUNCTION: fn_04325
@@ -94,4 +94,51 @@ void CWhisperBlockMgr::Reset() {
   this->m_changes = 0;
 }
 
+template <>
+// OFFSET: 0x00518F90
+// FUNCTION: fn_47696
+inline std::map<std::string, int>::_Mybase::~_Tree() noexcept {
+  const auto scary = this->_Get_scary();
+  scary->_Erase_head(this->_Getal());
+}
+
+struct MapStringIntDtor : std::map<std::string, int>::_Mybase {
+  ~MapStringIntDtor();
+};
+
+// OFFSET: 0x00519F30
+// FUNCTION: fn_47697
+MapStringIntDtor::~MapStringIntDtor() {
+}
+
+template <>
+// OFFSET: 0x00518BB0
+// FUNCTION: fn_47699
+constexpr std::_Alloc_construct_ptr<AllocTreeNodeStringInt>::~_Alloc_construct_ptr() {
+  if (this->_Ptr) {
+    this->_Al.deallocate(this->_Ptr, 1);
+  }
+}
+
+struct TreeTempNodeAllocDtor : std::_Alloc_construct_ptr<AllocTreeNodeStringInt> {
+  ~TreeTempNodeAllocDtor();
+};
+
+// OFFSET: 0x00519A50
+// FUNCTION: fn_47700
+TreeTempNodeAllocDtor::~TreeTempNodeAllocDtor() {
+}
+
+template <>
+// OFFSET: 0x00519440
+// FUNCTION: fn_47701
+inline std::_Tree_temp_node<AllocTreeNodeStringInt>::~_Tree_temp_node() {
+  if (this->_Ptr) {
+    std::_Destroy_in_place(this->_Ptr->_Left);
+    std::_Destroy_in_place(this->_Ptr->_Parent);
+    std::_Destroy_in_place(this->_Ptr->_Right);
+    std::allocator_traits<AllocTreeNodeStringInt>::destroy(this->_Al, std::addressof(this->_Ptr->_Myval));
+  }
+}
+template __declspec(noinline) std::_Tree_temp_node<AllocTreeNodeStringInt>::~_Tree_temp_node();
 

@@ -3,7 +3,6 @@
 #include <string>
 
 extern template void std::string::reserve(std::string::size_type);
-
 #include <vector>
 #include "Client/Mode/CLoginMode.h"
 #include "UI/GameSettings/TalkType.h"
@@ -39,6 +38,7 @@ extern template void std::string::reserve(std::string::size_type);
 #include "Contents/Guild/GuildMgr.h"
 #include "Contents/Tables/MessageTable.h"
 #include "Contents/Quest/RenewQuestMgr.h"
+#include "Contents/Schedule/CheckGDISchedule.h"
 #include "Contents/Schedule/PartialShutDownSchedule.h"
 #include "Contents/Schedule/TimeScheduler.h"
 #include "Contents/Sound/SoundMgr.h"
@@ -52,6 +52,7 @@ extern template void std::string::reserve(std::string::size_type);
 #include "Resource/Xml/XmlNode.h"
 #include "Resource/ResourcePreload.h"
 #include "Resource/Bitmap/TextureNames.h"
+#include "Security/NProtectGameGuardMgr.h"
 #include "UI/Buttons/UITextButton.h"
 #include "UI/Shop/UIBartermarketWnd.h"
 #include "UI/Window/UIWindow.h"
@@ -62,6 +63,7 @@ extern template void std::string::reserve(std::string::size_type);
 #include "UI/Login/UISelCharForUServerWnd.h"
 #include "Utility/Async/NAsyncWorkMgr.h"
 #include "Utility/Cipher/XorBytes.h"
+#include "Utility/Hash/GGHashMgr.h"
 #include "Utility/Random/RandomBytes.h"
 #include "Utility/Text/FormatString.h"
 #include "Utility/Text/TextTokens.h"
@@ -108,6 +110,7 @@ extern template void std::string::reserve(std::string::size_type);
 #include <new>
 #include <random>
 #include <timeapi.h>
+template __declspec(noinline) unsigned int* std::allocator<unsigned int>::allocate(const std::size_t);
 
 template <>
 // OFFSET: 0x00D8C850
@@ -125,6 +128,7 @@ constexpr std::vector<LoginStringRecord>::~vector() noexcept {
 
 template __declspec(noinline) void std::vector<MapStateEntry>::_Umove_if_noexcept(MapStateEntry*, MapStateEntry*, MapStateEntry*);
 
+
 template <>
 template <>
 // OFFSET: 0x00D8C420
@@ -137,14 +141,12 @@ constexpr auto std::vector<MapStateEntry,std::allocator<MapStateEntry> >::_Empla
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;

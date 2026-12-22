@@ -3,11 +3,7 @@
 
 #include "Resource/Models/ModelResource.h"
 
-enum AnimatedModelShadeType : int {
-  ANIMATED_MODEL_SHADE_NONE = 0,
-  ANIMATED_MODEL_SHADE_FLAT = 1,
-  ANIMATED_MODEL_SHADE_SMOOTH = 2
-};
+enum AnimatedModelShadeType : int { ANIMATED_MODEL_SHADE_NONE = 0, ANIMATED_MODEL_SHADE_FLAT = 1, ANIMATED_MODEL_SHADE_SMOOTH = 2 };
 
 struct AnimatedModelFace {
   /* 0000 */ std::uint16_t vertices[3];
@@ -25,6 +21,10 @@ struct AnimatedModelVertex {
   /* 0000 */ std::array<float, 3> position;
 };
 
+struct AnimatedModelFaceLight {
+  /* 0000 */ std::uint32_t color[3];
+};
+
 struct AnimatedModelFrame {
   AnimatedModelFrame();
   ~AnimatedModelFrame();
@@ -32,14 +32,12 @@ struct AnimatedModelFrame {
   void AllocateTextureVertices(int count);
   AnimatedModelFrame(const AnimatedModelFrame&) = delete;
   AnimatedModelFrame& operator=(const AnimatedModelFrame&) = delete;
-
   /* 0000 */ AnimatedModelVertex* vertices;
   /* 0004 */ ModelTextureVertex* textureVertices;
 };
 
 struct AnimatedModelRecord {
   ~AnimatedModelRecord();
-
   /* 0000 */ unsigned char padding_0000[0x84];
   /* 0084 */ std::string* names;
 };
@@ -53,7 +51,6 @@ struct AnimatedModelNode {
   AnimatedModelNode& operator=(const AnimatedModelNode&) = delete;
   void ReleaseGeometry();
   void CalcFaceLight(const float* matrix, int frame, const float* light, const float* diffuse, const float* ambient, int shadeType, int alpha);
-
   /* 0000 */ std::string name;
   /* 0018 */ std::string parentName;
   /* 0030 */ C3dAnimModelRes* model;
@@ -63,7 +60,7 @@ struct AnimatedModelNode {
   /* 0044 */ int textureVertexCount;
   /* 0048 */ int faceCount;
   /* 004C */ int textureCount;
-  /* 0050 */ std::array<std::uint32_t, 3>* faceColors;
+  /* 0050 */ AnimatedModelFaceLight* faceColors;
   /* 0054 */ AnimatedModelFrame* frames;
   /* 0058 */ AnimatedModelFace* faces;
   /* 005C */ CTexture** textures;
@@ -87,7 +84,6 @@ public:
   bool Load(const char* name) override;
   void Unload() override;
   AnimatedModelNode* FindNode(const char* name);
-
   /* 0110 */ int recordCount;
   /* 0114 */ AnimatedModelRecord* records;
   /* 0118 */ std::list<AnimatedModelNode*> nodes;
@@ -104,7 +100,6 @@ public:
 
 static_assert(sizeof(AnimatedModelFace) == 24);
 static_assert(sizeof(AnimatedModelVertex) == 12);
-
 #if defined(_WIN32) && !defined(_WIN64)
 static_assert(sizeof(AnimatedModelFrame) == 8);
 static_assert(offsetof(AnimatedModelFrame, textureVertices) == 0x04);

@@ -19,6 +19,7 @@
 
 template __declspec(noinline) void std::vector<bool>::push_back(const bool&);
 
+
 template <>
 template <>
 // OFFSET: 0x009E3580
@@ -31,14 +32,12 @@ constexpr auto std::vector<EditLine,std::allocator<EditLine> >::_Emplace_realloc
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -76,14 +75,12 @@ constexpr auto std::vector<EditLine,std::allocator<EditLine> >::_Emplace_realloc
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -108,3 +105,9 @@ constexpr auto std::vector<EditLine,std::allocator<EditLine> >::_Emplace_realloc
   _Change_array(_Newvec, _Newsize, _Newcapacity);
   return _Newvec + _Whereoff;
 }
+
+template __forceinline std::vector<bool>::iterator std::vector<bool>::end() noexcept;
+template __forceinline std::vector<bool>::iterator std::vector<bool>::_Insert_n(const_iterator, size_type, const bool&);
+template __forceinline void std::fill(std::vector<bool>::iterator, std::vector<bool>::iterator, const bool&);
+template __forceinline void std::_Fill_vbool(std::vector<bool>::iterator, std::vector<bool>::iterator, const bool&);
+template __forceinline std::vector<bool>::iterator std::vector<bool>::insert(const_iterator, const bool&);

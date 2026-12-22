@@ -27,7 +27,7 @@ __forceinline void CGlassWall::CloseScreenEffect() {
 
 // OFFSET: 0x00B44660
 // FUNCTION: fn_46009
-__declspec(noinline) CGlassWall::~CGlassWall() {
+CGlassWall::~CGlassWall() {
   this->CloseScreenEffect();
 }
 
@@ -130,14 +130,14 @@ __forceinline void CGlassWall::UpdatePanel(CParticle* particle) {
   float speed = particle->speedParameter;
   const float angle = speed + particle->animationValues[0];
   if (frame % static_cast<int>(particle->animationValues[4]) == 0) {
-    speed *= g_heightSpeedSign;
+    speed *= -1.0f;
   }
 
   if (frame == static_cast<int>(particle->animationValues[2])) {
     fade = static_cast<float>(-(previousAlpha / (this->effectLifetime - frame)));
   }
 
-  int alpha = static_cast<int>(static_cast<float>(previousAlpha) + fade);
+  int alpha = static_cast<int>(previousAlpha + fade);
   if (static_cast<float>(alpha) < 0.0f) {
     alpha = 0;
   }

@@ -74,17 +74,40 @@ extern "C" {
 #include "Client/Mode/ModeDragState.h"
 #include "Contents/Messenger/EquipmentProperties.h"
 extern template std::_Hash_vec<std::allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > > > > >::~_Hash_vec();
-extern template std::_Tree_node<std::pair<unsigned int const ,std::map<unsigned int,EquipmentProperties::CEquipmentProperties *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,EquipmentProperties::CEquipmentProperties *> > > >,void *> * std::_Tree_val<std::_Tree_simple_types<std::pair<unsigned int const ,std::map<unsigned int,EquipmentProperties::CEquipmentProperties *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,EquipmentProperties::CEquipmentProperties *> > > > > >::_Insert_node(std::_Tree_id<std::_Tree_node<std::pair<unsigned int const ,std::map<unsigned int,EquipmentProperties::CEquipmentProperties *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,EquipmentProperties::CEquipmentProperties *> > > >,void *> *>,std::_Tree_node<std::pair<unsigned int const ,std::map<unsigned int,EquipmentProperties::CEquipmentProperties *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,EquipmentProperties::CEquipmentProperties *> > > >,void *> * const) noexcept;
+extern template std::_Tree_node<
+  std::pair<
+    unsigned int const, std::map<
+                          unsigned int, EquipmentProperties::CEquipmentProperties*, std::less<unsigned int>,
+                          std::allocator<std::pair<unsigned int const, EquipmentProperties::CEquipmentProperties*>>>>,
+  void*>*
+std::_Tree_val<std::_Tree_simple_types<std::pair<
+  unsigned int const, std::map<
+                        unsigned int, EquipmentProperties::CEquipmentProperties*, std::less<unsigned int>,
+                        std::allocator<std::pair<unsigned int const, EquipmentProperties::CEquipmentProperties*>>>>>>::
+  _Insert_node(
+    std::_Tree_id<std::_Tree_node<
+      std::pair<
+        unsigned int const, std::map<
+                              unsigned int, EquipmentProperties::CEquipmentProperties*, std::less<unsigned int>,
+                              std::allocator<std::pair<unsigned int const, EquipmentProperties::CEquipmentProperties*>>>>,
+      void*>*>,
+    std::_Tree_node<
+      std::pair<
+        unsigned int const, std::map<
+                              unsigned int, EquipmentProperties::CEquipmentProperties*, std::less<unsigned int>,
+                              std::allocator<std::pair<unsigned int const, EquipmentProperties::CEquipmentProperties*>>>>,
+      void*>* const
+  ) noexcept;
 extern template std::_Tree_node<std::pair<unsigned int const ,EquipmentProperties::CEquipmentProperties *>,void *> * std::_Tree_val<std::_Tree_simple_types<std::pair<unsigned int const ,EquipmentProperties::CEquipmentProperties *> > >::_Insert_node(std::_Tree_id<std::_Tree_node<std::pair<unsigned int const ,EquipmentProperties::CEquipmentProperties *>,void *> *>,std::_Tree_node<std::pair<unsigned int const ,EquipmentProperties::CEquipmentProperties *>,void *> * const) noexcept;
 
 extern template int std::_Traits_compare<std::char_traits<char>>(const char* const, const std::size_t, const char* const, const std::size_t) noexcept;
-using SessionShopTree = std::_Tree<std::_Tmap_traits<
-  int, SessionShop, std::less<int>, std::allocator<std::pair<const int, SessionShop>>, false>>;
-extern template std::_Tree_find_result<std::_Tree_node<std::pair<const int, SessionShop>, void*>*>
-SessionShopTree::_Find_lower_bound<int>(const int&) const;
+using SessionShopTree = std::_Tree<std::_Tmap_traits<int, SessionShop, std::less<int>, std::allocator<std::pair<const int, SessionShop>>, false>>;
+extern template std::_Tree_find_result<std::_Tree_node<std::pair<const int, SessionShop>, void*>*> SessionShopTree::_Find_lower_bound<int>(const int&) const;
 extern template void std::list<CSkillInfo>::clear() noexcept;
-using NameToIdTree = std::_Tree<std::_Tmap_traits<
-  std::string, int, std::less<std::string>, std::allocator<std::pair<const std::string, int>>, false>>;
+using IntIntTree = std::_Tree<std::_Tmap_traits<int, int, std::less<int>, std::allocator<std::pair<const int, int>>, false>>;
+template __declspec(noinline) std::_Tree_find_result<std::_Tree_node<std::pair<const int, int>, void*>*>
+IntIntTree::_Find_lower_bound<int>(const int&) const;
+using NameToIdTree = std::_Tree<std::_Tmap_traits<std::string, int, std::less<std::string>, std::allocator<std::pair<const std::string, int>>, false>>;
 template std::_Tree_find_result<std::_Tree_node<std::pair<const std::string, int>, void*>*>
 NameToIdTree::_Find_lower_bound<std::string>(const std::string&) const;
 template int std::_Traits_compare<std::char_traits<char>>(const char* const, const std::size_t, const char* const, const std::size_t) noexcept;
@@ -96,11 +119,12 @@ template __forceinline std::set<unsigned int>::_Mybase::~_Tree() noexcept;
 template __forceinline std::map<int, int>::_Mybase::~_Tree() noexcept;
 template __forceinline void std::_Tree_val<std::_Tree_simple_types<unsigned int>>::_Erase_head(std::allocator<std::_Tree_node<unsigned int, void*>>&) noexcept;
 template __forceinline void std::_Tree_val<std::_Tree_simple_types<std::pair<const int, int>>>::_Erase_head(std::allocator<std::_Tree_node<std::pair<const int, int>, void*>>&) noexcept;
-template void std::_Tree_val<std::_Tree_simple_types<std::pair<const std::uint64_t, EquipmentPropertyDefinition*>>>::_Erase_head(std::allocator<std::_Tree_node<std::pair<const std::uint64_t, EquipmentPropertyDefinition*>, void*>>&) noexcept;
+template __declspec(noinline) void std::_Tree_val<std::_Tree_simple_types<std::pair<const std::uint64_t, EquipmentPropertyDefinition*>>>::_Erase_head(std::allocator<std::_Tree_node<std::pair<const std::uint64_t, EquipmentPropertyDefinition*>, void*>>&) noexcept;
 template __forceinline std::set<unsigned int>::~set() noexcept;
 template __forceinline std::map<int, int>::~map() noexcept;
 template std::string fmt::format<const char*&, int&>(fmt::format_string<const char*&, int&>, const char*&, int&);
 template std::string fmt::format<int&, const char*&>(fmt::format_string<int&, const char*&>, int&, const char*&);
+template __declspec(noinline) std::wstring fmt::vformat<wchar_t>(fmt::basic_string_view<wchar_t>, fmt::basic_format_args<fmt::buffer_context<wchar_t>>);
 template std::wstring fmt::format<std::wstring, std::wstring>(fmt::wformat_string<std::wstring, std::wstring>, std::wstring&&, std::wstring&&);
 template std::_Hash<std::_Umap_traits<int, int, std::_Uhash_compare<int, EquipmentProperties::CEquipmentValueHash, std::equal_to<int>>, std::allocator<std::pair<const int, int>>, false>>::~_Hash();
 template __forceinline void std::_Hash<std::_Umap_traits<std::string, std::string, std::_Uhash_compare<std::string, std::hash<std::string>, std::equal_to<std::string>>, std::allocator<std::pair<const std::string, std::string>>, false>>::clear() noexcept;
@@ -118,7 +142,26 @@ inline std::_Tree_head_scoped_ptr<std::allocator<std::_Tree_node<std::pair<const
     this->_Mycont->_Erase_head(this->_Al);
   }
 }
-template __declspec(noinline) std::map<unsigned int, EquipmentProperties::CEquipmentProperties*>::_Mybase::~_Tree() noexcept;
+
+using EquipmentDefinitionPair = std::pair<const std::uint64_t, EquipmentPropertyDefinition*>;
+using EquipmentDefinitionGuard = std::_Tree_head_scoped_ptr<std::allocator<std::_Tree_node<EquipmentDefinitionPair, void*>>,
+    std::_Tree_val<std::_Tree_simple_types<EquipmentDefinitionPair>>>;
+
+template <>
+// OFFSET: 0x006A4290
+// FUNCTION: fn_49223
+inline EquipmentDefinitionGuard::~_Tree_head_scoped_ptr() {
+  if (this->_Mycont) {
+    this->_Mycont->_Erase_head(this->_Al);
+  }
+}
+
+template EquipmentDefinitionGuard::~_Tree_head_scoped_ptr();
+template std::map<unsigned int, EquipmentProperties::CEquipmentProperties*>::_Mybase::~_Tree() noexcept;
+
+// OFFSET: 0x0068AFA0
+// FUNCTION: fn_49224
+template std::map<unsigned int, EquipmentProperties::CEquipmentProperties*>::~map() noexcept;
 
 template <>
 // OFFSET: 0x00689A90
@@ -212,14 +255,12 @@ constexpr auto std::vector<EquipmentProperties::CEquipmentAttachable,std::alloca
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -258,7 +299,6 @@ template <>
 constexpr __declspec(allocator) std::_Tree_node<std::pair<unsigned int const ,std::map<unsigned int,EquipmentProperties::CEquipmentProperties *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,EquipmentProperties::CEquipmentProperties *> > > >,void *>* std::allocator<std::_Tree_node<std::pair<unsigned int const ,std::map<unsigned int,EquipmentProperties::CEquipmentProperties *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,EquipmentProperties::CEquipmentProperties *> > > >,void *> >::allocate(const size_t _Count) {
   return static_cast<std::_Tree_node<std::pair<unsigned int const ,std::map<unsigned int,EquipmentProperties::CEquipmentProperties *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,EquipmentProperties::CEquipmentProperties *> > > >,void *>*>(std::_Allocate<std::_New_alignof<value_type>>(std::_Get_size_of_n<sizeof(value_type)>(_Count)));
 }
-
 
 template <>
 template <>
@@ -695,5 +735,9 @@ inline auto std::_Tree<std::_Tset_traits<unsigned int,std::less<unsigned int>,st
 // FUNCTION: fn_05655
 template <>
 template <>
-constexpr std::pair<unsigned int const ,std::map<unsigned int,EquipmentProperties::CEquipmentProperties *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,EquipmentProperties::CEquipmentProperties *> > > >::pair(std::piecewise_construct_t, std::tuple<unsigned int const &> _Val1, std::tuple<> _Val2)
+constexpr std::pair<
+  unsigned int const, std::map<
+                        unsigned int, EquipmentProperties::CEquipmentProperties*, std::less<unsigned int>,
+                        std::allocator<std::pair<unsigned int const, EquipmentProperties::CEquipmentProperties*>>>>::
+  pair(std::piecewise_construct_t, std::tuple<unsigned int const&> _Val1, std::tuple<> _Val2)
     : pair(_Val1, _Val2, std::index_sequence_for<unsigned int const &>{}, std::index_sequence_for<>{}) {}

@@ -21,48 +21,92 @@ class C3dModelRes;
 struct ModelTextureTransform;
 
 struct ModelPositionKey {
+  // INLINED
+  ModelPositionKey() {}
+
   /* 0000 */ int frame;
-  /* 0004 */ float position[3];
+  /* 0004 */ float x;
+  /* 0008 */ float y;
+  /* 000C */ float z;
 };
 
 struct ModelScaleKey {
+  ModelScaleKey& operator=(const ModelScaleKey& other) {
+    std::memcpy(this, &other, sizeof(*this));
+    return *this;
+  }
   /* 0000 */ int frame;
-  /* 0004 */ float scale[3];
-  /* 0010 */ float rotation[4];
+  /* 0004 */ float scaleX;
+  /* 0008 */ float scaleY;
+  /* 000C */ float scaleZ;
+  /* 0010 */ float x;
+  /* 0014 */ float y;
+  /* 0018 */ float z;
+  /* 001C */ float w;
 };
 
 struct ModelQuaternionKey {
   /* 0000 */ int frame;
-  /* 0004 */ float rotation[4];
+  /* 0004 */ float x;
+  /* 0008 */ float y;
+  /* 000C */ float z;
+  /* 0010 */ float w;
 
   ModelQuaternionKey();
 };
 
 static_assert(sizeof(ModelQuaternionKey) == 20);
-
 struct ModelRotationKey {
+  // INLINED
+  ModelRotationKey() {}
+  // INLINED
+  ModelRotationKey(int frame, float x, float y, float z, float w) : frame(frame), x(x), y(y), z(z), w(w) {}
   ModelRotationKey& operator=(const ModelQuaternionKey& key) {
     std::memcpy(this, &key, sizeof(*this));
     return *this;
   }
 
+  void Lerp(float amount, const ModelRotationKey& a, const ModelRotationKey& b);
+  void Slerp(float amount, ModelRotationKey& a, ModelRotationKey& b, int spins);
   void Interpolate(float amount, const ModelRotationKey& first, const ModelRotationKey& second, int spins);
-
   /* 0000 */ int frame;
-  /* 0004 */ float rotation[4];
+  /* 0004 */ float x;
+  /* 0008 */ float y;
+  /* 000C */ float z;
+  /* 0010 */ float w;
 };
 
 struct ModelTextureKey {
+  ModelTextureKey& operator=(const ModelTextureKey& other) {
+    std::memcpy(this, &other, sizeof(*this));
+    return *this;
+  }
   /* 0000 */ int frame;
   /* 0004 */ float value;
 };
 
 class CFile;
 
-struct ModelTextureChannels : std::map<int, std::vector<ModelTextureKey>> {
+template <>
+// OFFSET: 0x00755BA0
+// FUNCTION: fn_49423
+inline std::map<int, std::vector<ModelTextureKey>>::_Mybase::~_Tree() noexcept {
+  const auto scary = this->_Get_scary();
+  scary->_Erase_head(this->_Getal());
+}
+
+struct ModelTextureChannels {
+  ~ModelTextureChannels();
   void Sample(float frame, ModelTextureTransform& output);
   void Read(CFile& file);
+
+  /* 0000 */ std::map<int, std::vector<ModelTextureKey>> channels;
 };
+
+// OFFSET: 0x00756CF0
+// FUNCTION: fn_49187
+inline ModelTextureChannels::~ModelTextureChannels() {
+}
 
 struct ModelKeyList1 : std::vector<ModelRotationKey> {
   void Read(CFile& file);
@@ -83,7 +127,6 @@ struct ModelKeyList4 : std::vector<ModelRotationKey> {
 struct ModelPositionKeyList : std::vector<ModelPositionKey> {};
 
 static_assert(sizeof(ModelTextureKey) == 8);
-
 struct ModelVolumeVector {
   ModelVolumeVector() {
     this->values[0] = 0.0f;
@@ -110,7 +153,6 @@ public:
   virtual ~ModelNode();
   ModelNode(const ModelNode&) = delete;
   ModelNode& operator=(const ModelNode&) = delete;
-
   /* 0004 */ std::string name;
   /* 001C */ std::string parentName;
   /* 0034 */ C3dModelRes* model;
@@ -125,7 +167,6 @@ class ModelNodeV1 : public ModelNode {
 public:
   ModelNodeV1();
   ~ModelNodeV1() override;
-
   /* 0058 */ float position[3];
   /* 0064 */ float axis[3];
   /* 0070 */ float angle;
@@ -138,7 +179,6 @@ class ModelNodeV2 : public ModelNode {
 public:
   ModelNodeV2();
   ~ModelNodeV2() override;
-
   /* 0058 */ float transform[12];
   /* 0088 */ ModelKeyList4 scaleKeys;
   /* 0094 */ ModelKeyList3 rotationKeys;
@@ -148,9 +188,9 @@ public:
 
 // INLINED
 inline ModelNodeV2::ModelNodeV2() = default;
-
 class C3dModelRes : public CRes {
   friend class ModelNode;
+
 public:
   C3dModelRes();
   // OFFSET: 0x007567B0
@@ -161,7 +201,6 @@ public:
   ModelNode* FindNode(const char* name) const;
   void ForEachRootName(std::function<void(const std::string&)> callback) const;
   void RegisterMovies(vector3d position) const;
-
   /* 0110 */ int major;
   /* 0114 */ std::list<ModelNode*> nodes;
   /* 011C */ std::list<std::string> rootNames;
@@ -171,7 +210,6 @@ public:
   /* 014C */ int shade;
   /* 0150 */ unsigned char alpha;
   /* 0154 */ std::list<std::string> movieNames;
-
 };
 
 class C3dModelResV1 : public C3dModelRes {
@@ -182,7 +220,6 @@ public:
   C3dModelResV1* Create() override;
   bool Load(const char* name) override;
   int animationLength;
-
 };
 
 class C3dModelResV2 : public C3dModelRes {
@@ -192,7 +229,6 @@ public:
   ~C3dModelResV2() override;
   C3dModelResV2* Create() override;
   bool Load(const char* name) override;
-
   float framesPerSecond;
   int animationLength;
 
@@ -207,7 +243,6 @@ static_assert(sizeof(ModelPositionKey) == 16);
 static_assert(sizeof(ModelScaleKey) == 32);
 static_assert(sizeof(ModelRotationKey) == 20);
 static_assert(sizeof(ModelVolume) == 232);
-
 #if defined(_WIN32) && !defined(_WIN64)
 static_assert(sizeof(ModelNode) == 0x58);
 static_assert(sizeof(ModelNodeV1) == 0x98);

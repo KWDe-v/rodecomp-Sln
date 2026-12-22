@@ -33,6 +33,7 @@ class CUIQuest;
 class CUIAdventureGuide : public CUIFrameWnd {
 public:
   __declspec(noinline) CUIAdventureGuide();
+  ~CUIAdventureGuide() override;
   void OnCreate(int width, int height) override;
   void OnInit() override;
   virtual void Initialize();
@@ -66,6 +67,7 @@ public:
 class CUICharacterInfo : public CUIControl {
 public:
   explicit CUICharacterInfo();
+  ~CUICharacterInfo() override;
 
   void OnCreate(int width, int height) override;
   void OnInit() override;
@@ -79,6 +81,7 @@ public:
 class CUIIntro : public CUIPage {
 public:
   explicit CUIIntro();
+  ~CUIIntro() override;
 
   void OnCreate(int width, int height) override;
   void OnInit() override;
@@ -100,6 +103,7 @@ public:
   __declspec(noinline) explicit CUIItem()
       : CUIPage(), itemList(nullptr), findButton(nullptr), navigationButton(nullptr), navigationTarget(), location(-1) {
   }
+  ~CUIItem() override;
 
   void OnCreate(int width, int height) override;
   void OnInit() override;
@@ -123,6 +127,7 @@ public:
   // FUNCTION: fn_14277
   __declspec(noinline) explicit CUIMonster() : CUIPage(), monsterList(nullptr), navigationButton(nullptr), navigationTarget() {
   }
+  ~CUIMonster() override;
 
   void OnCreate(int width, int height) override;
   void OnInit() override;
@@ -144,6 +149,7 @@ public:
   // FUNCTION: fn_14279
   __declspec(noinline) explicit CUIQuest() : CUIPage(), questList(nullptr), findButton(nullptr), navigationButton(nullptr), navigationTarget() {
   }
+  ~CUIQuest() override;
 
   void OnCreate(int width, int height) override;
   void OnInit() override;
@@ -163,14 +169,6 @@ public:
 
 }
 
-template <>
-void CUIListBoxEx<AdventureGuide::CUIItemInfo, AdventureGuide::CItemData>::AddNewItem();
-template <>
-void CUIListBoxEx<AdventureGuide::CUIMonsterInfo, AdventureGuide::CMonsterData>::AddNewItem();
-template <>
-void CUIListBoxEx<AdventureGuide::CUIQuestInfo, AdventureGuide::CQuestInfo>::AddNewItem();
-template <>
-void CUIListBoxEx<AdventureGuide::CUITabInfo, Guide_Intro::Contents>::AddNewItem();
 
 #if defined(_WIN32) && !defined(_WIN64)
 static_assert(sizeof(AdventureGuide::CUIIntro) == 0x8C);

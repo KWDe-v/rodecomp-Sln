@@ -3,7 +3,7 @@
 
 #include "UI/Window/UIWindow.h"
 
-#include <chrono>
+#include <__msvc_chrono.hpp>
 #include <cstddef>
 #include <cstdint>
 #include <list>
@@ -59,6 +59,7 @@ public:
   void DrawTransBox() override;
 
   void AddMessage(int category, const BroadcastBalloonMessage& message);
+  void UpdateLayout(BroadcastBalloonMessage& message);
 
 protected:
   /* 007C */ std::map<int, std::list<BroadcastBalloonMessage>> m_messages;

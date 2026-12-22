@@ -20,6 +20,14 @@
 #include <cstdint>
 #include <new>
 
+template <>
+// OFFSET: 0x00680850
+// FUNCTION: fn_49410
+inline std::map<uint64_t, EnchantInfo>::_Mybase::~_Tree() noexcept {
+  const auto scary = this->_Get_scary();
+  scary->_Erase_head(this->_Getal());
+}
+
 namespace {
 #pragma pack(push, 1)
 struct CloseEnchantPacket {
@@ -88,7 +96,18 @@ __forceinline CItemDBToIDMgr* ItemDbToIdMgr() {
 
 // OFFSET: 0x00681880
 // FUNCTION: fn_47480
-__declspec(noinline) CEnchantMgr::~CEnchantMgr() {
+CEnchantMgr::~CEnchantMgr() {
+}
+
+// OFFSET: 0x00682920
+// FUNCTION: fn_50878
+bool CEnchantMgr::CheckOverweight() {
+  const bool overweight = g_session.m_weight * 100 / g_session.m_maxWeight >= 70;
+  if (overweight) {
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_ENCHANT_FAILED_OVER_WEIGHT)), 0xFF, 0, 0, 0);
+  }
+
+  return overweight;
 }
 
 // OFFSET: 0x00682960
@@ -126,16 +145,16 @@ void CEnchantMgr::HandleEnchantResult(int messageId, int itemId) {
     }
 
     ITEM_INFO item = g_session.LookupClientItemByIdentity(this->m_request.index);
-    if (item.identity[1] <= 0) {
+    if (item.itemIndex <= 0) {
       return;
     }
 
     if (ID_CZ_REQUEST_RESET_ENCHANT == this->m_request.packetType) {
-      for (const int slot : enchant->second.slots) {
+      std::for_each(enchant->second.slots.begin(), enchant->second.slots.end(), [&item](const int slot) {
         if (static_cast<uint32_t>(slot) < 4) {
           item.cards[slot] = 0;
         }
-      }
+      });
     } else {
       if (static_cast<uint16_t>(this->m_request.slot) > 3) {
         return;
@@ -147,6 +166,7 @@ void CEnchantMgr::HandleEnchantResult(int messageId, int itemId) {
     const int16_t packetType = this->m_request.packetType;
     const vector3d position = {0.0f, 0.0f, 0.0f};
     int effect;
+    EffectLists* effectMgr = g_effectMgr;
     switch (packetType) {
     case ID_CZ_REQUEST_RANDOM_ENCHANT:
     case ID_CZ_REQUEST_PERFECT_ENCHANT:
@@ -164,10 +184,11 @@ void CEnchantMgr::HandleEnchantResult(int messageId, int itemId) {
       effect = 0;
       break;
     }
-    g_effectMgr->Spawn(g_session.m_aid, effect, position, 0, -1, 0, 0);
+    effectMgr->Spawn(g_session.m_aid, effect, ZeroVector3d(position), 0, -1, 0, 0);
   } else if (messageId == MSI_ENCHANT_FAILED) {
     const vector3d position = {0.0f, 0.0f, 0.0f};
     int effect;
+    EffectLists* effectMgr = g_effectMgr;
     switch (this->m_request.packetType) {
     case ID_CZ_REQUEST_RANDOM_ENCHANT:
     case ID_CZ_REQUEST_PERFECT_ENCHANT:
@@ -183,7 +204,7 @@ void CEnchantMgr::HandleEnchantResult(int messageId, int itemId) {
       effect = 0;
       break;
     }
-    g_effectMgr->Spawn(g_session.m_aid, effect, position, 0, -1, 0, 0);
+    effectMgr->Spawn(g_session.m_aid, effect, ZeroVector3d(position), 0, -1, 0, 0);
   } else {
     g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(messageId)), 0xFF, 0, 0, 0);
   }
@@ -195,8 +216,7 @@ void CEnchantMgr::HandleEnchantResult(int messageId, int itemId) {
 // OFFSET: 0x00683C20
 // FUNCTION: fn_05545
 void CEnchantMgr::RequestPerfectEnchant(uint64_t group, int16_t index, int16_t slot, int32_t itemId) {
-  if (g_session.m_weight * 100 / g_session.m_maxWeight >= 70) {
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_ENCHANT_FAILED_OVER_WEIGHT)), 0xFF, 0, 0, 0);
+  if (this->CheckOverweight()) {
     return;
   }
 
@@ -213,8 +233,7 @@ void CEnchantMgr::RequestPerfectEnchant(uint64_t group, int16_t index, int16_t s
 // OFFSET: 0x00683D10
 // FUNCTION: fn_05546
 void CEnchantMgr::RequestRandomEnchant(uint64_t group, int16_t index, int16_t slot) {
-  if (g_session.m_weight * 100 / g_session.m_maxWeight >= 70) {
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_ENCHANT_FAILED_OVER_WEIGHT)), 0xFF, 0, 0, 0);
+  if (this->CheckOverweight()) {
     return;
   }
 
@@ -230,8 +249,7 @@ void CEnchantMgr::RequestRandomEnchant(uint64_t group, int16_t index, int16_t sl
 // OFFSET: 0x00683E00
 // FUNCTION: fn_05547
 void CEnchantMgr::RequestResetEnchant(uint64_t group, int16_t index) {
-  if (g_session.m_weight * 100 / g_session.m_maxWeight >= 70) {
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_ENCHANT_FAILED_OVER_WEIGHT)), 0xFF, 0, 0, 0);
+  if (this->CheckOverweight()) {
     return;
   }
 
@@ -247,8 +265,7 @@ void CEnchantMgr::RequestResetEnchant(uint64_t group, int16_t index) {
 // OFFSET: 0x00683EF0
 // FUNCTION: fn_05548
 void CEnchantMgr::RequestUpgradePerfectEnchant(uint64_t group, int16_t index, int16_t slot, int32_t itemId) {
-  if (g_session.m_weight * 100 / g_session.m_maxWeight >= 70) {
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_ENCHANT_FAILED_OVER_WEIGHT)), 0xFF, 0, 0, 0);
+  if (this->CheckOverweight()) {
     return;
   }
 
@@ -266,8 +283,7 @@ void CEnchantMgr::RequestUpgradePerfectEnchant(uint64_t group, int16_t index, in
 // OFFSET: 0x00683FF0
 // FUNCTION: fn_05549
 void CEnchantMgr::RequestUpgradeEnchant(uint64_t group, int16_t index, int16_t slot) {
-  if (g_session.m_weight * 100 / g_session.m_maxWeight >= 70) {
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_ENCHANT_FAILED_OVER_WEIGHT)), 0xFF, 0, 0, 0);
+  if (this->CheckOverweight()) {
     return;
   }
 
@@ -284,8 +300,7 @@ void CEnchantMgr::RequestUpgradeEnchant(uint64_t group, int16_t index, int16_t s
 // OFFSET: 0x006840E0
 // FUNCTION: fn_05550
 void CEnchantMgr::RequestUpgradeRandomEnchant(uint64_t group, int16_t index, int16_t slot) {
-  if (g_session.m_weight * 100 / g_session.m_maxWeight >= 70) {
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_ENCHANT_FAILED_OVER_WEIGHT)), 0xFF, 0, 0, 0);
+  if (this->CheckOverweight()) {
     return;
   }
 
@@ -362,8 +377,8 @@ void CEnchantMgr::SetRandomUpgradeRequire(uint64_t group, uint32_t optionKey, co
                                                  const std::map<std::string, int>& materials) {
   int itemId = ItemDbToIdMgr()->GetItemID(itemName);
   if (itemId != ITEMID_NONE) {
-    m_enchants[group].options[optionKey].randomUpgrades[itemId].cost = cost;
-    m_enchants[group].options[optionKey].randomUpgrades[itemId].materials = ConvertMaterials(materials);
+    m_enchants[group].options[optionKey].randomUpgrades[itemId].require.cost = cost;
+    m_enchants[group].options[optionKey].randomUpgrades[itemId].require.materials = ConvertMaterials(materials);
   }
 }
 
@@ -377,10 +392,10 @@ void CEnchantMgr::SetRequire(uint64_t group, uint32_t optionKey, uint64_t cost, 
 // OFFSET: 0x00684D80
 // FUNCTION: fn_46500
 void CEnchantMgr::SetReset(uint64_t group, bool enabled, uint64_t rate, uint64_t cost, const std::map<std::string, int>& materials) {
-  m_enchants[group].resetEnabled = enabled;
-  m_enchants[group].resetRate = rate;
-  m_enchants[group].reset.cost = cost;
-  m_enchants[group].reset.materials = ConvertMaterials(materials);
+  m_enchants[group].reset.enabled = enabled;
+  m_enchants[group].reset.rate = rate;
+  m_enchants[group].reset.require.cost = cost;
+  m_enchants[group].reset.require.materials = ConvertMaterials(materials);
 }
 
 // OFFSET: 0x00684E50
@@ -666,8 +681,8 @@ void CEnchantMgr::AddPerfectUpgradeEnchant(uint64_t group, uint32_t optionKey, c
     return;
   }
 
-  m_enchants[group].options[optionKey].perfectUpgrades[baseItemId][itemId].cost = cost;
-  m_enchants[group].options[optionKey].perfectUpgrades[baseItemId][itemId].materials = ConvertMaterials(materials);
+  m_enchants[group].options[optionKey].perfectUpgrades[baseItemId].enchants[itemId].cost = cost;
+  m_enchants[group].options[optionKey].perfectUpgrades[baseItemId].enchants[itemId].materials = ConvertMaterials(materials);
 }
 
 // OFFSET: 0x006827B0
@@ -1119,4 +1134,19 @@ int L_SetReset(lua_State* L) {
 
   CEnchantMgr::GetInstance()->SetReset(id, enabled, rate, cost, materials);
   return 2;
+}
+
+using TreeNodeEnchantRandomUpgradeInfo = std::_Tree_node<std::pair<int const, EnchantRandomUpgradeInfo>, void*>;
+using AllocTreeNodeEnchantRandomUpgradeInfo = std::allocator<TreeNodeEnchantRandomUpgradeInfo>;
+
+template <>
+// OFFSET: 0x00680A00
+// FUNCTION: fn_48707
+inline std::_Tree_temp_node<AllocTreeNodeEnchantRandomUpgradeInfo>::~_Tree_temp_node() {
+  if (this->_Ptr) {
+    std::_Destroy_in_place(this->_Ptr->_Left);
+    std::_Destroy_in_place(this->_Ptr->_Parent);
+    std::_Destroy_in_place(this->_Ptr->_Right);
+    std::allocator_traits<AllocTreeNodeEnchantRandomUpgradeInfo>::destroy(this->_Al, std::addressof(this->_Ptr->_Myval));
+  }
 }

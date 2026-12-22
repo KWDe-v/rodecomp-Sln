@@ -46,47 +46,6 @@ template <class T, class D> void CUIListBoxEx<T, D>::OnCreate(int width, int hei
   this->AddChild(this->scrollBar);
 }
 
-// OFFSET: 0x009F93D0
-// FUNCTION: fn_14806
-template <>
-EnchantUI::CUIEnchantItem* CUIListBoxEx<EnchantUI::CUIEnchantItem, EnchantUI::CEnchantItemData>::CreateItem() {
-  EnchantUI::CUIEnchantItem* item = new EnchantUI::CUIEnchantItem();
-  item->SetSize(this->itemWidth, this->rowHeight);
-  item->Show(WINDOW_HIDDEN);
-  item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-  item->SetOnHover([this](CUIListItem* listItem) {
-    for (EnchantUI::CUIEnchantItem* other : this->items) {
-      other->SetHighlighted(other == listItem);
-    }
-  });
-  item->SetOnPress([this](CUIListItem* listItem) {
-    if (this->layoutFlag) {
-      return;
-    }
-    for (EnchantUI::CUIEnchantItem* other : this->items) {
-      if (listItem != other) {
-        other->SetSelected(0);
-      }
-    }
-    listItem->SetSelected(1);
-    if (listItem->index == static_cast<int>(this->selected) && this->selectionFlag) {
-      return;
-    }
-    EnchantUI::CUIEnchantItem* selectedItem = dynamic_cast<EnchantUI::CUIEnchantItem*>(listItem);
-    if (!selectedItem) {
-      return;
-    }
-    this->selected = selectedItem->index;
-    if (this->onSelect && static_cast<int>(this->selected) >= 0 && this->selected < this->data.size()) {
-      auto node = this->data.begin();
-      std::advance(node, static_cast<int>(this->selected));
-      this->onSelect(selectedItem, *node);
-    }
-  });
-  this->AddChild(item);
-  return item;
-}
-
 // OFFSET: 0x00A01FB0
 // FUNCTION: fn_14836
 template <>
@@ -116,73 +75,6 @@ void CUIListBoxEx<EnchantUI::CUIEnchantItem, EnchantUI::CEnchantItemData>::AddNe
   this->scrollBar->SetVisible(this->geometry.height);
 }
 
-// OFFSET: 0x00A022A0
-// FUNCTION: fn_14839
-template <>
-void CUIListBoxEx<EnchantUI::CUIEnchantItem, EnchantUI::CEnchantItemData>::LoadSkin(bool resolveSkin) {
-  this->normalImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[0], resolveSkin));
-  this->hoverImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[1], resolveSkin));
-  this->pressedImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[2], resolveSkin));
-  this->disabledImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->disabledName, resolveSkin));
-  for (EnchantUI::CUIEnchantItem* item : this->items) {
-    item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-  }
-}
-
-// OFFSET: 0x00A026C0
-// FUNCTION: fn_14841
-template <>
-void CUIListBoxEx<EnchantUI::CUIEnchantItem, EnchantUI::CEnchantItemData>::Resize(int width, int height) {
-  UIWindow::Resize(width, height);
-  this->AddNewItem();
-  this->scrollBar->Resize(this->scrollBar->geometry.width, height);
-  this->scrollBar->SetTotal(this->rowHeight * static_cast<int>(this->data.size()) + this->itemY);
-  this->scrollBar->SetVisible(this->geometry.height);
-  this->scrollBar->SetPosition(this->scrollBar->position);
-  this->rebind = 1;
-}
-
-// OFFSET: 0x009F9570
-// FUNCTION: fn_14807
-template <>
-EnchantUI::CUITargetItem* CUIListBoxEx<EnchantUI::CUITargetItem, ITEM_INFO>::CreateItem() {
-  EnchantUI::CUITargetItem* item = new EnchantUI::CUITargetItem();
-  item->SetSize(this->itemWidth, this->rowHeight);
-  item->Show(WINDOW_HIDDEN);
-  item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-  item->SetOnHover([this](CUIListItem* listItem) {
-    for (EnchantUI::CUITargetItem* other : this->items) {
-      other->SetHighlighted(other == listItem);
-    }
-  });
-  item->SetOnPress([this](CUIListItem* listItem) {
-    if (this->layoutFlag) {
-      return;
-    }
-    for (EnchantUI::CUITargetItem* other : this->items) {
-      if (listItem != other) {
-        other->SetSelected(0);
-      }
-    }
-    listItem->SetSelected(1);
-    if (listItem->index == static_cast<int>(this->selected) && this->selectionFlag) {
-      return;
-    }
-    EnchantUI::CUITargetItem* selectedItem = dynamic_cast<EnchantUI::CUITargetItem*>(listItem);
-    if (!selectedItem) {
-      return;
-    }
-    this->selected = selectedItem->index;
-    if (this->onSelect && static_cast<int>(this->selected) >= 0 && this->selected < this->data.size()) {
-      auto node = this->data.begin();
-      std::advance(node, static_cast<int>(this->selected));
-      this->onSelect(selectedItem, *node);
-    }
-  });
-  this->AddChild(item);
-  return item;
-}
-
 // OFFSET: 0x00A020C0
 // FUNCTION: fn_14837
 template <>
@@ -210,32 +102,6 @@ void CUIListBoxEx<EnchantUI::CUITargetItem, ITEM_INFO>::AddNewItem() {
 
   this->scrollBar->SetTotal(this->geometry.height);
   this->scrollBar->SetVisible(this->geometry.height);
-}
-
-// OFFSET: 0x00A024B0
-// FUNCTION: fn_14840
-template <>
-void CUIListBoxEx<EnchantUI::CUITargetItem, ITEM_INFO>::LoadSkin(bool resolveSkin) {
-  this->normalImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[0], resolveSkin));
-  this->hoverImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[1], resolveSkin));
-  this->pressedImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[2], resolveSkin));
-  this->disabledImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->disabledName, resolveSkin));
-  for (EnchantUI::CUITargetItem* item : this->items) {
-    item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-  }
-}
-
-// OFFSET: 0x00A02740
-// FUNCTION: fn_14842
-template <>
-void CUIListBoxEx<EnchantUI::CUITargetItem, ITEM_INFO>::Resize(int width, int height) {
-  UIWindow::Resize(width, height);
-  this->AddNewItem();
-  this->scrollBar->Resize(this->scrollBar->geometry.width, height);
-  this->scrollBar->SetTotal(this->rowHeight * static_cast<int>(this->data.size()) + this->itemY);
-  this->scrollBar->SetVisible(this->geometry.height);
-  this->scrollBar->SetPosition(this->scrollBar->position);
-  this->rebind = 1;
 }
 
 // OFFSET: 0x00A04860
@@ -272,6 +138,84 @@ CUIListBoxEx<EnchantUI::CUIEnchantItem, EnchantUI::CEnchantItemData>::~CUIListBo
 }
 
 namespace EnchantUI {
+// OFFSET: 0x009F7E60
+// FUNCTION: fn_49294
+// OFFSET: 0x009F8A50
+// FUNCTION: fn_14785
+CUIEnchantItem::~CUIEnchantItem() = default;
+
+// OFFSET: 0x009F8060
+// FUNCTION: fn_49295
+// OFFSET: 0x009F8B20
+// FUNCTION: fn_14788
+CUIIngredient::~CUIIngredient() = default;
+
+// OFFSET: 0x009F80C0
+// FUNCTION: fn_49296
+// OFFSET: 0x009F8B90
+// FUNCTION: fn_14789
+CUIMainPage::~CUIMainPage() = default;
+
+// OFFSET: 0x009F8120
+// FUNCTION: fn_49297
+// OFFSET: 0x009F8C00
+// FUNCTION: fn_14790
+CUINormal::~CUINormal() = default;
+
+// OFFSET: 0x009F8190
+// FUNCTION: fn_49298
+// OFFSET: 0x009F8C80
+// FUNCTION: fn_14791
+CUINormalPerfect::~CUINormalPerfect() = default;
+
+// OFFSET: 0x009F81E0
+// FUNCTION: fn_49299
+// OFFSET: 0x009F8CF0
+// FUNCTION: fn_14792
+CUINormalRandom::~CUINormalRandom() = default;
+
+// OFFSET: 0x009F8280
+// FUNCTION: fn_49300
+// OFFSET: 0x009F8DD0
+// FUNCTION: fn_14794
+CUISlot0::~CUISlot0() = default;
+
+// OFFSET: 0x009F8230
+// FUNCTION: fn_49301
+// OFFSET: 0x009F8D60
+// FUNCTION: fn_14793
+CUIReset::~CUIReset() = default;
+
+// OFFSET: 0x009F82F0
+// FUNCTION: fn_49302
+// OFFSET: 0x009F8E50
+// FUNCTION: fn_14795
+CUISlot1::~CUISlot1() = default;
+
+// OFFSET: 0x009F8360
+// FUNCTION: fn_49303
+// OFFSET: 0x009F8ED0
+// FUNCTION: fn_14796
+CUISlot2::~CUISlot2() = default;
+
+// OFFSET: 0x009F83D0
+// FUNCTION: fn_49304
+// OFFSET: 0x009F8F50
+// FUNCTION: fn_14797
+CUISlot3::~CUISlot3() = default;
+
+// OFFSET: 0x009F85B0
+// FUNCTION: fn_49305
+// OFFSET: 0x009F9190
+// FUNCTION: fn_14801
+CUITargetItem::~CUITargetItem() = default;
+
+// OFFSET: 0x009F8600
+// FUNCTION: fn_49306
+// OFFSET: 0x009F9200
+// FUNCTION: fn_14802
+CUIUpgrade::~CUIUpgrade() = default;
+
 // OFFSET: 0x009F9CE0
 // FUNCTION: fn_14816
 void CUIEnchantItem::OnCreate(int width, int height) {
@@ -814,14 +758,7 @@ void CUIUpgradeEnchantPage::OnSelectSlot(int value) {
 void CUIUpgradeEnchantPage::SetSlot(int value) {
   this->selectedSlot = value;
   for (const auto& slot : this->slots) {
-    CUISlot* item = slot.second;
-    const bool selected = value == slot.first;
-    auto* radioButton = item->radioButton;
-    radioButton->checked = selected;
-    radioButton->Invalidate();
-    item->description->SetTextColor(selected ? 0x644031 : 0xB6752E);
-    item->description->SetBold(selected);
-    item->description->Relayout();
+    slot.second->SetSelected(value == slot.first);
   }
   this->UpdateEnchantInfo();
 }
@@ -996,7 +933,7 @@ void CUINormalPerfect::RequestEnchant() {
       ++it;
     }
     EnchantManager()->RequestPerfectEnchant(
-      this->group, static_cast<int16_t>(this->gameItem->GetItemInfo()->identity[1]), static_cast<int16_t>(this->selectedSlot), it->itemId
+      this->group, static_cast<int16_t>(this->gameItem->GetItemInfo()->itemIndex), static_cast<int16_t>(this->selectedSlot), it->itemId
     );
   }
 }
@@ -1005,14 +942,14 @@ void CUINormalPerfect::RequestEnchant() {
 // FUNCTION: fn_14966
 void CUINormalRandom::RequestEnchant() {
   EnchantManager()->RequestRandomEnchant(
-    this->group, static_cast<int16_t>(this->gameItem->GetItemInfo()->identity[1]), static_cast<int16_t>(this->selectedSlot)
+    this->group, static_cast<int16_t>(this->gameItem->GetItemInfo()->itemIndex), static_cast<int16_t>(this->selectedSlot)
   );
 }
 
 // OFFSET: 0x00A04F10
 // FUNCTION: fn_14967
 void CUIReset::RequestEnchant() {
-  EnchantManager()->RequestResetEnchant(this->group, static_cast<int16_t>(this->gameItem->GetItemInfo()->identity[1]));
+  EnchantManager()->RequestResetEnchant(this->group, static_cast<int16_t>(this->gameItem->GetItemInfo()->itemIndex));
 }
 
 // OFFSET: 0x00A04FB0
@@ -1020,7 +957,7 @@ void CUIReset::RequestEnchant() {
 void CUIUpgradePerfect::RequestEnchant() {
   if (this->isUpgrade) {
     EnchantManager()->RequestUpgradeEnchant(
-      this->group, static_cast<int16_t>(this->gameItem->GetItemInfo()->identity[1]), static_cast<int16_t>(this->selectedSlot)
+      this->group, static_cast<int16_t>(this->gameItem->GetItemInfo()->itemIndex), static_cast<int16_t>(this->selectedSlot)
     );
     return;
   }
@@ -1030,7 +967,7 @@ void CUIUpgradePerfect::RequestEnchant() {
     auto it = list->data.begin();
     std::advance(it, static_cast<int>(list->selected));
     Singleton<CEnchantMgr>::GetInstance()->RequestUpgradePerfectEnchant(
-      this->group, static_cast<int16_t>(this->gameItem->GetItemInfo()->identity[1]), static_cast<int16_t>(this->selectedSlot), it->itemId
+      this->group, static_cast<int16_t>(this->gameItem->GetItemInfo()->itemIndex), static_cast<int16_t>(this->selectedSlot), it->itemId
     );
   }
 }
@@ -1039,7 +976,7 @@ void CUIUpgradePerfect::RequestEnchant() {
 // FUNCTION: fn_14969
 void CUIUpgradeRandom::RequestEnchant() {
   EnchantManager()->RequestUpgradeRandomEnchant(
-    this->group, static_cast<int16_t>(this->gameItem->GetItemInfo()->identity[1]), static_cast<int16_t>(this->selectedSlot)
+    this->group, static_cast<int16_t>(this->gameItem->GetItemInfo()->itemIndex), static_cast<int16_t>(this->selectedSlot)
   );
 }
 }
@@ -1075,9 +1012,9 @@ CUIListBoxEx<EnchantUI::CUITargetItem, ITEM_INFO>::~CUIListBoxEx() {
 // OFFSET: 0x00A05970
 // FUNCTION: fn_14978
 void CUIEnchantUI::OnSelectTarget(EnchantUI::CUITargetItem* item, const ITEM_INFO& info) {
-  this->normalPage->LoadTarget(this->enchantInfo, this->group, *item->itemIcon->GetItemInfo());
-  this->upgradePage->LoadTarget(this->enchantInfo, this->group, *item->itemIcon->GetItemInfo());
-  this->resetPage->LoadTarget(this->enchantInfo, this->group, *item->itemIcon->GetItemInfo());
+  this->normalPage->LoadTarget(this->group, this->enchantInfo, *item->itemIcon->GetItemInfo());
+  this->upgradePage->LoadTarget(this->group, this->enchantInfo, *item->itemIcon->GetItemInfo());
+  this->resetPage->LoadTarget(this->group, this->enchantInfo, *item->itemIcon->GetItemInfo());
   this->Invalidate();
 }
 
@@ -1095,7 +1032,7 @@ void CUIEnchantUI::SetEnchantGroup(uint64_t group) {
   this->textViewer->AddLine(this->enchantInfo->caution);
   for (int itemId : this->enchantInfo->targetItems) {
     const std::vector<int> indices = g_session.FindInventoryIndicesByItemId(itemId, 1);
-    for (const int& index : indices) {
+    for (int index : indices) {
       if (g_session.HasSwapEquipmentItem(index)) {
         continue;
       }
@@ -1109,7 +1046,7 @@ void CUIEnchantUI::SetEnchantGroup(uint64_t group) {
       if (!this->enchantInfo->approveRandomOption && target.optionCount > 0) {
         continue;
       }
-      this->targetList->data.push_back(target);
+      this->targetList->AddData(target, false);
     }
     this->targetList->UpdateScrollBar();
   }
@@ -1128,15 +1065,7 @@ void CUIEnchantItem::SetFrozen(bool frozen) {
 // OFFSET: 0x00A05860
 // FUNCTION: fn_14977
 void CUIEnchantPage::UpdateEnchantItem(CUIEnchantItem* item, const CEnchantItemData& data) {
-  const int itemId = data.itemId;
-  {
-    ITEM_INFO info;
-    info.SetItemId(itemId);
-    info.identified = 1;
-    item->itemIcon->SetItem(info);
-    item->name->SetText(info.DisplayName(0));
-  }
-
+  item->SetItemId(data.itemId);
   item->SetFrozen(data.frozen);
 }
 
@@ -1299,6 +1228,24 @@ void CUIReset::UpdateEnchantInfo() {
 }
 
 namespace EnchantUI {
+// OFFSET: 0x00A066A0
+// FUNCTION: fn_50931
+void CUIEnchantPage::LoadTarget(uint64_t targetGroup, EnchantInfo* info, const ITEM_INFO& item) {
+  this->ResetSlots();
+  if (info && this->SetItem(item)) {
+    this->group = targetGroup;
+    this->enchantInfo = info;
+    this->UpdateEnchantInfo();
+  }
+}
+
+// OFFSET: 0x00A066F0
+// FUNCTION: fn_50932
+void CUIMainPage::LoadTarget(uint64_t targetGroup, EnchantInfo* info, const ITEM_INFO& item) {
+  this->firstPage->LoadTarget(targetGroup, info, item);
+  this->secondPage->LoadTarget(targetGroup, info, item);
+}
+
 // OFFSET: 0x00A06800
 // FUNCTION: fn_15004
 void CUIEnchantPage::ResetSlots() {
@@ -1318,6 +1265,17 @@ void CUIEnchantPage::ResetSlots() {
     button->Invalidate();
   }
   this->SetSlot(-1);
+}
+
+// OFFSET: 0x00A069F0
+// FUNCTION: fn_48890
+void CUISlot::SetSelected(bool selected) {
+  CUIRadioButton* radioButton = this->radioButton;
+  radioButton->checked = selected;
+  radioButton->Invalidate();
+  this->description->SetTextColor(selected ? 0x644031 : 0xB6752E);
+  this->description->SetBold(selected);
+  this->description->Relayout();
 }
 
 // OFFSET: 0x00A06F80
@@ -1398,7 +1356,7 @@ void CUIUpgradePerfect::OnSelectEnchant(CUIEnchantItem* item, const CEnchantItem
     const int baseItemId = this->slots[this->selectedSlot]->GetItemId();
     auto base = (*option)->perfectUpgrades.find(baseItemId);
     if (base != (*option)->perfectUpgrades.end()) {
-      auto& enchants = base->second;
+      auto& enchants = base->second.enchants;
       const int itemId = item->GetItemId();
       auto it = enchants.find(itemId);
       if (it != enchants.end()) {
@@ -1411,8 +1369,8 @@ void CUIUpgradePerfect::OnSelectEnchant(CUIEnchantItem* item, const CEnchantItem
 // OFFSET: 0x00A072E0
 // FUNCTION: fn_15011
 bool CUIReset::LoadEnchantList() {
-  this->SetCost(this->enchantInfo->reset);
-  if (!this->enchantInfo->resetEnabled) {
+  this->SetCost(this->enchantInfo->reset.require);
+  if (!this->enchantInfo->reset.enabled) {
     {
       CUIImageButton* button = this->enchantButton;
       button->disabled = 1;
@@ -1440,10 +1398,33 @@ bool CUIReset::LoadEnchantList() {
   return !empty;
 }
 
+// OFFSET: 0x00A078D0
+// FUNCTION: fn_48891
+void CUISlot::SetCard(int card) {
+  ITEM_INFO cardInfo;
+  cardInfo.SetItemId(card);
+  cardInfo.identified = 1;
+  this->itemIcon->SetItem(cardInfo);
+  CUIRadioButton* radioButton = this->radioButton;
+  radioButton->tooltip = this->itemIcon->name;
+  this->description->Clear();
+  this->description->AddLine(cardInfo.DisplayName(0));
+}
+
+// OFFSET: 0x00A077E0
+// FUNCTION: fn_50885
+void CUIEnchantItem::SetItemId(int itemId) {
+  ITEM_INFO info;
+  info.SetItemId(itemId);
+  info.identified = 1;
+  this->itemIcon->SetItem(info);
+  this->name->SetText(info.DisplayName(0));
+}
+
 // OFFSET: 0x00A079E0
 // FUNCTION: fn_15014
 bool CUIEnchantPage::SetItem(const ITEM_INFO& item) {
-  if (item.identity[1] <= 0) {
+  if (item.itemIndex <= 0) {
     return false;
   }
 
@@ -1453,16 +1434,7 @@ bool CUIEnchantPage::SetItem(const ITEM_INFO& item) {
     if (entry.first < 4) {
       const int card = item.cards[entry.first];
       if (card > 0) {
-        {
-          ITEM_INFO cardInfo;
-          cardInfo.SetItemId(card);
-          cardInfo.identified = 1;
-          slot->itemIcon->SetItem(cardInfo);
-          CUIRadioButton* radioButton = slot->radioButton;
-          radioButton->tooltip = slot->itemIcon->name;
-          slot->description->Clear();
-          slot->description->AddLine(cardInfo.DisplayName(0));
-        }
+        slot->SetCard(card);
         entry.second->Show(WINDOW_VISIBLE);
         continue;
       }
@@ -1596,7 +1568,7 @@ bool CUIUpgradeRandom::LoadEnchantList() {
   }
 
   this->enchantList->UpdateScrollBar();
-  this->SetCost(base->second);
+  this->SetCost(base->second.require);
   return true;
 }
 
@@ -1620,11 +1592,11 @@ bool CUIUpgradePerfect::LoadEnchantList() {
 
   const int baseItemId = this->slots[this->selectedSlot]->GetItemId();
   auto base = upgrades.find(baseItemId);
-  if (base == upgrades.end() || base->second.size() == 0) {
+  if (base == upgrades.end() || base->second.enchants.size() == 0) {
     return false;
   }
 
-  for (const auto& entry : base->second) {
+  for (const auto& entry : base->second.enchants) {
     const bool lackZeny = g_session.m_zeny < entry.second.cost;
     const bool lackMaterial = std::any_of(entry.second.materials.begin(), entry.second.materials.end(), [](const std::pair<const int, int>& material) {
       return static_cast<unsigned int>(g_session.GetInventoryItemCount(material.first)) < static_cast<unsigned int>(material.second);
@@ -1876,7 +1848,7 @@ void CUIEnchantUI::OnCreate(int width, int height) {
     // GLOBAL: gl_25292
     // GLOBAL: gl_25291
     // GLOBAL: gl_25290
-    this->targetList->SetImages(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\bg_enc_gear.bmp", 0xFFABE3D5D1BBEF73ULL), OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\bg_enc_gear_press.bmp", 0x0399459DAF454F0FULL), OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\bg_enc_gear_over.bmp", 0xD5A78DB38D8DAFABULL), OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\bg_enc_gear.bmp", 0x8783C33941E15117ULL));
+    this->targetList->SetImages(OBFUSCATE_SOURCE_TEXT("유저인터페이스\\EnchantUI\\bg_enc_gear.bmp", 0xFFABE3D5D1BBEF73ULL), OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\bg_enc_gear_press.bmp", 0x0399459DAF454F0FULL), OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\bg_enc_gear_over.bmp", 0xD5A78DB38D8DAFABULL), OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\bg_enc_gear.bmp", 0x8783C33941E15117ULL));
   }
   {
     auto* const list = this->targetList;
@@ -1889,7 +1861,7 @@ void CUIEnchantUI::OnCreate(int width, int height) {
   {
     // GLOBAL: gl_25295
     // GLOBAL: gl_25294
-    this->targetList->SetScrollBarButtonImages(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\scroll_arrow_up.bmp", 0x271B45771F83DD9FULL), OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\scroll_arrow_dowm.bmp", 0xC70319B5EB61598FULL));
+    this->targetList->SetScrollBarButtonImages(OBFUSCATE_SOURCE_TEXT("유저인터페이스\\EnchantUI\\scroll_arrow_up.bmp", 0x271B45771F83DD9FULL), OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\scroll_arrow_dowm.bmp", 0xC70319B5EB61598FULL));
   }
   {
     // GLOBAL: gl_25296

@@ -12,6 +12,14 @@
 #include <memory>
 
 template <>
+// OFFSET: 0x006D1800
+// FUNCTION: fn_49421
+std::map<int, std::map<int, NEO_PACKAGEITEM::PackageGroup>>::_Mybase::~_Tree() noexcept {
+  const auto scary = this->_Get_scary();
+  scary->_Erase_head(this->_Getal());
+}
+
+template <>
 // OFFSET: 0x006D2930
 // FUNCTION: fn_06529
 constexpr __declspec(allocator) std::_List_node<NEO_PACKAGEITEM::PackageEntry,void *> * std::allocator<std::_List_node<NEO_PACKAGEITEM::PackageEntry,void *> >::allocate(const size_t _Count) {
@@ -183,5 +191,7 @@ inline auto std::_Tree<std::_Tmap_traits<int,std::map<int,NEO_PACKAGEITEM::Packa
 // FUNCTION: fn_06514
 template <>
 template <>
-constexpr std::pair<int const ,NEO_PACKAGEITEM::PackageGroup>::pair(std::piecewise_construct_t, std::tuple<int const &> _Val1, std::tuple<NEO_PACKAGEITEM::PackageGroup &&> _Val2)
+constexpr std::pair<int const, NEO_PACKAGEITEM::PackageGroup>::pair(
+  std::piecewise_construct_t, std::tuple<int const&> _Val1, std::tuple<NEO_PACKAGEITEM::PackageGroup&&> _Val2
+)
     : pair(_Val1, _Val2, std::index_sequence_for<int const &>{}, std::index_sequence_for<NEO_PACKAGEITEM::PackageGroup &&>{}) {}

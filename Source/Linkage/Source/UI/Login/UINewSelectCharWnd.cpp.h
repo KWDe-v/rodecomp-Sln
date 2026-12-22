@@ -46,17 +46,6 @@
 #include <cstring>
 #include <vector>
 
-// OFFSET: 0x007D3D80
-// FUNCTION: fn_09574
-template <>
-template <>
-inline void std::_Tree_val<std::_Tree_simple_types<std::pair<int const ,std::pair<CSprRes *,CActRes *> > > >::_Erase_tree<std::allocator<std::_Tree_node<std::pair<int const ,std::pair<CSprRes *,CActRes *> >,void *> >>(std::allocator<std::_Tree_node<std::pair<int const ,std::pair<CSprRes *,CActRes *> >,void *> >& _Al, _Nodeptr _Rootnode) noexcept {
-  while (!_Rootnode->_Isnil) {
-    _Erase_tree(_Al, _Rootnode->_Right);
-    std::allocator<std::_Tree_node<std::pair<int const ,std::pair<CSprRes *,CActRes *> >,void *> >::value_type::_Freenode(_Al, std::exchange(_Rootnode, _Rootnode->_Left));
-  }
-}
-
 template <>
 template <>
 // OFFSET: 0x007D3DF0
@@ -72,7 +61,6 @@ constexpr void std::vector<UIWindow *,std::allocator<UIWindow *> >::_Resize_real
 
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Getal().allocate(_Newcapacity);
   const pointer _Appended_first = _Newvec + _Oldsize;
   pointer _Appended_last = _Appended_first;
@@ -104,7 +92,6 @@ constexpr void std::vector<UIStaticText *,std::allocator<UIStaticText *> >::_Res
 
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Getal().allocate(_Newcapacity);
   const pointer _Appended_first = _Newvec + _Oldsize;
   pointer _Appended_last = _Appended_first;

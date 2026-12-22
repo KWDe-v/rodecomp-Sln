@@ -13,6 +13,7 @@ class UILapineUpgradeBox_IngredientListWnd;
 class UILapineUpgradeBox_IngredientInfoWnd : public UIFrameWnd {
 public:
   UILapineUpgradeBox_IngredientInfoWnd();
+  ~UILapineUpgradeBox_IngredientInfoWnd() override;
 
   void Move(int x, int y) override;
   void DragAndDrop(int x, int y, std::intptr_t value) override;
@@ -50,7 +51,8 @@ public:
   UILapineUpgradeBox_IngredientInfoWnd* FindSelected();
   void SetIngredient(int id);
   void AddMaterial(int id);
-  // INLINED
+  __forceinline bool SelectItem(std::uint32_t identity);
+  __forceinline bool RemoveItem(int itemIndex);
 
   /* 00B4 */ UIBitmapButton* closeButton;
   /* 00B8 */ UIBitmapButton* upgradeButton;

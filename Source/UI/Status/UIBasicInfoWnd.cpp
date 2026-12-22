@@ -258,7 +258,7 @@ int UIBasicInfoWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argumen
       }
       break;
     case BASICINFO_BUTTON_MERCHANT:
-      if (!g_windowMgr.LookupWindow(WID_MERGEITEMWND) && !g_windowMgr.CloseWindow(WID_MERCHANTITEMWND) && g_session.replayPacketMode > 0) {
+      if (!g_windowMgr.LookupWindow(WID_MERGEITEMWND) && !g_windowMgr.CloseWindow(WID_MERCHANTITEMWND) && g_session.cartType > 0) {
         g_windowMgr.EnsureWindow(WID_MERCHANTITEMWND);
       }
       break;
@@ -732,15 +732,13 @@ void UIBasicInfoWnd::Paint() {
       this->DrawTextAt(offset + x, 36, text, length, 1, 14, 0, 0, 0);
     }
 
-    const int& sp = g_session.m_sp;
-    const int& spMax = g_session.m_maxSp;
-    if (spMax < 0) {
+    if (g_session.m_maxSp < 0) {
       return;
     }
 
-    const std::uint32_t color = static_cast<float>(sp) * 100.0f / static_cast<float>(spMax) < 25.0f ? 255 : 0;
+    const std::uint32_t color = static_cast<float>(g_session.m_sp) * 100.0f / static_cast<float>(g_session.m_maxSp) < 25.0f ? 255 : 0;
     offset += this->TextWidth(text, length, 1, 14, 0, 0);
-    const int spLength = std::sprintf(text, x == 9 ? "SP. %d / %d" : "SP %d / %d", sp, spMax);
+    const int spLength = std::sprintf(text, x == 9 ? "SP. %d / %d" : "SP %d / %d", g_session.m_sp, g_session.m_maxSp);
     this->DrawTextAt(offset + x, 36, text, spLength, 1, 14, color, 0, 0);
   } else if (this->geometry.height == this->expandedHeight) {
     CBitmapRes* background = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\basic_interface\\basewin_bg2.bmp")));

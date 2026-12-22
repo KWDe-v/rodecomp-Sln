@@ -24,6 +24,53 @@
 #include <utility>
 #include <vector>
 
+struct EZ2STREmitter;
+
+template <>
+template <>
+// OFFSET: 0x005A2710
+// FUNCTION: fn_03116
+auto std::vector<EZ2STREmitter*, std::allocator<EZ2STREmitter*>>::_Emplace_reallocate<EZ2STREmitter* const&>(const pointer _Whereptr, EZ2STREmitter* const& _Val0) -> pointer {
+  _Alty& _Al = _Getal();
+  auto& _My_data = _Mypair._Myval2;
+  pointer& _Myfirst = _My_data._Myfirst;
+  pointer& _Mylast = _My_data._Mylast;
+
+  const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
+  const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
+
+  if (_Oldsize == max_size()) {
+    _Xlength();
+  }
+
+  const size_type _Newsize = _Oldsize + 1;
+  const size_type _Newcapacity = _Calculate_growth(_Newsize);
+
+  const pointer _Newvec = _Al.allocate(_Newcapacity);
+  const pointer _Constructed_last = _Newvec + _Whereoff + 1;
+  pointer _Constructed_first = _Constructed_last;
+
+  _TRY_BEGIN
+  _Alty_traits::construct(_Al, std::_Unfancy(_Newvec + _Whereoff), _Val0);
+  _Constructed_first = _Newvec + _Whereoff;
+
+  if (_Whereptr == _Mylast) {
+    _Umove_if_noexcept(_Myfirst, _Mylast, _Newvec);
+  } else {
+    _Umove(_Myfirst, _Whereptr, _Newvec);
+    _Constructed_first = _Newvec;
+    _Umove(_Whereptr, _Mylast, _Newvec + _Whereoff + 1);
+  }
+  _CATCH_ALL
+  _Destroy(_Constructed_first, _Constructed_last);
+  _Al.deallocate(_Newvec, _Newcapacity);
+  _RERAISE;
+  _CATCH_END
+
+  _Change_array(_Newvec, _Newsize, _Newcapacity);
+  return _Newvec + _Whereoff;
+}
+
 namespace {
 
   // INLINED
@@ -35,6 +82,8 @@ namespace {
 
 }
 
+// OFFSET: 0x0040BD60
+// FUNCTION: fn_49172
 // GLOBAL: gl_24870
 std::unordered_map<int, std::vector<RadialGridPoint>> g_clawMarkRings;
 
@@ -45,7 +94,7 @@ CharacterParticleBundle::CharacterParticleBundle() : CEffect(EF_NONE), startTime
 
 // OFFSET: 0x005A31F0
 // FUNCTION: fn_03126
-__declspec(noinline) CharacterParticleBundle::~CharacterParticleBundle() {
+CharacterParticleBundle::~CharacterParticleBundle() {
 }
 
 // OFFSET: 0x005A3360
@@ -94,7 +143,7 @@ void CChopChopClawMarks::SpawnParticle() {
     const float x = point.x * 5.0f;
     const float y = point.y * 5.0f;
     // GLOBAL: gl_24875
-    particle->Load(OBFUSCATE_TEXT("DRUID\\KR_CHOP_CHOP\\chop_chop\\chop_chop.str", 0x1D6D75EDE7CD311FULL));
+    particle->Load(OBFUSCATE_KEY_TEXT("DRUID\\KR_CHOP_CHOP\\chop_chop\\chop_chop.str", 0x1D6D75EDE7CD311FULL));
     particle->offset = vector3d{x, y, 0.0f};
     particle->m_angle = static_cast<float>(std::ranges::max(rand() % 360, 0));
     this->particles.push_back(particle);
@@ -149,7 +198,7 @@ const std::vector<RadialGridPoint>& CChopChopClawMarks::GetRing(int radius) {
 // OFFSET: 0x005A3C70
 // FUNCTION: fn_03135
 void CChopChopClawMarks::OnInit() {
-  const int id = CEZ2STREffectMgr::GetInstance()->EffectId(OBFUSCATE_ARRAY_TEXT("chop_chop", 0x59278F63D79F3DA1ULL, std::uint8_t));
+  const int id = CEZ2STREffectMgr::GetInstance()->EffectId(OBFUSCATE_KEY_TEXT("chop_chop", 0x59278F63D79F3DA1ULL));
   if (EZ2STREffectInfo* info = CEZ2STREffectMgr::GetInstance()->FindById(id)) {
     const float offsetX = info->offsetX;
     const float offsetY = info->offsetY;

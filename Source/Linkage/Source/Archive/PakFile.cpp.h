@@ -1,18 +1,23 @@
 #pragma once
-namespace myGPack { struct PakEntry; }
+namespace myGPack {
+  struct PakEntry;
+}
 #include <vector>
 template <>
-constexpr void std::vector<myGPack::PakEntry,std::allocator<myGPack::PakEntry> >::_Change_array(
-  const pointer _Newvec, const size_type _Newsize, const size_type _Newcapacity);
-namespace myGPack { struct PakEntry; }
+constexpr void
+std::vector<myGPack::PakEntry, std::allocator<myGPack::PakEntry>>::_Change_array(const pointer _Newvec, const size_type _Newsize, const size_type _Newcapacity);
+namespace myGPack {
+  struct PakEntry;
+}
 #include <vector>
 template <>
 constexpr void std::vector<myGPack::PakEntry,std::allocator<myGPack::PakEntry> >::_Umove_if_noexcept(pointer _First, pointer _Last, pointer _Dest);
-namespace myGPack { struct PakEntry; }
+namespace myGPack {
+  struct PakEntry;
+}
 #include <xmemory>
 template <>
 constexpr myGPack::PakEntry* std::allocator<myGPack::PakEntry>::allocate(const size_t _Count);
-
 
 #include "Archive/GPakUpdate.h"
 #include "Archive/GPak.h"
@@ -27,6 +32,7 @@ constexpr myGPack::PakEntry* std::allocator<myGPack::PakEntry>::allocate(const s
 #include <algorithm>
 #include <cstring>
 #include <zlib.h>
+template __declspec(noinline) int std::_Traits_compare<std::char_traits<char>>(const char* const, const std::size_t, const char* const, const std::size_t) noexcept;
 
 template <>
 // OFFSET: 0x005F7150
@@ -37,9 +43,7 @@ constexpr void std::vector<unsigned char,std::allocator<unsigned char> >::_Reall
   pointer& _Mylast = _My_data._Mylast;
 
   const auto _Size = static_cast<size_type>(_Mylast - _Myfirst);
-
   const pointer _Newvec = _Getal().allocate(_Newcapacity);
-
   _TRY_BEGIN
   _Umove_if_noexcept(_Myfirst, _Mylast, _Newvec);
   _CATCH_ALL
@@ -59,9 +63,7 @@ constexpr void std::vector<myGPack::PakEntry,std::allocator<myGPack::PakEntry> >
   pointer& _Mylast = _My_data._Mylast;
 
   const auto _Size = static_cast<size_type>(_Mylast - _Myfirst);
-
   const pointer _Newvec = _Getal().allocate(_Newcapacity);
-
   _TRY_BEGIN
   _Umove_if_noexcept(_Myfirst, _Mylast, _Newvec);
   _CATCH_ALL
@@ -72,7 +74,9 @@ constexpr void std::vector<myGPack::PakEntry,std::allocator<myGPack::PakEntry> >
   _Change_array(_Newvec, _Size, _Newcapacity);
 }
 
-template std::pair<std::set<PakUsedBlock>::iterator, bool> std::set<PakUsedBlock>::_Mybase::insert<false, 0>(PakUsedBlock&&);
+template __declspec(noinline) std::pair<std::set<PakUsedBlock>::iterator, bool> std::set<PakUsedBlock>::_Mybase::insert<false, 0>(PakUsedBlock&&);
+template class std::_Func_impl_no_alloc<bool (*)(std::string_view, std::span<const std::uint8_t, 60>, std::span<const std::uint8_t, 16>, std::span<const std::uint8_t>, std::span<std::uint8_t>), bool, std::string_view, std::span<const std::uint8_t, 60>, std::span<const std::uint8_t, 16>, std::span<const std::uint8_t>, std::span<std::uint8_t>>;
+
 
 template <>
 // OFFSET: 0x005F6AC0
@@ -222,45 +226,18 @@ constexpr void std::vector<myGPack::PakEntry,std::allocator<myGPack::PakEntry>>:
   pointer& _Myend = _My_data._Myend;
 
   _My_data._Orphan_all();
-
   if (_Myfirst) {
     _Destroy(_Myfirst, _Mylast);
     _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));
-
     _Myfirst = nullptr;
     _Mylast = nullptr;
     _Myend = nullptr;
   }
 }
 
-template __forceinline void std::vector<unsigned char>::_Buy_raw(const std::size_t);
-
-template <>
-// OFFSET: 0x0057C380
-// FUNCTION: fn_02602
-constexpr void std::vector<unsigned char,std::allocator<unsigned char> >::_Clear_and_reserve_geometric(const size_type _Newsize) {
-  auto& _My_data = _Mypair._Myval2;
-  pointer& _Myfirst = _My_data._Myfirst;
-  pointer& _Mylast = _My_data._Mylast;
-  pointer& _Myend = _My_data._Myend;
-
-  if (_Newsize > max_size()) {
-    _Xlength();
-  }
-
-  const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
-  if (_Myfirst) {
-    _Destroy(_Myfirst, _Mylast);
-    _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));
-
-    _Myfirst = nullptr;
-    _Mylast = nullptr;
-    _Myend = nullptr;
-  }
-
-  _Buy_raw(_Newcapacity);
-}
+// OFFSET: 0x005EEE30
+// FUNCTION: fn_04002
+template std::vector<unsigned char>::vector(const std::size_t, const std::allocator<unsigned char>&);
 
 template <>
 template <>
@@ -274,14 +251,12 @@ constexpr auto std::vector<myGPack::PakEntry,std::allocator<myGPack::PakEntry> >
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -329,25 +304,21 @@ template <>
 constexpr void std::vector<myGPack::PakEntry,std::allocator<myGPack::PakEntry> >::_Insert_range<myGPack::PakEntry *>(const_iterator _Where, myGPack::PakEntry * _First, myGPack::PakEntry * _Last, std::forward_iterator_tag) {
   const pointer _Whereptr = _Where._Ptr;
   const auto _Count = std::_Convert_size<size_type>(static_cast<size_t>(std::distance(_First, _Last)));
-
   auto& _My_data = _Mypair._Myval2;
   pointer& _Mylast = _My_data._Mylast;
 
   const pointer _Oldfirst = _My_data._Myfirst;
   const pointer _Oldlast = _Mylast;
   const auto _Unused_capacity = static_cast<size_type>(_My_data._Myend - _Oldlast);
-
   if (_Count == 0) {
   } else if (_Count > _Unused_capacity) {
     const auto _Oldsize = static_cast<size_type>(_Oldlast - _Oldfirst);
-
     if (_Count > max_size() - _Oldsize) {
       _Xlength();
     }
 
     const size_type _Newsize = _Oldsize + _Count;
-    const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
+  const size_type _Newcapacity = _Calculate_growth(_Newsize);
     const pointer _Newvec = _Getal().allocate(_Newcapacity);
     const auto _Whereoff = static_cast<size_type>(_Whereptr - _Oldfirst);
     const pointer _Constructed_last = _Newvec + _Whereoff + _Count;
@@ -373,12 +344,10 @@ constexpr void std::vector<myGPack::PakEntry,std::allocator<myGPack::PakEntry> >
     _Change_array(_Newvec, _Newsize, _Newcapacity);
   } else {
     const auto _Affected_elements = static_cast<size_type>(_Oldlast - _Whereptr);
-
     if (_Count < _Affected_elements) {
       _Mylast = _Umove(_Oldlast - _Count, _Oldlast, _Oldlast);
       std::_Move_backward_unchecked(_Whereptr, _Oldlast - _Count, _Oldlast);
       _Destroy(_Whereptr, _Whereptr + _Count);
-
       _TRY_BEGIN
       _Ucopy(_First, _Last, _Whereptr);
       _CATCH_ALL
@@ -401,7 +370,6 @@ constexpr void std::vector<myGPack::PakEntry,std::allocator<myGPack::PakEntry> >
       const pointer _Relocated = _Whereptr + _Count;
       _Mylast = _Umove(_Whereptr, _Oldlast, _Relocated);
       _Destroy(_Whereptr, _Oldlast);
-
       _TRY_BEGIN
       _Ucopy(_First, _Last, _Whereptr);
       _CATCH_ALL
@@ -651,7 +619,6 @@ constexpr void std::vector<myGPack::PakEntry,std::allocator<myGPack::PakEntry> >
   pointer& _Myend = _My_data._Myend;
 
   _My_data._Orphan_all();
-
   if (_Myfirst) {
     _Destroy(_Myfirst, _Mylast);
     _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));
@@ -676,3 +643,5 @@ template <>
 constexpr myGPack::PakEntry* std::allocator<myGPack::PakEntry>::allocate(const size_t _Count) {
   return static_cast<myGPack::PakEntry*>(std::_Allocate<std::_New_alignof<myGPack::PakEntry>>(std::_Get_size_of_n<sizeof(myGPack::PakEntry)>(_Count)));
 }
+
+template std::_Tree<std::_Tmap_traits<int, std::pair<int, int>, std::less<int>, std::allocator<std::pair<const int, std::pair<int, int>>>, false>>::~_Tree() noexcept;

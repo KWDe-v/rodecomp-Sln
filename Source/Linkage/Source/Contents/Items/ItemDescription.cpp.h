@@ -10,8 +10,11 @@
 #include <cstdlib>
 #include <cstring>
 
-extern template std::vector<int>::~vector();
 template __declspec(noinline) std::vector<int>::vector(const std::vector<int>&);
+
+// OFFSET: 0x006D4FE0
+// FUNCTION: fn_49222
+template std::pair<const int, ITEM_DESC>::~pair() noexcept;
 
 // OFFSET: 0x006D45E0
 // FUNCTION: fn_06559
@@ -232,6 +235,7 @@ inline auto std::_Tree<std::_Tmap_traits<int,std::vector<char const *,std::alloc
 template __forceinline void std::vector<const char*>::_Buy_raw(const std::size_t);
 template __declspec(noinline) const char** std::allocator<const char*>::allocate(const std::size_t);
 
+
 template <>
 // OFFSET: 0x006D98E0
 // FUNCTION: fn_06615
@@ -246,11 +250,9 @@ constexpr void std::vector<char const *,std::allocator<char const *> >::_Clear_a
   }
 
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   if (_Myfirst) {
     _Destroy(_Myfirst, _Mylast);
     _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));
-
     _Myfirst = nullptr;
     _Mylast = nullptr;
     _Myend = nullptr;

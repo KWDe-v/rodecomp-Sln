@@ -1,13 +1,18 @@
-<p align="center"><b>Cliente do jogo — C++20, Windows x86 (32-bit).</b></p>
+<p align="center">
+  <img src="docs/banner.jpg" alt="rodecomp" width="720">
+</p>
+
+<p align="center"><b>A matching decompilation of the Ragnarok Online client.</b></p>
 
 ## How to Build
 
-Open **`Ragexe.sln`** (at the repo root) in Visual Studio 2019/2022/2026 and hit **Build**,
-or from a Developer Command Prompt:
-
 ```sh
-msbuild Ragexe.vcxproj -t:Build -p:Configuration=Release -p:Platform=x86 -m
+python scripts/exe/gen_ide.py      # optional: generate build/Ragexe.sln and the editor compilation database
+python scripts/exe/build_exe.py    # or build the .sln -> build/exe/Ragexe.exe
 ```
 
-Requires Visual Studio 2026 with the **C++ Desktop** workload (toolset **v145**), the **C++ ATL** component, and a Windows 10/11 SDK.
-See [docs/BUILD.md](docs/BUILD.md).
+## Visual Studio
+
+Abra `Ragexe.sln` na raiz e compile em **Release | x86**. A solução usa o
+toolset MSVC **v142** e compila diretamente pelo MSBuild.
+Veja o [guia de compilação](docs/BUILD.md) para os pré-requisitos.

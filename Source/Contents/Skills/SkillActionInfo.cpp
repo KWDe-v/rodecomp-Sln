@@ -13,6 +13,17 @@
 #include <string>
 #include <utility>
 
+// OFFSET: 0x00E1DF80
+// FUNCTION: fn_49007
+bool IsFourthJobSkill(unsigned int skillId) {
+  if (skillId - NW_P_F_I <= SH_HYUN_ROK_SPIRIT_POWER - NW_P_F_I ||
+      skillId - DK_DRAGONIC_BREATH <= BO_MAYHEMIC_THORNS - DK_DRAGONIC_BREATH ||
+      skillId - DR_ENRAGE_WOLF <= AT_NATURE_AID - DR_ENRAGE_WOLF) {
+    return true;
+  }
+  return false;
+}
+
 // OFFSET: 0x00E13A20
 // FUNCTION: fn_23824
 std::string CSession::GetRobeActName(int job, int unused, int sex, int robe, unsigned char riding, int costumeJob) {
@@ -198,7 +209,7 @@ void CSession::GetSkillActionInfo(int skillId, int& effectId, int& motion, int v
   case CR_FULLPROTECTION:
     motion = 0;
     effectId = EF_BEGINSPELL;
-    goto variant;
+    break;
   case MG_SRECOVERY:
   case MG_SIGHT:
   case MG_NAPALMBEAT:
@@ -346,12 +357,12 @@ void CSession::GetSkillActionInfo(int skillId, int& effectId, int& motion, int v
   case EM_EL_AVALANCHE:
   case EM_EL_DEADLY_POISON:
     effectId = EF_BEGINSPELL;
-    goto variant;
+    break;
   case CR_SLIMPITCHER:
   case CR_ACIDDEMONSTRATION:
     motion = 28;
     effectId = EF_BEGINSPELL;
-    goto variant;
+    break;
   case ST_PRESERVE:
     motion = 0;
     effectId = EF_BEGINSPELL7;
@@ -427,7 +438,7 @@ void CSession::GetSkillActionInfo(int skillId, int& effectId, int& motion, int v
   case AM_BERSERKPITCHER:
     motion = 12;
     effectId = EF_BEGINSPELL;
-    goto variant;
+    break;
   case AM_TWILIGHT1:
     motion = 7;
     effectId = EF_TWILIGHT1;
@@ -866,7 +877,7 @@ void CSession::GetSkillActionInfo(int skillId, int& effectId, int& motion, int v
   case NC_FLAMELAUNCHER:
     motion = 2;
     effectId = EF_BEGINSPELL;
-    goto variant;
+    break;
   case NC_ARMSCANNON:
     motion = 2;
     effectId = EF_NONE;
@@ -894,7 +905,7 @@ void CSession::GetSkillActionInfo(int skillId, int& effectId, int& motion, int v
   case SO_SUMMON_TERA:
     motion = -1;
     effectId = EF_BEGINSPELL;
-    goto variant;
+    break;
   case NC_SELFDESTRUCTION:
     motion = -1;
     effectId = EF_CASTSPIN2;
@@ -1128,7 +1139,7 @@ void CSession::GetSkillActionInfo(int skillId, int& effectId, int& motion, int v
     effectId = EF_BEGINSPELL4;
     return;
   default:
-    if (static_cast<unsigned int>(skillId - 5401) <= 106 || static_cast<unsigned int>(skillId - 6001) <= 5 || static_cast<unsigned int>(skillId - 6525) <= 81) {
+    if (IsFourthJobSkill(skillId)) {
       effectId = EF_NONE;
     }
     {
@@ -1207,7 +1218,6 @@ void CSession::GetSkillActionInfo(int skillId, int& effectId, int& motion, int v
     return;
   }
 
-variant:
   switch (variant) {
   case ELE_WATER:
     effectId = EF_BEGINSPELL2;
@@ -2264,7 +2274,7 @@ void CSession::GetSkillActionInfo2(int skillId, int& effectId, int& motion) {
     return;
   }
 
-  if (static_cast<unsigned int>(skillId - 5401) <= 106 || static_cast<unsigned int>(skillId - 6001) <= 5 || static_cast<unsigned int>(skillId - 6525) <= 81) {
+  if (IsFourthJobSkill(skillId)) {
     effectId = EF_NONE;
   }
 

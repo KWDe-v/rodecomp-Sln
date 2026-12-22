@@ -37,7 +37,6 @@ BOOL ClipApplicationCursor() {
   POINT last{rectangle.right, rectangle.bottom};
   ClientToScreen(hWnd, &first);
   ClientToScreen(hWnd, &last);
-
   RECT clip{first.x, first.y, last.x, last.y};
   return ClipCursor(&clip);
 }
@@ -57,16 +56,12 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lPa
     if (g_serverLanguage->candidateCount != 0) {
       std::string candidates[9];
       int info[4];
+      const int first = g_serverLanguage->selection - g_serverLanguage->selection % 9;
       const int total = g_serverLanguage->candidateCount;
-      const int selection = g_serverLanguage->selection;
-      info[0] = selection % 9;
-      const int first = selection - info[0];
-      int last = first + 9;
-      if (total < last) {
-        last = total;
-      }
-      info[1] = (selection + 8) / 9;
-      info[2] = (total + 8) / 9;
+      const int last = std::min(first + 9, total);
+      info[0] = g_serverLanguage->selection % 9;
+      info[1] = (g_serverLanguage->selection + 8) / 9;
+      info[2] = (g_serverLanguage->candidateCount + 8) / 9;
       const int count = last - first;
       info[3] = count;
       for (int i = 0; i < count; ++i) {
@@ -106,13 +101,13 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lPa
     }
     break;
   case WM_ACTIVATE: {
-    const short state = static_cast<short>(wParam);
-    if (state == WA_INACTIVE) {
+    const WORD state = LOWORD(wParam);
+    if (WA_INACTIVE == state) {
       if (g_mouse.active) {
         g_mouse.Reset();
         g_mouse.active = 0;
       }
-    } else if ((state == WA_ACTIVE || state == WA_CLICKACTIVE) && g_mouse.active != 1) {
+    } else if ((WA_CLICKACTIVE == state || WA_ACTIVE == state) && g_mouse.active != 1) {
       g_mouse.Reset();
       g_mouse.active = 1;
     }
@@ -134,6 +129,7 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lPa
 
     if (g_isAppActive == 1) {
       g_restoreSurfaces = 1;
+      return 1;
     }
     return 1;
   }
@@ -164,7 +160,7 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lPa
     return 0;
   case WM_SETCURSOR:
     if (!GetRenderSystemHolder()->IsWindowed()) {
-      if (!g_serviceOptions.Get(ServiceOption::ConfineCursor) && static_cast<short>(lParam) != HTCLIENT) {
+      if (!g_serviceOptions.Get(ServiceOption::ConfineCursor) && HTCLIENT != LOWORD(lParam)) {
         SetCursor(LoadCursorA(nullptr, IDC_ARROW));
         g_mouse.SetX(-100);
         g_mouse.SetY(-100);
@@ -177,8 +173,8 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lPa
     ValidateRect(window, nullptr);
     return 0;
   case WM_DESTROY:
-    if (std::strlen(g_homepageUrl) != 0) {
-      ShellExecuteA(hWnd, "open", g_homepageUrl, nullptr, nullptr, SW_SHOWNORMAL);
+    if (std::strlen(g_windowMgr.homepageUrl) != 0) {
+      ShellExecuteA(hWnd, "open", g_windowMgr.homepageUrl, nullptr, nullptr, SW_SHOWNORMAL);
     }
     return 0;
   case WM_KEYDOWN:
@@ -279,8 +275,8 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lPa
     g_mouse.Message(window, message, wParam, lParam);
     break;
   case WM_IME_SETCONTEXT:
-    lParam = 0;
     wParam = 1;
+    lParam = 0;
     break;
   }
   return DefWindowProcA(window, message, wParam, lParam);

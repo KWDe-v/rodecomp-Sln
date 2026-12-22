@@ -370,35 +370,37 @@ void CWorldViewMgr::ClearLevels() {
 // OFFSET: 0x00617730
 // FUNCTION: fn_04388
 int* CWorldViewMgr::LevelAreaAt(int& kind, unsigned int index, bool currentWorldOnly) {
-  if (static_cast<int>(index) >= 0 && this->levels.size() > index && (!currentWorldOnly || this->levels[index].worldIndex == this->currentWorld)) {
-    int base = 10;
-    int value = this->levels[index].level;
-    if (value < 10000) {
-      base = kind;
-    }
-    value %= 10000;
-
-    if (value > 99) {
-      kind = base + 5;
-      return &this->levels[index].area.left;
-    }
-    if (value >= 50) {
-      kind = base + 4;
-      return &this->levels[index].area.left;
-    }
-    if (value >= 20 && value < 50) {
-      kind = base + 3;
-      return &this->levels[index].area.left;
-    }
-    if (value >= 5 && value < 20) {
-      kind = base + 2;
-      return &this->levels[index].area.left;
-    }
-    kind = base + (value >= 1 && value < 5 ? 1 : 0);
-    return &this->levels[index].area.left;
+  if (static_cast<int>(index) < 0 || this->levels.size() <= index) {
+    return nullptr;
   }
 
-  return nullptr;
+  if (currentWorldOnly && this->levels[index].worldIndex != this->currentWorld) {
+    return nullptr;
+  }
+
+  int value = this->levels[index].level;
+  if (value >= 10000) {
+    kind = 10;
+  }
+  value %= 10000;
+
+  int delta;
+  if (value > 99) {
+    delta = 5;
+  } else if (value > 49 && value <= 99) {
+    delta = 4;
+  } else if (value > 19 && value <= 49) {
+    delta = 3;
+  } else if (value > 4 && value <= 19) {
+    delta = 2;
+  } else if (value > 0 && value <= 4) {
+    delta = 1;
+  } else {
+    delta = 0;
+  }
+  kind += delta;
+
+  return &this->levels[index].area.left;
 }
 
 // OFFSET: 0x00617860
@@ -426,24 +428,22 @@ bool CWorldViewMgr::IsMapDisplayNameTranslated(const char* mapName) {
 // OFFSET: 0x00615450
 // FUNCTION: fn_04373
 void CWorldViewMgr::Load(LuaScript& script) {
-  if (!script.Load("Lua Files\\worldviewdata\\worldviewdata_Language", true, false) ||
-      !script.Load("Lua Files\\worldviewdata\\worldviewdata_list", true, false) ||
-      !script.Load("Lua Files\\worldviewdata\\worldviewdata_table", true, false) ||
-      !script.Load("Lua Files\\worldviewdata\\worldviewdata_f", true, false) ||
-      !script.Load("Lua Files\\worldviewdata\\worldviewdata_Info", true, false)) {
+  const bool loaded = script.Load("Lua Files\\worldviewdata\\worldviewdata_Language", true, false) &&
+                      script.Load("Lua Files\\worldviewdata\\worldviewdata_list", true, false) &&
+                      script.Load("Lua Files\\worldviewdata\\worldviewdata_table", true, false) &&
+                      script.Load("Lua Files\\worldviewdata\\worldviewdata_f", true, false) &&
+                      script.Load("Lua Files\\worldviewdata\\worldviewdata_Info", true, false);
+  if (!loaded) {
     return;
   }
 
-  // STRING: st_01115
-  static constexpr char mapQuery[] = "querymaptable_load";
-  // STRING: st_01117
-  static constexpr char fieldQuery[] = "queryfieldtable_load";
   int mapId = -1;
   WorldViewArea area = {};
   const char* mapName;
   const char* fieldName;
   const char* description;
-  for (int worldIndex = 1; worldIndex < 400; ++worldIndex) {
+  int worldIndex = 1;
+  do {
     const char* imageName = nullptr;
     const char* fieldTable = nullptr;
     const char* mapTable = nullptr;
@@ -463,7 +463,8 @@ void CWorldViewMgr::Load(LuaScript& script) {
     if (mapTable) {
       const std::string tableName(mapTable);
       if (!tableName.empty()) {
-        for (int index = 1; index < 400; ++index) {
+        int index = 1;
+        do {
           description = nullptr;
           fieldName = nullptr;
           mapName = nullptr;
@@ -472,7 +473,7 @@ void CWorldViewMgr::Load(LuaScript& script) {
           area.right = -1;
           area.top = -1;
           area.left = -1;
-          if (!script.Call(std::string(mapQuery, sizeof(mapQuery) - 1), "sd>dsddddss", mapTable, index, &mapId, &mapName,
+          if (!script.Call("querymaptable_load", "sd>dsddddss", mapTable, index, &mapId, &mapName,
                            &area.left, &area.top, &area.right, &area.bottom, &fieldName, &description)) {
             char error[260] = {};
             std::sprintf(error, "querymaptable_load // %s Line %d 읽기 실패", mapTable, worldIndex);
@@ -486,14 +487,15 @@ void CWorldViewMgr::Load(LuaScript& script) {
             CWorldViewField* field = new CWorldViewField(area, mapName, fieldName, description);
             world->AddField(mapId, mapName, field);
           }
-        }
+        } while (++index < 400);
       }
     }
 
     if (fieldTable) {
       const std::string tableName(fieldTable);
       if (!tableName.empty()) {
-        for (int index = 1; index < 400; ++index) {
+        int index = 1;
+        do {
           description = nullptr;
           mapName = nullptr;
           mapId = -1;
@@ -501,7 +503,7 @@ void CWorldViewMgr::Load(LuaScript& script) {
           area.right = -1;
           area.top = -1;
           area.left = -1;
-          if (!script.Call(std::string(fieldQuery, sizeof(fieldQuery) - 1), "sd>dddddss", fieldTable, index, &mapId,
+          if (!script.Call("queryfieldtable_load", "sd>dddddss", fieldTable, index, &mapId,
                            &area.left, &area.top, &area.right, &area.bottom, &mapName, &description)) {
             char error[260] = {};
             std::sprintf(error, "queryfieldtable_load // %s Line %d 읽기 실패", fieldTable, worldIndex);
@@ -516,10 +518,10 @@ void CWorldViewMgr::Load(LuaScript& script) {
             map->name = mapName;
             map->area = area;
           }
-        }
+        } while (++index < 400);
       }
     }
-  }
+  } while (++worldIndex < 400);
 
   int red = 0;
   int green = 0;
@@ -528,68 +530,58 @@ void CWorldViewMgr::Load(LuaScript& script) {
   int fifth = 0;
   int sixth = 0;
   int alpha = 0;
-  if (script.Call(std::string("Get_Worldview_info_Dungeon",
-                              "Get_Worldview_info_Dungeon" + sizeof("Get_Worldview_info_Dungeon") - 1),
+  if (script.Call("Get_Worldview_info_Dungeon",
                   ">dddd", &red, &green, &blue, &this->dungeonOverlayColor)) {
     const std::uint32_t opacity = g_worldViewMgr.dungeonOverlayColor << 24;
     this->dungeonColor = opacity + RGB(blue, green, red);
     this->dungeonOverlayColor = opacity + 0xFFFFFF;
   }
-  if (script.Call(std::string("Get_Worldview_info_Dungeon_FontColor",
-                              "Get_Worldview_info_Dungeon_FontColor" + sizeof("Get_Worldview_info_Dungeon_FontColor") - 1),
+  if (script.Call("Get_Worldview_info_Dungeon_FontColor",
                   ">dddddd", &red, &green, &blue, &fourth, &fifth, &sixth)) {
     this->dungeonFontColor = RGB(red, green, blue);
     this->dungeonFontOutline = RGB(fourth, fifth, sixth);
   }
-  if (script.Call(std::string("Get_Worldview_info_Dungeon_FontSize",
-                              "Get_Worldview_info_Dungeon_FontSize" + sizeof("Get_Worldview_info_Dungeon_FontSize") - 1),
+  if (script.Call("Get_Worldview_info_Dungeon_FontSize",
                   ">dddd", &red, &green, &blue, &fourth)) {
     this->dungeonFontSize[0] = red;
     this->dungeonFontSize[1] = green;
     this->dungeonFontSize[2] = blue;
     this->dungeonFontSize[3] = fourth;
   }
-  if (script.Call(std::string("Get_Worldview_info_Dungeon_SelectColor",
-                              "Get_Worldview_info_Dungeon_SelectColor" + sizeof("Get_Worldview_info_Dungeon_SelectColor") - 1),
+  if (script.Call("Get_Worldview_info_Dungeon_SelectColor",
                   ">ddd", &red, &green, &blue)) {
     this->dungeonSelectTextColor = RGB(red, green, blue);
     this->dungeonSelectColor = RGB(blue, green, red);
   }
-  if (script.Call(std::string("Get_Worldview_info_Mob_Color",
-                              "Get_Worldview_info_Mob_Color" + sizeof("Get_Worldview_info_Mob_Color") - 1),
+  if (script.Call("Get_Worldview_info_Mob_Color",
                   ">dddddd", &red, &green, &blue, &fourth, &fifth, &sixth)) {
     this->mobColor = RGB(red, green, blue);
     this->mobOutline = RGB(fourth, fifth, sixth);
   }
-  if (script.Call(std::string("Get_Worldview_info_Mob_font",
-                              "Get_Worldview_info_Mob_font" + sizeof("Get_Worldview_info_Mob_font") - 1),
+  if (script.Call("Get_Worldview_info_Mob_font",
                   ">dddd", &red, &green, &blue, &fourth)) {
     this->mobFont[0] = red;
     this->mobFont[1] = green;
     this->mobFont[2] = blue;
     this->mobFont[3] = fourth;
   }
-  if (script.Call(std::string("Get_Worldview_info_MobLv_Color",
-                              "Get_Worldview_info_MobLv_Color" + sizeof("Get_Worldview_info_MobLv_Color") - 1),
+  if (script.Call("Get_Worldview_info_MobLv_Color",
                   ">dddddd", &red, &green, &blue, &fourth, &fifth, &sixth)) {
     this->mobLevelColor = RGB(red, green, blue);
     this->mobLevelOutline = RGB(fourth, fifth, sixth);
   }
-  if (script.Call(std::string("Get_Worldview_info_MobLv_font",
-                              "Get_Worldview_info_MobLv_font" + sizeof("Get_Worldview_info_MobLv_font") - 1),
+  if (script.Call("Get_Worldview_info_MobLv_font",
                   ">dddd", &red, &green, &blue, &fourth)) {
     this->mobLevelFont[0] = red;
     this->mobLevelFont[1] = green;
     this->mobLevelFont[2] = blue;
     this->mobLevelFont[3] = fourth;
   }
-  if (script.Call(std::string("Get_Worldview_info_BoxLine_Color",
-                              "Get_Worldview_info_BoxLine_Color" + sizeof("Get_Worldview_info_BoxLine_Color") - 1),
+  if (script.Call("Get_Worldview_info_BoxLine_Color",
                   ">ddd", &red, &green, &blue)) {
     this->boxLineColor = RGB(blue, green, red);
   }
-  if (script.Call(std::string("Get_Worldview_info_Sreach_Alpha",
-                              "Get_Worldview_info_Sreach_Alpha" + sizeof("Get_Worldview_info_Sreach_Alpha") - 1),
+  if (script.Call("Get_Worldview_info_Sreach_Alpha",
                   ">ddddddd", &red, &green, &blue, &fourth, &fifth, &sixth, &alpha)) {
     this->searchColors[0] = static_cast<std::uint32_t>(red) << 24;
     this->searchColors[1] = static_cast<std::uint32_t>(green) << 24;
@@ -600,8 +592,7 @@ void CWorldViewMgr::Load(LuaScript& script) {
     this->searchColors[10] = static_cast<std::uint32_t>(alpha) << 24;
     std::uint32_t* searchColor = this->searchColors;
     for (int index = 0; index < 16; ++index, ++searchColor) {
-      if (script.Call(std::string("Get_Worldview_info_Sreach_Color",
-                                  "Get_Worldview_info_Sreach_Color" + sizeof("Get_Worldview_info_Sreach_Color") - 1),
+      if (script.Call("Get_Worldview_info_Sreach_Color",
                       "d>ddd", index, &red, &green, &blue)) {
         *searchColor += RGB(blue, green, red);
       }
@@ -612,27 +603,23 @@ void CWorldViewMgr::Load(LuaScript& script) {
     this->searchColors[14] = this->searchColors[4];
     this->searchColors[15] = this->searchColors[5];
   }
-  if (script.Call(std::string("Get_Worldview_info_Run",
-                              "Get_Worldview_info_Run" + sizeof("Get_Worldview_info_Run") - 1),
+  if (script.Call("Get_Worldview_info_Run",
                   ">dddd", &red, &green, &blue, &alpha)) {
     this->runColor = (static_cast<std::uint32_t>(alpha) << 24) + RGB(blue, green, red);
   }
-  if (script.Call(std::string("Get_Worldview_info_Run_fontColor",
-                              "Get_Worldview_info_Run_fontColor" + sizeof("Get_Worldview_info_Run_fontColor") - 1),
+  if (script.Call("Get_Worldview_info_Run_fontColor",
                   ">dddddd", &red, &green, &blue, &fourth, &fifth, &sixth)) {
     this->runFontColor = RGB(red, green, blue);
     this->runFontOutline = RGB(fourth, fifth, sixth);
   }
-  if (script.Call(std::string("Get_Worldview_info_Run_font",
-                              "Get_Worldview_info_Run_font" + sizeof("Get_Worldview_info_Run_font") - 1),
+  if (script.Call("Get_Worldview_info_Run_font",
                   ">dddd", &red, &green, &blue, &fourth)) {
     this->runFont[0] = red;
     this->runFont[1] = green;
     this->runFont[2] = blue;
     this->runFont[3] = fourth;
   }
-  if (script.Call(std::string("Get_Worldview_info_SelectBox_Color",
-                              "Get_Worldview_info_SelectBox_Color" + sizeof("Get_Worldview_info_SelectBox_Color") - 1),
+  if (script.Call("Get_Worldview_info_SelectBox_Color",
                   ">dddd", &red, &green, &blue, &fourth)) {
     this->selectBoxColor = (static_cast<std::uint32_t>(fourth) << 24) + RGB(blue, green, red);
   }

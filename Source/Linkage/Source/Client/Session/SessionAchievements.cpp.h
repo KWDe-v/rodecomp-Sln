@@ -44,14 +44,12 @@ constexpr auto std::vector<SessionRecord6178,std::allocator<SessionRecord6178> >
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -89,14 +87,12 @@ constexpr auto std::vector<SessionRecord6178Entry,std::allocator<SessionRecord61
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -122,7 +118,6 @@ constexpr auto std::vector<SessionRecord6178Entry,std::allocator<SessionRecord61
   return _Newvec + _Whereoff;
 }
 
-
 #include "UI/Window/UIEnums.h"
 #include "UI/Window/WindowId.h"
 #include "Client/Session/Session.h"
@@ -136,6 +131,8 @@ constexpr auto std::vector<SessionRecord6178Entry,std::allocator<SessionRecord61
 #include <algorithm>
 #include <string>
 #include <vector>
+template __declspec(noinline) int* std::allocator<int>::allocate(const std::size_t);
+template __declspec(noinline) void std::vector<int>::_Change_array(int* const, const std::size_t, const std::size_t);
 
 template <>
 template <>
@@ -149,7 +146,6 @@ constexpr void std::vector<SessionRecord6178Entry,std::allocator<SessionRecord61
   pointer& _Myend = _My_data._Myend;
 
   _My_data._Orphan_all();
-
   if constexpr (std::conjunction_v<std::bool_constant<std::_Ptr_copy_cat<SessionRecord6178Entry *, SessionRecord6178Entry*>::_Trivially_copyable>,
                     std::_Uses_default_construct<_Alty, SessionRecord6178Entry*, decltype(*_First)>,
                     std::_Uses_default_destroy<_Alty, SessionRecord6178Entry*>>) {
@@ -162,7 +158,6 @@ constexpr void std::vector<SessionRecord6178Entry,std::allocator<SessionRecord61
     return;
   }
   auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Newsize > _Oldsize) {
     const auto _Oldcapacity = static_cast<size_type>(_Myend - _Myfirst);
     if (_Newsize > _Oldcapacity) {
@@ -180,7 +175,6 @@ constexpr void std::vector<SessionRecord6178Entry,std::allocator<SessionRecord61
     _Mylast = _Newlast;
   }
 }
-
 
 template <>
 template <>
@@ -230,12 +224,16 @@ inline auto std::_Tree<std::_Tmap_traits<int,SessionRecord6144,std::less<int>,st
   _Nodeptr _Inserted;
   const auto& _Keyval = std::_Tmap_traits<int,SessionRecord6144,std::less<int>,std::allocator<std::pair<int const ,SessionRecord6144> >,0>::_Kfn(_Val);
   _Loc = _Find_lower_bound(_Keyval);
+  _Nodeptr _Where;
+  bool _Ok;
   if (_Lower_bound_duplicate(_Loc._Bound, _Keyval)) {
-    return {_Loc._Bound, false};
+    _Where = _Loc._Bound;
+    _Ok = false;
+  } else {
+    _Check_grow_by_1();
+    _Inserted = std::_Tree_temp_node<_Alnode>(_Getal(), _Scary->_Myhead, std::forward<std::pair<int,SessionRecord6144>>(_Val))._Release();
+    _Where = _Scary->_Insert_node(_Loc._Location, _Inserted);
+    _Ok = true;
   }
-
-  _Check_grow_by_1();
-  _Inserted = std::_Tree_temp_node<_Alnode>(_Getal(), _Scary->_Myhead, std::forward<std::pair<int,SessionRecord6144>>(_Val))._Release();
-
-  return {_Scary->_Insert_node(_Loc._Location, _Inserted), true};
+  return {_Where, _Ok};
 }

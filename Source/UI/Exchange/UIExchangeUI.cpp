@@ -552,16 +552,16 @@ void CUIExchangeUI::UpdateZeny(bool mine) {
   CUIStaticText* highlight;
   CUIStaticText* label;
   CUIStaticText* shadow;
-  int zeny;
+  volatile int zeny;
   if (mine) {
-    highlight = this->ownZenyHighlight;
     label = this->ownZenyText;
     shadow = this->ownZenyShadow;
+    highlight = this->ownZenyHighlight;
     zeny = g_session.exchangeMoney;
   } else {
-    highlight = this->partnerZenyHighlight;
     label = this->partnerZenyText;
     shadow = this->partnerZenyShadow;
+    highlight = this->partnerZenyHighlight;
     zeny = g_session.otherExchangeMoney;
   }
 
@@ -648,7 +648,7 @@ void CUIExchangeUI::OnCreate(int width, int height) {
   {
     CUITitleBar* titleBar = this->titleBar;
     // GLOBAL: gl_25394
-    const std::string titleRight(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\titlebar_right.bmp", 0x17A9E5BF39AD4737ULL));
+    const std::string titleRight(OBFUSCATE_SOURCE_TEXT("유저인터페이스\\basic_interface\\titlebar_right.bmp", 0x17A9E5BF39AD4737ULL));
     // GLOBAL: gl_25395
     const std::string titleMiddle(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\titlebar_mid.bmp", 0x03772763F96D9DA5ULL));
     // GLOBAL: gl_25396
@@ -679,21 +679,22 @@ void CUIExchangeUI::OnCreate(int width, int height) {
   }
 
   this->partnerText = new CUIStaticText();
-  this->partnerText->SetSize(495, 17);
-  this->partnerText->Move(62, 0);
-  this->partnerText->SetText("");
-  this->partnerText->SetFitText(1);
-  this->partnerText->SetAlign(0, 6);
+  auto& partnerTextRef = this->partnerText;
+  partnerTextRef->SetSize(495, 17);
+  partnerTextRef->Move(62, 0);
+  partnerTextRef->SetText("");
+  partnerTextRef->SetFitText(1);
+  partnerTextRef->SetAlign(0, 6);
   {
     CUIStaticText* partner = this->partnerText;
     // GLOBAL: gl_25398
     partner->SetFont(std::string(OBFUSCATE_SOURCE_TEXT("Gulim", 0xCD8F077123FB7D6FULL)));
   }
-  this->partnerText->SetFontHeight(12);
-  this->partnerText->SetBold(0);
-  this->partnerText->SetColor(0);
-  this->partnerText->SetShadow(1, 0xB4B4B4);
-  this->partnerText->SetOutline(0, 0xFFFFFF);
+  partnerTextRef->SetFontHeight(12);
+  partnerTextRef->SetBold(0);
+  partnerTextRef->SetColor(0);
+  partnerTextRef->SetShadow(1, 0xB4B4B4);
+  partnerTextRef->SetOutline(0, 0xFFFFFF);
   this->AddChild(this->partnerText);
 
   this->backgroundImage = new CUIStaticImage();
@@ -774,25 +775,26 @@ void CUIExchangeUI::OnCreate(int width, int height) {
   this->AddChild(this->ownZenyHighlight);
 
   this->ownZenyText = new CUIStaticText();
-  this->ownZenyText->SetSize(150, 18);
-  this->ownZenyText->Move(70, 330);
+  auto& ownZenyTextRef = this->ownZenyText;
+  ownZenyTextRef->SetSize(150, 18);
+  ownZenyTextRef->Move(70, 330);
   {
     // GLOBAL: gl_25408
-    this->ownZenyText->SetText(OBFUSCATE_SOURCE_TEXT("0", 0x39FF7FB50DEB998FULL));
+    ownZenyTextRef->SetText(OBFUSCATE_SOURCE_TEXT("0", 0x39FF7FB50DEB998FULL));
   }
-  this->ownZenyText->SetFitText(0);
-  this->ownZenyText->SetAlign(2, 6);
+  ownZenyTextRef->SetFitText(0);
+  ownZenyTextRef->SetAlign(2, 6);
   {
     CUIStaticText* text = this->ownZenyText;
     // GLOBAL: gl_25409
     const std::string font(OBFUSCATE_SOURCE_TEXT("Arial", 0x2FE993D1DDE1F197ULL));
     text->SetFont(font);
   }
-  this->ownZenyText->SetFontHeight(16);
-  this->ownZenyText->SetBold(0);
-  this->ownZenyText->SetColor(0xFFFF00);
-  this->ownZenyText->SetShadow(0, 0xFFFFFF);
-  this->ownZenyText->SetOutline(0, 0xFFFFFF);
+  ownZenyTextRef->SetFontHeight(16);
+  ownZenyTextRef->SetBold(0);
+  ownZenyTextRef->SetColor(0xFFFF00);
+  ownZenyTextRef->SetShadow(0, 0xFFFFFF);
+  ownZenyTextRef->SetOutline(0, 0xFFFFFF);
   this->AddChild(this->ownZenyText);
 
   this->ownZenyShadow = new CUIStaticText();
@@ -818,17 +820,18 @@ void CUIExchangeUI::OnCreate(int width, int height) {
   this->AddChild(this->ownZenyShadow);
 
   this->zenyEdit = new CUIEditBoxEx();
-  this->zenyEdit->Create(100, 16, false);
-  this->zenyEdit->Move(140, 330);
-  this->zenyEdit->SetText(std::string(""));
-  this->zenyEdit->SetTextColor(0);
-  this->zenyEdit->SetBackgroundColor(0xE8E8E8);
-  this->zenyEdit->SetBorderColor(0xC6C6C6);
-  this->zenyEdit->SetBorderWidth(1);
-  this->zenyEdit->SetMaximum(13);
-  this->zenyEdit->SetEditBounds(0, 0, 0, 0);
-  this->zenyEdit->SetMask(0);
-  this->zenyEdit->SetAlignment(0);
+  auto& zenyEditRef = this->zenyEdit;
+  zenyEditRef->Create(100, 16, false);
+  zenyEditRef->Move(140, 330);
+  zenyEditRef->SetText(std::string(""));
+  zenyEditRef->SetTextColor(0);
+  zenyEditRef->SetBackgroundColor(0xE8E8E8);
+  zenyEditRef->SetBorderColor(0xC6C6C6);
+  zenyEditRef->SetBorderWidth(1);
+  zenyEditRef->SetMaximum(13);
+  zenyEditRef->SetEditBounds(0, 0, 0, 0);
+  zenyEditRef->SetMask(0);
+  zenyEditRef->SetAlignment(0);
   SetSubmitHandler(this->zenyEdit, [this]() { this->OnEditSubmit(); });
   this->AddChild(this->zenyEdit);
 
@@ -899,25 +902,26 @@ void CUIExchangeUI::OnCreate(int width, int height) {
   this->AddChild(this->partnerZenyHighlight);
 
   this->partnerZenyText = new CUIStaticText();
-  this->partnerZenyText->SetSize(150, 18);
-  this->partnerZenyText->Move(350, 330);
+  auto& partnerZenyTextRef = this->partnerZenyText;
+  partnerZenyTextRef->SetSize(150, 18);
+  partnerZenyTextRef->Move(350, 330);
   {
     // GLOBAL: gl_25420
-    this->partnerZenyText->SetText(OBFUSCATE_SOURCE_TEXT("0", 0x0F15B16B5BAFD57FULL));
+    partnerZenyTextRef->SetText(OBFUSCATE_SOURCE_TEXT("0", 0x0F15B16B5BAFD57FULL));
   }
-  this->partnerZenyText->SetFitText(0);
-  this->partnerZenyText->SetAlign(2, 6);
+  partnerZenyTextRef->SetFitText(0);
+  partnerZenyTextRef->SetAlign(2, 6);
   {
     CUIStaticText* text = this->partnerZenyText;
     // GLOBAL: gl_25421
     const std::string font(OBFUSCATE_SOURCE_TEXT("Arial", 0x7DE349D717D7F123ULL));
     text->SetFont(font);
   }
-  this->partnerZenyText->SetFontHeight(16);
-  this->partnerZenyText->SetBold(0);
-  this->partnerZenyText->SetColor(0xFFFF00);
-  this->partnerZenyText->SetShadow(0, 0xFFFFFF);
-  this->partnerZenyText->SetOutline(0, 0xFFFFFF);
+  partnerZenyTextRef->SetFontHeight(16);
+  partnerZenyTextRef->SetBold(0);
+  partnerZenyTextRef->SetColor(0xFFFF00);
+  partnerZenyTextRef->SetShadow(0, 0xFFFFFF);
+  partnerZenyTextRef->SetOutline(0, 0xFFFFFF);
   this->AddChild(this->partnerZenyText);
 
   this->partnerZenyShadow = new CUIStaticText();
@@ -1069,6 +1073,12 @@ CUIExchangeUI::CUIExchangeUI()
       lockButton(nullptr), tradeButton(nullptr), cancelButton(nullptr) {
 }
 
+// OFFSET: 0x00A16FE0
+// FUNCTION: fn_49362
+// OFFSET: 0x00A170A0
+// FUNCTION: fn_15284
+CUIExchangeUI::~CUIExchangeUI() = default;
+
 // OFFSET: 0x00A16E10
 // FUNCTION: fn_15283
 ExchangeUI::CUIItem::CUIItem() : CUIListItem(), slotBackground(nullptr), itemIcon(nullptr), quantityText(nullptr), itemNameText(nullptr) {
@@ -1090,6 +1100,47 @@ struct UIRegistration {
 // OFFSET: 0x00493AD0
 // FUNCTION: fn_45549
 static UIRegistration s_exchangeUIRegistered(10011, CreateExchangeUI);
+
+// OFFSET: 0x00A0FEC0
+// FUNCTION: fn_49603
+template <>
+ExchangeUI::CUIItem* CUIListBoxEx<ExchangeUI::CUIItem, ExchangeUI::CItemData>::CreateItem() {
+  ExchangeUI::CUIItem* item = new ExchangeUI::CUIItem();
+  item->SetSize(this->itemWidth, this->rowHeight);
+  item->Show(WINDOW_HIDDEN);
+  item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
+  item->SetOnHover([this](CUIListItem* listItem) {
+    for (ExchangeUI::CUIItem* other : this->items) {
+      other->SetHighlighted(other == listItem);
+    }
+  });
+  item->SetOnPress([this](CUIListItem* listItem) {
+    if (this->layoutFlag) {
+      return;
+    }
+    for (ExchangeUI::CUIItem* other : this->items) {
+      if (listItem != other) {
+        other->SetSelected(0);
+      }
+    }
+    listItem->SetSelected(1);
+    if (listItem->index == static_cast<int>(this->selected) && this->selectionFlag) {
+      return;
+    }
+    ExchangeUI::CUIItem* selectedItem = dynamic_cast<ExchangeUI::CUIItem*>(listItem);
+    if (!selectedItem) {
+      return;
+    }
+    this->selected = selectedItem->index;
+    if (this->onSelect && static_cast<int>(this->selected) >= 0 && this->selected < this->data.size()) {
+      auto node = this->data.begin();
+      std::advance(node, static_cast<int>(this->selected));
+      this->onSelect(selectedItem, *node);
+    }
+  });
+  this->AddChild(item);
+  return item;
+}
 
 // OFFSET: 0x00A151F0
 // FUNCTION: fn_15195
@@ -1113,41 +1164,7 @@ void CUIListBoxEx<ExchangeUI::CUIItem, ExchangeUI::CItemData>::AddNewItem() {
     }
     this->items.resize(count);
     for (ExchangeUI::CUIItem*& slot : this->items) {
-      ExchangeUI::CUIItem* item = new ExchangeUI::CUIItem();
-      item->SetSize(this->itemWidth, this->rowHeight);
-      item->Show(WINDOW_HIDDEN);
-      item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-      item->SetOnHover([this](CUIListItem* listItem) {
-        for (ExchangeUI::CUIItem* other : this->items) {
-          other->SetHighlighted(other == listItem);
-        }
-      });
-      item->SetOnPress([this](CUIListItem* listItem) {
-        if (this->layoutFlag) {
-          return;
-        }
-        for (ExchangeUI::CUIItem* other : this->items) {
-          if (listItem != other) {
-            other->SetSelected(0);
-          }
-        }
-        listItem->SetSelected(1);
-        if (listItem->index == static_cast<int>(this->selected) && this->selectionFlag) {
-          return;
-        }
-        ExchangeUI::CUIItem* selectedItem = dynamic_cast<ExchangeUI::CUIItem*>(listItem);
-        if (!selectedItem) {
-          return;
-        }
-        this->selected = selectedItem->index;
-        if (this->onSelect && static_cast<int>(this->selected) >= 0 && this->selected < this->data.size()) {
-          auto node = this->data.begin();
-          std::advance(node, static_cast<int>(this->selected));
-          this->onSelect(selectedItem, *node);
-        }
-      });
-      this->AddChild(item);
-      slot = item;
+      slot = this->CreateItem();
     }
   }
 

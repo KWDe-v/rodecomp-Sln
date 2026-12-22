@@ -9,13 +9,16 @@
 struct TimerLock : CRITICAL_SECTION {
   /* 0018 */ std::uint32_t initialized;
 
-  __declspec(nothrow) TimerLock();
+  TimerLock();
+  explicit TimerLock(bool);
   ~TimerLock();
 };
 
 // INLINED
-inline TimerLock::TimerLock() {
-  this->initialized = 0;
+inline TimerLock::TimerLock() {}
+
+// INLINED
+inline TimerLock::TimerLock(bool) {
   InitializeCriticalSection(this);
   this->initialized = 1;
 }
@@ -45,7 +48,7 @@ inline ScopedTimerLock::ScopedTimerLock(TimerLock* lock) : m_lock(lock), m_owned
 
 // INLINED
 inline ScopedTimerLock::~ScopedTimerLock() {
-  if (this->m_lock->initialized != 0) {
+  if (this->m_owned && this->m_lock->initialized != 0) {
     LeaveCriticalSection(this->m_lock);
   }
 }
@@ -74,47 +77,47 @@ struct LogContext {
 };
 
 namespace Concurrency {
-namespace details {
+  namespace details {
 
-class Resource {
-public:
-  /* 0000 */ TimerLock* lock;
-  /* 0004 */ void* unknown_0004;
-  /* 0008 */ unsigned int* allocation;
-  /* 000C */ unsigned int size;
-  /* 0010 */ unsigned int pages;
-  /* 0014 */ BOOL isProtected;
-  /* 0018 */ unsigned int initialized;
-  /* 001C */ unsigned int seed;
-  /* 0020 */ int mode;
-  /* 0024 */ unsigned int regionSize;
-  /* 0028 */ MEMORY_BASIC_INFORMATION regionInfo;
+    class Resource {
+    public:
+      /* 0000 */ TimerLock* lock;
+      /* 0004 */ void* unknown_0004;
+      /* 0008 */ unsigned int* allocation;
+      /* 000C */ unsigned int size;
+      /* 0010 */ unsigned int pages;
+      /* 0014 */ BOOL isProtected;
+      /* 0018 */ unsigned int initialized;
+      /* 001C */ unsigned int seed;
+      /* 0020 */ int mode;
+      /* 0024 */ unsigned int regionSize;
+      /* 0028 */ MEMORY_BASIC_INFORMATION regionInfo;
 
-  Resource(int mode);
-  void sub_E88720();
-  void sub_E8BAF0();
-  void sub_E8CF10();
-  BOOL sub_E90560();
-};
+      Resource(int mode);
+      void sub_E88720();
+      void sub_E8BAF0();
+      void sub_E8CF10();
+      BOOL sub_E90560();
+    };
 
-class ResourceManager {
-public:
-  /* 0000 */ TimerLock* lock;
-  /* 0004 */ std::map<unsigned int, Resource*> resources;
-  /* 000C */ MMRESULT timer;
+    class ResourceManager {
+    public:
+      /* 0000 */ TimerLock* lock;
+      /* 0004 */ std::map<unsigned int, Resource*> resources;
+      /* 000C */ MMRESULT timer;
 
-  ResourceManager();
-  void sub_E903F0(unsigned int key, Resource* resource);
-};
+      ResourceManager();
+      void sub_E903F0(unsigned int key, Resource* resource);
+    };
 
-}
+  }
 }
 
 #if defined(_WIN32) && !defined(_WIN64)
-static_assert(sizeof(TimerLock) == 0x1C);
-static_assert(sizeof(LogWriter) == 0x1448);
-static_assert(sizeof(Concurrency::details::Resource) == 0x44);
-static_assert(sizeof(Concurrency::details::ResourceManager) == 0x10);
+static_assert(sizeof(TimerLock) == 0x1C, "");
+static_assert(sizeof(LogWriter) == 0x1448, "");
+static_assert(sizeof(Concurrency::details::Resource) == 0x44, "");
+static_assert(sizeof(Concurrency::details::ResourceManager) == 0x10, "");
 #endif
 
 extern LogContext* g_logContext;

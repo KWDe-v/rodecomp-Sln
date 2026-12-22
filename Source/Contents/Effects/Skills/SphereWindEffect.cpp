@@ -21,7 +21,7 @@ CSphereWindEffect::CSphereWindEffect()
 
 // OFFSET: 0x00B77D20
 // FUNCTION: fn_46048
-__declspec(noinline) CSphereWindEffect::~CSphereWindEffect() {
+CSphereWindEffect::~CSphereWindEffect() {
 }
 
 // OFFSET: 0x00B781E0
@@ -147,7 +147,7 @@ __forceinline void CSphereWindEffect::UpdateVertices(CParticle* particle) {
   }
 
   const int segment = particle->columnIndex;
-  const int angle = static_cast<int>(static_cast<float>(static_cast<int>(static_cast<float>(particle->angleParameter) / 20.0f) * segment) + particle->angle) % 360;
+  const int angle = static_cast<int>(static_cast<int>(particle->angleParameter / 20.0f) * segment + particle->angle) % 360;
   EffectPoint points[4];
   const int tilt = particle->phaseParameter;
   const float scale = particle->scale;

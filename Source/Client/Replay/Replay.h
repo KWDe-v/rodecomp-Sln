@@ -15,10 +15,9 @@ struct ITEM_INFO;
 
 std::vector<unsigned char> BuildEntryQueueReplayRecords();
 std::vector<unsigned char> BuildRenewQuestReplayRecords();
-
 struct ReplayCachedPacket {
   /* 0000 */ bool enabled;
-  /* 0004 */ std::vector<unsigned char> bytes;
+  /* 0004 */ std::vector<char> bytes;
 
   // INLINED
   ReplayCachedPacket() {
@@ -110,7 +109,6 @@ enum ReplayFileMode : int {
 class Replay {
 public:
   static Replay& Instance();
-
   /* 0000 */ std::vector<ReplayCachedPacket> cachedPackets;
   /* 000C */ int state;
   /* 0010 */ std::uint32_t baseFrame;
@@ -125,14 +123,18 @@ public:
   /* 01DC */ std::FILE* file;
   /* 01E0 */ std::uint32_t fileOffset;
   /* 01E4 */ std::uint32_t records;
-  /* 01E8 */ std::uint32_t cipherIndex;
-  /* 01EC */ std::uint32_t cipherBase;
-  /* 01F0 */ std::uint32_t cipherKey;
-  /* 01F4 */ int recordingState;
-  /* 01F8 */ int playbackState;
+  struct ReplayCipherState {
+    /* 0000 */ std::uint32_t cipherIndex;
+    /* 0004 */ std::uint32_t cipherBase;
+    /* 0008 */ std::uint32_t cipherKey;
+    /* 000C */ int recordingState;
+    /* 0010 */ int playbackState;
+    // INLINED
+    ReplayCipherState() : cipherIndex(0), cipherBase(0), cipherKey(0), recordingState(0), playbackState(0) {}
+  };
+  /* 01E8 */ ReplayCipherState cipherState;
 
   Replay();
-
   // OFFSET: 0x00B83B90
   // FUNCTION: fn_46522
   ~Replay() {
@@ -156,12 +158,13 @@ public:
   bool SetState(int state);
   void UpdateDuration();
   bool WriteFinalSection();
-  bool RecordPacket(const std::vector<unsigned char>& packet, int event, std::uint32_t delay);
+  bool RecordPacket(const std::vector<char>& packet, int event, std::uint32_t delay);
   void RecordCachedPackets();
   bool MatchesService(int mode) const;
   int AdvanceFrame();
   void ResetPlayback();
   bool Cipher(std::uint32_t bytes, void* data);
+  bool OpenFile(const char* path, int mode, int argument1, int argument2);
   void CloseFile();
   std::uint32_t Duration() const;
   int FindSection(int id) const;
@@ -169,13 +172,16 @@ public:
   void ResetFile();
   bool SetOptions(const void* data, int bytes);
   std::vector<unsigned char> ReadSection(int id);
+  std::size_t CopySection(int id, void* buffer);
+  std::uint32_t LastRecordTick();
   void CachePacket(std::uint16_t id, std::uint16_t size, const unsigned char* data);
   bool ReadRecord(unsigned char* buffer, std::uint16_t& id, bool force);
   bool AllowsEvent(int event) const;
+  unsigned char AllowsPacket(std::uint16_t id) const;
   void Rewind();
   bool SetHeaderInfo(
-    std::uint32_t key0, std::uint32_t key1, const char* characterName, const char* mapName, int accountId, int cellX, int cellY, int playerDirection, int service,
-    int serviceType, int padding_0014
+    std::uint32_t key0, std::uint32_t key1, const char* characterName, const char* mapName, int accountId, int cellX, int cellY, int playerDirection,
+    int service, int serviceType, int sessionSyncValue
   );
   void IncreaseSpeed();
   void DecreaseSpeed();
@@ -204,7 +210,6 @@ class ReplayFileList {
 public:
   static ReplayFileList& Instance();
   bool SetReplay(Replay* value);
-
   /* 0000 */ int selected;
   /* 0004 */ std::vector<ReplayFileEntry> files;
   /* 0010 */ Replay* replay;
@@ -232,6 +237,9 @@ public:
   }
 
   void Clear();
+  BOOL IsReplayFile(const char* name);
+  bool PathExists();
+  int BuildRecordPath();
   bool Refresh();
   const char* FileName(int index) const;
   char* SetPath(const char* value);
@@ -246,7 +254,18 @@ struct ReplayTaggedRecordHeader {
 };
 #pragma pack(pop)
 
-std::vector<unsigned char> BuildReplayTaggedRecord(std::uint16_t id, const void* data, std::uint32_t bytes);
+// OFFSET: 0x006DA340
+// FUNCTION: fn_06623
+__declspec(noinline) inline std::vector<unsigned char> BuildReplayTaggedRecord(std::uint16_t id, const void* data, std::uint32_t bytes) {
+  std::vector<unsigned char> record(bytes + sizeof(ReplayTaggedRecordHeader), 0);
+  ReplayTaggedRecordHeader* header = reinterpret_cast<ReplayTaggedRecordHeader*>(record.data());
+  header->id = id;
+  header->bytes = bytes;
+  if (bytes != 0) {
+    std::memcpy(record.data() + sizeof(ReplayTaggedRecordHeader), data, bytes);
+  }
+  return record;
+}
 
 // INLINED
 inline std::vector<unsigned char> MakeReplayTaggedRecord(std::uint16_t id, const void* data, std::uint32_t bytes) {
@@ -262,7 +281,6 @@ inline std::vector<unsigned char> MakeReplayTaggedRecord(std::uint16_t id, const
 
 std::vector<unsigned char> MakeFramedMessage(std::uint16_t type, const std::vector<unsigned char>& body);
 std::vector<unsigned char> SerializeItems(const std::list<ITEM_INFO>& items);
-
 extern int g_replayAnimationScaling;
 
 static_assert(sizeof(ReplayCachedPacket) == 0x10);
@@ -285,7 +303,6 @@ static_assert(offsetof(Replay, header) + offsetof(ReplayHeader, options) + offse
 static_assert(offsetof(Replay, sections) == 0xD2);
 static_assert(offsetof(Replay, fileMode) == 0x1D8);
 static_assert(offsetof(Replay, file) == 0x1DC);
-static_assert(offsetof(Replay, cipherIndex) == 0x1E8);
-static_assert(offsetof(Replay, playbackState) == 0x1F8);
-
+static_assert(offsetof(Replay, cipherState) == 0x1E8);
+static_assert(offsetof(Replay, cipherState) + 0x10 == 0x1F8);
 #endif

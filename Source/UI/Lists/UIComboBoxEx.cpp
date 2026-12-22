@@ -14,10 +14,6 @@
 
 #include <algorithm>
 
-// OFFSET: 0x00870770
-// FUNCTION: fn_47471
-UIComboBoxEx::~UIComboBoxEx() = default;
-
 // OFFSET: 0x0087B5A0
 // FUNCTION: fn_11243
 void UIComboBoxEx::Configure(int x, int y, int width, int height, unsigned char value) {
@@ -162,7 +158,7 @@ int UIComboBoxEx::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
     break;
 
   case UM_DOWNPUSH: {
-    const unsigned count = static_cast<unsigned>(this->lines.size());
+    const unsigned count = this->lines.size();
 
     if (count == 0) {
       break;
@@ -198,11 +194,11 @@ int UIComboBoxEx::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
     break;
 
   case UM_SET_CALLER_WID:
-    this->targetId = static_cast<int>(a);
+    this->targetId = a;
     break;
 
   case UM_SETCURITEM:
-    this->selected = static_cast<int>(a);
+    this->selected = a;
 
     if (this->selected < 0) {
       this->selected = 0;
@@ -264,7 +260,7 @@ void UIComboBoxEx::Paint() {
 
   const int top = this->topLine;
   const int end = static_cast<int>(std::min(
-    static_cast<unsigned>((top + (this->geometry.height / this->lineHeight - this->bottomMargin))), static_cast<unsigned>(this->lines.size())
+    static_cast<unsigned>((top + (this->geometry.height / this->lineHeight - this->bottomMargin))), this->lines.size()
   ));
 
   for (int row = top; row < end; ++row) {
@@ -282,10 +278,6 @@ void UIComboBoxEx::Paint() {
 
   this->parent->Invalidate();
 }
-
-// OFFSET: 0x008706D0
-// FUNCTION: fn_11102
-UIComboBoxEx2::~UIComboBoxEx2() = default;
 
 // OFFSET: 0x0086E6E0
 // FUNCTION: fn_11075

@@ -9,6 +9,7 @@
 #include "Contents/Configuration/ServiceEnums.h"
 #include "Contents/Configuration/ServiceOptions.h"
 #include "Contents/Jobs/JobInheritance.h"
+#include "Contents/Map/MapSkyMgr.h"
 #include "Render/Primitives/TextureQuad.h"
 #include "Render/Textures/Texture.h"
 #include "Render/Textures/TextureCache.h"
@@ -60,23 +61,18 @@ void CRenderer::DrawBattleFieldIcon() {
     return;
   }
 
-  const TextureRegion region = {0.0f, 0.0f, 1.0f, 1.0f};
   RECT rect;
   rect.left = this->viewport.width - 280;
   rect.top = 26;
   rect.right = this->viewport.width - 232;
   rect.bottom = 74;
-  CGameMode* mode = g_modeMgr.GetGameMode();
-  CTexture* texture = g_texMgr.Load("effect\\사자(A).bmp", 0, false, true, false);
-  mode->DrawTexture(rect, 0, 0.0999f, 0xCDFFFFFF, texture, region);
+  g_modeMgr.GetGameMode()->DrawTexture(rect, 0, 0.0999f, 0xCDFFFFFF, g_texMgr.Load("effect\\사자(A).bmp", 0, false, true, false), UnitTextureRegion());
 
   rect.left = this->viewport.width - 280;
   rect.top = 84;
   rect.right = this->viewport.width - 232;
   rect.bottom = 132;
-  mode = g_modeMgr.GetGameMode();
-  texture = g_texMgr.Load("effect\\독수리(B).bmp", 0, false, true, false);
-  mode->DrawTexture(rect, 0, 0.0999f, 0xCDFFFFFF, texture, region);
+  g_modeMgr.GetGameMode()->DrawTexture(rect, 0, 0.0999f, 0xCDFFFFFF, g_texMgr.Load("effect\\독수리(B).bmp", 0, false, true, false), UnitTextureRegion());
 
   const unsigned char width = g_session.m_score1 > 9 || g_session.m_score2 > 9 ? 2 : 1;
   CActRes* action = static_cast<CActRes*>(ResourceMgr::Instance().Load("이팩트\\RankFont.act"));
@@ -175,11 +171,11 @@ void CRenderer::DrawOverlays() {
   }
 
   if (g_session.showTimer != 0) {
-    const int scale = this->viewport.height / 700;
+    const float scale = static_cast<float>(this->viewport.height / 700);
     CActRes* action = static_cast<CActRes*>(ResourceMgr::Instance().Load("이팩트\\TimeFont.act"));
     CSprRes* sprite = static_cast<CSprRes*>(ResourceMgr::Instance().Load("이팩트\\TimeFont.spr"));
-    g_modeMgr.GetGameMode()->DrawActionSprite(100, 100, action, sprite, 0, 0, static_cast<float>(scale) * 0.5f, 0.0f, 0xFFFFFFFF, 0x201);
-    g_modeMgr.GetGameMode()->DrawActionSprite(100, 200, action, sprite, 1, 0, static_cast<float>(scale), 0.0f, 0xFFFFFFFF, 0x201);
+    g_modeMgr.GetGameMode()->DrawActionSprite(100, 100, action, sprite, 0, 0, scale * g_depthAverageHalf, 0.0f, 0xFFFFFFFF, 0x201);
+    g_modeMgr.GetGameMode()->DrawActionSprite(100, 200, action, sprite, 1, 0, scale, 0.0f, 0xFFFFFFFF, 0x201);
   }
 
   if (g_session.GetBattleFieldMode() == 1) {
@@ -196,13 +192,19 @@ void CRenderer::DrawOverlays() {
   }
 
   for (int y = this->viewport.height - 1; y >= 0; --y) {
-    const unsigned char period = s_screenShakeStep > 10 ? 20 - s_screenShakeStep : s_screenShakeStep;
-    char* row = static_cast<char*>(this->backBuffer.pixels) + this->backBuffer.pitch * y;
+    char* row = static_cast<char*>(this->backBuffer.pixels) + y * this->backBuffer.pitch;
+    unsigned char period;
+    if (s_screenShakeStep <= 10) {
+      period = static_cast<unsigned char>(s_screenShakeStep);
+    } else {
+      period = static_cast<unsigned char>(20 - s_screenShakeStep);
+    }
+
     if (y == this->viewport.height - 1) {
       std::memcpy(line, row, this->backBuffer.pitch);
     }
 
-    if (static_cast<unsigned>(y) % period == 0) {
+    if (y % period == 0) {
       std::memcpy(line, row, this->backBuffer.pitch);
     } else {
       const int offset = std::rand() % 8 * 16;
@@ -217,11 +219,13 @@ void CRenderer::DrawOverlays() {
   s_screenShakeStep += 2;
   if (s_screenShakeStep < 2) {
     s_screenShakeStep = 2;
-  } else if (s_screenShakeStep > 16) {
-    if (--g_screenShakeDuration < 0) {
+  }
+  if (s_screenShakeStep > 16) {
+    s_screenShakeStep = 2;
+    --g_screenShakeDuration;
+    if (g_screenShakeDuration < 0) {
       g_screenShakeDuration = 0;
     }
-    s_screenShakeStep = 2;
   }
 
   std::free(line);

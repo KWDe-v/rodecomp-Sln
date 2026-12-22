@@ -8,11 +8,11 @@
 #include <algorithm>
 #include <cstdlib>
 #include <windows.h>
-#include "Client/Input/InputCharset.h"
-#include "Client/Input/Language.h"
-#include "UI/Window/UIWindowMgr.h"
-#include "UI/Chat/UINewChatWnd.h"
-#include "UI/Window/InputFocus.h"
+
+// OFFSET: 0x00489E50
+// FUNCTION: fn_48967
+// GLOBAL: gl_29987
+static const std::string s_editExLowerItemLinkClose = "</iteml>";
 
 // OFFSET: 0x009E4310
 // FUNCTION: fn_14429
@@ -332,6 +332,30 @@ void CUIEditBoxEx::SetAlignment(int value) {
   this->edit->SetAlignment(value);
 }
 
+// OFFSET: 0x009E60F0
+// FUNCTION: fn_50971
+void CUIEditBoxEx::SetPlaceholder(const std::string& value, std::uint32_t color) {
+  this->edit->SetPlaceholder(value, color);
+}
+
+// OFFSET: 0x009E61E0
+// FUNCTION: fn_50975
+void CUIEditCtrlEx::SetPlaceholder(const std::string& value, std::uint32_t color) {
+  if (this->text == this->placeholder) {
+    if (value != this->placeholder) {
+      this->SetText(value.c_str());
+    }
+    if (color != this->placeholderColor) {
+      this->TextColor(GetRValue(color), GetGValue(color), GetBValue(color), 0xFFFFFFFF);
+    }
+  }
+
+  this->placeholder = value;
+  this->placeholderColor = color;
+  this->RefreshPlaceholder();
+  this->selectedAll = 1;
+}
+
 // OFFSET: 0x009E60D0
 // FUNCTION: fn_14452
 void CUIEditBoxEx::SetBackgroundColor(std::uint32_t color) {
@@ -606,9 +630,13 @@ void CUIEditBoxEx::SetText(const std::string& text) {
   this->edit->SetText(text.c_str());
 }
 
+// OFFSET: 0x00489E80
+// FUNCTION: fn_49258
 // STRING: st_16839
 static const std::string s_editExItemLinkOpen = "<ITEML>";
 
+// OFFSET: 0x00489E20
+// FUNCTION: fn_49259
 // STRING: st_16840
 static const std::string s_editExItemLinkClose = "</ITEML>";
 

@@ -28,112 +28,104 @@ void UIWindow::AddSpriteCellOverlay(
 
   SpriteAtlasRecord record{};
   RenderPrimitive* primitive = g_renderer->AcquirePrimitive();
-  const SpriteRleImage* rle = image;
-  const SpriteFrameCell* frame = cell;
 
+  const int cellX = cell->x;
+  const int cellY = cell->y;
   record.u0 = record.v0 = 0.0f;
-  float left = static_cast<float>(frame->x) * scale * frame->scaleX;
-  float right = static_cast<float>((static_cast<std::int16_t>(rle->doubleWidth) + 1) * rle->width + (frame->x - 1)) * scale * frame->scaleX * extentScale;
-  float bottom = static_cast<float>((static_cast<std::int16_t>(rle->doubleHeight) + 1) * rle->height - 1 + frame->y) * scale * frame->scaleY * extentScale;
-  float top = static_cast<float>(frame->y) * scale * frame->scaleY;
+  float left = static_cast<float>(cellX) * scale * cell->scaleX;
+  float right = static_cast<float>((static_cast<std::int16_t>(image->doubleWidth) + 1) * image->width + (cellX - 1)) * scale * cell->scaleX * extentScale;
+  float top = static_cast<float>(cellY) * scale * cell->scaleY;
+  float bottom = static_cast<float>((static_cast<std::int16_t>(image->doubleHeight) + 1) * image->height - 1 + cellY) * scale * cell->scaleY * extentScale;
   CTexture* texture;
-  if (frame->imageType == 0) {
-    texture = g_renderer->atlas.Find(rle, palette, record);
+  if (cell->imageType == 0) {
+    texture = g_renderer->atlas.Find(image, palette, record);
     if (!texture) {
-      texture = g_renderer->atlas.Insert(rle, palette, record);
+      texture = g_renderer->atlas.Insert(image, palette, record);
     }
   } else {
-    texture = static_cast<CTexture*>(const_cast<void*>(rle->surface));
-    record.u1 = static_cast<float>(rle->width) / static_cast<float>(texture->TextureWidth());
-    record.v1 = static_cast<float>(rle->height) / static_cast<float>(texture->TextureHeight());
+    texture = static_cast<CTexture*>(const_cast<void*>(image->surface));
+    record.u1 = static_cast<float>(image->width) / static_cast<float>(texture->TextureWidth());
+    record.v1 = static_cast<float>(image->height) / static_cast<float>(texture->TextureHeight());
   }
   primitive->texture = texture;
 
-  float x0;
-  float y0;
-  float x1;
-  float y1;
-  float x2;
-  float y2;
-  float x3;
-  float y3;
+  RenderVertex* vertices = primitive->quad;
   if (angle != 0.0f) {
     const float cosine = ClientCosine(static_cast<int>(angle));
     const float sine = ClientSine(static_cast<int>(angle));
-    const float upper = static_cast<float>(frame->y) * scale + static_cast<float>(y);
-    const float lower = static_cast<float>((static_cast<std::int16_t>(rle->doubleHeight) + 1) * rle->height + frame->y) * scale + static_cast<float>(y);
+    const float upper = static_cast<float>(cell->y) * scale + static_cast<float>(y);
+    const float lower = static_cast<float>((static_cast<std::int16_t>(image->doubleHeight) + 1) * image->height + cell->y) * scale + static_cast<float>(y) + 1.0f;
     float startX;
     float endX;
-    if (frame->mirrored & 1) {
-      startX = static_cast<float>((static_cast<std::int16_t>(rle->doubleWidth) + 1) * rle->width + frame->x) * scale + static_cast<float>(x);
-      endX = static_cast<float>(frame->x) * scale + static_cast<float>(x);
+    if (cell->mirrored & 1) {
+      startX = static_cast<float>((static_cast<std::int16_t>(image->doubleWidth) + 1) * image->width + cell->x) * scale + static_cast<float>(x);
+      endX = static_cast<float>(cell->x) * scale + static_cast<float>(x) + 1.0f;
     } else {
-      startX = static_cast<float>(frame->x) * scale + static_cast<float>(x);
-      endX = static_cast<float>((static_cast<std::int16_t>(rle->doubleWidth) + 1) * rle->width + frame->x) * scale + static_cast<float>(x);
+      startX = static_cast<float>(cell->x) * scale + static_cast<float>(x);
+      endX = static_cast<float>((static_cast<std::int16_t>(image->doubleWidth) + 1) * image->width + cell->x) * scale + static_cast<float>(x) + 1.0f;
     }
-    const float halfHeight = (lower + g_projectionDepthNumerator - upper) * g_depthAverageHalf;
-    const float halfWidth = (endX + g_projectionDepthNumerator - startX) * g_depthAverageHalf;
+    const float halfWidth = (endX - startX) * 0.5f;
+    const float halfHeight = (lower - upper) * 0.5f;
     const float centerX = startX + halfWidth;
-    const float centerY = upper + halfHeight;
-    x0 = (-halfWidth) * cosine - (-halfHeight) * sine + centerX;
-    y0 = (-halfWidth) * sine + (-halfHeight) * cosine + centerY;
-    x1 = halfWidth * cosine - (-halfHeight) * sine + centerX;
-    y1 = halfWidth * sine + (-halfHeight) * cosine + centerY;
-    x2 = (-halfWidth) * cosine - halfHeight * sine + centerX;
-    y2 = (-halfWidth) * sine + halfHeight * cosine + centerY;
-    x3 = halfWidth * cosine - halfHeight * sine + centerX;
-    y3 = halfWidth * sine + halfHeight * cosine + centerY;
+    const float centerY = halfHeight + upper;
+    const float x1cos = -halfWidth * cosine;
+    const float y1sin = -halfHeight * sine;
+    const float x2sin = halfWidth * sine;
+    const float x2cos = halfWidth * cosine;
+    const float y1cos = -halfHeight * cosine;
+    const float y2cos = halfHeight * cosine;
+    const float y2sin = halfHeight * sine;
+    vertices[0].x = centerX + (x1cos - y1sin) + 0.5f;
+    vertices[0].y = centerY + (y1cos - x2sin) + 0.5f;
+    vertices[1].x = centerX + (x2cos - y1sin) + 0.5f;
+    vertices[1].y = centerY + (x2sin - y2cos) + 0.5f;
+    vertices[2].x = centerX + (x1cos - y2sin) + 0.5f;
+    vertices[2].y = centerY + (y2cos - x2sin) + 0.5f;
+    vertices[3].x = centerX + (x2cos - y2sin) + 0.5f;
+    vertices[3].y = centerY + (y2cos + x2sin) + 0.5f;
   } else {
-    if (!(frame->mirrored & 1)) {
-      x0 = left;
-      x1 = right;
+    float first;
+    float second;
+    if (!(cell->mirrored & 1)) {
+      first = left;
+      second = right;
     } else {
-      x0 = right;
-      x1 = left;
+      first = right;
+      second = left;
     }
-    y0 = static_cast<float>(y) + top;
-    x0 += static_cast<float>(x);
-    x1 += static_cast<float>(x);
-    y2 = static_cast<float>(y) + bottom;
-    y1 = y0;
-    x2 = x0;
-    x3 = x1;
-    y3 = y2;
+    vertices[0].x = first + static_cast<float>(x) + 0.5f;
+    vertices[0].y = static_cast<float>(y) + top + 0.5f;
+    vertices[1].x = second + static_cast<float>(x) + 0.5f;
+    vertices[1].y = static_cast<float>(y) + top + 0.5f;
+    vertices[2].x = first + static_cast<float>(x) + 0.5f;
+    vertices[2].y = static_cast<float>(y) + bottom + 0.5f;
+    vertices[3].x = second + static_cast<float>(x) + 0.5f;
+    vertices[3].y = static_cast<float>(y) + bottom + 0.5f;
   }
-
-  RenderVertex* vertices = primitive->quad;
-  const float halfPixel = g_depthAverageHalf;
-  vertices[0].x = x0 + halfPixel;
-  vertices[0].y = y0 + halfPixel;
-  vertices[1].x = x1 + halfPixel;
-  vertices[1].y = y1 + halfPixel;
-  vertices[2].x = x2 + halfPixel;
-  vertices[2].y = y2 + halfPixel;
-  vertices[3].x = x3 + halfPixel;
-  vertices[3].y = y3 + halfPixel;
 
   vertices[0].z = 0.000001f;
   vertices[0].rhw = 0.999999f;
   vertices[0].u = record.u0;
-  vertices[0].diffuse = color;
   vertices[0].v = record.v0;
+  vertices[0].diffuse = color;
   vertices[1].z = 0.000001f;
   vertices[1].rhw = 0.999999f;
   vertices[1].u = record.u1;
-  vertices[1].diffuse = color;
   vertices[1].v = record.v0;
+  vertices[1].diffuse = color;
   vertices[2].z = 0.000001f;
   vertices[2].rhw = 0.999999f;
   vertices[2].u = record.u0;
-  vertices[2].diffuse = color;
   vertices[2].v = record.v1;
+  vertices[2].diffuse = color;
   vertices[3].z = 0.000001f;
   vertices[3].rhw = 0.999999f;
   vertices[3].u = record.u1;
-  vertices[3].diffuse = color;
   vertices[3].v = record.v1;
+  vertices[3].diffuse = color;
 
-  PushOverlay(this->m_overlayPrimitives, primitive);
+  auto push = [this](RenderPrimitive* overlay) { this->m_overlayPrimitives.emplace_back(overlay); };
+  push(primitive);
 }
 
 // OFFSET: 0x00A7A5C0

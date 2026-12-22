@@ -137,14 +137,6 @@ namespace {
 // FUNCTION: fn_13765
 int UIPetEvolutionWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) {
   switch (message) {
-  case UM_TEXT_LBTN_UP: {
-    ITEM_INFO item;
-    item.SetItemId(argument1);
-    item.identified = 1;
-    g_windowMgr.EnsureWindow(WID_ITEMCOLLECTIONWND)->SendMsg(nullptr, UM_ITEMEXPLANATION, reinterpret_cast<std::intptr_t>(&item), 0, 0, 0);
-    break;
-  }
-
   case UM_COMMAND:
     switch (argument1) {
     case ID_OK: {
@@ -164,16 +156,17 @@ int UIPetEvolutionWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argu
         return 0;
       }
 
-      int count = static_cast<int>(materials.size());
       const int evolvedEggId = this->m_evolvedEggId;
-      std::uint16_t length = static_cast<std::uint16_t>(count * 2 + 8);
-      PACKET_CZ_PET_EVOLUTION packet;
-      std::memset(packet.materials, 0, sizeof(packet.materials));
-      packet.packetType = ID_CZ_PET_EVOLUTION;
-      packet.packetLength = length;
-      packet.evolvedEggId = evolvedEggId;
-      std::memcpy(packet.materials, materials.data(), count * 2);
-      GetRagConnection().Send(static_cast<short>(length), &packet);
+      short length = static_cast<short>(materials.size() * 2 + 8);
+      char buffer[260];
+      PACKET_CZ_PET_EVOLUTION* packet = reinterpret_cast<PACKET_CZ_PET_EVOLUTION*>(buffer);
+      std::memset(packet->materials, 0, sizeof(packet->materials));
+      packet->packetType = ID_CZ_PET_EVOLUTION;
+      packet->packetLength = static_cast<std::uint16_t>(length);
+      packet->evolvedEggId = evolvedEggId;
+      std::memcpy(packet->materials, materials.data(), materials.size() * 2);
+      auto& connection = GetRagConnection();
+      connection.Send(static_cast<short>(materials.size() * 2 + 8), buffer);
       g_windowMgr.CloseWindow(WID_PETEVOLUTIONWND);
       break;
     }
@@ -186,15 +179,23 @@ int UIPetEvolutionWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argu
     break;
 
   case UM_SET_PET_EVOLUTION_MATERIALS: {
-    this->m_materials.clear();
     this->m_petEggId = argument1;
     this->m_evolvedEggId = argument2;
-    std::pair<bool, std::vector<std::pair<int, int>>> result = g_petEvolutionMgr->GetMaterials(argument1, argument2);
+    this->m_materials.clear();
+    std::pair<bool, std::vector<std::pair<int, int>>> result = g_petEvolutionMgr->GetMaterials(this->m_petEggId, this->m_evolvedEggId);
     if (result.first) {
       this->m_materials = result.second;
     }
     this->RebuildButtons();
   } break;
+
+  case UM_TEXT_LBTN_UP: {
+    ITEM_INFO item;
+    item.SetItemId(argument1);
+    item.identified = 1;
+    g_windowMgr.EnsureWindow(WID_ITEMCOLLECTIONWND)->SendMsg(nullptr, UM_ITEMEXPLANATION, reinterpret_cast<std::intptr_t>(&item), 0, 0, 0);
+    break;
+  }
 
   default:
     return UIFrameWnd::SendMsg(sender, message, argument1, argument2, argument3, argument4);

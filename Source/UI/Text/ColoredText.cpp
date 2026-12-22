@@ -134,10 +134,99 @@ struct ColoredTextSegment {
   explicit ColoredTextSegment(std::uint32_t color) : color(color) {
   }
 
-  std::vector<unsigned char> prefix;
+  ColoredTextSegment(const ColoredTextSegment&) = default;
+
+  std::vector<char> prefix;
   std::uint32_t color;
-  std::vector<unsigned char> text;
+  std::vector<char> text;
 };
+
+// OFFSET: 0x00A86E90
+// FUNCTION: fn_49218
+template <>
+constexpr void std::vector<ColoredTextSegment>::_Tidy() noexcept {
+  auto& _My_data = _Mypair._Myval2;
+  pointer& _Myfirst = _My_data._Myfirst;
+  pointer& _Mylast = _My_data._Mylast;
+  pointer& _Myend = _My_data._Myend;
+
+  _My_data._Orphan_all();
+  if (_Myfirst) {
+    _Destroy(_Myfirst, _Mylast);
+    _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));
+    _Myfirst = nullptr;
+    _Mylast = nullptr;
+    _Myend = nullptr;
+  }
+}
+
+// OFFSET: 0x00A79C70
+// FUNCTION: fn_49457
+template <>
+constexpr std::_Tidy_guard<std::vector<ColoredTextSegment>>::~_Tidy_guard() {
+  if (_Target) {
+    _Target->_Tidy();
+  }
+}
+
+// OFFSET: 0x00A79CA0
+// FUNCTION: fn_49458
+template <>
+constexpr std::_Uninitialized_backout_al<std::allocator<ColoredTextSegment>>::~_Uninitialized_backout_al() {
+  _Destroy_range(_First, _Last, _Al);
+}
+
+// OFFSET: 0x00A79DC0
+// FUNCTION: fn_49459
+template <>
+constexpr std::vector<ColoredTextSegment>::~vector() noexcept {
+  _Tidy();
+}
+
+template <>
+template <>
+// OFFSET: 0x00A79430
+// FUNCTION: fn_16907
+constexpr auto std::vector<ColoredTextSegment,std::allocator<ColoredTextSegment> >::_Emplace_reallocate<ColoredTextSegment const &>(const pointer _Whereptr, ColoredTextSegment const & _Val0) -> pointer {
+  _Alty& _Al = _Getal();
+  auto& _My_data = _Mypair._Myval2;
+  pointer& _Myfirst = _My_data._Myfirst;
+  pointer& _Mylast = _My_data._Mylast;
+
+  const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
+  const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
+
+  if (_Oldsize == max_size()) {
+    _Xlength();
+  }
+
+  const size_type _Newsize = _Oldsize + 1;
+  const size_type _Newcapacity = _Calculate_growth(_Newsize);
+
+  const pointer _Newvec = _Al.allocate(_Newcapacity);
+  const pointer _Constructed_last = _Newvec + _Whereoff + 1;
+  pointer _Constructed_first = _Constructed_last;
+
+  _TRY_BEGIN
+  _Alty_traits::construct(_Al, std::_Unfancy(_Newvec + _Whereoff), std::forward<ColoredTextSegment const &>(_Val0));
+  _Constructed_first = _Newvec + _Whereoff;
+
+  if (_Whereptr == _Mylast) {
+    _Umove_if_noexcept(_Myfirst, _Mylast, _Newvec);
+  } else {
+    _Umove(_Myfirst, _Whereptr, _Newvec);
+    _Constructed_first = _Newvec;
+    _Umove(_Whereptr, _Mylast, _Newvec + _Whereoff + 1);
+  }
+  _CATCH_ALL
+  _Destroy(_Constructed_first, _Constructed_last);
+  _Al.deallocate(_Newvec, _Newcapacity);
+  _RERAISE;
+  _CATCH_END
+
+  _Change_array(_Newvec, _Newsize, _Newcapacity);
+  return _Newvec + _Whereoff;
+}
 
 // OFFSET: 0x00A850E0
 // FUNCTION: fn_45733
@@ -154,11 +243,11 @@ void UIWindow::DrawRightColoredText(
   std::uint32_t segmentColor = color;
   const ColoredTextSegment first(current, next, segmentColor);
   std::vector<ColoredTextSegment> segments(1, first);
-  std::vector<unsigned char> prefix;
+  std::vector<char> prefix;
 
   while (current < end) {
     next = this->SegmentEnd(current, end);
-    prefix.insert(prefix.end(), reinterpret_cast<const unsigned char*>(current), reinterpret_cast<const unsigned char*>(next));
+    prefix.insert(prefix.end(), current, next);
     if (next >= end) {
       break;
     }
@@ -169,11 +258,11 @@ void UIWindow::DrawRightColoredText(
     segment.prefix.insert(segment.prefix.end(), prefix.begin(), prefix.end());
     const char* segmentEnd = this->SegmentEnd(segmentStart, end);
     if (segmentEnd < end) {
-      segment.text.insert(segment.text.end(), reinterpret_cast<const unsigned char*>(segmentStart), reinterpret_cast<const unsigned char*>(segmentEnd));
-      segment.prefix.insert(segment.prefix.end(), reinterpret_cast<const unsigned char*>(segmentStart), reinterpret_cast<const unsigned char*>(segmentEnd));
+      segment.text.insert(segment.text.end(), segmentStart, segmentEnd);
+      segment.prefix.insert(segment.prefix.end(), segmentStart, segmentEnd);
     } else {
-      segment.text.insert(segment.text.end(), reinterpret_cast<const unsigned char*>(segmentStart), reinterpret_cast<const unsigned char*>(end));
-      segment.prefix.insert(segment.prefix.end(), reinterpret_cast<const unsigned char*>(segmentStart), reinterpret_cast<const unsigned char*>(end));
+      segment.text.insert(segment.text.end(), segmentStart, end);
+      segment.prefix.insert(segment.prefix.end(), segmentStart, end);
     }
     segments.push_back(segment);
     current = segmentStart;
@@ -187,9 +276,9 @@ void UIWindow::DrawRightColoredText(
     color = segment.color;
     if (segment.text.size() != 0) {
       SIZE size = {};
-      context.Measure(reinterpret_cast<const char*>(segment.prefix.data()), static_cast<int>(segment.prefix.size()), &size);
+      context.Measure(segment.prefix.data(), static_cast<int>(segment.prefix.size()), &size);
       context.SetColor(color);
-      context.DrawPair(right - size.cx, y, reinterpret_cast<const char*>(segment.text.data()), static_cast<int>(segment.text.size()));
+      context.DrawPair(right - size.cx, y, segment.text.data(), static_cast<int>(segment.text.size()));
     }
   }
 }

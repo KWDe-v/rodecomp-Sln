@@ -3,8 +3,7 @@
 class CTexture;
 #include <vector>
 template <>
-constexpr void std::vector<CTexture *,std::allocator<CTexture *> >::_Change_array(
-  const pointer _Newvec, const size_type _Newsize, const size_type _Newcapacity);
+constexpr void std::vector<CTexture*, std::allocator<CTexture*>>::_Change_array(const pointer _Newvec, const size_type _Newsize, const size_type _Newcapacity);
 #include <vector>
 
 #include "Render/Textures/SpriteAtlas.h"
@@ -22,6 +21,11 @@ constexpr void std::vector<CTexture *,std::allocator<CTexture *> >::_Change_arra
 #include <timeapi.h>
 
 template <>
+constexpr auto std::vector<SpriteAtlasRecord,std::allocator<SpriteAtlasRecord> >::_Ufill(pointer _Dest, const size_type _Count, std::_Value_init_tag) -> pointer;
+template <>
+constexpr void std::vector<SpriteAtlasRecord,std::allocator<SpriteAtlasRecord> >::_Umove_if_noexcept(pointer _First, pointer _Last, pointer _Dest);
+
+template <>
 template <>
 // OFFSET: 0x0056EB20
 // FUNCTION: fn_02398
@@ -33,14 +37,12 @@ constexpr auto std::vector<CTexture *,std::allocator<CTexture *> >::_Emplace_rea
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -81,7 +83,6 @@ constexpr void std::vector<SpriteAtlasRecord,std::allocator<SpriteAtlasRecord> >
 
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Getal().allocate(_Newcapacity);
   const pointer _Appended_first = _Newvec + _Oldsize;
   pointer _Appended_last = _Appended_first;
@@ -96,6 +97,22 @@ constexpr void std::vector<SpriteAtlasRecord,std::allocator<SpriteAtlasRecord> >
   _CATCH_END
 
   _Change_array(_Newvec, _Newsize, _Newcapacity);
+}
+
+template <>
+// OFFSET: 0x00570400
+// FUNCTION: fn_02418
+constexpr auto std::vector<SpriteAtlasRecord,std::allocator<SpriteAtlasRecord> >::_Ufill(pointer _Dest, const size_type _Count, std::_Value_init_tag) -> pointer {
+  return std::_Uninitialized_value_construct_n(_Dest, _Count, _Getal());
+}
+
+template <>
+// OFFSET: 0x00570440
+// FUNCTION: fn_02419
+constexpr void std::vector<SpriteAtlasRecord,std::allocator<SpriteAtlasRecord> >::_Umove_if_noexcept(pointer _First, pointer _Last, pointer _Dest) {
+  for (pointer p = _First, q = _Dest; p != _Last; ++p, ++q) {
+    *q = *p;
+  }
 }
 
 template <>
@@ -114,9 +131,7 @@ constexpr void std::vector<CTexture *,std::allocator<CTexture *> >::_Reallocate_
   pointer& _Mylast = _My_data._Mylast;
 
   const auto _Size = static_cast<size_type>(_Mylast - _Myfirst);
-
   const pointer _Newvec = _Getal().allocate(_Newcapacity);
-
   _TRY_BEGIN
   _Umove_if_noexcept(_Myfirst, _Mylast, _Newvec);
   _CATCH_ALL
@@ -138,7 +153,6 @@ constexpr void std::vector<CTexture *,std::allocator<CTexture *> >::_Change_arra
   pointer& _Myend = _My_data._Myend;
 
   _My_data._Orphan_all();
-
   if (_Myfirst) {
     _Destroy(_Myfirst, _Mylast);
     _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));

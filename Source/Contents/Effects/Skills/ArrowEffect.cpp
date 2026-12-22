@@ -1,11 +1,13 @@
 #include "Contents/Effects/Skills/ArrowEffect.h"
 #include "Contents/Actors/ActorEnums.h"
 #include "Contents/Jobs/JobId.h"
+#include "Contents/Effects/Primitives/EffectPrim.h"
 
 #include "Client/Mode/ModeMgr.h"
 #include "Resource/ResourceMgr.h"
 #include "Resource/Sprites/ActionResource.h"
 #include "Utility/Math/AffineMatrix.h"
+#include "Render/Projection/RenderProjection.h"
 
 #include <windows.h>
 #include <timeapi.h>
@@ -15,6 +17,12 @@
 CArrowEffect::CArrowEffect() : startPos({0.0f, 0.0f, 0.0f}), velocity({0.0f, 0.0f, 0.0f}), targetPos({0.0f, 0.0f, 0.0f}) {
   this->Reset();
 }
+
+// OFFSET: 0x00E4A850
+// FUNCTION: fn_49388
+// OFFSET: 0x00E4AB10
+// FUNCTION: fn_24260
+CArrowEffect::~CArrowEffect() = default;
 
 // OFFSET: 0x00E4BA20
 // FUNCTION: fn_24277
@@ -32,7 +40,7 @@ void CArrowEffect::Reset() {
 // OFFSET: 0x00E4BE60
 // FUNCTION: fn_24280
 __declspec(safebuffers) bool CArrowEffect::OnProcess() {
-  float frame = static_cast<float>(static_cast<double>(timeGetTime() - this->render.motionStartTime) / 24.0);
+  float frame = static_cast<float>((timeGetTime() - this->render.motionStartTime) / 24.0);
   if (this->startFrame > frame) {
     return true;
   }
@@ -44,16 +52,19 @@ __declspec(safebuffers) bool CArrowEffect::OnProcess() {
     target.x = 0.0f;
     target.y = 0.0f;
     target.z = 0.0f;
-    if (this->targetAid == 0 || !this->GetTargetPos(this->targetAid, target)) {
-      target.z = this->targetPos.z;
-      target.x = this->targetPos.x;
-      target.y = this->targetPos.y;
+    if (this->targetAid != 0) {
+      if (!this->GetTargetPos(this->targetAid, target)) {
+        target = this->targetPos;
+      }
+    } else {
+      target = this->targetPos;
     }
 
-    target.y -= 10.0f;
-    this->velocity.z = target.z - this->placement.position.z;
-    this->velocity.y = target.y - this->placement.position.y;
-    this->velocity.x = target.x - this->placement.position.x;
+    target.y -= g_projectionDepthOffset;
+    vector3d delta{target.x - this->placement.position.x, target.y - this->placement.position.y, target.z - this->placement.position.z};
+    this->velocity.x = delta.x;
+    this->velocity.y = delta.y;
+    this->velocity.z = delta.z;
     this->velocity *= 0.125f;
 
     float distance = this->CalcDist(target.x, target.y, target.z);
@@ -99,7 +110,7 @@ void CArrowEffect::SendMsg(CGameObject* sender, std::int64_t message, std::int64
   if (message == AM_SETPOS) {
     const char* sprite;
     const char* action;
-    switch (static_cast<std::int64_t>(static_cast<std::uint64_t>(e))) {
+    switch (e) {
       case JT_PARASITE:
       case JT_G_PARASITE:
         action = "몬스터\\PARASITE_BULLET.act";

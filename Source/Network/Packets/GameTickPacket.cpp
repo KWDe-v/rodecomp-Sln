@@ -3,6 +3,7 @@
 #include "Client/Mode/CLoginMode.h"
 #include "Network/Connection/Connection.h"
 #include "Network/Packets/PacketLengths.h"
+#include "Security/NProtectGameGuardMgr.h"
 #include "Network/Packets/PacketId.h"
 
 #include <timeapi.h>
@@ -24,14 +25,13 @@ void CGameMode::SendSyncRequest(bool force) {
     return;
   }
 
+  g_nProtectGameGuardMgr->Tick();
   this->syncAcknowledged = 0;
   this->syncRequestTick = timeGetTime();
-
   GameTickPacket packet;
   packet.id = ID_CZ_REQUEST_TIME2;
   packet.tick = timeGetTime();
   GetRagConnection().Send(GetRagConnection().GetPacketSize(packet.id), &packet);
-
   if (g_pingLogEnabled) {
     g_pingLogTicks.push_back(timeGetTime());
     if (g_pingLogFirstTick == 0) {

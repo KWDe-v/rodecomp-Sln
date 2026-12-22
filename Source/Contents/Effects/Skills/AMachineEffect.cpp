@@ -17,9 +17,10 @@ namespace {
 
 // INLINED
 static void TransformToView(vector3d& result, const vector3d& v, const float* view) {
-  const float y = v.y;
-  const float x = v.x;
-  const float z = v.z;
+  const vector3d& point = v;
+  const float y = point.y;
+  const float x = point.x;
+  const float z = point.z;
 
   const float xFromY = y * view[3];
   result.x = x * view[0];
@@ -53,7 +54,7 @@ CAMachineEffect::CAMachineEffect() : CEffect(EF_NONE), state(A_MACHINE_ATTACK_WA
 
 // OFFSET: 0x006F6770
 // FUNCTION: fn_46157
-__declspec(noinline) CAMachineEffect::~CAMachineEffect() {
+CAMachineEffect::~CAMachineEffect() {
 }
 
 // OFFSET: 0x006F6A00

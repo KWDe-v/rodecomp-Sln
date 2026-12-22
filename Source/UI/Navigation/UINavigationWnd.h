@@ -35,9 +35,11 @@ public:
   void ApplyMinimized();
   __declspec(noinline) void RefreshHeaderTexts(int mode);
   void RefreshRouteList();
+  std::string MobAmountText(int flag);
   void FillRouteList();
   bool LoadRoute(int index);
   bool ClearHistory();
+  void RestoreSearch();
 
 protected:
   void DrawRouteLabels(int activeLabel);

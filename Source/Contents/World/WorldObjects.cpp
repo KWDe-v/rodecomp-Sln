@@ -32,6 +32,7 @@
 #include "Utility/Text/HexString.h"
 #include "Contents/World/WorldModelLoading.h"
 #include "Contents/Ground/GroundGeometry.h"
+#include "Contents/Map/MapSkyMgr.h"
 #include "Contents/Models/ModelActor.h"
 #include "Render/Textures/TextureCache.h"
 #include "Contents/Movies/BinkMovies.h"
@@ -81,6 +82,14 @@ static CGameActor* FindActorByAid(const std::list<CGameActor*>& actors, std::uin
   return nullptr;
 }
 
+#include "Contents/World/WorldSpatialTree.h"
+#include "Contents/Models/ModelSpatial.h"
+#include <cmath>
+#include <atomic>
+#include "Contents/World/WorldSpatialInitialization.h"
+
+static bool IntersectsBounds(const OrientedBounds& obb, const float* aabb);
+
 // OFFSET: 0x00AC8220
 // FUNCTION: fn_17667
 CGameActor* CWorld::GetGameActorByAidIncludeMe(std::uint32_t aid) const {
@@ -106,11 +115,11 @@ __declspec(noinline) void CWorld::RemoveObject(CGameObject* object) {
 // GLOBAL: gl_24483
 EffectLists* g_effectMgr;
 // GLOBAL: gl_24693
-std::uint32_t g_fogVertexMode = 0xFFFFFFFF;
+std::uint32_t g_fogVertexMode;
 // GLOBAL: gl_24692
 std::uint32_t g_worldOverlayColor;
 // GLOBAL: gl_24694
-std::uint32_t g_fogRange = 0xFFFFFFFF;
+std::uint32_t g_fogRange;
 // GLOBAL: gl_24695
 float g_fogDensity;
 
@@ -152,6 +161,162 @@ __forceinline bool CWorld::RemoveActor(CGameObject* object) {
   return true;
 }
 
+// OFFSET: 0x00ACB400
+// FUNCTION: fn_17703
+void WorldSpatialTree::RefreshBounds(int depth) {
+  this->dirty = 0;
+
+  if (depth == 5) {
+    float groundMinimum;
+    float groundMaximum;
+    float terrainMinimum;
+    float terrainMaximum;
+    this->ground->HeightBounds(this->groundCells, groundMinimum, groundMaximum);
+    this->terrain->HeightBounds(this->terrainCells, terrainMinimum, terrainMaximum);
+    this->maximum[1] = terrainMaximum > groundMaximum ? terrainMaximum : groundMaximum;
+    this->minimum[1] = terrainMinimum < groundMinimum ? terrainMinimum : groundMinimum;
+
+    auto object = this->objects.begin();
+
+    while (object != this->objects.end()) {
+      if (*object) {
+        const float low = (*object)->minimum[1];
+
+        if (this->minimum[1] > low) {
+          this->minimum[1] = low;
+        }
+
+        const float high = (*object)->maximum[1];
+
+        if (high > this->maximum[1]) {
+          this->maximum[1] = high;
+        }
+
+        ++object;
+      }
+    }
+
+    WorldSpatialTree* node = this;
+    const float averageHalf = g_depthAverageHalf;
+    do {
+      if (node->minimum[1] > this->minimum[1]) {
+        node->minimum[1] = this->minimum[1];
+      }
+
+      if (node->maximum[1] < this->maximum[1]) {
+        node->maximum[1] = this->maximum[1];
+      }
+
+      node->halfSize[0] = node->maximum[0] - node->center[0];
+      const float halfZ = node->maximum[2] - node->center[2];
+      const float middleY = (node->maximum[1] + node->minimum[1]) * averageHalf;
+      node->center[1] = middleY;
+      node->halfSize[2] = halfZ;
+      node->halfSize[1] = node->maximum[1] - middleY;
+      node = node->parent;
+    } while (node);
+  } else {
+    for (int index = 0; index < 4; ++index) {
+      if (this->children[index]->dirty) {
+        this->children[index]->RefreshBounds(depth + 1);
+      }
+    }
+  }
+}
+
+// OFFSET: 0x00AC79C0
+// FUNCTION: fn_17660
+void CWorld::InitializeSpatial() {
+  this->ClearChildren();
+  const int halfWidth = this->ground->width / 2;
+  const int halfHeight = this->ground->height / 2;
+  this->spatial.minimum[0] = static_cast<float>(-halfWidth) * this->ground->cellSize;
+  this->spatial.maximum[0] = static_cast<float>(this->ground->width - halfWidth) * this->ground->cellSize - 1.0f;
+  this->spatial.minimum[2] = static_cast<float>(-halfHeight) * this->ground->cellSize;
+  this->spatial.maximum[2] = static_cast<float>(this->ground->height - halfHeight) * this->ground->cellSize - 1.0f;
+  this->spatial.center[0] = 0;
+  this->spatial.center[2] = 0;
+  this->spatial.Subdivide(0);
+
+  for (auto it = this->models.begin(); it != this->models.end(); ++it) {
+    this->spatial.InsertModel(*it, 0);
+  }
+
+  this->spatial.BindGround(*this->ground, 0);
+  this->spatial.BindTerrain(*this->terrain, 0);
+
+  if (this->serializedSpatial) {
+    this->spatial.CopyBounds(0, *this->serializedSpatial);
+  } else {
+    this->spatial.RefreshBounds(0);
+  }
+}
+
+// OFFSET: 0x00AC84F0
+// FUNCTION: fn_17673
+void WorldSpatialTree::InsertModel(C3dActor* model, int depth) {
+  if (depth == 5) {
+    this->objects.push_back(model);
+
+    for (WorldSpatialTree* node = this; node; node = node->parent) {
+      node->dirty = 1;
+    }
+
+    return;
+  }
+
+  for (int index = 0; index < 4; ++index) {
+    if (IntersectsBounds(model->oriented, this->children[index]->minimum)) {
+      this->children[index]->InsertModel(model, depth + 1);
+    }
+  }
+}
+
+// OFFSET: 0x00AC86B0
+// FUNCTION: fn_17676
+void WorldSpatialTree::InsertModelAfter(C3dActor* model, int depth) {
+  if (depth == 5) {
+    this->objects.push_back(model);
+
+    for (WorldSpatialTree* node = this; node; node = node->parent) {
+      node->dirty = 1;
+    }
+
+    return;
+  }
+
+  for (int index = 0; index < 4; ++index) {
+    if (IntersectsBounds(model->oriented, this->children[index]->minimum)) {
+      this->children[index]->InsertModel(model, depth + 1);
+    }
+  }
+}
+
+// INLINED
+void PublishWorldModels(WorldSpatialTree& root, C3dActor* const* models, int& published, int& pending) {
+  std::atomic_ref<int> count(pending);
+  const int ready = count.load(std::memory_order_acquire);
+
+  if (ready == 0) {
+    return;
+  }
+
+  const int end = published + ready;
+
+  while (published < end) {
+    C3dActor* model = models[published];
+
+    for (WorldSpatialTree* child : root.children) {
+      if (IntersectsBounds(model->oriented, child->minimum)) {
+        child->InsertModel(model, 1);
+      }
+    }
+
+    count.fetch_sub(1, std::memory_order_seq_cst);
+    ++published;
+  }
+}
+
 // OFFSET: 0x00AC9F10
 // FUNCTION: fn_17688
 void CWorld::OnProcess() {
@@ -164,13 +329,7 @@ void CWorld::OnProcess() {
     const int end = this->published + ready;
     WorldSpatialTree& root = this->spatial;
     while (this->published < end) {
-      C3dActor* model = this->models[this->published];
-      for (int index = 0; index < 4; ++index) {
-        WorldSpatialTree* child = root.children[index];
-        if (IntersectsBounds(model->oriented, child->minimum)) {
-          child->InsertModel(model, 1);
-        }
-      }
+      root.InsertModel(this->models[this->published], 0);
 
       _InterlockedDecrement(&this->pending);
       ++this->published;
@@ -219,6 +378,181 @@ void CWorld::OnProcess() {
       this->skills.erase(skillEntry);
     }
   }
+}
+
+// OFFSET: 0x00ACAD10
+// FUNCTION: fn_17702
+static bool IntersectsBounds(const OrientedBounds& obb, const float* aabb) {
+  float afEA[3];
+  float afEB[3];
+
+  afEA[0] = obb.halfSize[0];
+  afEA[1] = obb.halfSize[1];
+  afEA[2] = obb.halfSize[2];
+  afEB[0] = (aabb[3] - aabb[0]) / 2;
+  afEB[1] = (aabb[4] - aabb[1]) / 2;
+  afEB[2] = (aabb[5] - aabb[2]) / 2;
+
+  vector3d aabbCenter;
+  const auto set = [](vector3d& v, float x, float y, float z) {
+    v.x = x;
+    v.y = y;
+    v.z = z;
+  };
+  set(aabbCenter, (aabb[3] + aabb[0]) / 2, (aabb[4] + aabb[1]) / 2, (aabb[5] + aabb[2]) / 2);
+  const auto subtract = [](const float (&a)[3], const vector3d& b) {
+    return vector3d{a[0] - b.x, a[1] - b.y, a[2] - b.z};
+  };
+  const vector3d kD = subtract(obb.center, aabbCenter);
+
+  float aafC[3][3];
+  float aafAbsC[3][3];
+  const auto dot = [](const vector3d& a, const vector3d& b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+  };
+  float afAD[3];
+  double fR0;
+  double fR1;
+  double fR;
+  double fR01;
+  double errorRange = 0.000001f;
+
+  aafC[0][0] = obb.u.x;
+  aafC[0][1] = obb.u.y;
+  aafC[0][2] = obb.u.z;
+  afAD[0] = dot(kD, obb.u);
+  aafAbsC[0][0] = std::fabs(aafC[0][0]);
+  aafAbsC[0][1] = std::fabs(aafC[0][1]);
+  aafAbsC[0][2] = std::fabs(aafC[0][2]);
+  fR = std::fabs(afAD[0]);
+  fR1 = afEB[0] * aafAbsC[0][0] + afEB[1] * aafAbsC[0][1] + afEB[2] * aafAbsC[0][2];
+  fR01 = afEA[0] + fR1;
+  if (fR - fR01 > errorRange) {
+    return false;
+  }
+
+  aafC[1][0] = obb.v.x;
+  aafC[1][1] = obb.v.y;
+  aafC[1][2] = obb.v.z;
+  afAD[1] = dot(kD, obb.v);
+  aafAbsC[1][0] = std::fabs(aafC[1][0]);
+  aafAbsC[1][1] = std::fabs(aafC[1][1]);
+  aafAbsC[1][2] = std::fabs(aafC[1][2]);
+  fR = std::fabs(afAD[1]);
+  fR1 = afEB[0] * aafAbsC[1][0] + afEB[1] * aafAbsC[1][1] + afEB[2] * aafAbsC[1][2];
+  fR01 = afEA[1] + fR1;
+  if (fR - fR01 > errorRange) {
+    return false;
+  }
+
+  aafC[2][0] = obb.w.x;
+  aafC[2][1] = obb.w.y;
+  aafC[2][2] = obb.w.z;
+  afAD[2] = dot(kD, obb.w);
+  aafAbsC[2][0] = std::fabs(aafC[2][0]);
+  aafAbsC[2][1] = std::fabs(aafC[2][1]);
+  aafAbsC[2][2] = std::fabs(aafC[2][2]);
+  fR = std::fabs(afAD[2]);
+  fR1 = afEB[0] * aafAbsC[2][0] + afEB[1] * aafAbsC[2][1] + afEB[2] * aafAbsC[2][2];
+  fR01 = afEA[2] + fR1;
+  if (fR - fR01 > errorRange) {
+    return false;
+  }
+
+  fR = std::fabs(kD.x);
+  fR0 = afEA[0] * aafAbsC[0][0] + afEA[1] * aafAbsC[1][0] + afEA[2] * aafAbsC[2][0];
+  fR01 = fR0 + afEB[0];
+  if (fR - fR01 > errorRange) {
+    return false;
+  }
+
+  fR = std::fabs(kD.y);
+  fR0 = afEA[0] * aafAbsC[0][1] + afEA[1] * aafAbsC[1][1] + afEA[2] * aafAbsC[2][1];
+  fR01 = fR0 + afEB[1];
+  if (fR - fR01 > errorRange) {
+    return false;
+  }
+
+  fR = std::fabs(kD.z);
+  fR0 = afEA[0] * aafAbsC[0][2] + afEA[1] * aafAbsC[1][2] + afEA[2] * aafAbsC[2][2];
+  fR01 = fR0 + afEB[2];
+  if (fR - fR01 > errorRange) {
+    return false;
+  }
+
+  fR = std::fabs(afAD[2] * aafC[1][0] - afAD[1] * aafC[2][0]);
+  fR0 = afEA[1] * aafAbsC[2][0] + afEA[2] * aafAbsC[1][0];
+  fR1 = afEB[1] * aafAbsC[0][2] + afEB[2] * aafAbsC[0][1];
+  fR01 = fR0 + fR1;
+  if (fR - fR01 > errorRange) {
+    return false;
+  }
+
+  fR = std::fabs(afAD[2] * aafC[1][1] - afAD[1] * aafC[2][1]);
+  fR0 = afEA[1] * aafAbsC[2][1] + afEA[2] * aafAbsC[1][1];
+  fR1 = afEB[0] * aafAbsC[0][2] + afEB[2] * aafAbsC[0][0];
+  fR01 = fR0 + fR1;
+  if (fR - fR01 > errorRange) {
+    return false;
+  }
+
+  fR = std::fabs(afAD[2] * aafC[1][2] - afAD[1] * aafC[2][2]);
+  fR0 = afEA[1] * aafAbsC[2][2] + afEA[2] * aafAbsC[1][2];
+  fR1 = afEB[0] * aafAbsC[0][1] + afEB[1] * aafAbsC[0][0];
+  fR01 = fR0 + fR1;
+  if (fR - fR01 > errorRange) {
+    return false;
+  }
+
+  fR = std::fabs(afAD[0] * aafC[2][0] - afAD[2] * aafC[0][0]);
+  fR0 = afEA[0] * aafAbsC[2][0] + afEA[2] * aafAbsC[0][0];
+  fR1 = afEB[1] * aafAbsC[1][2] + afEB[2] * aafAbsC[1][1];
+  fR01 = fR0 + fR1;
+  if (fR - fR01 > errorRange) {
+    return false;
+  }
+
+  fR = std::fabs(afAD[0] * aafC[2][1] - afAD[2] * aafC[0][1]);
+  fR0 = afEA[0] * aafAbsC[2][1] + afEA[2] * aafAbsC[0][1];
+  fR1 = afEB[0] * aafAbsC[1][2] + afEB[2] * aafAbsC[1][0];
+  fR01 = fR0 + fR1;
+  if (fR - fR01 > errorRange) {
+    return false;
+  }
+
+  fR = std::fabs(afAD[0] * aafC[2][2] - afAD[2] * aafC[0][2]);
+  fR0 = afEA[0] * aafAbsC[2][2] + afEA[2] * aafAbsC[0][2];
+  fR1 = afEB[0] * aafAbsC[1][1] + afEB[1] * aafAbsC[1][0];
+  fR01 = fR0 + fR1;
+  if (fR - fR01 > errorRange) {
+    return false;
+  }
+
+  fR = std::fabs(afAD[1] * aafC[0][0] - afAD[0] * aafC[1][0]);
+  fR0 = afEA[0] * aafAbsC[1][0] + afEA[1] * aafAbsC[0][0];
+  fR1 = afEB[1] * aafAbsC[2][2] + afEB[2] * aafAbsC[2][1];
+  fR01 = fR0 + fR1;
+  if (fR - fR01 > errorRange) {
+    return false;
+  }
+
+  fR = std::fabs(afAD[1] * aafC[0][1] - afAD[0] * aafC[1][1]);
+  fR0 = afEA[0] * aafAbsC[1][1] + afEA[1] * aafAbsC[0][1];
+  fR1 = afEB[0] * aafAbsC[2][2] + afEB[2] * aafAbsC[2][0];
+  fR01 = fR0 + fR1;
+  if (fR - fR01 > errorRange) {
+    return false;
+  }
+
+  fR = std::fabs(afAD[1] * aafC[0][2] - afAD[0] * aafC[1][2]);
+  fR0 = afEA[0] * aafAbsC[1][2] + afEA[1] * aafAbsC[0][2];
+  fR1 = afEB[0] * aafAbsC[2][1] + afEB[1] * aafAbsC[2][0];
+  fR01 = fR0 + fR1;
+  if (fR - fR01 > errorRange) {
+    return false;
+  }
+
+  return true;
 }
 
 // OFFSET: 0x00ACA200
@@ -419,8 +753,9 @@ __declspec(safebuffers) bool CGameMode::LaunchTargetEffect(int effectId, CGameAc
     return false;
   }
 
-  if (g_effectMgr->HasAllocator(effectId)) {
-    CEffect* effect = g_effectMgr->Spawn(source->render.accountId, effectId, source->placement.position, target->render.accountId, -1, 0, 0);
+  auto& effectMgr = g_effectMgr;
+  if (effectMgr->HasAllocator(effectId)) {
+    CEffect* effect = effectMgr->Spawn(source->render.accountId, effectId, vector3d(source->placement.position), target->render.accountId, -1, 0, 0);
     if (!effect) {
       return false;
     }
@@ -430,7 +765,7 @@ __declspec(safebuffers) bool CGameMode::LaunchTargetEffect(int effectId, CGameAc
     }
 
     if (effectId == EF_THROWITEM4) {
-      g_effectMgr->Spawn(source->render.accountId, EF_THROWITEM4_1, source->placement.position,
+      effectMgr->Spawn(source->render.accountId, EF_THROWITEM4_1, source->placement.position,
                          target->render.accountId, -1, 0, 0);
     }
     return true;
@@ -439,9 +774,9 @@ __declspec(safebuffers) bool CGameMode::LaunchTargetEffect(int effectId, CGameAc
   CRagEffect* effect = source->LaunchEffect(effectId, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
   if (effect) {
     vector3d position = target->placement.position;
-    effect->SendMsg(nullptr, AM_SETPOS, 0, reinterpret_cast<int>(&position), 0, 0, 0, 0);
+    effect->SendMsg(nullptr, AM_SETPOS, reinterpret_cast<int>(&position), 0, 0);
     if (argument != -1) {
-      effect->SendMsg(nullptr, AM_SETCOUNT, 0, argument, 0, 0, 0, 0);
+      effect->SendMsg(nullptr, AM_SETCOUNT, argument, 0, 0);
     }
     return true;
   }
@@ -474,7 +809,7 @@ void CGameMode::UpdateNameBalloon(CGameActor* actor) {
 
   if (g_session.IsMonsterActor(actor) == 1) {
     this->nameBalloon->SetName(
-      card, actor->IsPlayerClass(actor->GetEffectiveJob(-1)) == 0, actor->GetEffectiveJob(-1) == JT_GUILD_SKILL_FLAG ? 0 : actor->hpGaugeFlags
+      card, actor->IsPlayerClass(actor->GetEffectiveJob(-1)) == 0, actor->GetEffectiveJob(-1) == JT_GUILD_SKILL_FLAG ? 0 : actor->isBoss
     );
   } else if (actor->objectType == NPC_PET_TYPE || actor->objectType == NPC_HO_TYPE) {
     CActorNameCard masked = card;
@@ -560,7 +895,7 @@ void CGameMode::UpdateNameBalloon(CGameActor* actor) {
       balloon->m_outlineColor = 0;
     }
 
-    if (!actor->IsPlayerClass(actor->GetEffectiveJob(-1)) && static_cast<short>(actor->characterLevel) > 0 && g_session.IsMonsterActor(actor)) {
+    if (!actor->IsPlayerClass(actor->GetEffectiveJob(-1)) && actor->characterLevel > 0 && g_session.IsMonsterActor(actor)) {
       const short difference = static_cast<short>(g_session.m_level - actor->characterLevel);
       if (difference < -10) {
         balloon->m_textColor = 0xFF;
@@ -911,7 +1246,8 @@ void CGameMode::OpenActorMenu(const ActorPickInfo* pick, int handled) {
   }
 
   menu->SendMsg(nullptr, UM_ADJUSTSIZE, 0, 0, 0, 0);
-  menu->Move(g_mouse.x + 1, g_mouse.y + 1);
+  const int y = g_mouse.y + 1;
+  menu->Move(g_mouse.x + 1, y);
 }
 
 // OFFSET: 0x00ACA540
@@ -990,6 +1326,23 @@ CMsgEffect* CGameMode::SpawnDamageMsgEffect(const vector3d* position, std::uint3
   }
 
   return effect;
+}
+
+// OFFSET: 0x00CD3580
+// FUNCTION: fn_21267
+const char* CSession::GetDamageSkinAuxiliaryName() const {
+  return damageSkinAuxiliaryName.c_str();
+}
+
+// OFFSET: 0x00CD35A0
+// FUNCTION: fn_21268
+const char* CSession::GetDamageSpriteName() const {
+  return damageSpriteName.c_str();
+}
+
+// INLINED
+static int GetDamageSkinIndex(const CSession& session) {
+  return session.m_damageSkinIndex;
 }
 
 // OFFSET: 0x00CDA580
@@ -1178,7 +1531,8 @@ CMsgEffect* CGameMode::SpawnMsgEffect(int effectId, const vector3d* position, st
     type = MET_SILENCE_EFFECT;
     break;
   case MAKETYPE_ANGELUS_EFFECT: {
-    names.sprite = static_cast<const std::string&>(FormatOwnedString("%s.spr", g_session.GetDamageSpriteName())), names.action = static_cast<const std::string&>(FormatOwnedString("%s.act", g_session.GetDamageSpriteName()));
+    names.sprite = static_cast<const std::string&>(FormatOwnedString("%s.spr", g_session.GetDamageSpriteName()));
+    names.action = static_cast<const std::string&>(FormatOwnedString("%s.act", g_session.GetDamageSpriteName()));
     animation = 1;
     type = MET_ANGELUS_EFFECT;
     break;
@@ -1199,7 +1553,7 @@ CMsgEffect* CGameMode::SpawnMsgEffect(int effectId, const vector3d* position, st
   }
   case MAKETYPE_BLUE_EFFECT: {
     names.sprite = static_cast<const std::string&>(FormatOwnedString("%s.spr", g_session.GetDamageSkinAuxiliaryName()));
-    if (g_session.m_damageSkinIndex == 0) {
+    if (GetDamageSkinIndex(g_session) == 0) {
       names.action = "이팩트\\msg.act";
     } else {
       names.action = static_cast<const std::string&>(FormatOwnedString("%s.act", g_session.GetDamageSkinAuxiliaryName()));
@@ -1238,22 +1592,22 @@ CMsgEffect* CGameMode::SpawnMsgEffect(int effectId, const vector3d* position, st
     names.action = "이팩트\\emotion.act";
     if (effectId == MAKETYPE_QUEST_MARKER_0) {
       animation = 80;
-      type = effectId - (static_cast<int>(MAKETYPE_QUEST_MARKER_0) - MET_UNKNOWN_28);
+      type = MET_UNKNOWN_28;
     } else if (effectId == MAKETYPE_QUEST_MARKER_1) {
       animation = 81;
-      type = effectId - (static_cast<int>(MAKETYPE_QUEST_MARKER_1) - MET_UNKNOWN_28);
+      type = MET_UNKNOWN_28;
     } else if (effectId == MAKETYPE_QUEST_MARKER_2) {
       animation = 82;
-      type = effectId - (static_cast<int>(MAKETYPE_QUEST_MARKER_2) - MET_UNKNOWN_29);
+      type = MET_UNKNOWN_29;
     } else if (effectId == MAKETYPE_QUEST_MARKER_3) {
       animation = 83;
-      type = effectId - (static_cast<int>(MAKETYPE_QUEST_MARKER_3) - MET_UNKNOWN_29);
+      type = MET_UNKNOWN_29;
     } else if (effectId == MAKETYPE_QUEST_MARKER_4) {
       animation = 84;
-      type = effectId - (static_cast<int>(MAKETYPE_QUEST_MARKER_4) - MET_UNKNOWN_30);
+      type = MET_UNKNOWN_30;
     } else if (effectId == MAKETYPE_QUEST_MARKER_5) {
       animation = 85;
-      type = effectId - (static_cast<int>(MAKETYPE_QUEST_MARKER_5) - MET_UNKNOWN_30);
+      type = MET_UNKNOWN_30;
     }
     break;
   case MAKETYPE_QUEST_MARKER_6:

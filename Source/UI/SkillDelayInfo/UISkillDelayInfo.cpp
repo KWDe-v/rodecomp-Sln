@@ -77,18 +77,6 @@ struct UIRegistration {
 // FUNCTION: fn_45556
 static UIRegistration s_skillDelayInfoRegistered(10030, CreateSkillDelayInfo);
 
-// OFFSET: 0x00A71950
-// FUNCTION: fn_16806
-template <>
-void CUIListBoxEx<SkillDelayInfo::CUIDelayItem, SkillDelayInfo::CDelayItemData>::ClearItems() {
-  for (SkillDelayInfo::CUIDelayItem* item : this->items) {
-    this->RemoveChild(item, 1);
-  }
-
-  this->items.clear();
-  this->selected = static_cast<unsigned int>(-1);
-}
-
 // OFFSET: 0x00A719E0
 // FUNCTION: fn_16807
 void CUISkillDelayInfo::Initialize() {
@@ -182,175 +170,6 @@ void CUITime::OnCreate(int width, int height) {
 
 }
 
-// OFFSET: 0x00A75C80
-// FUNCTION: fn_16812
-template <>
-void CUIListBoxEx<SkillDelayInfo::CUIDelayItem, SkillDelayInfo::CDelayItemData>::Paint() {
-  this->ClearSurface(0xFFFF00FF);
-}
-
-// OFFSET: 0x00A75C90
-// FUNCTION: fn_16813
-template <>
-void CUIListBoxEx<SkillDelayInfo::CUIDelayItem, SkillDelayInfo::CDelayItemData>::OnWheel(int value) {
-  if (!this->scrollBar->dragging && this->scrollBar->total > this->scrollBar->visible) {
-    this->scrollBar->OnWheel(value);
-  } else if (this->parent) {
-    this->parent->OnWheel(value);
-  }
-}
-
-// OFFSET: 0x00A75D20
-// FUNCTION: fn_16814
-template <>
-void CUIListBoxEx<SkillDelayInfo::CUIDelayItem, SkillDelayInfo::CDelayItemData>::AddNewItem() {
-  if (this->itemWidth <= 0 || this->rowHeight <= 0) {
-    return;
-  }
-
-  const auto end = this->items.end();
-  for (auto it = this->items.begin(); it != end; ++it) {
-    this->RemoveChild(*it, 1);
-  }
-  this->items.clear();
-  this->selected = static_cast<unsigned int>(-1);
-
-  if (this->geometry.height >= this->rowHeight) {
-    unsigned int count = static_cast<unsigned int>(this->geometry.height / this->rowHeight) + 1;
-    if (this->geometry.height % this->rowHeight >= 2) {
-      ++count;
-    }
-    this->items.resize(count);
-    for (SkillDelayInfo::CUIDelayItem*& slot : this->items) {
-      SkillDelayInfo::CUIDelayItem* item = new SkillDelayInfo::CUIDelayItem();
-      item->SetSize(this->itemWidth, this->rowHeight);
-      item->Show(WINDOW_HIDDEN);
-      item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-      item->SetOnHover([this](CUIListItem* listItem) {
-        for (SkillDelayInfo::CUIDelayItem* row : this->items) {
-          row->SetHighlighted(listItem == row);
-        }
-      });
-      item->SetOnPress([this](CUIListItem* listItem) {
-        if (this->layoutFlag) {
-          return;
-        }
-        for (SkillDelayInfo::CUIDelayItem* row : this->items) {
-          if (listItem != row) {
-            row->SetSelected(false);
-          }
-        }
-
-        listItem->SetSelected(true);
-        if (listItem->index == static_cast<int>(this->selected) && this->selectionFlag) {
-          return;
-        }
-        SkillDelayInfo::CUIDelayItem* delayItem = dynamic_cast<SkillDelayInfo::CUIDelayItem*>(listItem);
-        if (!delayItem) {
-          return;
-        }
-        this->selected = delayItem->index;
-        if (this->onSelect && delayItem->index >= 0 && static_cast<unsigned int>(delayItem->index) < this->data.size()) {
-          auto node = this->data.begin();
-          for (int index = delayItem->index; index > 0; --index) {
-            ++node;
-          }
-          this->onSelect(delayItem, *node);
-        }
-      });
-      this->AddChild(item);
-      slot = item;
-    }
-  }
-
-  this->scrollBar->SetTotal(this->geometry.height);
-  this->scrollBar->SetVisible(this->geometry.height);
-}
-
-// OFFSET: 0x00A75F80
-// FUNCTION: fn_16815
-template <>
-void CUIListBoxEx<SkillDelayInfo::CUIDelayItem, SkillDelayInfo::CDelayItemData>::LoadSkin(bool resolveSkin) {
-  this->normalImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[0], resolveSkin));
-  this->hoverImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[1], resolveSkin));
-  this->pressedImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageNames[2], resolveSkin));
-  this->disabledImage = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->disabledName, resolveSkin));
-  for (SkillDelayInfo::CUIDelayItem* item : this->items) {
-    item->SetImageResources(this->normalImage, this->hoverImage, this->pressedImage, this->disabledImage);
-  }
-}
-
-// OFFSET: 0x00A76190
-// FUNCTION: fn_16816
-template <>
-void CUIListBoxEx<SkillDelayInfo::CUIDelayItem, SkillDelayInfo::CDelayItemData>::Resize(int width, int height) {
-  UIWindow::Resize(width, height);
-  this->AddNewItem();
-  this->scrollBar->Resize(this->scrollBar->geometry.width, height);
-  this->scrollBar->SetTotal(this->rowHeight * static_cast<int>(this->data.size()) + this->itemY);
-  this->scrollBar->SetVisible(this->geometry.height);
-  this->scrollBar->SetPosition(this->scrollBar->position);
-  this->rebind = 1;
-}
-
-// OFFSET: 0x00A76210
-// FUNCTION: fn_16817
-template <>
-void CUIListBoxEx<SkillDelayInfo::CUIDelayItem, SkillDelayInfo::CDelayItemData>::OnScroll(int position) {
-  if (this->items.empty()) {
-    return;
-  }
-  if (this->data.size() == 0) {
-    for (SkillDelayInfo::CUIDelayItem* item : this->items) {
-      item->index = -1;
-      item->Show(WINDOW_HIDDEN);
-    }
-    return;
-  }
-
-  const int first = this->items.front()->index;
-  unsigned int row = position / this->rowHeight;
-  if (first != -1) {
-    if (first < static_cast<int>(row)) {
-      if (row - first < static_cast<unsigned int>(this->items.size())) {
-        std::rotate(this->items.begin(), this->items.begin() + (row - first), this->items.end());
-      }
-    } else if (first > static_cast<int>(row)) {
-      const unsigned int distance = first - row;
-      if (distance < static_cast<unsigned int>(this->items.size())) {
-        std::rotate(this->items.begin(), this->items.end() - distance, this->items.end());
-      }
-    }
-  }
-
-  auto it = this->items.begin();
-  for (int y = this->itemY - position % this->rowHeight; y < this->geometry.height; y += this->rowHeight, ++it, ++row) {
-    if (it == this->items.end() || row >= this->data.size()) {
-      break;
-    }
-    SkillDelayInfo::CUIDelayItem* item = *it;
-    if (item) {
-      if (this->rebind || row != static_cast<unsigned int>(item->index)) {
-        item->index = row;
-        if (this->binder) {
-          auto node = this->data.begin();
-          std::advance(node, static_cast<int>(row));
-          this->binder(item, *node);
-        }
-      }
-      item->SetSelected(row == this->selected);
-      item->Move(this->itemX, y);
-      item->Show(WINDOW_VISIBLE);
-    }
-  }
-
-  for (const auto end = this->items.end(); it != end; ++it) {
-    SkillDelayInfo::CUIDelayItem* item = *it;
-    item->index = -1;
-    item->Show(WINDOW_HIDDEN);
-  }
-}
-
 // OFFSET: 0x00A768F0
 // FUNCTION: fn_16833
 void SkillDelayInfoFreezeCallback::operator()(CUIListItem* const& item) {
@@ -414,7 +233,16 @@ CUITime::CUITime() : CUIControl(), text(nullptr) {
 }
 }
 
+// OFFSET: 0x00A77720
+// FUNCTION: fn_49378
+// OFFSET: 0x00A77850
+// FUNCTION: fn_16876
+CUISkillDelayInfo::~CUISkillDelayInfo() {
+}
+
 namespace SkillDelayInfo {
+// OFFSET: 0x00A77770
+// FUNCTION: fn_49273
 // OFFSET: 0x00A778C0
 // FUNCTION: fn_16877
 CUITime::~CUITime() = default;
@@ -423,15 +251,6 @@ CUITime::~CUITime() = default;
 // OFFSET: 0x00A77A70
 // FUNCTION: fn_16879
 void CUISkillDelayInfo::OnButtonClick() {
-}
-
-// OFFSET: 0x00A77A80
-// FUNCTION: fn_46631
-template <>
-void CUIListBoxEx<SkillDelayInfo::CUIDelayItem, SkillDelayInfo::CDelayItemData>::ClearData() {
-  this->data.clear();
-  this->selected = static_cast<unsigned int>(-1);
-  this->UpdateScrollBar();
 }
 
 // OFFSET: 0x00A77B00
@@ -616,7 +435,8 @@ void CUISkillDelayInfo::OnInit() {
 void CUISkillDelayInfo::OnCreate(int width, int height) {
   this->titleBar = new CUITitleBar();
   this->titleBar->SetSize(345, 17);
-  this->titleBar->Move(0, 0);
+  auto& titleBarRef = this->titleBar;
+  titleBarRef->Move(0, 0);
   this->titleBar->SetImages(
     OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\titlebar_left.bmp", 0xF15F8785CDE369BFULL),
     OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\titlebar_mid.bmp", 0x792FFD1325418FB5ULL),
@@ -682,103 +502,105 @@ void CUISkillDelayInfo::OnCreate(int width, int height) {
   this->skillNameText->SetOutline(0, 0xFFFFFF);
   this->AddChild(this->skillNameText);
 
-  this->labels[0] = new CUIStaticText();
-  this->labels[0]->SetSize(140, 22);
-  this->labels[0]->Move(54, 58);
-  this->labels[0]->SetText(OBFUSCATE_TEXT("캐스팅", 0xB3E307A5F753D5E3ULL));
-  this->labels[0]->SetFitText(0);
-  this->labels[0]->SetAlign(6, 6);
-  this->labels[0]->SetFont(OBFUSCATE_TEXT("Gulim", 0xDB27CB557D038759ULL));
-  this->labels[0]->SetFontHeight(13);
-  this->labels[0]->SetBold(1);
-  this->labels[0]->SetColor(0);
-  this->labels[0]->SetShadow(0, 0xFFFFFF);
-  this->labels[0]->SetOutline(0, 0xFFFFFF);
-  this->AddChild(this->labels[0]);
+  auto& labels = this->labels;
+  labels[0] = new CUIStaticText();
+  labels[0]->SetSize(140, 22);
+  labels[0]->Move(54, 58);
+  labels[0]->SetText(OBFUSCATE_TEXT("캐스팅", 0xB3E307A5F753D5E3ULL));
+  labels[0]->SetFitText(0);
+  labels[0]->SetAlign(6, 6);
+  labels[0]->SetFont(OBFUSCATE_TEXT("Gulim", 0xDB27CB557D038759ULL));
+  labels[0]->SetFontHeight(13);
+  labels[0]->SetBold(1);
+  labels[0]->SetColor(0);
+  labels[0]->SetShadow(0, 0xFFFFFF);
+  labels[0]->SetOutline(0, 0xFFFFFF);
+  this->AddChild(labels[0]);
 
-  this->labels[1] = new CUIStaticText();
-  this->labels[1]->SetSize(140, 22);
-  this->labels[1]->Move(194, 58);
-  this->labels[1]->SetText(OBFUSCATE_TEXT("쿨타임", 0x3FA3AFA7035DE3FFULL));
-  this->labels[1]->SetFitText(0);
-  this->labels[1]->SetAlign(6, 6);
-  this->labels[1]->SetFont(OBFUSCATE_TEXT("Gulim", 0x87E3D1C50D572DEFULL));
-  this->labels[1]->SetFontHeight(13);
-  this->labels[1]->SetBold(1);
-  this->labels[1]->SetColor(0);
-  this->labels[1]->SetShadow(0, 0xFFFFFF);
-  this->labels[1]->SetOutline(0, 0xFFFFFF);
-  this->AddChild(this->labels[1]);
+  labels[1] = new CUIStaticText();
+  labels[1]->SetSize(140, 22);
+  labels[1]->Move(194, 58);
+  labels[1]->SetText(OBFUSCATE_TEXT("쿨타임", 0x3FA3AFA7035DE3FFULL));
+  labels[1]->SetFitText(0);
+  labels[1]->SetAlign(6, 6);
+  labels[1]->SetFont(OBFUSCATE_TEXT("Gulim", 0x87E3D1C50D572DEFULL));
+  labels[1]->SetFontHeight(13);
+  labels[1]->SetBold(1);
+  labels[1]->SetColor(0);
+  labels[1]->SetShadow(0, 0xFFFFFF);
+  labels[1]->SetOutline(0, 0xFFFFFF);
+  this->AddChild(labels[1]);
 
-  this->labels[2] = new CUIStaticText();
-  this->labels[2]->SetSize(44, 22);
-  this->labels[2]->Move(10, 82);
-  this->labels[2]->SetText(OBFUSCATE_TEXT("레벨", 0x51BB39B763BBBD8DULL));
-  this->labels[2]->SetFitText(1);
-  this->labels[2]->SetAlign(6, 6);
-  this->labels[2]->SetFont(OBFUSCATE_TEXT("Gulim", 0xADC51BF9C98B413DULL));
-  this->labels[2]->SetFontHeight(12);
-  this->labels[2]->SetBold(1);
-  this->labels[2]->SetColor(0);
-  this->labels[2]->SetShadow(0, 0xFFFFFF);
-  this->labels[2]->SetOutline(0, 0xFFFFFF);
-  this->AddChild(this->labels[2]);
+  labels[2] = new CUIStaticText();
+  labels[2]->SetSize(44, 22);
+  labels[2]->Move(10, 82);
+  labels[2]->SetText(OBFUSCATE_TEXT("레벨", 0x51BB39B763BBBD8DULL));
+  labels[2]->SetFitText(1);
+  labels[2]->SetAlign(6, 6);
+  labels[2]->SetFont(OBFUSCATE_TEXT("Gulim", 0xADC51BF9C98B413DULL));
+  labels[2]->SetFontHeight(12);
+  labels[2]->SetBold(1);
+  labels[2]->SetColor(0);
+  labels[2]->SetShadow(0, 0xFFFFFF);
+  labels[2]->SetOutline(0, 0xFFFFFF);
+  this->AddChild(labels[2]);
 
-  this->columns[0] = new CUIStaticText();
-  this->columns[0]->SetSize(70, 22);
-  this->columns[0]->Move(54, 82);
-  this->columns[0]->SetText(OBFUSCATE_TEXT("고정", 0xDF8117FF49CFF551ULL));
-  this->columns[0]->SetFitText(1);
-  this->columns[0]->SetAlign(6, 6);
-  this->columns[0]->SetFont(OBFUSCATE_TEXT("Gulim", 0x114901C7E37F6D49ULL));
-  this->columns[0]->SetFontHeight(12);
-  this->columns[0]->SetBold(1);
-  this->columns[0]->SetColor(0);
-  this->columns[0]->SetShadow(0, 0xFFFFFF);
-  this->columns[0]->SetOutline(0, 0xFFFFFF);
-  this->AddChild(this->columns[0]);
+  auto& columns = this->columns;
+  columns[0] = new CUIStaticText();
+  columns[0]->SetSize(70, 22);
+  columns[0]->Move(54, 82);
+  columns[0]->SetText(OBFUSCATE_TEXT("고정", 0xDF8117FF49CFF551ULL));
+  columns[0]->SetFitText(1);
+  columns[0]->SetAlign(6, 6);
+  columns[0]->SetFont(OBFUSCATE_TEXT("Gulim", 0x114901C7E37F6D49ULL));
+  columns[0]->SetFontHeight(12);
+  columns[0]->SetBold(1);
+  columns[0]->SetColor(0);
+  columns[0]->SetShadow(0, 0xFFFFFF);
+  columns[0]->SetOutline(0, 0xFFFFFF);
+  this->AddChild(columns[0]);
 
-  this->columns[1] = new CUIStaticText();
-  this->columns[1]->SetSize(70, 22);
-  this->columns[1]->Move(124, 82);
-  this->columns[1]->SetText(OBFUSCATE_TEXT("변동", 0x7D5D0F110B6B8371ULL));
-  this->columns[1]->SetFitText(1);
-  this->columns[1]->SetAlign(6, 6);
-  this->columns[1]->SetFont(OBFUSCATE_TEXT("Gulim", 0xF715514F5961B75BULL));
-  this->columns[1]->SetFontHeight(12);
-  this->columns[1]->SetBold(1);
-  this->columns[1]->SetColor(0);
-  this->columns[1]->SetShadow(0, 0xFFFFFF);
-  this->columns[1]->SetOutline(0, 0xFFFFFF);
-  this->AddChild(this->columns[1]);
+  columns[1] = new CUIStaticText();
+  columns[1]->SetSize(70, 22);
+  columns[1]->Move(124, 82);
+  columns[1]->SetText(OBFUSCATE_TEXT("변동", 0x7D5D0F110B6B8371ULL));
+  columns[1]->SetFitText(1);
+  columns[1]->SetAlign(6, 6);
+  columns[1]->SetFont(OBFUSCATE_TEXT("Gulim", 0xF715514F5961B75BULL));
+  columns[1]->SetFontHeight(12);
+  columns[1]->SetBold(1);
+  columns[1]->SetColor(0);
+  columns[1]->SetShadow(0, 0xFFFFFF);
+  columns[1]->SetOutline(0, 0xFFFFFF);
+  this->AddChild(columns[1]);
 
-  this->columns[2] = new CUIStaticText();
-  this->columns[2]->SetSize(70, 22);
-  this->columns[2]->Move(194, 82);
-  this->columns[2]->SetText(OBFUSCATE_TEXT("글로벌", 0x4191BB5531FD3999ULL));
-  this->columns[2]->SetFitText(1);
-  this->columns[2]->SetAlign(6, 6);
-  this->columns[2]->SetFont(OBFUSCATE_TEXT("Gulim", 0xB19D1FA9116F39D3ULL));
-  this->columns[2]->SetFontHeight(12);
-  this->columns[2]->SetBold(1);
-  this->columns[2]->SetColor(0);
-  this->columns[2]->SetShadow(0, 0xFFFFFF);
-  this->columns[2]->SetOutline(0, 0xFFFFFF);
-  this->AddChild(this->columns[2]);
+  columns[2] = new CUIStaticText();
+  columns[2]->SetSize(70, 22);
+  columns[2]->Move(194, 82);
+  columns[2]->SetText(OBFUSCATE_TEXT("글로벌", 0x4191BB5531FD3999ULL));
+  columns[2]->SetFitText(1);
+  columns[2]->SetAlign(6, 6);
+  columns[2]->SetFont(OBFUSCATE_TEXT("Gulim", 0xB19D1FA9116F39D3ULL));
+  columns[2]->SetFontHeight(12);
+  columns[2]->SetBold(1);
+  columns[2]->SetColor(0);
+  columns[2]->SetShadow(0, 0xFFFFFF);
+  columns[2]->SetOutline(0, 0xFFFFFF);
+  this->AddChild(columns[2]);
 
-  this->columns[3] = new CUIStaticText();
-  this->columns[3]->SetSize(70, 22);
-  this->columns[3]->Move(264, 82);
-  this->columns[3]->SetText(OBFUSCATE_TEXT("스킬", 0x9569C9C7E70909AFULL));
-  this->columns[3]->SetFitText(1);
-  this->columns[3]->SetAlign(6, 6);
-  this->columns[3]->SetFont(OBFUSCATE_TEXT("Gulim", 0xD7A749EB27D5BF6DULL));
-  this->columns[3]->SetFontHeight(12);
-  this->columns[3]->SetBold(1);
-  this->columns[3]->SetColor(0);
-  this->columns[3]->SetShadow(0, 0xFFFFFF);
-  this->columns[3]->SetOutline(0, 0xFFFFFF);
-  this->AddChild(this->columns[3]);
+  columns[3] = new CUIStaticText();
+  columns[3]->SetSize(70, 22);
+  columns[3]->Move(264, 82);
+  columns[3]->SetText(OBFUSCATE_TEXT("스킬", 0x9569C9C7E70909AFULL));
+  columns[3]->SetFitText(1);
+  columns[3]->SetAlign(6, 6);
+  columns[3]->SetFont(OBFUSCATE_TEXT("Gulim", 0xD7A749EB27D5BF6DULL));
+  columns[3]->SetFontHeight(12);
+  columns[3]->SetBold(1);
+  columns[3]->SetColor(0);
+  columns[3]->SetShadow(0, 0xFFFFFF);
+  columns[3]->SetOutline(0, 0xFFFFFF);
+  this->AddChild(columns[3]);
 
   CUIListBoxEx<SkillDelayInfo::CUIDelayItem, SkillDelayInfo::CDelayItemData>* listBox = new CUIListBoxEx<SkillDelayInfo::CUIDelayItem, SkillDelayInfo::CDelayItemData>();
   this->delayList = listBox;
@@ -801,12 +623,13 @@ void CUISkillDelayInfo::OnCreate(int width, int height) {
   this->delayList->SetScrollBarThumbImages(
     OBFUSCATE_TEXT("유저인터페이스\\scroll0bar_up.bmp", 0xFD69A9B3F311818DULL),
     OBFUSCATE_TEXT("유저인터페이스\\scroll0bar_mid.bmp", 0x7F2DFFC1ABE91F2BULL),
-    OBFUSCATE_TEXT("유저인터페이스\\scroll0bar_down.bmp", 0xD98F5345098D630DULL)
+    OBFUSCATE_SOURCE_TEXT("유저인터페이스\\scroll0bar_down.bmp", 0xD98F5345098D630DULL)
   );
   this->delayList->AddNewItem();
   this->AddChild(this->delayList);
 
-  this->description = new CUITextViewer();
+  auto& description = this->description;
+  description = new CUITextViewer();
   this->description->SetSize(330, 35);
   this->description->Move(11, 334);
   this->description->SetTextOffset(0, 0);

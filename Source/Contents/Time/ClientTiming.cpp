@@ -33,12 +33,12 @@ int g_serviceMode;
 // OFFSET: 0x00B8C870
 // FUNCTION: fn_19426
 CNavi_Object::CNavi_Object()
-    : cellX(0), cellY(0) {
+    : cell(0, 0) {
   this->id = -1;
   this->type = NAVIGATION_OBJECT_NPC;
   this->index = 0;
-  this->cellX = 0;
-  this->cellY = 0;
+  this->cell.first = 0;
+  this->cell.second = 0;
   this->info = nullptr;
 }
 
@@ -51,7 +51,7 @@ NaviNpcLook::NaviNpcLook()
 // OFFSET: 0x00B8C710
 // FUNCTION: fn_19425
 CNavi_Object::CNavi_Object(int type, int index, const char* name, const char* title, int cellX, int cellY, CNaviInfo* info)
-    : cellX(0), cellY(0) {
+    : cell(0, 0) {
   this->type = type;
   this->id = -1;
   this->index = index;
@@ -61,27 +61,27 @@ CNavi_Object::CNavi_Object(int type, int index, const char* name, const char* ti
   if (title) {
     this->title = title;
   }
-  this->cellX = cellX;
-  this->cellY = cellY;
+  this->cell.first = cellX;
+  this->cell.second = cellY;
   this->info = info;
 }
 
 // OFFSET: 0x00B8C520
 // FUNCTION: fn_19423
-CNavi_Link::CNavi_Link() : linkedCellX(0), linkedCellY(0) {
+CNavi_Link::CNavi_Link() : linkedCell(0, 0) {
   this->type = NAVIGATION_OBJECT_PORTAL;
   this->linkedInfo = nullptr;
-  this->linkedCellX = 0;
-  this->linkedCellY = 0;
+  this->linkedCell.first = 0;
+  this->linkedCell.second = 0;
   this->depth = -1;
 }
 
 // OFFSET: 0x00B8C2B0
 // FUNCTION: fn_19422
 CNavi_Link::CNavi_Link(
-  int type, int index, const char* name, const char* title, int cellX, int cellY, CNaviInfo* info, CNaviInfo* linkedInfo, int linkedCellX, int linkedCellY
+  int type, int index, const char* name, const char* title, tagPOINT cell, CNaviInfo* info, CNaviInfo* linkedInfo, tagPOINT linkedCell
 )
-    : linkedCellX(0), linkedCellY(0) {
+    : linkedCell(0, 0) {
   this->type = type;
   this->index = index;
   if (name) {
@@ -90,12 +90,12 @@ CNavi_Link::CNavi_Link(
   if (title) {
     this->title = title;
   }
-  this->cellX = cellX;
-  this->cellY = cellY;
+  this->cell.first = cell.x;
+  this->cell.second = cell.y;
   this->info = info;
   this->linkedInfo = linkedInfo;
-  this->linkedCellX = linkedCellX;
-  this->linkedCellY = linkedCellY;
+  this->linkedCell.first = linkedCell.x;
+  this->linkedCell.second = linkedCell.y;
   this->depth = 0;
 }
 
@@ -149,8 +149,7 @@ bool CNavigationManager::LoadScript(LuaScript* script) {
   int objectType;
   int objectIndex;
   POINT cell = {0, 0};
-  int linkedX = 0;
-  int linkedY = 0;
+  POINT linkedCell = {0, 0};
   int targetId = -1;
   int cost = 0;
   int index = 1;
@@ -225,14 +224,14 @@ bool CNavigationManager::LoadScript(LuaScript* script) {
     title = nullptr;
     name = nullptr;
     mapName = nullptr;
-    linkedY = 0;
-    linkedX = 0;
+    linkedCell.y = 0;
+    linkedCell.x = 0;
     cell.y = 0;
     cell.x = 0;
     objectIndex = 0;
     if (!script->Call(
-          "queryNavi_LinkInfo", "d>sdddssddsdd", index, &mapName, &id, &objectType, &objectIndex, &name, &title, &cell.x, &cell.y, &linkedMap, &linkedX,
-          &linkedY
+          "queryNavi_LinkInfo", "d>sdddssddsdd", index, &mapName, &id, &objectType, &objectIndex, &name, &title, &cell.x, &cell.y, &linkedMap, &linkedCell.x,
+          &linkedCell.y
         )) {
       std::sprintf(message, "Link 루아 읽기 실패 %d", index);
       MessageBoxA(hWnd, message, "Error", 0);
@@ -244,21 +243,21 @@ bool CNavigationManager::LoadScript(LuaScript* script) {
     CNaviInfo* info = this->FindObject(mapName);
     CNaviInfo* linked = this->FindObject(linkedMap);
     if (info && linked) {
-      CNavi_Link* link = new CNavi_Link(objectType, objectIndex, name, title, cell.x, cell.y, info, linked, linkedX, linkedY);
+      CNavi_Link* link = new CNavi_Link(objectType, objectIndex, name, title, cell, info, linked, linkedCell);
       link->SetId(id);
       info->AddLink(link);
     }
   }
 
-  int sex = 0;
   int job = 0;
+  int sex = 0;
+  int bodyPalette = 0;
+  int head = 0;
+  int headPalette = 0;
   int accessory0 = 0;
   int accessory1 = 0;
   int accessory2 = 0;
   int robe = 0;
-  int bodyPalette = 0;
-  int head = 0;
-  int headPalette = 0;
   for (index = 1; index < 9999; ++index) {
     mapName = nullptr;
     cell.y = 0;
@@ -387,11 +386,11 @@ bool CNavigationManager::LoadScript(LuaScript* script) {
   for (index = 1; index < 200; ++index) {
     linkedMap = nullptr;
     name = nullptr;
-    linkedY = 0;
-    linkedX = 0;
+    linkedCell.y = 0;
+    linkedCell.x = 0;
     objectIndex = 0;
     id = 0;
-    if (!script->Call("queryNavi_Scroll", "d>sddsdd", index, &name, &id, &objectIndex, &linkedMap, &linkedX, &linkedY)) {
+    if (!script->Call("queryNavi_Scroll", "d>sddsdd", index, &name, &id, &objectIndex, &linkedMap, &linkedCell.x, &linkedCell.y)) {
       char text[260];
       std::memset(text, 0, sizeof(text));
       std::sprintf(text, "Scroll 정보 읽기 실패 %d", index);
@@ -405,7 +404,7 @@ bool CNavigationManager::LoadScript(LuaScript* script) {
     if (!info) {
       continue;
     }
-    CNavi_Link* link = new CNavi_Link(400, objectIndex, name, nullptr, 0, 0, nullptr, info, linkedX, linkedY);
+    CNavi_Link* link = new CNavi_Link(400, objectIndex, name, nullptr, POINT{0, 0}, nullptr, info, linkedCell);
     if (link) {
       link->SetId(id);
       this->data.AddObject(link);
@@ -528,47 +527,47 @@ void CSession::SetHotkeySkillLevel(std::uint32_t skillLevel, int index) {
   this->hotkeySkillLevels[index] = skillLevel;
 }
 
+// OFFSET: 0x00E08750
+// FUNCTION: fn_23766
+SessionRecord6144 CSession::FindAchievementRecord(int key) const {
+  auto found = this->achievements.find(key);
+  if (found != this->achievements.end()) {
+    return found->second;
+  }
+
+  return {};
+}
+
 // OFFSET: 0x00E265C0
 // FUNCTION: fn_23916
 void CSession::RefreshTrackedAchievement(int id) {
   auto found = std::find_if(this->trackedAchievements.begin(), this->trackedAchievements.end(), [&](SessionRecord6178 record) { return id == record.id; });
-  if (found == this->trackedAchievements.end()) {
-    return;
-  }
+  if (found != this->trackedAchievements.end()) {
+    const SessionRecord6144 progress = g_session.FindAchievementRecord(id);
+    AchievementInfo info;
+    g_achievementMgr->GetAchievement(info, id);
+    found->completed = progress.completed;
 
-  const SessionRecord6144 progress = [](int key) -> SessionRecord6144 {
-    const auto end = g_session.achievements.end();
-    const auto foundRecord = g_session.achievements.find(key);
-    if (foundRecord != end) {
-      return foundRecord->second;
-    }
+    for (unsigned int i = 0; i < info.rewards.size(); ++i) {
+      if (info.progressMode == 0) {
+        if (info.rewards[i].text.size() > 40) {
+          found->objectives[i].text = static_cast<const std::string&>(FormatOwnedString("- %s...", info.rewards[i].text.substr(0, 40).c_str()));
+        } else {
+          found->objectives[i].text = static_cast<const std::string&>(FormatOwnedString("- %s", info.rewards[i].text.c_str()));
+        }
 
-    return {};
-  }(id);
+        found->objectives[i].completed = static_cast<int>(progress.objectives[i]) > 0;
+      } else if (info.progressMode == 1) {
+        int value = progress.objectives[i];
+        std::string count = FormatOwnedString("(%d/%d)", value, info.rewards[i].targetCount);
+        if (info.rewards[i].text.size() + count.size() > 40) {
+          found->objectives[i].text = static_cast<const std::string&>(FormatOwnedString("- %s...%s", info.rewards[i].text.substr(0, 40 - count.size()).c_str(), count.c_str()));
+        } else {
+          found->objectives[i].text = static_cast<const std::string&>(FormatOwnedString("- %s %s", info.rewards[i].text.c_str(), count.c_str()));
+        }
 
-  AchievementInfo info;
-  g_achievementMgr->GetAchievement(info, id);
-  found->completed = progress.completed;
-
-  for (unsigned int i = 0; i < info.rewards.size(); ++i) {
-    if (info.progressMode == 0) {
-      if (info.rewards[i].text.size() > 40) {
-        found->objectives[i].text = static_cast<const std::string&>(FormatOwnedString("- %s...", info.rewards[i].text.substr(0, 40).c_str()));
-      } else {
-        found->objectives[i].text = static_cast<const std::string&>(FormatOwnedString("- %s", info.rewards[i].text.c_str()));
+        found->objectives[i].completed = value == info.rewards[i].targetCount;
       }
-
-      found->objectives[i].completed = static_cast<int>(progress.objectives[i]) > 0;
-    } else if (info.progressMode == 1) {
-      int value = progress.objectives[i];
-      std::string count = FormatOwnedString("(%d/%d)", value, info.rewards[i].targetCount);
-      if (info.rewards[i].text.size() + count.size() > 40) {
-        found->objectives[i].text = static_cast<const std::string&>(FormatOwnedString("- %s...%s", info.rewards[i].text.substr(0, 40 - count.size()).c_str(), count.c_str()));
-      } else {
-        found->objectives[i].text = static_cast<const std::string&>(FormatOwnedString("- %s %s", info.rewards[i].text.c_str(), count.c_str()));
-      }
-
-      found->objectives[i].completed = value == info.rewards[i].targetCount;
     }
   }
 }
@@ -705,10 +704,10 @@ void CSession::LoadRobeAlpha() {
     alpha.to = 0;
     LuaScript* script = this->m_hotkeyScript;
 
-    if (!script->Call(OBFUSCATE_TEXT("querytransparentiteminfo", 0xD51953E763B94747ULL), OBFUSCATE_TEXT("d>dddd", 0x6373E5456BAD7B71ULL), index, &robeId, &alpha.from, &alpha.to, &alpha.period)) {
+    if (!script->Call(OBFUSCATE_SOURCE_TEXT("querytransparentiteminfo", 0xD51953E763B94747ULL), OBFUSCATE_TEXT("d>dddd", 0x6373E5456BAD7B71ULL), index, &robeId, &alpha.from, &alpha.to, &alpha.period)) {
       char message[260];
       std::memset(message, 0, sizeof(message));
-      std::sprintf(message, OBFUSCATE_TEXT("querytransparentiteminfo // %d 읽기 실패", 0x6BE143F5D31307DBULL), index);
+      std::sprintf(message, OBFUSCATE_SOURCE_TEXT("querytransparentiteminfo // %d 읽기 실패", 0x6BE143F5D31307DBULL), index);
       MessageBoxA(hWnd, message, OBFUSCATE_TEXT("Error", 0xAB5791D7AFF97F8DULL), 0);
       return;
     }
@@ -723,21 +722,21 @@ void CSession::LoadRobeAlpha() {
 // OFFSET: 0x00E010B0
 // FUNCTION: fn_23646
 int CSession::SetPlayerSkillMode(int value) {
-  this->playerSkillMode = value;
+  this->shapeShift = value;
   return value;
 }
 
 // OFFSET: 0x00DDBB50
 // FUNCTION: fn_23359
 int CSession::GetPlayerSkillMode() const {
-  return this->playerSkillMode;
+  return this->shapeShift;
 }
 
 // OFFSET: 0x00E01670
 // FUNCTION: fn_23647
 void CSession::UnflagInventoryItem(int id) {
   for (ITEM_INFO& entry : this->m_inventoryItems) {
-    if (entry.identity[1] == static_cast<std::uint32_t>(id)) {
+    if (entry.itemIndex == static_cast<std::uint32_t>(id)) {
       entry.flagged = 0;
       break;
     }
@@ -748,7 +747,7 @@ void CSession::UnflagInventoryItem(int id) {
 // FUNCTION: fn_23648
 void CSession::UnflagMerchantShopItem(int id) {
   for (ITEM_INFO& entry : this->m_merchantShopItems) {
-    if (entry.identity[1] == static_cast<std::uint32_t>(id)) {
+    if (entry.itemIndex == static_cast<std::uint32_t>(id)) {
       entry.flagged = 0;
       break;
     }
@@ -759,7 +758,7 @@ void CSession::UnflagMerchantShopItem(int id) {
 // FUNCTION: fn_23649
 void CSession::UnflagCartItem(int id) {
   for (ITEM_INFO& entry : this->m_cartItems) {
-    if (entry.identity[1] == static_cast<std::uint32_t>(id)) {
+    if (entry.itemIndex == static_cast<std::uint32_t>(id)) {
       entry.flagged = 0;
       break;
     }
@@ -837,48 +836,45 @@ BOOL CSession::LoadExceptionMinimapNameTable() {
 
 // OFFSET: 0x00DE5620
 // FUNCTION: fn_23492
-bool CSession::InitFogParameterTable() {
+BOOL CSession::InitFogParameterTable() {
   this->m_fogParameters.clear();
 
-  bool result = false;
   CFile file;
-  if (file.Open("fogParameterTable.txt", 0, true, false)) {
-    const char* cursor = static_cast<const char*>(file.GetData());
-    const char* end = cursor + file.GetSize();
-    std::string name;
-    std::vector<std::string> values;
+  if (!file.Open("fogParameterTable.txt", 0, true, false)) {
+    return FALSE;
+  }
 
-    for (const char* start = cursor; cursor < end; ++cursor) {
-      const char value = *cursor;
-      if (value == '\n' || value == '\r') {
-        start = cursor + 1;
-        continue;
-      }
+  const char* cursor = static_cast<const char*>(file.GetData());
+  const char* end = cursor + file.GetSize();
+  const char* start = cursor;
+  std::string name;
+  std::vector<std::string> values;
 
-      if (value != '#') {
-        continue;
-      }
-
+  for (; cursor < end; ++cursor) {
+    switch (*cursor) {
+    case '#':
       if (name.empty()) {
-        name.assign(start, cursor - start);
+        name.assign(start, cursor);
       } else if (values.size() < 3) {
         values.push_back(std::string(start, cursor));
       } else {
         values.push_back(std::string(start, cursor));
         this->m_fogParameters.push_back(std::pair<std::string, std::vector<std::string>>(name, values));
-        name.clear();
+        name.erase();
         values.clear();
       }
-
       start = cursor + 1;
+      break;
+    case '\n':
+    case '\r':
+      start = cursor + 1;
+      break;
     }
-
-    std::sort(this->m_fogParameters.begin(), this->m_fogParameters.end(), SessionParameterNameLess());
-    result = true;
-    file.Close();
   }
 
-  return result;
+  std::sort(this->m_fogParameters.begin(), this->m_fogParameters.end(), SessionParameterNameLess());
+  file.Close();
+  return TRUE;
 }
 
 // OFFSET: 0x00DE5B40

@@ -26,7 +26,7 @@ CRectUpEffect::CRectUpEffect() : CEffect(EF_POWER_OF_GAIA) {
 
 // OFFSET: 0x00709FF0
 // FUNCTION: fn_46073
-__declspec(noinline) CRectUpEffect::~CRectUpEffect() {
+CRectUpEffect::~CRectUpEffect() {
 }
 
 // OFFSET: 0x0070A410
@@ -47,13 +47,13 @@ bool CRectUpEffect::IsAlive() {
 // FUNCTION: fn_07102
 void CRectUpEffect::OnProcess() {
   for (auto it = this->particles.begin(); it != this->particles.end(); ++it) {
-    CParticle* particle = *it;
-    vector3d position = {this->position[0], this->position[1], this->position[2]};
+    CParticle* const particle = *it;
+    const float* origin = this->position;
+    vector3d position = {origin[0], origin[1], origin[2]};
     position += particle->offset;
     particle->position = position;
 
-    int& phase = particle->angleParameter;
-    phase += phase + 1 < 360 ? 1 : -359;
+    particle->angleParameter += particle->angleParameter + 1 < 360 ? 1 : -359;
     if (particle->elapsedFrames > this->particleLifetime) {
       int alpha = particle->alpha - 2;
       if (alpha < 0) {
@@ -62,18 +62,20 @@ void CRectUpEffect::OnProcess() {
       particle->alpha = alpha;
     }
 
-    float height = particle->speedParameter * g_sinTable[phase] * 0.35f + particle->speedParameter * 0.65f;
+    float height = particle->speedParameter * g_sinTable[particle->angleParameter] * 0.35f + particle->speedParameter * 0.65f;
     if (particle->elapsedFrames < 90) {
       height *= g_sinTable[particle->elapsedFrames];
     }
     particle->animationParameter = height;
     this->ProcessParticle(particle);
 
-    matrix rotation;
-    std::memcpy(rotation.values, g_identityMatrix, sizeof(rotation.values));
-    rotation.AppendYRotation(g_modeMgr.GetGameMode()->camera->camera.yaw / -180.0f * 3.141592f);
-    ++particle->elapsedFrames;
-    particle->transform = rotation;
+    {
+      matrix rotation;
+      rotation.Identity();
+      rotation.AppendYRotation(g_modeMgr.GetGameMode()->camera->camera.yaw / -180.0f * 3.141592f);
+      ++particle->elapsedFrames;
+      particle->transform = rotation;
+    }
   }
 }
 
@@ -164,38 +166,40 @@ void CRectUpEffect::Open() {
     for (int x = -5; x < 10; x += 5) {
       int index = 0;
       int angle = 45;
-      while (angle <= 405) {
-        CParticle* particle = CreateParticle(&this->positionVector, 5);
-        if (!particle) {
+      [&]() {
+        while (angle <= 405) {
+          CParticle* particle = CreateParticle(&this->positionVector, 5);
+          if (!particle) {
+            angle += 90;
+            ++index;
+            continue;
+          }
+
+          particle->offsetY = 0.0f;
+          particle->offsetX = static_cast<float>(x);
+          particle->offsetZ = static_cast<float>(z);
+          particle->effectId = this->id;
+          particle->columnIndex = index;
+          particle->rowIndex = 0;
+          particle->groupIndex = 1;
+          particle->angleParameter = ClampedRandom(360);
+          particle->angle = static_cast<float>(angle);
+          particle->animationParameter = 0.0f;
+          if (this->id == EF_POWER_OF_GAIA) {
+            particle->speedParameter = 16.0f;
+            particle->alpha = 120;
+            particle->scale = 3.5f;
+            const int shade = ClampedRandom(50) + 100;
+            particle->effectParameter = shade;
+            particle->phaseParameter = 0;
+          }
+          this->InitParticle(particle);
+          particle->InitParticleQuad(particle->vertices);
+          this->particles.push_back(particle);
           angle += 90;
           ++index;
-          continue;
         }
-
-        particle->offsetY = 0.0f;
-        particle->offsetX = static_cast<float>(x);
-        particle->offsetZ = static_cast<float>(z);
-        particle->effectId = this->id;
-        particle->columnIndex = index;
-        particle->rowIndex = 0;
-        particle->groupIndex = 1;
-        particle->angleParameter = ClampedRandom(360);
-        particle->angle = static_cast<float>(angle);
-        particle->animationParameter = 0.0f;
-        if (this->id == EF_POWER_OF_GAIA) {
-          particle->speedParameter = 16.0f;
-          particle->alpha = 120;
-          particle->scale = 3.5f;
-          const int shade = ClampedRandom(50) + 100;
-          particle->effectParameter = shade;
-          particle->phaseParameter = 0;
-        }
-        this->InitParticle(particle);
-        particle->InitParticleQuad(particle->vertices);
-        this->particles.push_back(particle);
-        angle += 90;
-        ++index;
-      }
+      }();
     }
   }
 }

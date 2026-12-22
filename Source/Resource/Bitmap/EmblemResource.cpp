@@ -11,7 +11,6 @@
 
 // INLINED
 CEmblemRes::~CEmblemRes() = default;
-
 // OFFSET: 0x0074C9F0
 // FUNCTION: fn_07880
 CEmblemRes* CEmblemRes::Create() {
@@ -32,16 +31,19 @@ bool CEmblemRes::Load(const char* name) {
     return false;
   }
 
-  const double scaledTimeout = static_cast<std::uint32_t>(g_guildMgr->m_timeout) * 1.2;
-  uLongf size = static_cast<uLongf>(scaledTimeout);
+  const double bufferSize = g_guildMgr->m_maxEmblemSize * 1.2;
+  uLongf size = static_cast<uLongf>(bufferSize);
   Bytef* buffer = new Bytef[size];
-  if (uncompress(buffer, &size, static_cast<const Bytef*>(file.GetData()), file.GetSize()) != Z_OK
-      || this->gif.Decode("_emblem.bmp", buffer, size, true) != true) {
-    guildMgr = g_guildMgr;
-    guildMgr->MarkInvalidEmblem(name);
-    this->gif.CreateBlank(24, 24);
+  if (uncompress(buffer, &size, static_cast<const Bytef*>(file.GetData()), file.GetSize()) == Z_OK &&
+      this->gif.Decode("_emblem.bmp", buffer, size, true) == true) {
+    file.Close();
+    delete[] buffer;
+    return true;
   }
 
+  guildMgr = g_guildMgr;
+  guildMgr->MarkInvalidEmblem(name);
+  this->gif.CreateBlank(24, 24);
   file.Close();
   delete[] buffer;
   return true;
@@ -80,5 +82,7 @@ CEmblemRes::CEmblemRes(const char* extension, const char* prefix) {
   ResourceMgr::Instance().Register(extension, prefix, this);
 }
 
+// OFFSET: 0x0044C710
+// FUNCTION: fn_49156
 // GLOBAL: gl_25554
 CEmblemRes g_ebmPrototype("ebm", "..\\_tmpEmblem\\");

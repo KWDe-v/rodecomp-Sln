@@ -15,10 +15,14 @@
 #include <intrin.h>
 #include <vector>
 
+// OFFSET: 0x004AE390
+// FUNCTION: fn_49175
 // STATIC: 0x016D5780
 // GLOBAL: gl_24382
 std::unordered_map<int, std::string, MessageIdHash> g_messageStrings;
 
+// OFFSET: 0x004AE460
+// FUNCTION: fn_49103
 // GLOBAL: gl_24601
 static CCommonObject g_messageTableObject;
 
@@ -823,13 +827,13 @@ namespace {
     "MSI_SUGGEST_BABY",
     "MSI_EXPLAIN_BATTLE3",
     "MSI_EXPLAIN_BATTLE4",
-    "MSI_UNKNOWN_797",
-    "MSI_UNKNOWN_798",
-    "MSI_UNKNOWN_799",
-    "MSI_UNKNOWN_800",
-    "MSI_UNKNOWN_801",
-    "MSI_UNKNOWN_802",
-    "MSI_UNKNOWN_803",
+    "MSI_NPGAMEMON_ERROR_AUTH_GAMEGUARD",
+    "MSI_NPGAMEMON_ERROR_CRYPTOAPI",
+    "MSI_NPGAMEMON_ERROR_EXECUTE",
+    "MSI_NPGAMEMON_ERROR_ILLEGAL_PRG",
+    "MSI_NPGMUP_ERROR_ABORT",
+    "MSI_NPGMUP_ERROR_CONNECT",
+    "MSI_NPGMUP_ERROR_AUTH",
     "MSI_EXPLAIN_NOTRADE",
     "MSI_NOTRADE_ON",
     "MSI_NOTRADE_OFF",
@@ -882,8 +886,8 @@ namespace {
     "MSI_PVP_INFO",
     "MSI_SEND_MANNER_POINT",
     "MSI_PKZONE",
-    "MSI_UNKNOWN_856",
-    "MSI_UNKNOWN_857",
+    "MSI_NPGAMEMON_ERROR_100ERROR",
+    "MSI_NPGAMEMON_XP_COMPATIBILITY",
     "MSI_PK_HONOR",
     "MSI_DELETING_CHAR",
     "MSI_DELETING_SPOUSE_CHAR",
@@ -1206,7 +1210,7 @@ namespace {
     "MSI_MAIL_RETURN_FAILURE",
     "MSI_BAN_PC_IP_COUNT_ALL",
     "MSI_BAN_PC_IP_COUNT",
-    "MSI_UNKNOWN_1180",
+    "MSI_GAMEGUARD_RESTART",
     "MSI_MER_INFO_TYPE_ARCHER",
     "MSI_MER_INFO_TYPE_SWORDMAN",
     "MSI_MER_INFO_TYPE_LANCER",
@@ -1431,9 +1435,9 @@ namespace {
     "MSI_NO_CHATTING",
     "MSI_VET_3HOUR",
     "MSI_VET_5HOUR",
-    "MSI_UNKNOWN_1405",
-    "MSI_UNKNOWN_1406",
-    "MSI_UNKNOWN_1407",
+    "MSI_NPGAMEMON_ERROR_GAMEGUARD",
+    "MSI_NPGMUP_ERROR_PARAM",
+    "MSI_NPGG_ERROR_COLLISION",
     "MSI_PROOF_ERROR",
     "MSI_MOBILE_LOCKSERVER",
     "MSI_FAILED_MOBILE_LOCKSERVER",
@@ -4901,6 +4905,46 @@ bool CCommonObject::LoadCsv(const char* name, std::function<std::vector<std::str
 }
 
 using MessageMap = std::unordered_map<int, std::string, MessageIdHash>;
+using MessageBucket = MessageMap::_Unchecked_iterator;
+
+// OFFSET: 0x00B00360
+// FUNCTION: fn_18368
+__declspec(noinline) void FillMessageBuckets(MessageBucket* first, MessageBucket* last, const MessageBucket& value) {
+  for (; first != last; ++first) {
+    *first = value;
+  }
+}
+
+// INLINED
+template <> inline void MessageMap::_Mybase::clear() noexcept {
+  if (this->empty()) {
+    return;
+  }
+  this->_List.clear();
+  auto& buckets = this->_Vec._Mypair._Myval2;
+  FillMessageBuckets(buckets._Myfirst, buckets._Mylast, this->_Unchecked_end());
+}
+
+// OFFSET: 0x00B00130
+// FUNCTION: fn_18367
+template <> template <> std::pair<MessageMap::iterator, bool>
+MessageMap::_Mybase::emplace<int&, const char*&>(int& id, const char*& text) {
+  const auto hash = this->_Traitsobj(id);
+  auto target = this->_Find_last(id, hash);
+  if (target._Duplicate) {
+    return {this->_List._Make_iter(target._Duplicate), false};
+  }
+
+  this->_Check_max_size();
+  std::_List_node_emplace_op2<_Alnode> node(this->_List._Getal(), std::piecewise_construct, std::forward_as_tuple(id), std::forward_as_tuple(text));
+  if (this->_Check_rehash_required_1()) {
+    this->_Rehash_for_1();
+    target = this->_Find_last(node._Ptr->_Myval.first, hash);
+  }
+
+  return {this->_List._Make_iter(this->_Insert_new_node_before(hash, target._Insert_before, node._Release())), true};
+}
+
 // INLINED
 void InsertMessage(int id, const char* text) {
   g_messageStrings.emplace(id, text);
@@ -4997,10 +5041,16 @@ void InsertMessageRow(std::vector<const char*>& row) {
   }
 }
 
+// OFFSET: 0x00B00720
+// FUNCTION: fn_49050
+void ClearMessageTable() {
+  g_messageStrings.clear();
+}
+
 // OFFSET: 0x00B00E40
 // FUNCTION: fn_18374
 void ImportMessageTable() {
-  g_messageStrings.clear();
+  ClearMessageTable();
   g_messageTableObject.LoadCsv("msgstringtable.csv", TransformFields, InsertMessageRow);
 }
 

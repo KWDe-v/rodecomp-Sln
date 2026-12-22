@@ -1,11 +1,5 @@
 #pragma once
 
-#include <vector>
-struct CashEmotionEntry;
-template <>
-template <>
-constexpr auto std::vector<CashEmotionEntry,std::allocator<CashEmotionEntry> >::_Emplace_reallocate<int &,int &>(const pointer _Whereptr, int & _Val0, int & _Val1) -> pointer;
-
 #include <string>
 #include <unordered_map>
 
@@ -96,6 +90,7 @@ std::_Hash_vec<std::allocator<std::_List_unchecked_iterator<std::_List_val<std::
 #include "UI/Dialogs/UINormalMB.h"
 #include "UI/Window/WindowBorder.h"
 #include "Utility/Text/FormatString.h"
+#include "Contents/Schedule/CheckGDISchedule.h"
 #include "Contents/Schedule/EmotionSchedule.h"
 #include "Contents/Schedule/TimeScheduler.h"
 #include "UI/Emotion/UIEmotionWnd.h"
@@ -124,6 +119,7 @@ extern "C" {
 #include "Contents/CashEmotion/CashEmotionActions.h"
 #include "UI/CashEmotion/UICashEmotionListWnd.h"
 #include "UI/CashEmotion/UICashEmotionMiniWnd.h"
+template __declspec(noinline) bool std::_Traits_equal<std::char_traits<char>>(const char* const, const std::size_t, const char* const, const std::size_t) noexcept;
 template <>
 template <>
 inline auto std::_Hash<std::_Umap_traits<int,CashEmotionPack,std::_Uhash_compare<int,CashEmotionKeyHash,std::equal_to<int> >,std::allocator<std::pair<int const ,CashEmotionPack> >,false> >::_Find_last<int>(const int& _Keyval, const size_t _Hashval) const -> std::_Hash_find_last_result<_Nodeptr>;
@@ -523,7 +519,7 @@ std::_Hash_vec<std::allocator<std::_List_unchecked_iterator<std::_List_val<std::
 // OFFSET: 0x00597310
 // FUNCTION: fn_02923
 template <>
-std::_Hash_vec<std::allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int const, CashEmotionData>>>>>>::~_Hash_vec() {
+__declspec(noinline) std::_Hash_vec<std::allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int const, CashEmotionData>>>>>>::~_Hash_vec() {
   this->_Tidy();
 }
 
@@ -540,7 +536,7 @@ inline auto std::_Hash<std::_Umap_traits<int,std::basic_string<char,std::char_tr
   }
 
   _Check_max_size();
-  std::_List_node_emplace_op2<_Alnode> _Newnode(_List._Getal(), _Key, std::move(_Str));
+  std::_List_node_emplace_op2<_Alnode> _Newnode(_List._Getal(), std::piecewise_construct, std::forward_as_tuple(_Key), std::forward_as_tuple(std::move(_Str)));
   if (_Check_rehash_required_1()) {
     _Rehash_for_1();
     _Target = _Find_last(_Newnode._Ptr->_Myval.first, _Hashval);
@@ -832,51 +828,6 @@ constexpr void std::_Sort_unchecked<int *, std::_Ref_fn<CashEmotionPackOrder>>(i
 
 template <>
 template <>
-// OFFSET: 0x005920C0
-// FUNCTION: fn_02848
-constexpr auto std::vector<CashEmotionEntry,std::allocator<CashEmotionEntry> >::_Emplace_reallocate<int &,int &>(const pointer _Whereptr, int & _Val0, int & _Val1) -> pointer {
-  _Alty& _Al = _Getal();
-  auto& _My_data = _Mypair._Myval2;
-  pointer& _Myfirst = _My_data._Myfirst;
-  pointer& _Mylast = _My_data._Mylast;
-
-  const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
-  const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
-  if (_Oldsize == max_size()) {
-    _Xlength();
-  }
-
-  const size_type _Newsize = _Oldsize + 1;
-  const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
-  const pointer _Newvec = _Al.allocate(_Newcapacity);
-  const pointer _Constructed_last = _Newvec + _Whereoff + 1;
-  pointer _Constructed_first = _Constructed_last;
-
-  _TRY_BEGIN
-  _Alty_traits::construct(_Al, std::_Unfancy(_Newvec + _Whereoff), std::forward<int &>(_Val0), std::forward<int &>(_Val1));
-  _Constructed_first = _Newvec + _Whereoff;
-
-  if (_Whereptr == _Mylast) {
-    _Umove_if_noexcept(_Myfirst, _Mylast, _Newvec);
-  } else {
-    _Umove(_Myfirst, _Whereptr, _Newvec);
-    _Constructed_first = _Newvec;
-    _Umove(_Whereptr, _Mylast, _Newvec + _Whereoff + 1);
-  }
-  _CATCH_ALL
-  _Destroy(_Constructed_first, _Constructed_last);
-  _Al.deallocate(_Newvec, _Newcapacity);
-  _RERAISE;
-  _CATCH_END
-
-  _Change_array(_Newvec, _Newsize, _Newcapacity);
-  return _Newvec + _Whereoff;
-}
-
-template <>
-template <>
 // OFFSET: 0x00592D70
 // FUNCTION: fn_02868
 inline auto std::_Hash<std::_Umap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,int,std::_Uhash_compare<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::hash<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::equal_to<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,int> >,0> >::_Find_last<std::basic_string<char,std::char_traits<char>,std::allocator<char> >>(std::basic_string<char,std::char_traits<char>,std::allocator<char> > const& _Keyval, const std::size_t _Hashval) const -> std::_Hash_find_last_result<_Nodeptr> {
@@ -992,10 +943,7 @@ inline std::_Hash_vec<std::allocator<std::_List_unchecked_iterator<std::_List_va
   this->_Tidy();
 }
 
-template <>
-// OFFSET: 0x00596170
-// FUNCTION: fn_02911
-inline std::unordered_map<int,int,std::hash<int>,std::equal_to<int>,std::allocator<std::pair<int const ,int> > >::unordered_map() : _Mybase(_Key_compare(), allocator_type()) {}
+#include "Linkage/Source/Contents/CashEmotion/IntHashMapConstructor.h"
 
 template <>
 template <>
@@ -1361,7 +1309,7 @@ inline auto std::_Hash<std::_Umap_traits<int,std::unordered_map<int,CashEmotionD
   }
 
   _Check_max_size();
-  std::_List_node_emplace_op2<_Alnode> _Newnode(_List._Getal(), std::forward<int &>(_V0), std::forward<std::unordered_map<int,CashEmotionData,CashEmotionKeyHash,std::equal_to<int>,std::allocator<std::pair<int const ,CashEmotionData> > > &>(_V1));
+  std::_List_node_emplace_op2<_Alnode> _Newnode(_List._Getal(), std::piecewise_construct, std::forward_as_tuple(std::forward<int &>(_V0)), std::forward_as_tuple(std::forward<std::unordered_map<int,CashEmotionData,CashEmotionKeyHash,std::equal_to<int>,std::allocator<std::pair<int const ,CashEmotionData> > > &>(_V1)));
   if (_Check_rehash_required_1()) {
     _Rehash_for_1();
     _Target = _Find_last(std::_Umap_traits<int,std::unordered_map<int,CashEmotionData,CashEmotionKeyHash,std::equal_to<int>,std::allocator<std::pair<int const ,CashEmotionData> > >,std::_Uhash_compare<int,CashEmotionKeyHash,std::equal_to<int> >,std::allocator<std::pair<int const ,std::unordered_map<int,CashEmotionData,CashEmotionKeyHash,std::equal_to<int>,std::allocator<std::pair<int const ,CashEmotionData> > > > >,false>::_Kfn(_Newnode._Ptr->_Myval), _Hashval);
@@ -1383,7 +1331,7 @@ inline auto std::_Hash<std::_Umap_traits<int,std::vector<int,std::allocator<int>
   }
 
   _Check_max_size();
-  std::_List_node_emplace_op2<_Alnode> _Newnode(_List._Getal(), std::forward<int &>(_V0), std::forward<std::vector<int,std::allocator<int> >>(_V1));
+  std::_List_node_emplace_op2<_Alnode> _Newnode(_List._Getal(), std::piecewise_construct, std::forward_as_tuple(_V0), std::forward_as_tuple(_V1));
   if (_Check_rehash_required_1()) {
     _Rehash_for_1();
     _Target = _Find_last(std::_Umap_traits<int,std::vector<int,std::allocator<int> >,std::_Uhash_compare<int,CashEmotionKeyHash,std::equal_to<int> >,std::allocator<std::pair<int const ,std::vector<int,std::allocator<int> > > >,false>::_Kfn(_Newnode._Ptr->_Myval), _Hashval);
@@ -1405,7 +1353,7 @@ inline auto std::_Hash<std::_Umap_traits<std::basic_string<char,std::char_traits
   }
 
   _Check_max_size();
-  std::_List_node_emplace_op2<_Alnode> _Newnode(_List._Getal(), std::forward<std::basic_string<char,std::char_traits<char>,std::allocator<char> > &>(_V0), std::forward<int &>(_V1));
+  std::_List_node_emplace_op2<_Alnode> _Newnode(_List._Getal(), std::piecewise_construct, std::forward_as_tuple(std::forward<std::basic_string<char,std::char_traits<char>,std::allocator<char> > &>(_V0)), std::forward_as_tuple(std::forward<int &>(_V1)));
   if (_Check_rehash_required_1()) {
     _Rehash_for_1();
     _Target = _Find_last(std::_Umap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,int,std::_Uhash_compare<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::hash<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::equal_to<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,int> >,false>::_Kfn(_Newnode._Ptr->_Myval), _Hashval);

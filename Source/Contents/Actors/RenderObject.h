@@ -67,6 +67,7 @@ public:
   float GetMotionActionSpeed(unsigned animation) const;
   float GetScaledActionSpeed(unsigned animation, float scale) const;
   CSprRes* GetSequenceSpriteOverride(int type, int layer);
+  CActRes* GetSequenceActionOverride(int type, int layer);
   void DrawSprite(int argument, bool seasonal, float offset);
   void DrawShadow(int argument, float scale);
   void DrawQuad(const SpriteQuad& quad, const std::uint32_t* palette, int blend, float offsetX, float offsetY, int depthOffset);
@@ -104,8 +105,7 @@ public:
   const char* GetActName();
   __declspec(noinline) CActRes* GetActRes();
   void SetFrameSequence(
-    unsigned char animation, unsigned char firstFrame, unsigned char lastFrame, unsigned char finishAnimation,
-    unsigned char finishFrame, int timed, std::uint32_t duration, int loop
+    int animation, int firstFrame, int lastFrame, int finishAnimation, int finishFrame, int timed, std::uint32_t duration, int loop
   );
   void PlayFrameSounds();
 

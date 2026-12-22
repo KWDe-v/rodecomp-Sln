@@ -36,7 +36,7 @@ public:
 
   // OFFSET: 0x009E1920
   // FUNCTION: fn_14397
-  CResPtr& operator=(CResPtr&& other) {
+  CResPtr& operator=(CResPtr&& other) noexcept {
     CResPtr(std::move(other)).Swap(*this);
     return *this;
   }
@@ -74,7 +74,10 @@ public:
   // INLINED
   CUIControl() : UIWindow(0), hitEnabled(1) {
   }
-  // INLINED
+  // OFFSET: 0x009BFE80
+  // FUNCTION: fn_49272
+  // OFFSET: 0x009C08C0
+  // FUNCTION: fn_13979
   ~CUIControl() override {
   }
   bool CanHitTest() override;
@@ -153,6 +156,10 @@ public:
     }
   }
   void SetOnClick(std::function<void()> handler);
+  // INLINED
+  void SetTooltip(const std::string& text) {
+    this->tooltip = text;
+  }
 
   /* 0080 */ int state;
   /* 0084 */ unsigned char disabled;
@@ -300,6 +307,10 @@ public:
   void LoadSkin(bool resolveSkin) override;
 
   void SetImage(const std::string& name);
+  // INLINED
+  void SetTooltip(const std::string& text) {
+    this->tooltip = text;
+  }
 
   /* 0080 */ CResPtr<CBitmapRes> image;
   /* 0084 */ std::string tooltip;
@@ -312,7 +323,7 @@ class CUITitleBar : public CUIControl {
 public:
   // INLINED
   explicit CUITitleBar()
-      : CUIControl(), resizable(1), left(), middle(), right(), leftName(), middleName(), rightName(), unknown_00D8(), titleText(nullptr),
+      : CUIControl(), resizable(1), left(), middle(), right(), leftName(), middleName(), rightName(), savedParentHeight(), titleText(nullptr),
         firstButton(nullptr), secondButton(nullptr) {
   }
 
@@ -337,7 +348,7 @@ public:
   /* 0090 */ std::string leftName;
   /* 00A8 */ std::string middleName;
   /* 00C0 */ std::string rightName;
-  /* 00D8 */ unsigned char unknown_00D8[0x04];
+  /* 00D8 */ unsigned char savedParentHeight[0x04];
   /* 00DC */ class CUIStaticText* titleText;
   /* 00E0 */ UIWindow* firstButton;
   /* 00E4 */ CUIButton* secondButton;

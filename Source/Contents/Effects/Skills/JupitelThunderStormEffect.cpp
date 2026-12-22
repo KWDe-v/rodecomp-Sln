@@ -16,11 +16,11 @@
 #include <cstring>
 #include <string>
 
-// GLOBAL: gl_26012
-const float g_jupitelThunderStormHeightOffset = 15.0f;
-
-// GLOBAL: gl_26013
-const int g_jupitelThunderStormCorners[4][2] = {{-1, 1}, {1, 1}, {-1, -1}, {1, -1}};
+namespace {
+struct Corners {
+  int values[4][2];
+};
+}
 
 // INLINED
 static __forceinline bool ParticleAlive(const CParticle* particle) {
@@ -48,7 +48,7 @@ CJupitelThunderStormEffect::CJupitelThunderStormEffect() : CEffect(EF_HN_JUPITEL
 
 // OFFSET: 0x00706030
 // FUNCTION: fn_46250
-__declspec(noinline) CJupitelThunderStormEffect::~CJupitelThunderStormEffect() {
+CJupitelThunderStormEffect::~CJupitelThunderStormEffect() {
 }
 
 // OFFSET: 0x00706110
@@ -72,63 +72,61 @@ void CJupitelThunderStormEffect::Close() {
 void CJupitelThunderStormEffect::Open() {
   const float* origin = this->position;
   const float* target = this->sourcePosition;
-  const float dx = target[0] - origin[0];
-  const float dy = target[1] - origin[1];
-  const float dz = target[2] - origin[2];
-  const float distance = SquareRoot(dy * dy + dx * dx + dz * dz);
+  const vector3d delta = {target[0] - origin[0], target[1] - origin[1], target[2] - origin[2]};
+  const float distance = SquareRoot(delta.y * delta.y + delta.x * delta.x + delta.z * delta.z);
   const float speed = distance / static_cast<float>(this->duration);
 
   this->step = vector3d{target[0] - origin[0], target[1] - origin[1], target[2] - origin[2]};
-  const float scale = 1.0f / SquareRoot(this->step.x * this->step.x + this->step.y * this->step.y + this->step.z * this->step.z);
+  const vector3d& direction = this->step;
+  const float scale = 1.0f / SquareRoot(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
   this->step = this->step * scale * speed;
 
   const float angle = ScreenAngle(origin, target, g_modeMgr.GetGameMode()->camera->frame.view.values);
-  CEZ2STRParticle* ball = static_cast<CEZ2STRParticle*>(CreateEZ2STRParticle(&this->positionVector, 5));
-  this->particle = ball;
-  if (ball) {
-    ball->Load(std::string("HYPER_NOVICE\\HN_JUPITEL_THUNDER_STORM\\jupitel_thunder_storm_ball\\jupitel_thunder_storm_ball.str"));
+  this->particle = CreateEZ2STRParticle(&this->positionVector, 5);
+  if (this->particle) {
+    static_cast<CEZ2STRParticle*>(this->particle)->Load(std::string("HYPER_NOVICE\\HN_JUPITEL_THUNDER_STORM\\jupitel_thunder_storm_ball\\jupitel_thunder_storm_ball.str"));
     static_cast<CEZ2STRParticle*>(this->particle)->m_angle = angle;
   }
 
-  int corners[4][2];
-  std::memcpy(corners, g_jupitelThunderStormCorners, sizeof(corners));
+  const Corners corners = {{{-1, 1}, {1, 1}, {-1, -1}, {1, -1}}};
   int index = 0;
   const int level = this->effectLevel - 1;
   const int rings = level / 4;
   const int lastDelay = (level / 2 + 6) * 150;
-  for (int time = 80; time <= lastDelay; time += 80, ++index) {
-    const int delay = time;
-    CEZ2STRParticle* bolt = static_cast<CEZ2STRParticle*>(CreateEZ2STRParticle(&this->positionVector, 5));
-    if (bolt) {
-      const int range = (rings * 10 + 25) / 2;
-      const int corner = index % 4;
-      int offsetX;
-      float offsetZ;
-      if (range == 0) {
-        offsetX = 0;
-        offsetZ = static_cast<float>(corners[corner][1]) * g_depthAverageHalf;
-      } else {
-        const int randomZ = rand() % range;
-        const int randomX = rand() % range;
-        offsetX = randomX >= 0 ? randomX : 0;
-        offsetZ = (static_cast<float>(randomZ >= 0 ? randomZ : 0) + g_depthAverageHalf) * static_cast<float>(corners[corner][1]);
-      }
+  int delay = 80;
+  if (lastDelay >= 80) {
+    int time = 80;
+    do {
+      CEZ2STRParticle* bolt = static_cast<CEZ2STRParticle*>(CreateEZ2STRParticle(&this->positionVector, 5));
+      if (bolt) {
+        const int range = (rings * 10 + 25) / 2;
+        const int corner = index % 4;
+        int offsetX;
+        float offsetZ;
+        if (range == 0) {
+          offsetX = 0;
+          offsetZ = static_cast<float>(corners.values[corner][1]) * g_depthAverageHalf;
+        } else {
+          const int randomZ = rand() % range;
+          const int randomX = rand() % range;
+          offsetX = randomX >= 0 ? randomX : 0;
+          offsetZ = (static_cast<float>(randomZ >= 0 ? randomZ : 0) + g_depthAverageHalf) * static_cast<float>(corners.values[corner][1]);
+        }
 
-      const int variant = rand() % 3;
-      LoadFormatted(bolt, "HYPER_NOVICE\\HN_JUPITEL_THUNDER_STORM\\jupitel_thunder_storm\\jupitel_thunder_storm_%02d.str", variant >= 0 ? variant : 0);
-      const float z = offsetZ + target[2];
-      const float x = static_cast<float>(corners[corner][0]) * (static_cast<float>(offsetX) + g_depthAverageHalf) + target[0];
-      const float y = target[1] - g_jupitelThunderStormHeightOffset;
-      bolt->position.z = z;
-      bolt->position.y = y;
-      bolt->position.x = x;
-      bolt->m_delay = delay;
-      this->particles.push_back(bolt);
+        const int variant = rand() % 3;
+        LoadFormatted(bolt, "HYPER_NOVICE\\HN_JUPITEL_THUNDER_STORM\\jupitel_thunder_storm\\jupitel_thunder_storm_%02d.str", variant >= 0 ? variant : 0);
+        bolt->position = vector3d{static_cast<float>(corners.values[corner][0]) * (static_cast<float>(offsetX) + g_depthAverageHalf) + target[0], target[1] - 15.0f, offsetZ + target[2]};
+        bolt->m_delay = delay;
+        this->particles.push_back(bolt);
 
-      if (corner == 0) {
-        this->AddEvent(EFFECT_EVENT_SOUND, "effect\\HYPER_NOVICE\\hu_jupitel_thunder_storm.wav", delay / 16 + 1, 0);
+        if (corner == 0) {
+          this->AddEvent(EFFECT_EVENT_SOUND, "effect\\HYPER_NOVICE\\hu_jupitel_thunder_storm.wav", delay / 16 + 1, 0);
+        }
       }
-    }
+      ++index;
+      time += 80;
+      delay = time;
+    } while (time <= lastDelay);
   }
 }
 

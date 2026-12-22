@@ -64,28 +64,40 @@ void CMergeItemWnd::SelectSameItems(int id) {
     if (itemId == this->ItemIdOf((*it)->m_message)) {
       const std::uint32_t state = (*it)->geometry.state;
       if ((*it)->m_message == id) {
-        if (state == CHECKBOX_UNCHECKED) {
-          continue;
+        if (state != CHECKBOX_UNCHECKED) {
+          checked = CHECKBOX_CHECKED;
+          break;
         }
-      } else if (state != CHECKBOX_UNCHECKED) {
-        continue;
+      } else if (state == CHECKBOX_UNCHECKED) {
+        checked = CHECKBOX_CHECKED;
+        break;
       }
-      checked = CHECKBOX_CHECKED;
-      break;
     }
   }
 
   for (auto it = this->m_items.begin(); it != this->m_items.end(); ++it) {
-    const int value = this->ItemIdOf((*it)->m_message);
-    (*it)->SetChecked(itemId == value ? checked : CHECKBOX_UNCHECKED);
+    if (itemId == this->ItemIdOf((*it)->m_message)) {
+      (*it)->SetChecked(checked);
+    } else {
+      (*it)->SetChecked(CHECKBOX_UNCHECKED);
+    }
   }
 }
 
 // OFFSET: 0x007DEEA0
 // FUNCTION: fn_46370
-__declspec(noinline) CMergeItemWnd::~CMergeItemWnd() {
+CMergeItemWnd::~CMergeItemWnd() {
 }
 
+
+// OFFSET: 0x007DF350
+// FUNCTION: fn_50836
+void CMergeItemWnd::DrawSlotFrames() {
+  for (int index = 0; index < this->m_visibleCount; ++index) {
+    const int columns = (this->geometry.width - this->m_marginRight - this->m_gridLeft) / this->m_cellSize;
+    this->DrawItemSlotFrame(this->m_cellSize * (index % columns) + this->m_gridLeft, this->m_cellSize * (index / columns) + this->m_gridTop);
+  }
+}
 
 // OFFSET: 0x007DF3D0
 // FUNCTION: fn_09663
@@ -142,10 +154,7 @@ void CMergeItemWnd::Paint() {
   this->DrawTitleBar(true, LookupMessage(MSI_MERGE_ITEM), 0);
   this->FillRegion(0, 17, this->geometry.width, this->geometry.height, RGB(red, green, blue));
 
-  for (int index = 0; index < this->m_visibleCount; ++index) {
-    const int columns = (this->geometry.width - this->m_marginRight - this->m_gridLeft) / this->m_cellSize;
-    this->DrawItemSlotFrame(this->m_cellSize * (index % columns) + this->m_gridLeft, this->m_cellSize * (index / columns) + this->m_gridTop);
-  }
+  this->DrawSlotFrames();
 
   const int first = this->m_scrollRow * this->m_columns;
   for (auto it = this->m_items.begin(); it != this->m_items.end(); ++it) {
@@ -163,7 +172,7 @@ void CMergeItemWnd::Paint() {
     UICheckBox* box = this->m_items[first + index];
     if (box != nullptr) {
       ITEM_INFO item = g_session.LookupClientItemByIdentity(box->m_message);
-      if (item.identity[1] > 0) {
+      if (item.itemIndex > 0) {
         box->SetHidden(false);
         box->Move(this->m_checkOffsetX + x, this->m_checkOffsetY + y);
         this->DrawItemAndQuantity(this->m_slotOffsetX + x, this->m_slotOffsetY + y, item, 0, 0
@@ -173,6 +182,34 @@ void CMergeItemWnd::Paint() {
   }
 
   this->DrawButtonBar(2, 0, 1);
+}
+
+// OFFSET: 0x007DF160
+// FUNCTION: fn_50839
+void CMergeItemWnd::DrawItems() {
+  const int first = this->m_scrollRow * this->m_columns;
+  for (auto it = this->m_items.begin(); it != this->m_items.end(); ++it) {
+    (*it)->SetHidden(true);
+  }
+
+  for (int index = 0; index < this->m_visibleCount; ++index) {
+    if (first + index >= this->m_itemCount) {
+      break;
+    }
+
+    const int columns = (this->geometry.width - this->m_marginRight - this->m_gridLeft) / this->m_cellSize;
+    const int x = this->m_cellSize * (index % columns) + this->m_gridLeft;
+    const int y = this->m_cellSize * (index / columns) + this->m_gridTop;
+    UICheckBox* box = this->m_items[first + index];
+    if (box != nullptr) {
+      ITEM_INFO item = g_session.LookupClientItemByIdentity(box->m_message);
+      if (item.itemIndex > 0) {
+        box->SetHidden(false);
+        box->Move(this->m_checkOffsetX + x, this->m_checkOffsetY + y);
+        this->DrawItemAndQuantity(this->m_slotOffsetX + x, this->m_slotOffsetY + y, item, 0, 0);
+      }
+    }
+  }
 }
 
 // OFFSET: 0x007DFB20
@@ -200,7 +237,7 @@ void CMergeItemWnd::OnMouseHover(int x, int y) {
   int screenY = y;
   int screenX = x;
   ITEM_INFO item = g_session.LookupClientItemByIdentity(id);
-  if (item.identity[1] > 0) {
+  if (item.itemIndex > 0) {
     this->ToScreen(screenX, screenY);
     const int quantity = item.quantity;
     std::string text = FormatOwnedString(LookupMessage(MSI_EA2), item.DisplayName(0).c_str(), quantity);
@@ -248,6 +285,15 @@ int CMergeItemWnd::ItemAt(int x, int y) {
     }
   }
   return -1;
+}
+
+// OFFSET: 0x007DFE50
+// FUNCTION: fn_50837
+void CMergeItemWnd::UpdateItemQuantity(int id, int quantity) {
+  ITEM_INFO item = g_session.LookupClientItemByIdentity(id);
+  g_session.RemoveInventoryItem(item.itemIndex, item.quantity);
+  item.quantity = quantity;
+  g_session.AddInventoryItem(item, 1);
 }
 
 // OFFSET: 0x007DFF10
@@ -299,74 +345,92 @@ void CMergeItemWnd::FitToGrid(int width, int height) {
     return;
   }
 
-  const int maxWidth = this->m_cellSize * 10;
-  const int minHeight = this->m_gridTop + this->m_cellSize * 3;
-  const int maxHeight = this->m_gridTop + this->m_cellSize * 6;
-  const int minWidth = this->m_cellSize * 5;
+  SIZE minSize, maxSize;
+  minSize.cx = this->m_cellSize * 5;
+  minSize.cy = this->m_cellSize * 3;
+  maxSize.cx = this->m_cellSize * 10;
+  maxSize.cy = this->m_cellSize * 6;
 
   const int left = this->m_gridLeft;
-  int columns = width - this->m_marginRight - left;
-  columns -= columns % this->m_cellSize;
-  const int clamped = columns + left >= minWidth + left ? columns : minWidth;
-  const int gridWidth = clamped + left <= maxWidth + left ? clamped : maxWidth;
-  const int right = gridWidth + left;
+  const int top = this->m_gridTop;
+  minSize.cx += left;
+  minSize.cy += top;
+  maxSize.cx += left;
+  maxSize.cy += top;
 
-  int gridHeight = height - this->m_marginBottom - this->m_gridTop;
-  gridHeight = gridHeight - gridHeight % this->m_cellSize + this->m_gridTop;
-  gridHeight = gridHeight < minHeight ? minHeight : gridHeight;
-  gridHeight = gridHeight > maxHeight ? maxHeight : gridHeight;
-
-  if (right != this->geometry.width || gridHeight != this->geometry.height) {
-    this->Resize(this->m_marginRight + right, this->m_marginBottom + gridHeight);
-    const int visibleColumns = (this->geometry.width - this->m_marginRight - this->m_gridLeft) / this->m_cellSize;
-    const int visibleRows = (this->geometry.height - this->m_marginBottom - this->m_gridTop) / this->m_cellSize;
-    this->m_columns = visibleColumns;
-    this->m_rows = visibleRows;
-    this->m_visibleCount = visibleRows * visibleColumns;
+  const int gridWidth = width - this->m_marginRight - left;
+  int right = gridWidth - gridWidth % this->m_cellSize + left;
+  if (right < minSize.cx) {
+    right = minSize.cx;
   }
+  if (right > maxSize.cx) {
+    right = maxSize.cx;
+  }
+
+  const int gridHeight = height - this->m_marginBottom - top;
+  int bottom = gridHeight - gridHeight % this->m_cellSize + top;
+  if (bottom < minSize.cy) {
+    bottom = minSize.cy;
+  }
+  if (bottom > maxSize.cy) {
+    bottom = maxSize.cy;
+  }
+
+  if (right != this->geometry.width || bottom != this->geometry.height) {
+    this->Resize(this->m_marginRight + right, this->m_marginBottom + bottom);
+    this->m_columns = (this->geometry.width - this->m_marginRight - this->m_gridLeft) / this->m_cellSize;
+    this->m_rows = (this->geometry.height - this->m_marginBottom - this->m_gridTop) / this->m_cellSize;
+    this->m_visibleCount = this->m_rows * this->m_columns;
+  }
+
   g_windowMgr.StoreSnapRectangle(this);
+}
+
+// OFFSET: 0x007E0190
+// FUNCTION: fn_50838
+void CMergeItemWnd::CancelMerge() {
+  MergeItemCancelPacket packet;
+  packet.id = ID_CZ_CANCEL_MERGE_ITEM;
+  GetRagConnection().Send(GetRagConnection().GetPacketSize(packet.id), &packet);
+  g_windowMgr.CloseWindow(WID_MERGEITEMWND);
+}
+
+// OFFSET: 0x007E06B0
+// FUNCTION: fn_51037
+void CMergeItemWnd::SetItems(const std::int16_t* ids, int count) {
+  this->m_itemCount = count;
+  for (int index = 0; index < this->m_itemCount; ++index) {
+    UICheckBox* box = new UICheckBox();
+    box->SetSize(120, 12);
+    box->SetBitmaps("유저인터페이스\\checkbox_1.bmp", "유저인터페이스\\checkbox_0.bmp");
+    box->m_message = ids[index];
+    box->SetHidden(true);
+    box->m_notify = 1;
+    this->m_items.push_back(box);
+    this->AddChild(box);
+  }
+  this->FitToGrid(this->geometry.width, this->geometry.height);
 }
 
 // OFFSET: 0x007E01E0
 // FUNCTION: fn_09675
 int CMergeItemWnd::SendMsg(UIWindow*, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t) {
   switch (message) {
-  case UM_SETINFO: {
-    this->m_itemCount = argument2;
-    const std::int16_t* ids = reinterpret_cast<const std::int16_t*>(argument1);
-    for (int index = 0; index < this->m_itemCount; ++index) {
-      UICheckBox* box = new UICheckBox();
-      box->SetSize(120, 12);
-      box->SetBitmaps("유저인터페이스\\checkbox_1.bmp", "유저인터페이스\\checkbox_0.bmp");
-      box->m_message = ids[index];
-      box->SetHidden(true);
-      box->m_notify = 1;
-      this->m_items.push_back(box);
-      this->AddChild(box);
-    }
-    this->FitToGrid(this->geometry.width, this->geometry.height);
+  case UM_SETINFO:
+    this->SetItems(reinterpret_cast<const std::int16_t*>(argument1), argument2);
     break;
-  }
-  case UM_REFRESH: {
-    ITEM_INFO item = g_session.LookupClientItemByIdentity(argument1);
-    g_session.RemoveInventoryItem(item.identity[1], item.quantity);
-    item.quantity = argument2;
-    g_session.AddInventoryItem(item, 1);
+  case UM_REFRESH:
+    this->UpdateItemQuantity(argument1, argument2);
     break;
-  }
   case UM_COMMAND:
     switch (argument1) {
     case ID_OK:
       this->RequestMerge();
       break;
     case ID_CANCEL:
-    case ID_CLOSE: {
-      MergeItemCancelPacket packet;
-      packet.id = ID_CZ_CANCEL_MERGE_ITEM;
-      GetRagConnection().Send(GetRagConnection().GetPacketSize(packet.id), &packet);
-      g_windowMgr.CloseWindow(WID_MERGEITEMWND);
+    case ID_CLOSE:
+      this->CancelMerge();
       break;
-    }
     }
     break;
   case UM_RESIZE:
@@ -386,6 +450,22 @@ int CMergeItemWnd::SendMsg(UIWindow*, int message, std::intptr_t argument1, std:
     break;
   }
   return 0;
+}
+
+// OFFSET: 0x007DF480
+// FUNCTION: fn_50847
+bool CMergeItemWnd::CollectSelected(std::vector<std::uint16_t>& ids) {
+  for (UICheckBox* item : this->m_items) {
+    if (item != nullptr && item->geometry.state != CHECKBOX_UNCHECKED) {
+      ids.push_back(static_cast<std::uint16_t>(item->m_message));
+    }
+  }
+
+  if (ids.size() < this->m_minSelection) {
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_SELECT_ITEM_TO_MERGE)), 0xFF, 0, 0, 0);
+    return false;
+  }
+  return true;
 }
 
 // OFFSET: 0x007E04B0

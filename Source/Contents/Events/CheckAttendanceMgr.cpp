@@ -13,6 +13,27 @@ extern "C" {
 #include <utility>
 #include <windows.h>
 
+template <>
+// OFFSET: 0x00670CE0
+// FUNCTION: fn_49449
+constexpr std::_Alloc_construct_ptr<std::allocator<std::_Tree_node<std::pair<const int, CCheckAttendanceMgr::lcReward>, void*>>>::~_Alloc_construct_ptr() {
+  if (_Ptr) {
+    _Al.deallocate(_Ptr, 1);
+  }
+}
+
+// OFFSET: 0x00670D90
+// FUNCTION: fn_49450
+template <>
+inline std::_Tree_temp_node<std::allocator<std::_Tree_node<std::pair<const int, CCheckAttendanceMgr::lcReward>, void*>>>::~_Tree_temp_node() {
+  if (this->_Ptr) {
+    std::_Destroy_in_place(this->_Ptr->_Left);
+    std::_Destroy_in_place(this->_Ptr->_Parent);
+    std::_Destroy_in_place(this->_Ptr->_Right);
+    _Alnode_traits::destroy(this->_Al, std::addressof(this->_Ptr->_Myval));
+  }
+}
+
 // GLOBAL: gl_24876
 CCheckAttendanceMgr* g_checkAttendanceMgr;
 
@@ -24,7 +45,7 @@ CCheckAttendanceMgr::CCheckAttendanceMgr() : m_config0(0), m_config1(0) {
 
 // OFFSET: 0x00670F00
 // FUNCTION: fn_46422
-__declspec(noinline) CCheckAttendanceMgr::~CCheckAttendanceMgr() = default;
+CCheckAttendanceMgr::~CCheckAttendanceMgr() = default;
 
 // OFFSET: 0x00671040
 // FUNCTION: fn_05349
@@ -172,6 +193,17 @@ void CCheckAttendanceMgr::SetEndDate(int date) {
   this->m_config1 = date;
 }
 
+// OFFSET: 0x006715E0
+// FUNCTION: fn_49003
+bool CCheckAttendanceMgr::InsertReward(int day, int item, int count) {
+  const auto result = this->m_rewards.insert(std::make_pair(day, lcReward(item, count)));
+  if (!result.second) {
+    return false;
+  }
+
+  return true;
+}
+
 // OFFSET: 0x00671740
 // FUNCTION: fn_46714
 void CCheckAttendanceMgr::SetStartDate(int date) {
@@ -235,7 +267,7 @@ int CCheckAttendanceMgr::L_InsertCheckAttendanceReward(lua_State* state) {
     return 2;
   }
 
-  if (!g_checkAttendanceMgr->m_rewards.insert(std::make_pair(day, lcReward(item, count))).second) {
+  if (!g_checkAttendanceMgr->InsertReward(day, item, count)) {
     lua_pushboolean(state, 0);
     lua_pushstring(state, FormatOwnedString("[InsertCheckAttendanceReward] Check RewardInfo : %d [%s] %d", day, item, count).c_str());
     return 2;

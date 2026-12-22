@@ -10,30 +10,24 @@ constexpr std::vector<unsigned char>::vector(const size_type _Count, const unsig
 #include <string>
 #include <string>
 #include "UI/Lists/UIListBoxID.h"
+#include "UI/Window/FrameTextCache.h"
 
 extern template std::_Tree_node<std::pair<int const ,IdListLine>,void *> * std::_Tree_val<std::_Tree_simple_types<std::pair<int const ,IdListLine> > >::_Insert_node(std::_Tree_id<std::_Tree_node<std::pair<int const ,IdListLine>,void *> *>,std::_Tree_node<std::pair<int const ,IdListLine>,void *> * const) noexcept;
-template <>
-// OFFSET: 0x00872120
-// FUNCTION: fn_11114
-inline IdListLine & std::map<int,IdListLine,std::less<int>,std::allocator<std::pair<int const ,IdListLine> > >::operator[](int const & _Keyval) {
-  return _Try_emplace(_Keyval).first->_Myval.second;
-}
+extern template IdListLine& std::map<int, IdListLine>::operator[](const int&);
 
 template <>
 // OFFSET: 0x0090BD30
 // FUNCTION: fn_12426
-constexpr void std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >::_Tidy() noexcept {
+constexpr void std::vector<FrameTextSegment,std::allocator<FrameTextSegment > >::_Tidy() noexcept {
   auto& _My_data = _Mypair._Myval2;
   pointer& _Myfirst = _My_data._Myfirst;
   pointer& _Mylast = _My_data._Mylast;
   pointer& _Myend = _My_data._Myend;
 
   _My_data._Orphan_all();
-
   if (_Myfirst) {
     _Destroy(_Myfirst, _Mylast);
     _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));
-
     _Myfirst = nullptr;
     _Mylast = nullptr;
     _Myend = nullptr;
@@ -49,7 +43,6 @@ constexpr void std::vector<int,std::allocator<int> >::push_back(const value_type
 
 class UIBitmapButton;
 
-#include "UI/Window/FrameTextCache.h"
 #include "UI/Acceptance/AcceptanceEnums.h"
 #include "UI/Dialogs/TipBoxImageKind.h"
 #include "Client/Mode/CMode.h"
@@ -229,8 +222,9 @@ class UIBitmapButton;
 #include "Resource/MSGSTRINGID.h"
 #include "UI/Edit/ItemDropCountMode.h"
 
-template <> template <> std::_Hash_find_last_result<FrameTextCache::_Nodeptr>
-FrameTextCache::_Mybase::_Find_last<FrameTextKey>(const FrameTextKey& key, const std::size_t hash) const;
+template <>
+template <>
+std::_Hash_find_last_result<FrameTextCache::_Nodeptr> FrameTextCache::_Mybase::_Find_last<FrameTextKey>(const FrameTextKey& key, const std::size_t hash) const;
 
 template <>
 // OFFSET: 0x0090B910
@@ -332,14 +326,12 @@ constexpr auto std::vector<char const *,std::allocator<char const *> >::_Emplace
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -365,32 +357,13 @@ constexpr auto std::vector<char const *,std::allocator<char const *> >::_Emplace
   return _Newvec + _Whereoff;
 }
 
-template <>
-// OFFSET: 0x008C4930
-// FUNCTION: fn_11886
-constexpr void std::vector<std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >,std::allocator<std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > > > >::_Tidy() noexcept {
-  auto& _My_data = _Mypair._Myval2;
-  pointer& _Myfirst = _My_data._Myfirst;
-  pointer& _Mylast = _My_data._Mylast;
-  pointer& _Myend = _My_data._Myend;
-
-  _My_data._Orphan_all();
-
-  if (_Myfirst) {
-    _Destroy(_Myfirst, _Mylast);
-    _Getal().deallocate(_Myfirst, static_cast<size_type>(_Myend - _Myfirst));
-
-    _Myfirst = nullptr;
-    _Mylast = nullptr;
-    _Myend = nullptr;
-  }
-}
+extern template void std::vector<std::vector<FrameTextSegment>>::_Tidy() noexcept;
 
 template <>
 template <>
 // OFFSET: 0x008C5420
 // FUNCTION: fn_11898
-constexpr auto std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >::_Emplace_reallocate<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > const &>(const pointer _Whereptr, std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > const & _Val) -> pointer {
+constexpr auto std::vector<FrameTextSegment,std::allocator<FrameTextSegment > >::_Emplace_reallocate<FrameTextSegment const &>(const pointer _Whereptr, FrameTextSegment const & _Val) -> pointer {
   _Alty& _Al = _Getal();
   auto& _My_data = _Mypair._Myval2;
   pointer& _Myfirst = _My_data._Myfirst;
@@ -398,20 +371,18 @@ constexpr auto std::vector<std::pair<int,std::basic_string<char,std::char_traits
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
 
   _TRY_BEGIN
-  _Alty_traits::construct(_Al, std::_Unfancy(_Newvec + _Whereoff), std::forward<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > const &>(_Val));
+  _Alty_traits::construct(_Al, std::_Unfancy(_Newvec + _Whereoff), std::forward<FrameTextSegment const &>(_Val));
   _Constructed_first = _Newvec + _Whereoff;
 
   if (_Whereptr == _Mylast) {
@@ -443,14 +414,12 @@ constexpr auto std::vector<TipBoxAnimation,std::allocator<TipBoxAnimation> >::_E
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -488,14 +457,12 @@ constexpr auto std::vector<TipBoxDot,std::allocator<TipBoxDot> >::_Emplace_reall
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -533,14 +500,12 @@ constexpr auto std::vector<UIBitmapButton *,std::allocator<UIBitmapButton *> >::
 
   const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Oldsize == max_size()) {
     _Xlength();
   }
 
   const size_type _Newsize = _Oldsize + 1;
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Al.allocate(_Newcapacity);
   const pointer _Constructed_last = _Newvec + _Whereoff + 1;
   pointer _Constructed_first = _Constructed_last;
@@ -569,7 +534,7 @@ constexpr auto std::vector<UIBitmapButton *,std::allocator<UIBitmapButton *> >::
 template <>
 // OFFSET: 0x0090B450
 // FUNCTION: fn_12420
-constexpr void std::vector<std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >,std::allocator<std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > > > >::_Buy_raw(const size_type _Newcapacity) {
+constexpr void std::vector<std::vector<FrameTextSegment,std::allocator<FrameTextSegment > >,std::allocator<std::vector<FrameTextSegment,std::allocator<FrameTextSegment > > > >::_Buy_raw(const size_type _Newcapacity) {
   auto& _My_data = _Mypair._Myval2;
   pointer& _Myfirst = _My_data._Myfirst;
   pointer& _Mylast = _My_data._Mylast;
@@ -601,6 +566,12 @@ constexpr void std::vector<char const *,std::allocator<char const *> >::push_bac
   emplace_back(_Val);
 }
 
+template <>
+// OFFSET: 0x0090C4F0
+// FUNCTION: fn_12448
+constexpr void std::vector<FrameTextSegment,std::allocator<FrameTextSegment > >::push_back(value_type&& _Val) {
+  emplace_back(_STD move(_Val));
+}
 
 #include "UI/Acceptance/AcceptanceEnums.h"
 #include "UI/Dialogs/TipBoxImageKind.h"
@@ -789,7 +760,7 @@ template <>
 template <>
 // OFFSET: 0x008C4F80
 // FUNCTION: fn_11894
-constexpr void std::vector<std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >,std::allocator<std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > > > >::_Assign_range<std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > > *>(std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > > * _First, std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > > * _Last, std::forward_iterator_tag) {
+constexpr void std::vector<std::vector<FrameTextSegment,std::allocator<FrameTextSegment > >,std::allocator<std::vector<FrameTextSegment,std::allocator<FrameTextSegment > > > >::_Assign_range<std::vector<FrameTextSegment,std::allocator<FrameTextSegment > > *>(std::vector<FrameTextSegment,std::allocator<FrameTextSegment > > * _First, std::vector<FrameTextSegment,std::allocator<FrameTextSegment > > * _Last, std::forward_iterator_tag) {
   const auto _Newsize = _Convert_size<size_type>(static_cast<size_t>(std::distance(_First, _Last)));
   auto& _My_data = _Mypair._Myval2;
   pointer& _Myfirst = _My_data._Myfirst;
@@ -797,10 +768,9 @@ constexpr void std::vector<std::vector<std::pair<int,std::basic_string<char,std:
   pointer& _Myend = _My_data._Myend;
 
   _My_data._Orphan_all();
-
-  if constexpr (std::conjunction_v<std::bool_constant<std::_Ptr_copy_cat<std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > > *, std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >*>::_Trivially_copyable>,
-                    std::_Uses_default_construct<_Alty, std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >*, decltype(*_First)>,
-                    std::_Uses_default_destroy<_Alty, std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >*>>) {
+  if constexpr (std::conjunction_v<std::bool_constant<std::_Ptr_copy_cat<std::vector<FrameTextSegment,std::allocator<FrameTextSegment > > *, std::vector<FrameTextSegment,std::allocator<FrameTextSegment > >*>::_Trivially_copyable>,
+                    std::_Uses_default_construct<_Alty, std::vector<FrameTextSegment,std::allocator<FrameTextSegment > >*, decltype(*_First)>,
+                    std::_Uses_default_destroy<_Alty, std::vector<FrameTextSegment,std::allocator<FrameTextSegment > >*>>) {
     const auto _Oldcapacity = static_cast<size_type>(_Myend - _Myfirst);
     if (_Newsize > _Oldcapacity) {
       _Clear_and_reserve_geometric(_Newsize);
@@ -810,7 +780,6 @@ constexpr void std::vector<std::vector<std::pair<int,std::basic_string<char,std:
     return;
   }
   auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
-
   if (_Newsize > _Oldsize) {
     const auto _Oldcapacity = static_cast<size_type>(_Myend - _Myfirst);
     if (_Newsize > _Oldcapacity) {
@@ -818,7 +787,7 @@ constexpr void std::vector<std::vector<std::pair<int,std::basic_string<char,std:
       _Oldsize = 0;
     }
 
-    std::vector<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > > * const _Mid = std::next(_First, static_cast<difference_type>(_Oldsize));
+    std::vector<FrameTextSegment,std::allocator<FrameTextSegment > > * const _Mid = std::next(_First, static_cast<difference_type>(_Oldsize));
     std::_Copy_unchecked(_First, _Mid, _Myfirst);
     _Mylast = _Ucopy(_Mid, _Last, _Mylast);
   } else {
@@ -904,6 +873,5 @@ inline auto std::_Tree<std::_Tmap_traits<int,std::list<std::basic_string<char,st
 
   _Check_grow_by_1();
   _Inserted = std::_Tree_temp_node<_Alnode>(_Getal(), _Scary->_Myhead, std::forward<std::pair<int,std::list<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >>(_Val))._Release();
-
   return {_Scary->_Insert_node(_Loc._Location, _Inserted), true};
 }

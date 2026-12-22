@@ -39,9 +39,6 @@ namespace {
   };
 }
 
-// GLOBAL: gl_24610
-int g_navigationMode;
-
 // OFFSET: 0x00911620
 // FUNCTION: fn_45713
 UINavigationWnd::UINavigationWnd() : UIFrameWnd(0) {
@@ -298,7 +295,7 @@ void UINavigationWnd::RefreshRouteList() {
   this->m_searchPanel->Invalidate();
 
   const int nodeCount = g_navigationManager.NodeCount();
-  if (g_navigationMode != NAVIGATION_ROUTE_LIST_MODE_SHOW_ROUTE) {
+  if (g_navigationManager.viewMode != NAVIGATION_ROUTE_LIST_MODE_SHOW_ROUTE) {
     return;
   }
 
@@ -321,9 +318,7 @@ void UINavigationWnd::RefreshRouteList() {
     this->SendMsg(nullptr, UM_ADDITEM, NAVI_SEARCH_LIST, reinterpret_cast<std::intptr_t>(text), 0, 0);
 
     std::memset(text, 0, sizeof(text));
-    NaviCell cellX;
-    NaviCell cellY;
-    std::sprintf(text, LookupMessage(MSI_NAVIGATION_TARGET_S_D_D), npc->GetName(), npc->GetCell(&cellX)->x, npc->GetCell(&cellY)->y);
+    std::sprintf(text, LookupMessage(MSI_NAVIGATION_TARGET_S_D_D), npc->GetName(), npc->GetCell().first, npc->GetCell().second);
     this->SendMsg(nullptr, UM_ADDITEM, NAVI_SEARCH_LIST, reinterpret_cast<std::intptr_t>(text), 0, 0);
     lineOffset = 5;
   } else if (target.type == NAVIGATION_TARGET_MOB) {
@@ -353,9 +348,7 @@ void UINavigationWnd::RefreshRouteList() {
     this->SendMsg(nullptr, UM_ADDITEM, NAVI_SEARCH_LIST, reinterpret_cast<std::intptr_t>(text), 0, 0);
 
     std::memset(text, 0, sizeof(text));
-    NaviCell cellX;
-    NaviCell cellY;
-    std::sprintf(text, LookupMessage(MSI_NAVIGATION_TARGET_D_D), g_navigationManager.GetDestinationCell(&cellX)->x, g_navigationManager.GetDestinationCell(&cellY)->y);
+    std::sprintf(text, LookupMessage(MSI_NAVIGATION_TARGET_D_D), g_navigationManager.GetDestinationCell().first, g_navigationManager.GetDestinationCell().second);
     this->SendMsg(nullptr, UM_ADDITEM, NAVI_SEARCH_LIST, reinterpret_cast<std::intptr_t>(text), 0, 0);
     lineOffset = 5;
   } else {
@@ -366,10 +359,6 @@ void UINavigationWnd::RefreshRouteList() {
   this->m_searchPanel->SetLineOffset(lineOffset);
 
   CNavi_Link* previous = nullptr;
-  NaviCell firstX;
-  NaviCell firstY;
-  NaviCell cellX;
-  NaviCell cellY;
   for (int index = 0; index < nodeCount; ++index) {
     std::memset(text, 0, 64);
     CNavi_Link* node = g_navigationManager.GetNode(index);
@@ -381,7 +370,7 @@ void UINavigationWnd::RefreshRouteList() {
         int row = 0;
         g_navigationManager.PlayerCell(&column, &row);
         std::sprintf(
-          text, LookupMessage(MSI_NAVIGATION_D_S_D_D_D_D), index, node->GetInfo()->GetName(), column, row, node->GetCell(&firstX)->x, node->GetCell(&firstY)->y
+          text, LookupMessage(MSI_NAVIGATION_D_S_D_D_D_D), index, node->GetInfo()->GetName(), column, row, node->GetCell().first, node->GetCell().second
         );
       }
     } else {
@@ -390,10 +379,10 @@ void UINavigationWnd::RefreshRouteList() {
         LookupMessage(MSI_NAVIGATION_D_S_D_D_D_D),
         index,
         node->GetInfo()->GetName(),
-        previous->GetLinkedCell().x,
-        previous->GetLinkedCell().y,
-        node->GetCell(&cellX)->x,
-        node->GetCell(&cellY)->y
+        previous->GetLinkedCell().first,
+        previous->GetLinkedCell().second,
+        node->GetCell().first,
+        node->GetCell().second
       );
     }
     previous = node;
@@ -407,17 +396,14 @@ void UINavigationWnd::RefreshRouteList() {
   int destinationX;
   int destinationY;
   if (nodeCount == 0) {
-    NaviCell cell;
     g_navigationManager.PlayerCell(&startX, &startY);
-    destinationX = g_navigationManager.GetDestinationCell(&cell)->x;
-    destinationY = g_navigationManager.GetDestinationCell(&cell)->y;
+    destinationX = g_navigationManager.GetDestinationCell().first;
+    destinationY = g_navigationManager.GetDestinationCell().second;
   } else {
-    startX = previous->GetLinkedCell().x;
-    startY = previous->GetLinkedCell().y;
-    NaviCell cell;
-
-    destinationX = g_navigationManager.GetDestinationCell(&cell)->x;
-    destinationY = g_navigationManager.GetDestinationCell(&cell)->y;
+    startX = previous->GetLinkedCell().first;
+    startY = previous->GetLinkedCell().second;
+    destinationX = g_navigationManager.GetDestinationCell().first;
+    destinationY = g_navigationManager.GetDestinationCell().second;
   }
 
   if (savedType == NAVIGATION_TARGET_NPC || savedType == NAVIGATION_TARGET_CELL) {
@@ -596,7 +582,7 @@ void UINavigationWnd::DrawRouteLabels(int activeLabel) {
 // FUNCTION: fn_12668
 void UINavigationWnd::Paint() {
   this->DrawTitleBar(true, this->m_title.c_str(), 0);
-  this->DrawPanelBackground(0x11, 0, "");
+  this->DrawPanelBackground(17, 0, "");
   if (g_navigationManager.expandedMap) {
     this->DrawTextAt(6, 20, this->m_subtitle.c_str(), 0, 0, 12, 0, 0, 0);
     return;
@@ -606,29 +592,29 @@ void UINavigationWnd::Paint() {
     return;
   }
 
-  int mapCellX = g_navigationManager.previewX;
-  int mapCellY = g_navigationManager.previewY;
+  int mapCellX = g_navigationManager.previewCell.first;
+  int mapCellY = g_navigationManager.previewCell.second;
   const int targetType = g_navigationManager.GetCurrentTarget().type;
-  int size = 0x80;
-  this->FillRegion(6, 0x25, 0x82, 0x82, 0x646464);
+  int size = 128;
+  this->FillRegion(6, 37, 130, 130, 0x646464);
 
   if (g_navigationManager.previewType == NAVIGATION_PREVIEW_OBJECT) {
     int markerSize = size;
     if (targetType == NAVIGATION_TARGET_NPC) {
-      markerSize = size - 0x3D;
-      size = 0x3A;
+      markerSize = size - 61;
+      size = 58;
       if (mapCellX > -1 && mapCellY > -1) {
         mapCellX = static_cast<int>(static_cast<float>(mapCellX) * 0.453125f);
         mapCellY = static_cast<int>(static_cast<float>(mapCellY) * 0.453125f);
       }
     } else if (targetType == NAVIGATION_TARGET_MOB) {
-      size = 0x20;
+      size = 32;
     }
-    this->DrawActionSprite(g_navigationManager.previewSprite, g_navigationManager.previewAction, 7, 0x26, markerSize, 0x80, 0x5dc, true, nullptr);
+    this->DrawActionSprite(g_navigationManager.previewSprite, g_navigationManager.previewAction, 7, 38, markerSize, 128, 0x5dc, true, nullptr);
   }
 
-  const int mapX = 0x87 - size;
-  const int mapY = 0xA6 - size;
+  const int mapX = 135 - size;
+  const int mapY = 166 - size;
   this->FillRegion(mapX, mapY, size, size, 0);
   if (g_navigationManager.previewTexture != nullptr) {
     const float scale = static_cast<float>(size) / static_cast<float>(g_navigationManager.previewTexture->Width());
@@ -663,7 +649,7 @@ void UINavigationWnd::Paint() {
 
 // INLINED
 static int NavigateTo(const NavigationTarget& target) {
-  return g_navigationManager.Navigate(target.cell.first, target.cell.second);
+  return g_navigationManager.Navigate(target.cell);
 }
 
 // OFFSET: 0x00935A00
@@ -803,13 +789,13 @@ int UINavigationWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argume
           historyWindow->SendMsg(nullptr, UM_ADDITEM, reinterpret_cast<std::intptr_t>(it->c_str()), 0, 0, 0);
         }
 
-        const int height = (std::min)(0xA0, count * 0x10);
+        const int height = (std::min)(160, count * 16);
         historyWindow->SendMsg(nullptr, UM_SETCURITEM, 0, 0, 0, 0);
-        historyWindow->Resize(0xA0, height);
+        historyWindow->Resize(160, height);
         historyWindow->SendMsg(nullptr, UM_SET_CALLER_WID, WID_NAVIGATIONV4WND, 0, 0, 0);
 
-        int x = this->geometry.width - 0xA5;
-        int y = 0x24;
+        int x = this->geometry.width - 165;
+        int y = 36;
         this->ToScreen(x, y);
         historyWindow->Move(x, y);
       }
@@ -897,21 +883,38 @@ int UINavigationWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argume
   return 0;
 }
 
-// INLINED
-static std::string MobAmountText(int flag) {
+// OFFSET: 0x0091E810
+// FUNCTION: fn_49060
+std::string UINavigationWnd::MobAmountText(int flag) {
   std::string kind = "없음";
   if (flag > 99) {
     kind.assign(std::string_view(LookupMessage(MSI_NAVIGATION_NUM1)));
   } else if (flag > 49) {
     kind.assign(std::string_view(LookupMessage(MSI_NAVIGATION_NUM2)));
-  } else if (flag >= 20 && flag <= 49) {
+  } else if (unsigned(flag) - 20u <= 29u) {
     kind.assign(std::string_view(LookupMessage(MSI_NAVIGATION_NUM3)));
-  } else if (flag >= 5 && flag <= 19) {
+  } else if (unsigned(flag) - 5u <= 14u) {
     kind.assign(std::string_view(LookupMessage(MSI_NAVIGATION_NUM4)));
-  } else if (flag >= 1 && flag <= 4) {
+  } else if (unsigned(flag) - 1u <= 3u) {
     kind.assign(std::string_view(LookupMessage(MSI_NAVIGATION_NUM5)));
   }
   return kind;
+}
+
+// OFFSET: 0x0091EB10
+// FUNCTION: fn_51011
+void UINavigationWnd::RestoreSearch() {
+  this->m_titleBar->SetText(g_navigationManager.searchText.c_str());
+  this->m_searchType->Select(g_navigationManager.searchType);
+  this->FillRouteList();
+  this->RefreshRouteList();
+  if (g_navigationManager.viewMode == NAVIGATION_VIEW_INACTIVE) {
+    g_navigationManager.SetViewMode(NAVIGATION_VIEW_SEARCH);
+  }
+  this->RefreshHeaderTexts(g_navigationManager.viewMode);
+  this->ApplyMinimized();
+  g_navigationManager.LoadTargetPreview();
+  this->Invalidate();
 }
 
 // OFFSET: 0x0093D620

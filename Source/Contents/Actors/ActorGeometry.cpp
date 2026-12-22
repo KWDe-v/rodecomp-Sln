@@ -155,21 +155,21 @@ bool CRenderObject::PrepareSprite(
 
   if (this->render.flatDepth != 0) {
     *bottomDepth = (static_cast<float>(unused) * g_cameraScaleY + 0.1f - g_cameraScaleY * 20.0f) +
-                   static_cast<float>(static_cast<int>(this->render.depthLayer)) * g_cameraScaleY;
+                   static_cast<float>(this->render.depthLayer) * g_cameraScaleY;
     *topDepth = (static_cast<float>(unused) * g_cameraScaleY + 0.1f - g_cameraScaleY * 20.0f) +
-                static_cast<float>(static_cast<int>(this->render.depthLayer)) * g_cameraScaleY;
+                static_cast<float>(this->render.depthLayer) * g_cameraScaleY;
   } else {
     const float height = bottom - y;
     const float rise = top - y;
     if (this->render.isLieOnGround) {
-      *bottomDepth = 1.0f / (position[2] - height * g_cotangent) + static_cast<float>(static_cast<int>(this->render.depthLayer) + 3 + layer) * g_cameraScaleY + depthBias;
-      *topDepth = 1.0f / (position[2] - rise * g_cotangent) + static_cast<float>(static_cast<int>(this->render.depthLayer) + 3 + layer) * g_cameraScaleY + depthBias;
+      *bottomDepth = 1.0f / (position[2] - height * g_cotangent) + static_cast<float>(this->render.depthLayer + 3 + layer) * g_cameraScaleY + depthBias;
+      *topDepth = 1.0f / (position[2] - rise * g_cotangent) + static_cast<float>(this->render.depthLayer + 3 + layer) * g_cameraScaleY + depthBias;
     } else if (behind) {
-      *bottomDepth = 1.0f / (height * 0.06f + position[2]) + static_cast<float>(static_cast<int>(this->render.depthLayer) + 3 + layer) * g_cameraScaleY + depthBias;
-      *topDepth = 1.0f / (rise * 0.06f + position[2]) + static_cast<float>(static_cast<int>(this->render.depthLayer) + 3 + layer) * g_cameraScaleY + depthBias;
+      *bottomDepth = 1.0f / (height * 0.06f + position[2]) + static_cast<float>(this->render.depthLayer + 3 + layer) * g_cameraScaleY + depthBias;
+      *topDepth = 1.0f / (rise * 0.06f + position[2]) + static_cast<float>(this->render.depthLayer + 3 + layer) * g_cameraScaleY + depthBias;
     } else {
-      *bottomDepth = 1.0f / (height * g_tangent + position[2]) + static_cast<float>(static_cast<int>(this->render.depthLayer) + 3 + layer) * g_cameraScaleY + depthBias;
-      *topDepth = 1.0f / (rise * g_tangent + position[2]) + static_cast<float>(static_cast<int>(this->render.depthLayer) + 3 + layer) * g_cameraScaleY + depthBias;
+      *bottomDepth = 1.0f / (height * g_tangent + position[2]) + static_cast<float>(this->render.depthLayer + 3 + layer) * g_cameraScaleY + depthBias;
+      *topDepth = 1.0f / (rise * g_tangent + position[2]) + static_cast<float>(this->render.depthLayer + 3 + layer) * g_cameraScaleY + depthBias;
     }
   }
 
@@ -179,7 +179,7 @@ bool CRenderObject::PrepareSprite(
   quad->right = right + shift;
   quad->bottomRhw = *bottomDepth;
   quad->topRhw = *topDepth;
-  quad->angle = static_cast<float>(cell.rotation + static_cast<int>(this->render.spriteAngle));
+  quad->angle = static_cast<float>(cell.rotation + this->render.spriteAngle);
   bounds->left = static_cast<int>(left);
   bounds->top = static_cast<int>(top);
   bounds->right = static_cast<int>(right);
@@ -200,10 +200,10 @@ bool CRenderObject::PrepareSprite(
     *color = this->render.overrideColor;
   } else {
     unsigned char* channels = reinterpret_cast<unsigned char*>(color);
-    channels[3] = static_cast<std::uint8_t>(static_cast<int>((static_cast<float>(cell.colorChannels.alpha) * alpha) / 255.0f));
-    channels[2] = static_cast<std::uint8_t>(static_cast<int>((static_cast<float>(cell.colorChannels.red) * red) / 255.0f));
-    channels[1] = static_cast<std::uint8_t>(static_cast<int>((static_cast<float>(cell.colorChannels.green) * green) / 255.0f));
-    channels[0] = static_cast<std::uint8_t>(static_cast<int>((static_cast<float>(cell.colorChannels.blue) * blue) / 255.0f));
+    channels[3] = static_cast<std::uint8_t>((static_cast<float>(cell.colorChannels.alpha) * alpha) / 255.0f);
+    channels[2] = static_cast<std::uint8_t>((static_cast<float>(cell.colorChannels.red) * red) / 255.0f);
+    channels[1] = static_cast<std::uint8_t>((static_cast<float>(cell.colorChannels.green) * green) / 255.0f);
+    channels[0] = static_cast<std::uint8_t>((static_cast<float>(cell.colorChannels.blue) * blue) / 255.0f);
   }
   quad->color = *color;
 

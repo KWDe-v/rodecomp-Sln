@@ -89,12 +89,6 @@ static_assert(sizeof(ModelFaceRecord) == 24);
 static_assert(sizeof(ModelVolumeRecordV1) == 36);
 static_assert(sizeof(ModelVolumeRecord) == 40);
 
-// OFFSET: 0x00756D60
-// FUNCTION: fn_07997
-AnimatedModelRecord::~AnimatedModelRecord() {
-  delete[] this->names;
-}
-
 // OFFSET: 0x00755630
 // FUNCTION: fn_07985
 ModelNode::ModelNode() : model(nullptr), parent(nullptr), mesh(nullptr), alpha(255) {
@@ -111,7 +105,6 @@ ModelNode::~ModelNode() {
   }
 
   this->textures.clear();
-
   if (this->mesh) {
     delete this->mesh;
     this->mesh = nullptr;
@@ -122,15 +115,12 @@ ModelNode::~ModelNode() {
 
 // INLINED
 __forceinline ModelNodeV1::ModelNodeV1() = default;
-
 // OFFSET: 0x00756A20
 // FUNCTION: fn_45858
-__declspec(noinline) ModelNodeV1::~ModelNodeV1() = default;
-
+ModelNodeV1::~ModelNodeV1() = default;
 // OFFSET: 0x00756AA0
 // FUNCTION: fn_45859
-__declspec(noinline) ModelNodeV2::~ModelNodeV2() = default;
-
+ModelNodeV2::~ModelNodeV2() = default;
 // OFFSET: 0x007553E0
 // FUNCTION: fn_07982
 __declspec(noinline) C3dModelRes::C3dModelRes() : major(0), shade(0), alpha(255) {
@@ -143,7 +133,6 @@ C3dModelResV1::C3dModelResV1() : animationLength(0) {
 
 // INLINED
 C3dModelResV1::~C3dModelResV1() = default;
-
 // OFFSET: 0x00750A70
 // FUNCTION: fn_07949
 C3dModelResV1* C3dModelResV1::Create() {
@@ -172,7 +161,6 @@ void C3dModelRes::Unload() {
   this->nodes.clear();
   this->rootNames.clear();
   this->meshes.clear();
-
   for (ModelVolume* volume : this->volumes) {
     delete volume;
   }
@@ -182,10 +170,15 @@ void C3dModelRes::Unload() {
 }
 
 // INLINED
-inline void MatrixMult(ShadeVector& result, const ShadeVector& vertex, const matrix& transform) {
-  result.x = vertex.x * transform.values[0] + vertex.y * transform.values[3] + vertex.z * transform.values[6] + transform.values[9];
-  result.y = vertex.x * transform.values[1] + vertex.y * transform.values[4] + vertex.z * transform.values[7] + transform.values[10];
-  result.z = vertex.x * transform.values[2] + vertex.y * transform.values[5] + vertex.z * transform.values[8] + transform.values[11];
+inline void MatrixMult(vector3d& out, const vector3d& other, const matrix& b) {
+  out.x = other.x * b.values[0] + other.y * b.values[3] + other.z * b.values[6] + b.values[9];
+  out.y = other.x * b.values[1] + other.y * b.values[4] + other.z * *(b.values + 7) + b.values[10];
+  out.z = other.x * b.values[2] + other.y * b.values[5] + other.z * *(b.values + 8) + b.values[11];
+}
+
+// INLINED
+static void SortModelFaces(ModelMesh& mesh) {
+  std::sort(mesh.faces, mesh.faces + mesh.faceCount);
 }
 
 // OFFSET: 0x00750B10
@@ -199,7 +192,6 @@ bool C3dModelResV1::Load(const char* name) {
 
   char magic[5]{};
   file.Read(magic, 4);
-
   if (std::strcmp(magic, "GRSM") != 0) {
     ShowErrorDialog("모델파일이 아닙니다. 형식을 다시한번 확인해주세요.", 0);
     return false;
@@ -210,7 +202,6 @@ bool C3dModelResV1::Load(const char* name) {
   this->major = major;
   unsigned char minor = 0;
   file.Read(&minor, 1);
-
   if (major != 1 || minor > 5) {
     ShowErrorDialog("지원되지 않는 버젼입니다. 내용물이 깨져있을 수 있습니다", 0);
     return false;
@@ -218,7 +209,6 @@ bool C3dModelResV1::Load(const char* name) {
 
   file.Read(&this->animationLength, 4);
   file.Read(&this->shade, 4);
-
   if (minor >= 4) {
     file.Read(&this->alpha, 1);
   } else {
@@ -235,10 +225,9 @@ bool C3dModelResV1::Load(const char* name) {
 
     for (int index = 0; index < textureCount; ++index) {
       file.Read(textureName, sizeof(textureName));
-      textureNames.push_back(textureName);
-
+      textureNames.push_back(std::string(textureName));
       if (std::strstr(textureName, ".bik")) {
-        this->movieNames.push_back(textureName);
+        this->movieNames.push_back(std::string(textureName));
       }
     }
   }
@@ -247,7 +236,6 @@ bool C3dModelResV1::Load(const char* name) {
   file.Read(rootName, sizeof(rootName));
   int nodeCount = 0;
   file.Read(&nodeCount, 4);
-
   for (int nodeIndex = 0; nodeIndex < nodeCount; ++nodeIndex) {
     ModelNodeV1* node = new ModelNodeV1;
     node->model = this;
@@ -259,13 +247,11 @@ bool C3dModelResV1::Load(const char* name) {
     node->parentName = field;
     int textureCount = 0;
     file.Read(&textureCount, 4);
-
     for (int index = 0; index < textureCount; ++index) {
       int textureIndex = 0;
       file.Read(&textureIndex, 4);
       CTexture* texture = g_texMgr.Load(textureNames[textureIndex].c_str(), 0, false, true, false);
       node->textures.push_back(texture);
-
       if (texture) {
         texture->Retain();
       }
@@ -281,13 +267,13 @@ bool C3dModelResV1::Load(const char* name) {
     int vertexCount = 0;
     file.Read(&vertexCount, 4);
     node->mesh->vertexCount = vertexCount;
-    ShadeVector* vertices = new ShadeVector[vertexCount];
+    ZeroVector3d* vertices = new ZeroVector3d[vertexCount];
     file.Read(vertices, static_cast<unsigned>(vertexCount) * 12u);
     node->mesh->vertices = reinterpret_cast<std::array<float, 3>*>(vertices);
-
     for (int index = 0; index < vertexCount; ++index) {
-      const ShadeVector vertex = vertices[index];
-      MatrixMult(vertices[index], vertex, transform);
+      vector3d withOffset;
+      MatrixMult(withOffset, vertices[index], transform);
+      vertices[index] = withOffset;
     }
 
     int textureVertexCount = 0;
@@ -319,7 +305,6 @@ bool C3dModelResV1::Load(const char* name) {
         ModelFaceRecordV1 record;
         file.Read(&record, sizeof(record));
         record.CopyTo(face);
-
         if (face.smoothing.empty()) {
           face.smoothing.push_back(0);
         }
@@ -330,7 +315,6 @@ bool C3dModelResV1::Load(const char* name) {
         ModelFaceRecord record;
         file.Read(&record, sizeof(record));
         record.CopyTo(face);
-
         if (face.smoothing.empty()) {
           face.smoothing.push_back(record.smoothGroup);
         }
@@ -338,10 +322,9 @@ bool C3dModelResV1::Load(const char* name) {
     }
 
     node->mesh->faces = faces;
-    std::sort(node->mesh->faces, node->mesh->faces + node->mesh->faceCount);
+    SortModelFaces(*node->mesh);
     node->mesh->CalculateNormals();
     node->rotationKeys.Read(file);
-
     this->nodes.push_back(node);
     this->meshes[node->name] = node->mesh;
   }
@@ -355,10 +338,9 @@ bool C3dModelResV1::Load(const char* name) {
     }
   }
 
-  this->rootNames.push_back(rootName);
+  this->rootNames.push_back(std::string(rootName));
   int volumeCount = 0;
   file.Read(&volumeCount, 4);
-
   if (major == 1) {
     if (minor > 2) {
       for (int index = 0; index < volumeCount; ++index) {
@@ -367,10 +349,9 @@ bool C3dModelResV1::Load(const char* name) {
         file.Read(&record, sizeof(record));
         volume->flag = record.flag;
         record.CopyTo(*volume);
-
         if (volume->flag == 0) {
-          volume->size.values[0] = volume->size.values[0] + g_masterReachDistance;
-          volume->size.values[2] = volume->size.values[2] + g_masterReachDistance;
+          volume->size.values[0] += 3.0f;
+          volume->size.values[2] += 3.0f;
         }
 
         this->volumes.push_back(volume);
@@ -389,7 +370,6 @@ bool C3dModelResV1::Load(const char* name) {
 
   this->sourceName = name;
   file.Close();
-
   return true;
 }
 
@@ -426,7 +406,6 @@ __forceinline void C3dGrannyModelRes::InitializeMesh(GrannyMeshEntry& entry, gra
   entry.mesh = mesh;
   granny_skeleton* skeleton = GrannyGetSourceSkeleton(instance);
   entry.binding = GrannyNewMeshBinding(mesh, skeleton, skeleton);
-
   const unsigned int indexCount = GrannyGetMeshIndexCount(mesh);
   entry.indices = new std::uint16_t[indexCount];
   if (indexCount != 0) {
@@ -485,7 +464,6 @@ CTexture* C3dGrannyModelRes::CreateTexture(const granny_texture* texture, int) {
   unsigned char* source = new unsigned char[height * width * 4];
   unsigned char* pixels = new unsigned char[height * width * 4];
   GrannyCopyTextureImage(texture, 0, 0, GrannyRGBA8888PixelFormat, width, height, width * 4, source);
-
   unsigned char red;
   unsigned char green;
   unsigned char blue;
@@ -547,7 +525,6 @@ void C3dGrannyModelRes::FreeControl(granny_control* control) {
 granny_file* GrannyAnimationLibrary::ReadAnimationFile(const char* name, const char* suffix) {
   CFile file;
   std::sprintf(g_animationPath, "%s%s.gr2", name, suffix);
-
   if (!file.Open(g_animationPath, 0, true, false)) {
     ShowErrorDialog((std::string("Cannot find File : ") + std::string(g_animationPath)).c_str(), 0);
     return nullptr;
@@ -635,7 +612,6 @@ __forceinline void GrannyAnimationLibrary::InitializeMesh(GrannyMeshEntry& entry
   entry.mesh = mesh;
   granny_skeleton* skeleton = GrannyGetSourceSkeleton(instance);
   entry.binding = GrannyNewMeshBinding(mesh, skeleton, skeleton);
-
   const unsigned int indexCount = GrannyGetMeshIndexCount(mesh);
   entry.indices = new std::uint16_t[indexCount];
   if (indexCount != 0) {
@@ -718,14 +694,12 @@ bool GrannyAnimationLibrary::Load(const char* name, int job, int action) {
 
   this->file = GrannyReadEntireFileFromMemory(file.GetSize(), file.GetData());
   file.Close();
-
   if (!this->file) {
     return false;
   }
 
   granny_file_info* info = GrannyGetFileInfo(this->file);
   std::strcpy(this->fileName, name);
-
   if (info) {
     this->textureCount = info->textureCount;
     this->modelCount = info->modelCount;
@@ -737,7 +711,6 @@ bool GrannyAnimationLibrary::Load(const char* name, int job, int action) {
     GrannyModelInstance* instance = new GrannyModelInstance;
     this->instance = instance;
     this->InstantiateModel(instance, info->models[0]);
-
     if (info->animationCount != 0) {
       granny_animation* animation = this->LoadAnimation(instance, this->fileName, "");
       this->animations[job][action] = animation;
@@ -747,7 +720,6 @@ bool GrannyAnimationLibrary::Load(const char* name, int job, int action) {
     }
 
     this->localPose = GrannyNewLocalPose(this->maxBoneCount);
-
     if (this->deformBufferSize != 0) {
       this->animationMode = GRANNY_ANIMATION_MODE_DEFORMABLE;
     }
@@ -767,14 +739,14 @@ bool GrannyAnimationLibrary::Load(const char* name, int job, int action) {
 
 // OFFSET: 0x007596D0
 // FUNCTION: fn_45854
-granny_animation* GrannyAnimationLibrary::GetAnimation(unsigned job, unsigned action) {
+granny_animation* GrannyAnimationLibrary::GetAnimation(int job, int action) {
   granny_animation* const& animation = this->animations[job][action];
   if (animation) {
     return animation;
   }
 
   g_modelPath[0] = '\0';
-  if (job > JT_WIZARD || action > 4) {
+  if (job < 0 || job > JT_WIZARD || action < 0 || action > 4) {
     return nullptr;
   }
   if (action == 0) {
@@ -794,65 +766,127 @@ granny_animation* GrannyAnimationLibrary::GetAnimation(unsigned job, unsigned ac
 // OFFSET: 0x00757270
 // FUNCTION: fn_08004
 granny_control* C3dGrannyModelRes::PlayAnimation(unsigned action, granny_model_instance* instance, granny_control* control, int loopCount) {
-  if (!control) {
+  if (control == nullptr) {
     granny_animation* animation = this->animations->GetAnimation(this->job, action);
-    if (!animation) {
+    if (animation == nullptr) {
       return nullptr;
     }
-
-    granny_control* result = GrannyPlayControlledAnimation(0.0f, animation, instance);
-    if (result) {
-      GrannySetControlLoopCount(result, loopCount);
-      return result;
+    control = GrannyPlayControlledAnimation(0.0f, animation, instance);
+    if (control == nullptr) {
+      return nullptr;
     }
-
-    return nullptr;
+    GrannySetControlLoopCount(control, loopCount);
+  } else {
+    GrannySetControlActive(control, true);
   }
-
-  GrannySetControlActive(control, true);
   return control;
 }
 
 // INLINED
 static void TransformPoint(vector3d& result, const float* point, const matrix& transform) {
-  const float* m = transform.values;
-  result.x = point[0] * m[0] + point[1] * m[3] + point[2] * m[6] + m[9];
-  result.y = point[0] * m[1] + point[1] * m[4] + point[2] * m[7] + m[10];
-  result.z = point[0] * m[2] + point[1] * m[5] + point[2] * m[8] + m[11];
+  result.x = point[1] * transform.values[3];
+  result.x += point[0] * transform.values[0];
+  result.x += point[2] * transform.values[6];
+  result.x += transform.values[9];
+  result.y = point[0] * transform.values[1] + point[1] * transform.values[4] + point[2] * transform.values[7] + transform.values[10];
+  result.z = point[0] * transform.values[2] + point[1] * transform.values[5] + point[2] * transform.values[8] + transform.values[11];
 }
 
 // OFFSET: 0x00758710
 // FUNCTION: fn_08008
 bool C3dGrannyModelRes::ProjectBounds(float* rect, const matrix& view, const matrix& world, const float* eye) const {
-  matrix matrix;
-  matrix.MakeZRotation(3.141592f);
-  vector3d position;
-  TransformPoint(position, this->position, matrix);
-  matrix.Compose(world, view);
-
-  const float rotated[] = {position.x, position.y, position.z};
+  matrix transform;
+  transform.MakeZRotation(3.141592f);
+  vector3d source;
+  TransformPoint(source, this->position, transform);
+  transform.Compose(world, view);
   vector3d projected;
-  TransformPoint(projected, rotated, matrix);
-  const float deltaX = eye[0] - position.x;
-  const float deltaY = eye[1] - position.y;
-  const float deltaZ = eye[2] - position.z;
-  const float distance = SquareRoot(deltaY * deltaY + deltaX * deltaX + deltaZ * deltaZ);
-  const float slope = std::min(std::fabs(1.0f / distance * deltaY), g_projectionDepthNumerator);
-  const float height = this->topHeight - (this->topHeight - this->baseHeight) * slope;
-  const float halfWidth = SquareRoot(this->baseHeight * this->baseHeight * g_depthAverageHalf);
-  const float halfHeight = SquareRoot(height * height * g_depthAverageHalf);
-  const float inverseDepth = g_projectionDepthNumerator / projected.z;
+  projected.x = source.x * transform.values[0] + source.y * transform.values[3] + source.z * transform.values[6] + transform.values[9];
+  projected.y = source.x * transform.values[1] + source.y * transform.values[4] + source.z * transform.values[7] + transform.values[10];
+  projected.z = source.x * transform.values[2] + source.y * transform.values[5] + source.z * transform.values[8] + transform.values[11];
 
-  rect[4] = inverseDepth;
+  vector3d toEye;
+  toEye.x = eye[0];
+  toEye.y = eye[1];
+  toEye.z = eye[2];
+  toEye -= source;
+  const float length = SquareRoot(toEye.x * toEye.x + toEye.y * toEye.y + toEye.z * toEye.z);
+  const float inverse = 1.0f / length;
+  toEye.x *= inverse;
+  toEye.y *= inverse;
+  toEye.z *= inverse;
+
+  toEye.y = std::fabs(toEye.y);
+  if (toEye.y > 1.0f) {
+    toEye.y = 1.0f;
+  }
+
+  const float height = this->topHeight - (this->topHeight - this->baseHeight) * toEye.y;
+  const float widthSquared = this->baseHeight * this->baseHeight * 0.5f;
+  const float halfWidth = SquareRoot(widthSquared);
+  const float heightSquared = height * height * 0.5f;
+  const float halfHeight = SquareRoot(heightSquared);
+  float x = projected.x - halfWidth;
+  float y = projected.y - halfHeight;
+  rect[4] = 1.0f / projected.z;
   CRenderer* horizontal = g_renderer;
-  rect[0] = (projected.x - halfWidth) * horizontal->viewport.scaleX * inverseDepth + static_cast<float>(horizontal->viewport.clipCenterX);
+  rect[0] = x * horizontal->viewport.scaleX * rect[4] + static_cast<float>(horizontal->viewport.clipCenterX);
   CRenderer* vertical = g_renderer;
-  rect[1] = (projected.y - halfHeight) * vertical->viewport.scaleY * inverseDepth + static_cast<float>(vertical->viewport.clipCenterY);
-  rect[2] = (halfWidth + projected.x) * horizontal->viewport.scaleX * inverseDepth + static_cast<float>(horizontal->viewport.clipCenterX);
-  rect[3] = (halfHeight + projected.y) * vertical->viewport.scaleY * inverseDepth + static_cast<float>(vertical->viewport.clipCenterY);
+  rect[1] = y * vertical->viewport.scaleY * rect[4] + static_cast<float>(vertical->viewport.clipCenterY);
+  x = projected.x + halfWidth;
+  y = projected.y + halfHeight;
+  rect[2] = x * horizontal->viewport.scaleX * rect[4] + static_cast<float>(horizontal->viewport.clipCenterX);
+  rect[3] = y * vertical->viewport.scaleY * rect[4] + static_cast<float>(vertical->viewport.clipCenterY);
+  if (static_cast<unsigned>(rect[0]) > g_renderer->viewport.width && static_cast<unsigned>(rect[2]) > g_renderer->viewport.width &&
+      static_cast<unsigned>(rect[1]) > g_renderer->viewport.height && static_cast<unsigned>(rect[3]) > g_renderer->viewport.height) {
+    return false;
+  }
 
-  return !(static_cast<unsigned>(rect[0]) > g_renderer->viewport.width && static_cast<unsigned>(rect[2]) > g_renderer->viewport.width &&
-           static_cast<unsigned>(rect[1]) > g_renderer->viewport.height && static_cast<unsigned>(rect[3]) > g_renderer->viewport.height);
+  return true;
+}
+
+namespace {
+  // INLINED
+  float Magnitude(const ShadeVector& v) {
+    const float y = v.y;
+    const float x = v.x;
+    const float z = v.z;
+    return SquareRoot(x * x + y * y + z * z);
+  }
+
+  // INLINED
+  void Normalize(ShadeVector& v) {
+    const float inverse = 1.0f / SquareRoot(v.x * v.x + v.y * v.y + v.z * v.z);
+    v.x *= inverse;
+    const float y = v.y * inverse;
+    const float z = v.z * inverse;
+    v.z = z;
+    v.y = y;
+  }
+
+  // INLINED
+  void NormalizeVertex(ShadeVector& v) {
+    const float y = v.y;
+    const float x = v.x;
+    const float z = v.z;
+    const float inverse = 1.0f / SquareRoot(x * x + y * y + z * z);
+    v.x *= inverse;
+    v.y *= inverse;
+    v.z *= inverse;
+  }
+
+  // INLINED
+  vector3d operator-(const vector3d& a, const vector3d& b) {
+    return vector3d{a.x - b.x, a.y - b.y, a.z - b.z};
+  }
+
+  // INLINED
+  void CrossProduct(vector3d& out, const vector3d& a, const vector3d& b) {
+    out.x = a.y * b.z - a.z * b.y;
+    out.y = a.z * b.x - a.x * b.z;
+    out.z = a.x * b.y - a.y * b.x;
+  }
+
 }
 
 // OFFSET: 0x00757850
@@ -864,22 +898,14 @@ void AnimatedModelNode::CalcFaceLight(const float* matrix, int frame, const floa
   static ShadeVector vertexNormals[30000];
   std::list<int> groups[32];
 
-  auto transform = [matrix](const std::array<float, 3>& position) {
-    return vector3d{
-      position[0] * matrix[0] + position[1] * matrix[3] + position[2] * matrix[6] + matrix[9],
-      position[0] * matrix[1] + position[1] * matrix[4] + position[2] * matrix[7] + matrix[10],
-      position[0] * matrix[2] + position[1] * matrix[5] + position[2] * matrix[8] + matrix[11]
-    };
-  };
-
   int faceIndex = 0;
   switch (shadeType) {
   case ANIMATED_MODEL_SHADE_NONE: {
     for (; faceIndex < this->faceCount; ++faceIndex) {
       const std::uint32_t color = (alpha << 24) + 0xFFFFFF;
-      this->faceColors[faceIndex][0] = color;
-      this->faceColors[faceIndex][1] = color;
-      this->faceColors[faceIndex][2] = color;
+      this->faceColors[faceIndex].color[0] = color;
+      this->faceColors[faceIndex].color[1] = color;
+      this->faceColors[faceIndex].color[2] = color;
     }
     break;
   }
@@ -887,49 +913,66 @@ void AnimatedModelNode::CalcFaceLight(const float* matrix, int frame, const floa
     for (; faceIndex < this->faceCount; ++faceIndex) {
       const AnimatedModelFace& face = this->faces[faceIndex];
       const AnimatedModelVertex* vertices = this->frames[frame].vertices;
-      const vector3d v0 = transform(vertices[face.vertices[0]].position);
-      const vector3d v2 = transform(vertices[face.vertices[2]].position);
-      const vector3d a{v2.x - v0.x, v2.y - v0.y, v2.z - v0.z};
-      const vector3d v1 = transform(vertices[face.vertices[1]].position);
-      const vector3d b{v2.x - v1.x, v2.y - v1.y, v2.z - v1.z};
-      const float ny = b.z * a.x - b.x * a.z;
-      const float nz = b.x * a.y - b.y * a.x;
-      const float nx = b.y * a.z - b.z * a.y;
-      const float inverse = 1.0f / SquareRoot(ny * ny + nx * nx + nz * nz);
-      const float dot = nx * inverse * light[0] + ny * inverse * light[1] + nz * inverse * light[2];
+      const std::array<float, 3>& p0 = vertices[face.vertices[0]].position;
+      const std::array<float, 3>& p1 = vertices[face.vertices[1]].position;
+      const std::array<float, 3>& p2 = vertices[face.vertices[2]].position;
+      const vector3d v0{p0[0] * matrix[0] + p0[1] * matrix[3] + p0[2] * matrix[6] + matrix[9],
+                        p0[0] * matrix[1] + p0[1] * matrix[4] + p0[2] * matrix[7] + matrix[10],
+                        p0[0] * matrix[2] + p0[1] * matrix[5] + p0[2] * matrix[8] + matrix[11]};
+      const vector3d v1{p1[0] * matrix[0] + p1[1] * matrix[3] + p1[2] * matrix[6] + matrix[9],
+                        p1[0] * matrix[1] + p1[1] * matrix[4] + p1[2] * matrix[7] + matrix[10],
+                        p1[0] * matrix[2] + p1[1] * matrix[5] + p1[2] * matrix[8] + matrix[11]};
+      const vector3d v2{p2[0] * matrix[0] + p2[1] * matrix[3] + p2[2] * matrix[6] + matrix[9],
+                        p2[0] * matrix[1] + p2[1] * matrix[4] + p2[2] * matrix[7] + matrix[10],
+                        p2[0] * matrix[2] + p2[1] * matrix[5] + p2[2] * matrix[8] + matrix[11]};
+      vector3d normal;
+      CrossProduct(normal, v2 - v1, v2 - v0);
+      const float inverse = 1.0f / SquareRoot(normal.y * normal.y + normal.x * normal.x + normal.z * normal.z);
+      normal *= inverse;
+      const float dot = normal.x * light[0] + normal.y * light[1] + normal.z * light[2];
       const float intensity = dot < 0.0f ? 0.0f : dot;
       const float redLevel = intensity * diffuse[0] + ambient[0];
-      const float red = std::min(redLevel, g_projectionDepthNumerator);
+      const float red = redLevel > 1.0f ? 1.0f : redLevel;
       const float greenLevel = intensity * diffuse[1] + ambient[1];
-      const float green = std::min(greenLevel, g_projectionDepthNumerator);
+      const float green = greenLevel > 1.0f ? 1.0f : greenLevel;
       const float blueLevel = intensity * diffuse[2] + ambient[2];
-      const float blue = std::min(blueLevel, g_projectionDepthNumerator);
+      const float blue = blueLevel > 1.0f ? 1.0f : blueLevel;
 
       for (int corner = 0; corner < 3; ++corner) {
-        const int source = this->sharedTextureVertices == 0 ? frame : 0;
-        const float scale = this->frames[source].textureVertices[face.textureVertices[corner]].shaded ? 128.0f : g_unshadedColorScale;
-        this->faceColors[faceIndex][corner] = ((((alpha << 8) | static_cast<int>(scale * red)) << 8 | static_cast<int>(scale * green)) << 8) | static_cast<int>(scale * blue);
+        int source = frame;
+        if (this->sharedTextureVertices) {
+          source = 0;
+        }
+        const ModelTextureVertex& textureVertex = this->frames[source].textureVertices[face.textureVertices[corner]];
+        const float scale = textureVertex.shaded ? 128.0f : 255.0f;
+        this->faceColors[faceIndex].color[corner] = ((((alpha << 8) | static_cast<int>(scale * red)) << 8 | static_cast<int>(scale * green)) << 8) | static_cast<int>(scale * blue);
       }
     }
     break;
   }
   case ANIMATED_MODEL_SHADE_SMOOTH: {
-    for (; faceIndex < this->faceCount; ++faceIndex) {
+    ShadeVector* nextNormal = faceNormals;
+    for (; faceIndex < this->faceCount; ++faceIndex, ++nextNormal) {
       const AnimatedModelFace& face = this->faces[faceIndex];
       const AnimatedModelVertex* vertices = this->frames[frame].vertices;
-      const vector3d v0 = transform(vertices[face.vertices[0]].position);
-      const vector3d v1 = transform(vertices[face.vertices[1]].position);
-      const vector3d v2 = transform(vertices[face.vertices[2]].position);
-      const vector3d a{v2.x - v0.x, v2.y - v0.y, v2.z - v0.z};
-      const vector3d b{v2.x - v1.x, v2.y - v1.y, v2.z - v1.z};
-      ShadeVector& normal = faceNormals[faceIndex];
-      normal.x = b.y * a.z - b.z * a.y;
-      normal.y = a.x * b.z - b.x * a.z;
-      normal.z = b.x * a.y - a.x * b.y;
-      const float inverse = 1.0f / SquareRoot(normal.y * normal.y + normal.x * normal.x + normal.z * normal.z);
-      normal.x = inverse * normal.x;
-      normal.y = inverse * normal.y;
-      normal.z = inverse * normal.z;
+      const std::array<float, 3>& p0 = vertices[face.vertices[0]].position;
+      const std::array<float, 3>& p1 = vertices[face.vertices[1]].position;
+      const std::array<float, 3>& p2 = vertices[face.vertices[2]].position;
+      const vector3d v0{p0[0] * matrix[0] + p0[1] * matrix[3] + p0[2] * matrix[6] + matrix[9],
+                        p0[0] * matrix[1] + p0[1] * matrix[4] + p0[2] * matrix[7] + matrix[10],
+                        p0[0] * matrix[2] + p0[1] * matrix[5] + p0[2] * matrix[8] + matrix[11]};
+      const vector3d v1{p1[0] * matrix[0] + p1[1] * matrix[3] + p1[2] * matrix[6] + matrix[9],
+                        p1[0] * matrix[1] + p1[1] * matrix[4] + p1[2] * matrix[7] + matrix[10],
+                        p1[0] * matrix[2] + p1[1] * matrix[5] + p1[2] * matrix[8] + matrix[11]};
+      const vector3d v2{p2[0] * matrix[0] + p2[1] * matrix[3] + p2[2] * matrix[6] + matrix[9],
+                        p2[0] * matrix[1] + p2[1] * matrix[4] + p2[2] * matrix[7] + matrix[10],
+                        p2[0] * matrix[2] + p2[1] * matrix[5] + p2[2] * matrix[8] + matrix[11]};
+      const vector3d a = v2 - v0;
+      const vector3d b = v2 - v1;
+      nextNormal->x = b.y * a.z - b.z * a.y;
+      nextNormal->y = a.x * b.z - b.x * a.z;
+      nextNormal->z = b.x * a.y - a.x * b.y;
+      Normalize(*nextNormal);
       groups[face.smoothGroup].push_back(faceIndex);
     }
 
@@ -947,36 +990,57 @@ void AnimatedModelNode::CalcFaceLight(const float* matrix, int frame, const floa
         for (int index = 0; index < this->faceCount; ++index) {
           const AnimatedModelFace& face = this->faces[index];
           if (face.smoothGroup == group && (face.vertices[0] == vertex || face.vertices[1] == vertex || face.vertices[2] == vertex)) {
-            normal.x = faceNormals[index].x + normal.x;
-            normal.y = faceNormals[index].y + normal.y;
-            normal.z = normal.z + faceNormals[index].z;
+            const ShadeVector& faceNormal = faceNormals[index];
+            normal.x += faceNormal.x;
+            normal.y += faceNormal.y;
+            normal.z += faceNormal.z;
           }
         }
 
-        if (SquareRoot(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z) != 0.0f) {
-          const float inverse = 1.0f / SquareRoot(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);
-          normal.x = inverse * normal.x;
-          normal.y = inverse * normal.y;
-          normal.z = inverse * normal.z;
+        if (Magnitude(normal) != 0.0f) {
+          NormalizeVertex(normal);
         }
       }
 
-      for (std::list<int>::iterator it = groups[group].begin(); it != groups[group].end(); it++) {
+      for (auto it = groups[group].begin(); it != groups[group].end(); it++) {
         const AnimatedModelFace& face = this->faces[*it];
 
         for (int corner = 0; corner < 3; ++corner) {
-          const ShadeVector& normal = vertexNormals[face.vertices[corner]];
           const int source = this->sharedTextureVertices == 0 ? frame : 0;
-          const float dot = normal.y * light[1] + light[0] * normal.x + normal.z * light[2];
-          const float intensity = dot < 0.0f ? 0.0f : dot;
-          const float redLevel = intensity * diffuse[0] + ambient[0];
-          const float red = std::min(redLevel, g_projectionDepthNumerator);
-          const float greenLevel = intensity * diffuse[1] + ambient[1];
-          const float blueLevel = intensity * diffuse[2] + ambient[2];
-          const float green = std::min(greenLevel, g_projectionDepthNumerator);
-          const float blue = std::min(blueLevel, g_projectionDepthNumerator);
-          const float scale = this->frames[source].textureVertices[face.textureVertices[corner]].shaded ? 128.0f : g_unshadedColorScale;
-          this->faceColors[*it][corner] = ((((alpha << 8) | static_cast<int>(scale * red)) << 8 | static_cast<int>(green * scale)) << 8) | static_cast<int>(blue * scale);
+          const ShadeVector& normal = vertexNormals[face.vertices[corner]];
+          float product = normal.x * light[0] + normal.y * light[1] + normal.z * light[2];
+          if (product < 0.0f) {
+            product = 0.0f;
+          }
+          float red;
+          float green;
+          float blue;
+          int intRed;
+          int intGreen;
+          int intBlue;
+          red = ambient[0] + product * diffuse[0];
+          if (red > 1.0f) {
+            red = 1.0f;
+          }
+          green = ambient[1] + product * diffuse[1];
+          if (green > 1.0f) {
+            green = 1.0f;
+          }
+          blue = ambient[2] + product * diffuse[2];
+          if (blue > 1.0f) {
+            blue = 1.0f;
+          }
+          const ModelTextureVertex& textureVertex = this->frames[source].textureVertices[face.textureVertices[corner]];
+          if (textureVertex.shaded) {
+            intBlue = static_cast<int>(blue * 128.0f);
+            intGreen = static_cast<int>(green * 128.0f);
+            intRed = static_cast<int>(red * 128.0f);
+          } else {
+            intRed = static_cast<int>(red * 255.0f);
+            intGreen = static_cast<int>(green * 255.0f);
+            intBlue = static_cast<int>(blue * 255.0f);
+          }
+          this->faceColors[*it].color[corner] = (((alpha << 8 | intRed) << 8 | intGreen) << 8) | intBlue;
         }
       }
     }
@@ -985,9 +1049,9 @@ void AnimatedModelNode::CalcFaceLight(const float* matrix, int frame, const floa
   default: {
     for (; faceIndex < this->faceCount; ++faceIndex) {
       const std::uint32_t color = (alpha << 24) + 0xFFFFFF;
-      this->faceColors[faceIndex][0] = color;
-      this->faceColors[faceIndex][1] = color;
-      this->faceColors[faceIndex][2] = color;
+      this->faceColors[faceIndex].color[0] = color;
+      this->faceColors[faceIndex].color[1] = color;
+      this->faceColors[faceIndex].color[2] = color;
     }
 
     ShowErrorDialog("Invalid Shade Type", 0);
@@ -995,11 +1059,13 @@ void AnimatedModelNode::CalcFaceLight(const float* matrix, int frame, const floa
   }
   }
 
-  auto it = this->children.begin();
-  while (it != this->children.end()) {
-    (*it)->CalcFaceLight(matrix, frame, light, diffuse, ambient, shadeType, alpha);
-    it++;
+  auto child = this->children.begin();
+  while (child != this->children.end()) {
+    AnimatedModelNode* node = *child;
+    node->CalcFaceLight(matrix, frame, light, diffuse, ambient, shadeType, alpha);
+    child++;
   }
+  { std::string unused; }
 }
 
 // OFFSET: 0x0075CB30
@@ -1023,50 +1089,46 @@ const void* C3dGrannyModelRes::GetMeshRenderData(
   GrannyModelInstance* model, int mesh, CTexture** texture, std::uint16_t** indices, int* triangleCount, matrix* transform,
   granny_world_pose* pose
 ) {
+  const void* vertices = nullptr;
   if (pose == nullptr) {
     pose = model->worldPose;
   }
 
   const float* matrices = GrannyControlModelsNext(pose);
-  GrannyMeshEntry* meshes = model->meshes;
-  const std::int32_t* boneIndices = GrannyGetMeshBindingToBoneIndices(meshes[mesh].binding);
-  const std::int32_t vertexCount = GrannyGetMeshVertexCount(meshes[mesh].mesh);
-  const granny_tri_material_group* groups = GrannyGetMeshTriangleGroups(meshes[mesh].mesh);
-  GrannyTextureEntry* entry = meshes[mesh].textures[groups->materialIndex];
-  if (entry != nullptr && meshes[mesh].materialCount > groups->materialIndex) {
+  GrannyMeshEntry* meshEntry = &model->meshes[mesh];
+  const std::int32_t* boneIndices = GrannyGetMeshBindingToBoneIndices(meshEntry->binding);
+  const std::int32_t vertexCount = GrannyGetMeshVertexCount(meshEntry->mesh);
+  const granny_tri_material_group* groups = GrannyGetMeshTriangleGroups(meshEntry->mesh);
+  GrannyTextureEntry* entry = meshEntry->textures[groups->materialIndex];
+  if (entry != nullptr && meshEntry->materialCount > groups->materialIndex) {
     *texture = entry->texture;
   } else {
     *texture = nullptr;
   }
 
-  if (GrannyMeshIsRigid(meshes[mesh].mesh)) {
+  if (GrannyMeshIsRigid(meshEntry->mesh)) {
     const float* composite = GrannyGetWorldPoseComposite4x4(model->worldPose, boneIndices[0]);
-    for (int row = 0; row < 4; ++row) {
-      const float* source = composite + row * 4;
-      SetRow(transform->values + row * 3, source[0], source[1], source[2]);
-    }
-
-    const void* vertices = meshes[mesh].vertices;
-    *indices = meshes[mesh].indices;
-    *triangleCount = GrannyGetMeshIndexCount(meshes[mesh].mesh) / 3;
-    if (std::strstr(meshes[mesh].mesh->name, "hair_pivot") != nullptr && this->hairPivot != nullptr) {
+    SetRow(transform->values, composite[0], composite[1], composite[2]);
+    SetRow(transform->values + 3, composite[4], composite[5], composite[6]);
+    SetRow(transform->values + 6, composite[8], composite[9], composite[10]);
+    SetRow(transform->values + 9, composite[12], composite[13], composite[14]);
+    vertices = meshEntry->vertices;
+    *indices = meshEntry->indices;
+    *triangleCount = GrannyGetMeshIndexCount(meshEntry->mesh) / 3;
+    if (std::strstr(meshEntry->mesh->name, "hair_pivot") != nullptr && this->hairPivot != nullptr) {
       this->hairPivot->transform = *transform;
     }
-
-    return vertices;
-  }
-
-  if (meshes[mesh].deformer != nullptr) {
-    GrannyDeformVertices(meshes[mesh].deformer, boneIndices, matrices, vertexCount, GrannyGetMeshVertices(meshes[mesh].mesh), this->deformBuffer);
-    GrannyGetMeshBytesPerIndex(meshes[mesh].mesh);
-    GrannyGetMeshIndices(meshes[mesh].mesh);
-    *indices = meshes[mesh].indices;
-    *triangleCount = GrannyGetMeshIndexCount(meshes[mesh].mesh) / 3;
+  } else if (meshEntry->deformer != nullptr) {
+    GrannyDeformVertices(meshEntry->deformer, boneIndices, matrices, vertexCount, GrannyGetMeshVertices(meshEntry->mesh), this->deformBuffer);
+    GrannyGetMeshBytesPerIndex(meshEntry->mesh);
+    GrannyGetMeshIndices(meshEntry->mesh);
+    vertices = this->deformBuffer;
+    *indices = meshEntry->indices;
+    *triangleCount = GrannyGetMeshIndexCount(meshEntry->mesh) / 3;
     transform->Identity();
-    return this->deformBuffer;
   }
 
-  return nullptr;
+  return vertices;
 }
 
 // OFFSET: 0x0075CD90
@@ -1153,9 +1215,10 @@ C3dModelResV1::C3dModelResV1(const char* extension, const char* prefix) {
   ResourceMgr::Instance().Register(extension, prefix, this);
 }
 
+// OFFSET: 0x0044D090
+// FUNCTION: fn_49048
 // GLOBAL: gl_25560
 C3dModelResV1 g_rsmPrototype("rsm", "model\\");
-
 struct ModelFaceHeader {
   /* 0000 */ std::uint16_t vertices[3];
   /* 0006 */ std::uint16_t textureVertices[3];
@@ -1171,7 +1234,6 @@ C3dModelResV2::C3dModelResV2() : framesPerSecond(0.0f), animationLength(0) {
 
 // INLINED
 C3dModelResV2::~C3dModelResV2() = default;
-
 // OFFSET: 0x00751ED0
 // FUNCTION: fn_07953
 C3dModelResV2* C3dModelResV2::Create() {
@@ -1204,7 +1266,6 @@ bool C3dModelResV2::Load(const char* name) {
 
   char magic[5]{};
   file.Read(magic, 4);
-
   if (std::strcmp(magic, "GRSM") != 0) {
     ShowErrorDialog("모델파일이 아닙니다. 형식을 다시한번 확인해주세요.", 0);
     return false;
@@ -1215,7 +1276,6 @@ bool C3dModelResV2::Load(const char* name) {
   this->major = major;
   unsigned char minor = 0;
   file.Read(&minor, 1);
-
   this->ReadVersion(file, minor);
   file.Close();
   this->sourceName = name;
@@ -1244,7 +1304,6 @@ void C3dModelResV2::ReadVersion1(CFile& input) {
 
   int rootCount = 0;
   input.Read(&rootCount, 4);
-
   for (int index = 0; index < rootCount; ++index) {
     unsigned bytes = 0;
     input.Read(&bytes, 4);
@@ -1255,21 +1314,21 @@ void C3dModelResV2::ReadVersion1(CFile& input) {
 
   int nodeCount = 0;
   input.Read(&nodeCount, 4);
-
   for (int index = 0; index < nodeCount; ++index) {
     auto* node = new ModelNodeV2;
     node->model = this;
     node->mesh = new ModelMesh;
     {
-      int bytes = 0;
+      unsigned bytes = 0;
       input.Read(&bytes, 4);
       char name[40]{};
       input.Read(name, bytes);
       node->name = name;
-      bytes = 0;
-      input.Read(&bytes, 4);
-
-      if (bytes > 0) {
+    }
+    {
+      unsigned bytes = 0;
+    input.Read(&bytes, 4);
+      if (static_cast<int>(bytes) > 0) {
         char parentName[40]{};
         input.Read(parentName, bytes);
         node->parentName = parentName;
@@ -1279,13 +1338,11 @@ void C3dModelResV2::ReadVersion1(CFile& input) {
     {
       int nodeTextureCount = 0;
       input.Read(&nodeTextureCount, 4);
-
       for (int texture = 0; texture < nodeTextureCount; ++texture) {
         int textureIndex = 0;
         input.Read(&textureIndex, 4);
         CTexture* loaded = g_texMgr.Load(textureNames[textureIndex].c_str(), 0, false, true, false);
         node->textures.push_back(loaded);
-
         if (loaded) {
           loaded->Retain();
         }
@@ -1315,14 +1372,13 @@ void C3dModelResV2::ReadVersion1(CFile& input) {
       ModelFaceRecord record;
       input.Read(&record, sizeof(record));
       record.CopyTo(target);
-
       if (target.smoothing.empty()) {
         target.smoothing.push_back(record.smoothGroup);
       }
     }
 
     node->mesh->faces = faces;
-    std::sort(node->mesh->faces, node->mesh->faces + node->mesh->faceCount);
+    SortModelFaces(*node->mesh);
     node->mesh->CalculateNormals();
     node->scaleKeys.Read(input);
     node->rotationKeys.Read(input);
@@ -1335,7 +1391,6 @@ void C3dModelResV2::ReadVersion1(CFile& input) {
     ModelNode* node = *it;
     if (!node->parentName.empty()) {
       ModelNode* parent = this->FindNode(node->parentName.c_str());
-
       if (parent) {
         node->parent = parent;
         parent->children.push_back(*it);
@@ -1346,7 +1401,6 @@ void C3dModelResV2::ReadVersion1(CFile& input) {
   {
     int volumeCount = 0;
     input.Read(&volumeCount, 4);
-
     for (int index = 0; index < volumeCount; ++index) {
       auto* volume = new ModelVolume;
       input.Read(volume, sizeof(ModelVolume));
@@ -1358,7 +1412,6 @@ void C3dModelResV2::ReadVersion1(CFile& input) {
 // OFFSET: 0x0075AB20
 // FUNCTION: fn_08021
 void C3dModelResV2::ReadVersion2(CFile& input) {
-  unsigned bytes;
   input.Read(&this->animationLength, 4);
   input.Read(&this->shade, 4);
   input.Read(&this->alpha, 1);
@@ -1368,7 +1421,7 @@ void C3dModelResV2::ReadVersion2(CFile& input) {
   std::vector<std::string> textureNames;
 
   for (int index = 0; index < textureCount; ++index) {
-    bytes = 0;
+    unsigned bytes = 0;
     input.Read(&bytes, 4);
     char name[40]{};
     input.Read(name, bytes);
@@ -1377,9 +1430,8 @@ void C3dModelResV2::ReadVersion2(CFile& input) {
 
   int rootCount = 0;
   input.Read(&rootCount, 4);
-
   for (int index = 0; index < rootCount; ++index) {
-    bytes = 0;
+    unsigned bytes = 0;
     input.Read(&bytes, 4);
     char name[40]{};
     input.Read(name, bytes);
@@ -1388,36 +1440,38 @@ void C3dModelResV2::ReadVersion2(CFile& input) {
 
   int nodeCount = 0;
   input.Read(&nodeCount, 4);
-
   for (int index = 0; index < nodeCount; ++index) {
     auto* node = new ModelNodeV2;
     node->model = this;
     node->mesh = new ModelMesh;
-    bytes = 0;
+    {
+      unsigned bytes = 0;
+      input.Read(&bytes, 4);
+      char name[40]{};
+      input.Read(name, bytes);
+      node->name = name;
+    }
+    {
+      unsigned bytes = 0;
     input.Read(&bytes, 4);
-    char name[40]{};
-    input.Read(name, bytes);
-    node->name = name;
-    bytes = 0;
-    input.Read(&bytes, 4);
-
-    if (static_cast<int>(bytes) > 0) {
-      char parentName[40]{};
-      input.Read(parentName, bytes);
-      node->parentName = parentName;
+      if (static_cast<int>(bytes) > 0) {
+        char parentName[40]{};
+        input.Read(parentName, bytes);
+        node->parentName = parentName;
+      }
     }
 
-    int nodeTextureCount = 0;
-    input.Read(&nodeTextureCount, 4);
-
-    for (int texture = 0; texture < nodeTextureCount; ++texture) {
-      int textureIndex = 0;
-      input.Read(&textureIndex, 4);
-      CTexture* loaded = g_texMgr.Load(textureNames[textureIndex].c_str(), 0, false, true, false);
-      node->textures.push_back(loaded);
-
-      if (loaded) {
-        loaded->Retain();
+    {
+      int nodeTextureCount = 0;
+      input.Read(&nodeTextureCount, 4);
+      for (int texture = 0; texture < nodeTextureCount; ++texture) {
+        int textureIndex = 0;
+        input.Read(&textureIndex, 4);
+        CTexture* loaded = g_texMgr.Load(textureNames[textureIndex].c_str(), 0, false, true, false);
+        node->textures.push_back(loaded);
+        if (loaded) {
+          loaded->Retain();
+        }
       }
     }
 
@@ -1441,22 +1495,20 @@ void C3dModelResV2::ReadVersion2(CFile& input) {
 
     for (int face = 0; face < faceCount; ++face) {
       ModelFace& target = faces[face];
-      bytes = 0;
+      unsigned bytes = 0;
       input.Read(&bytes, 4);
       std::vector<unsigned char> buffer;
       buffer.resize(bytes);
-      input.Read(buffer.data(), bytes);
+      input.Read(&buffer[0], bytes);
       ModelFaceHeader record;
-      std::memcpy(&record, buffer.data(), sizeof(record));
-      target.twoSided = record.twoSided;
-      for (int corner = 0; corner < 3; ++corner) {
-        target.vertices[corner] = record.vertices[corner];
-      }
+      std::memcpy(&record, &buffer[0], sizeof(record));
+      std::memcpy(target.vertices, record.vertices, sizeof(target.vertices));
       std::memcpy(target.textureVertices, record.textureVertices, sizeof(target.textureVertices));
       target.texture = record.texture;
+      target.twoSided = record.twoSided;
       const unsigned groups = (buffer.size() - sizeof(record)) / sizeof(std::uint32_t);
       target.smoothing.resize(groups);
-      std::memcpy(target.smoothing.data(), buffer.data() + sizeof(record), groups * sizeof(std::uint32_t));
+      std::memcpy(target.smoothing.data(), &buffer[0] + sizeof(record), groups * sizeof(std::uint32_t));
     }
 
     node->mesh->faces = faces;
@@ -1474,7 +1526,6 @@ void C3dModelResV2::ReadVersion2(CFile& input) {
 
     if (!node->parentName.empty()) {
       ModelNode* parent = this->FindNode(node->parentName.c_str());
-
       if (parent) {
         node->parent = parent;
         parent->children.push_back(node);
@@ -1482,13 +1533,14 @@ void C3dModelResV2::ReadVersion2(CFile& input) {
     }
   }
 
-  int volumeCount = 0;
-  input.Read(&volumeCount, 4);
-
-  for (int index = 0; index < volumeCount; ++index) {
-    auto* volume = new ModelVolume;
-    input.Read(volume, sizeof(ModelVolume));
-    this->volumes.push_back(volume);
+  {
+    int volumeCount = 0;
+    input.Read(&volumeCount, 4);
+    for (int index = 0; index < volumeCount; ++index) {
+      auto* volume = new ModelVolume;
+      input.Read(volume, sizeof(ModelVolume));
+      this->volumes.push_back(volume);
+    }
   }
 }
 
@@ -1501,7 +1553,6 @@ void C3dModelResV2::ReadVersion3(CFile& input) {
   input.Read(&this->framesPerSecond, 4);
   int rootCount = 0;
   input.Read(&rootCount, 4);
-
   for (int index = 0; index < rootCount; ++index) {
     unsigned bytes = 0;
     input.Read(&bytes, 4);
@@ -1512,40 +1563,40 @@ void C3dModelResV2::ReadVersion3(CFile& input) {
 
   int nodeCount = 0;
   input.Read(&nodeCount, 4);
-
   for (int index = 0; index < nodeCount; ++index) {
     auto* node = new ModelNodeV2;
     node->model = this;
     node->mesh = new ModelMesh;
     {
-      int bytes = 0;
+      unsigned bytes = 0;
       input.Read(&bytes, 4);
       char name[40]{};
       input.Read(name, bytes);
       node->name = name;
-      bytes = 0;
+    }
+    {
+      unsigned bytes = 0;
       input.Read(&bytes, 4);
-
-      if (bytes > 0) {
+      if (static_cast<int>(bytes) > 0) {
         char parentName[40]{};
         input.Read(parentName, bytes);
         node->parentName = parentName;
       }
     }
 
-    int nodeTextureCount = 0;
-    input.Read(&nodeTextureCount, 4);
-
-    for (int texture = 0; texture < nodeTextureCount; ++texture) {
-      unsigned textureBytes = 0;
-      input.Read(&textureBytes, 4);
-      char textureName[40]{};
-      input.Read(textureName, textureBytes);
-      CTexture* loaded = g_texMgr.Load(textureName, 0, false, true, false);
-      node->textures.push_back(loaded);
-
-      if (loaded) {
-        loaded->Retain();
+    {
+      int nodeTextureCount = 0;
+      input.Read(&nodeTextureCount, 4);
+      for (int texture = 0; texture < nodeTextureCount; ++texture) {
+        unsigned textureBytes = 0;
+        input.Read(&textureBytes, 4);
+        char textureName[40]{};
+        input.Read(textureName, textureBytes);
+        CTexture* loaded = g_texMgr.Load(textureName, 0, false, true, false);
+        node->textures.push_back(loaded);
+        if (loaded) {
+          loaded->Retain();
+        }
       }
     }
 
@@ -1576,12 +1627,10 @@ void C3dModelResV2::ReadVersion3(CFile& input) {
       input.Read(buffer.data(), size);
       ModelFaceHeader record;
       std::memcpy(&record, buffer.data(), sizeof(record));
-      target.twoSided = record.twoSided;
-      for (int corner = 0; corner < 3; ++corner) {
-        target.vertices[corner] = record.vertices[corner];
-      }
+      std::memcpy(target.vertices, record.vertices, sizeof(target.vertices));
       std::memcpy(target.textureVertices, record.textureVertices, sizeof(target.textureVertices));
       target.texture = record.texture;
+      target.twoSided = record.twoSided;
       const unsigned groups = (buffer.size() - sizeof(record)) / sizeof(std::uint32_t);
       target.smoothing.resize(groups);
       std::memcpy(target.smoothing.data(), buffer.data() + sizeof(record), groups * sizeof(std::uint32_t));
@@ -1595,13 +1644,11 @@ void C3dModelResV2::ReadVersion3(CFile& input) {
     node->positionKeys.Read(input);
     int textureAnimations = 0;
     input.Read(&textureAnimations, 4);
-
     for (int animation = 0; animation < textureAnimations; ++animation) {
       int texture = 0;
       input.Read(&texture, 4);
       ModelTextureChannels channels;
       channels.Read(input);
-
       node->textureKeys[texture] = channels;
     }
 
@@ -1614,7 +1661,6 @@ void C3dModelResV2::ReadVersion3(CFile& input) {
 
     if (!node->parentName.empty()) {
       ModelNode* parent = this->FindNode(node->parentName.c_str());
-
       if (parent) {
         node->parent = parent;
         parent->children.push_back(node);
@@ -1625,13 +1671,16 @@ void C3dModelResV2::ReadVersion3(CFile& input) {
   {
     int volumeCount = 0;
     input.Read(&volumeCount, 4);
-
     for (int index = 0; index < volumeCount; ++index) {
       auto* volume = new ModelVolume;
       input.Read(volume, sizeof(ModelVolume));
       this->volumes.push_back(volume);
     }
   }
+  { std::string unused; }
+  { std::string unused; }
+  { std::string unused; }
+
 }
 
 // INLINED
@@ -1639,5 +1688,7 @@ C3dModelResV2::C3dModelResV2(const char* extension, const char* prefix) {
   ResourceMgr::Instance().Register(extension, prefix, this);
 }
 
+// OFFSET: 0x0044D110
+// FUNCTION: fn_49049
 // GLOBAL: gl_25561
 C3dModelResV2 g_rsm2Prototype("rsm2", "model\\");

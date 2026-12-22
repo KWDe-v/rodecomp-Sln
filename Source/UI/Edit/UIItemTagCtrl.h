@@ -18,7 +18,7 @@ public:
   virtual bool CanInsertTag(const std::string& name, int width);
   virtual void AddTagButton(UIWindow* button);
   virtual void RemoveTagChild(UIWindow* child);
-  virtual void PlaceTagButton(UIWindow* button, const std::string& name, const int& x, const int& unused) = 0;
+  virtual void PlaceTagButton(UIWindow* button, const std::string& name, const int& x, const int& unused);
 
   void ClearTags();
   std::string AppendTag(const std::string& name);
@@ -50,6 +50,7 @@ public:
 class UIItemTagOnMail : public UIItemTagCtrl {
 public:
   UIItemTagOnMail();
+  ~UIItemTagOnMail() override;
   bool CanInsertTag(const std::string& name, int width) override;
   void AddTagButton(UIWindow* button) override;
   void SetLines(const std::vector<std::string>& lines);
@@ -62,6 +63,7 @@ public:
 class UIItemTagOnMegaPhone : public UIItemTagCtrl {
 public:
   UIItemTagOnMegaPhone();
+  ~UIItemTagOnMegaPhone() override;
   bool CanInsertTag(const std::string& name, int width) override;
   void AddTagButton(UIWindow* button) override;
   void RemoveTagChild(UIWindow* child) override;

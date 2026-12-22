@@ -1,13 +1,17 @@
-build/
+bin
+build
+cache/
+logs/
+tmp/
+scripts/data
+scripts/exe/__pycache__/
+scripts/exe/patches/__pycache__/
+scripts/exe/third_party/__pycache__/
+scripts/exe/third_party/ordlookup/__pycache__/
 
-# stray object files (build output belongs in build/) and lib.exe .exp side-outputs
-*.obj
-ThirdParty/ImportLibs/*.exp
-
-# import-lib sources: only the generated *.lib are needed to build; the *.def
-# (used once to produce them via lib.exe /DEF) are kept locally but not versioned
-ThirdParty/ImportLibs/*.def
-
-# Visual Studio local state
+# Local Visual Studio and MSVC output
 .vs/
 *.vcxproj.user
+*.obj
+ThirdParty/ImportLibs/*.exp
+ThirdParty/ImportLibs/*.def

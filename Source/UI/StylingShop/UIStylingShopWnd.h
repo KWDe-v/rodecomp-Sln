@@ -42,6 +42,7 @@ enum StylingAccessorySlot : int {
 
 class UIDisplayCharacter : public UIWindow {
 public:
+  ~UIDisplayCharacter() override;
   UIDisplayCharacter();
   explicit UIDisplayCharacter(bool hideFavoriteButton);
   __declspec(noinline) void LoadSessionStyle();
@@ -54,6 +55,8 @@ public:
   void OnCreate(int width, int height) override;
   void Paint() override;
   int SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) override;
+  void DrawCharacter();
+  void UpdateFavoriteButton(const bool& favorite);
 
   /* 007C */ const char* shadowBitmapName;
   /* 0080 */ int slotNumber;
@@ -90,11 +93,13 @@ public:
   void ResetCheckBoxes();
   void ArrangeCheckBoxes(const int& layout);
   void CheckColoringGoods(bool* coloring);
+  bool CheckZeny(int zeny, int index);
   bool CheckPayment(const int& index, const int& zeny, const int& itemId, const int& costumeItemId);
   void GetPayment(const int& type, int* zeny, int* itemId, int* costumeItemId);
   void UpdateChangedStyles();
   bool SendStyleChange();
   void DrawPaymentItem(const int& type, const int& zeny, const int& itemId, bool enabled, const int& row);
+  void UpdatePayable(const bool& payable, const int& row, std::uint32_t* color, const int& zeny, int* totalZeny);
   void DrawPayments();
   void OnCreate(int width, int height) override;
   void Paint() override;
@@ -124,12 +129,11 @@ public:
   ~UIStylingshopTabParentWnd() override;
   void UpdateFavoriteButton(const bool& favorite);
   bool IsBuyable() const;
+  bool IsTabVisible(unsigned int index) const;
 
   /* 007C */ UIDisplayCharacter* m_display;
   /* 0080 */ UIShowInfoWnd* m_showInfo;
-  /* 0084 */ bool primaryTabVisible;
-  /* 0085 */ bool padding_0085;
-  /* 0086 */ bool accessoryTabVisible;
+  /* 0084 */ bool tabVisible[4];
 
   void OnCreate(int width, int height) override;
   void Paint() override;
@@ -148,6 +152,7 @@ class UIStylingShopButton;
 
 class UIStylingShopWnd : public UIFrameWnd {
 public:
+  ~UIStylingShopWnd() override;
   UIStylingShopWnd();
 
   /* 00B4 */ UIBitmapButton* m_buyButton;
@@ -160,7 +165,10 @@ public:
   void AddTab(const char* normal, const char* hover, const char* pressed, const int& id, UIStylingshopTabParentWnd* tab, const char* tooltip);
   void RefreshFavoriteButton();
   bool AddToMyStyle();
+  __forceinline void CopyFavoriteStyles(const UIDisplayCharacter* display);
   void SetBuyEnabled(bool enabled);
+  bool RefreshBuyButton();
+  int IsFavoriteVisible();
   int SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) override;
 };
 
@@ -182,7 +190,8 @@ protected:
 
 class UIAccessoryCusWnd : public UIStylingshopTabParentWnd {
 public:
-  // INLINED
+  // OFFSET: 0x00822CF0
+  // FUNCTION: fn_49661
   explicit UIAccessoryCusWnd() : UIStylingshopTabParentWnd() {
   }
   void OnCreate(int width, int height) override;
@@ -194,6 +203,7 @@ class UIStaticBitmap;
 
 class UIAccessoryShowCase : public UIScrollWnd {
 public:
+  ~UIAccessoryShowCase() override;
   // OFFSET: 0x00822D70
   // FUNCTION: fn_46528
   UIAccessoryShowCase(int width, int height) : UIScrollWnd(width, height, 0), m_itemFrames() {
@@ -211,6 +221,7 @@ public:
 
 class UIBasicStylingWnd : public UIStylingshopTabParentWnd {
 public:
+  ~UIBasicStylingWnd() override;
   UIBasicStylingWnd();
   void OnCreate(int width, int height) override;
   void Paint() override;
@@ -224,8 +235,11 @@ class UISlotOfMyStyleWnd;
 
 class UIMyStyleWnd : public UIStylingshopTabParentWnd {
 public:
+  ~UIMyStyleWnd() override;
   UIMyStyleWnd();
+  bool IsBuyable() const;
   void RemoveSelectedStyle();
+  bool AddStyle(UIDisplayCharacter* display);
   void LoadLikeList();
   void SaveLikeList();
   void OnCreate(int width, int height) override;
@@ -242,6 +256,7 @@ public:
 class UISlotOfMyStyleWnd : public UIStylingshopTabParentWnd {
 public:
   UISlotOfMyStyleWnd();
+  void GetStyleText(char* text);
   void OnCreate(int width, int height) override;
   void Paint() override;
   int SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) override;

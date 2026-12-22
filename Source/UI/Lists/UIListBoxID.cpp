@@ -3,6 +3,13 @@
 
 #include "UI/Lists/UIScrollBar.h"
 
+template <>
+// OFFSET: 0x00672490
+// FUNCTION: fn_49466
+inline std::map<int, IdListLine>::_Mybase::~_Tree() noexcept {
+  this->_Get_scary()->_Erase_head(this->_Getal());
+}
+
 // OFFSET: 0x0086CEA0
 // FUNCTION: fn_11038
 UIComboBoxID::UIComboBoxID() {
@@ -11,7 +18,7 @@ UIComboBoxID::UIComboBoxID() {
 
 // OFFSET: 0x00870800
 // FUNCTION: fn_46472
-__declspec(noinline) UIComboBoxID::~UIComboBoxID() = default;
+UIComboBoxID::~UIComboBoxID() = default;
 
 // OFFSET: 0x00871120
 // FUNCTION: fn_11106

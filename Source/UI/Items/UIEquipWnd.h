@@ -16,6 +16,8 @@ class UIScrollBar;
 class UIEquipWnd : public UIFrameWnd {
 public:
   UIEquipWnd();
+  const char* OptionOffTooltip();
+  bool IsEquipViewHidden() const;
   int DamageSkinSlotAt(int x, int y) const;
   bool NeedsFrameRefresh() override;
   void Move(int x, int y) override;
@@ -37,7 +39,14 @@ public:
   /* 00EC */ UITabControl* m_tabs;
   /* 00F0 */ int m_page;
   /* 00F4 */ int m_contentTop;
-  /* 00F8 */ int appearance[8];
+  /* 00F8 */ int displayJob;
+  /* 00FC */ int displaySex;
+  /* 0100 */ int displayHead;
+  /* 0104 */ int upperHeadgear;
+  /* 0108 */ int middleHeadgear;
+  /* 010C */ int lowerHeadgear;
+  /* 0110 */ int bodyStyle;
+  /* 0114 */ int headPalette;
   /* 0118 */ int robeId;
   /* 011C */ int costumeJob;
   /* 0120 */ UIListBoxTitle* m_titleList;
@@ -64,6 +73,41 @@ public:
   void OnRBtnDown(int x, int y) override;
   void OnWheel(int delta) override;
   int SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intptr_t b, std::intptr_t c, std::intptr_t d) override;
+
+  // INLINED
+  int GetJob() const {
+    return this->displayJob;
+  }
+
+  // INLINED
+  int GetSex() const {
+    return this->displaySex;
+  }
+
+  // INLINED
+  int GetHead() const {
+    return this->displayHead;
+  }
+
+  // INLINED
+  int GetUpperHeadgear() const {
+    return this->upperHeadgear;
+  }
+
+  // INLINED
+  int GetMiddleHeadgear() const {
+    return this->middleHeadgear;
+  }
+
+  // INLINED
+  int GetLowerHeadgear() const {
+    return this->lowerHeadgear;
+  }
+
+  // INLINED
+  int GetCostumeJob() const {
+    return this->costumeJob;
+  }
 
   void DrawDamageSkinPage();
   void DrawEquipSlots();

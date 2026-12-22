@@ -18,4 +18,8 @@ private:
   /* 002C */ bool m_registered;
 };
 
+#if defined(_WIN32) && !defined(_WIN64)
+static_assert(sizeof(CAsyncWorkRecycleObjectPoolMgr) == 48);
+#endif
+
 #endif

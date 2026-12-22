@@ -87,13 +87,23 @@ UICntWnd::~UICntWnd() = default;
 // FUNCTION: fn_11678
 UIFrameWnd::~UIFrameWnd() = default;
 
+// OFFSET: 0x008A4F10
+// FUNCTION: fn_49332
+// OFFSET: 0x008A6180
+// FUNCTION: fn_11693
+UIHomunInfoWnd::~UIHomunInfoWnd() {
+  if (this->feedConfirmation) {
+    g_windowMgr.Schedule(this->feedConfirmation);
+  }
+}
+
 // OFFSET: 0x008A5050
 // FUNCTION: fn_11679
 __declspec(noinline) UILoginWnd::~UILoginWnd() = default;
 
 // OFFSET: 0x008A5220
 // FUNCTION: fn_11680
-UIMessageBox::~UIMessageBox() = default;
+__declspec(noinline) UIMessageBox::~UIMessageBox() = default;
 
 // OFFSET: 0x008A54C0
 // FUNCTION: fn_11681
@@ -145,18 +155,6 @@ void UIFrameWnd::MoveFromOrigin(int dx, int dy) {
   this->geometry.y = this->m_originY + dy;
 }
 
-// OFFSET: 0x00A7D870
-// FUNCTION: fn_16956
-void UIWindow::ToScreen(int& x, int& y) const {
-  x += this->geometry.x;
-  y += this->geometry.y;
-
-  for (const UIWindow* node = this->parent; node; node = node->parent) {
-    x += node->geometry.x;
-    y += node->geometry.y;
-  }
-}
-
 // INLINED
 static __forceinline void RaiseWindow(UIWindow* window) {
   if (g_windowMgr.lastWindowId != window->geometry.id) {
@@ -194,13 +192,12 @@ void UIFrameWnd::OnMouseMove(int x, int y) {
     return;
   }
 
-  int screen[2];
-  screen[1] = x;
-  screen[0] = y;
+  int screenX = x;
+  int screenY = y;
   int ownX, ownY;
-  this->ToScreen(screen[1], screen[0]);
-  const int dx = screen[1] - this->m_dragX;
-  const int dy = screen[0] - this->m_dragY;
+  this->ToScreen(screenX, screenY);
+  const int dx = screenX - this->m_dragX;
+  const int dy = screenY - this->m_dragY;
 
   if (!g_snapMgr.Contains(this)) {
     this->Move(this->m_originX + dx, this->m_originY + dy);
@@ -702,11 +699,11 @@ int UICntWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intpt
     return 0;
   case UM_SET_COUNT: {
     char buffer[16];
-    this->m_edit->SetText(_itoa(static_cast<int>(a), buffer, 10));
+    this->m_edit->SetText(_itoa(a, buffer, 10));
     return 0;
   }
   case UM_SET_TARGET:
-    this->m_event = static_cast<int>(a);
+    this->m_event = a;
     return 0;
   case UM_COMMAND:
     if (a == ID_OK) {
@@ -892,7 +889,7 @@ int UIChatRoomWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::
     }
 
     const std::string self = g_session.DecodePlayerName();
-    const std::map<std::string, int>::iterator found = this->memberRoles.find(self);
+    std::map<std::string, int>::iterator found = this->memberRoles.find(self);
     if (found == this->memberRoles.end()) {
       break;
     }
@@ -903,7 +900,8 @@ int UIChatRoomWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::
 
     if (this->memberList->selected != -1) {
       const std::string target = this->memberList->lines[this->memberList->selected];
-      if (this->memberRoles.end() == this->memberRoles.find(target) || this->memberRoles[target] == CHAT_ROOM_ROLE_UNKNOWN_MINUS_1) {
+      found = this->memberRoles.find(target);
+      if (found == this->memberRoles.end() || this->memberRoles[target] == CHAT_ROOM_ROLE_UNKNOWN_MINUS_1) {
         break;
       }
       switch (rank) {
@@ -980,12 +978,12 @@ int UIChatRoomWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::
     break;
   }
   case UM_ROLE_CHANGE: {
-    const std::map<std::string, int>::iterator found = this->memberRoles.find(reinterpret_cast<const char*>(a));
-    if (found != this->memberRoles.end()) {
-      this->memberRoles[reinterpret_cast<const char*>(a)] = static_cast<int>(b);
+    std::map<std::string, int>::iterator it = this->memberRoles.find(reinterpret_cast<const char*>(a));
+    if (it != this->memberRoles.end()) {
+      this->memberRoles[reinterpret_cast<const char*>(a)] = b;
     }
     this->memberList->Clear();
-    for (std::map<std::string, int>::iterator it = this->memberRoles.begin(); it != this->memberRoles.end(); ++it) {
+    for (it = this->memberRoles.begin(); it != this->memberRoles.end(); ++it) {
       const int color = it->second != CHAT_ROOM_ROLE_OWNER ? 0 : 0x808000;
       this->memberList->AddText(it->first.c_str(), color, nullptr);
     }
@@ -1009,7 +1007,7 @@ int UIChatRoomWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::
     this->memberRoles.erase(this->memberRoles.begin(), this->memberRoles.end());
     break;
   case UM_ADDMEMBER: {
-    this->memberRoles[reinterpret_cast<const char*>(a)] = static_cast<int>(b);
+    this->memberRoles[reinterpret_cast<const char*>(a)] = b;
     int color = 0;
     if (b == CHAT_ROOM_ROLE_OWNER) {
       color = 0x808000;
@@ -1037,7 +1035,7 @@ int UIChatRoomWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::
       const int leave = static_cast<int>(message.find(")님이 퇴장 하였습니다.", 0));
       const int colon = static_cast<int>(message.find(" :", 0));
       if (enter > 0 && enter < length) {
-        if (g_serviceType == ServiceUae && g_tipOfTheDayEnglish) {
+        if (g_serviceType == ServiceUae && g_windowMgr.tipOfTheDayEnglish) {
           std::memcpy(name, text + enter + 1, length - enter);
           name[length - enter] = '\0';
         } else {
@@ -1045,7 +1043,7 @@ int UIChatRoomWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::
           name[enter - 1] = '\0';
         }
       } else if (leave > 0 && leave < length) {
-        if (g_serviceType == ServiceUae && g_tipOfTheDayEnglish) {
+        if (g_serviceType == ServiceUae && g_windowMgr.tipOfTheDayEnglish) {
           std::memcpy(name, text + leave + 1, length - leave);
           name[length - leave] = '\0';
         } else {
@@ -1053,7 +1051,7 @@ int UIChatRoomWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::
           name[leave - 1] = '\0';
         }
       } else if (colon > 0 && colon < length && colon < 24) {
-        if (g_serviceType == ServiceUae && g_tipOfTheDayEnglish) {
+        if (g_serviceType == ServiceUae && g_windowMgr.tipOfTheDayEnglish) {
           std::memcpy(name, text + colon, length - colon);
           name[length - colon] = '\0';
         } else {
@@ -1075,7 +1073,7 @@ int UIChatRoomWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::
     }
 
     for (unsigned index = 0; index < lines.size(); ++index) {
-      this->history->AddText(lines[index].c_str(), static_cast<int>(b), name);
+      this->history->AddText(lines[index].c_str(), b, name);
     }
     break;
   }

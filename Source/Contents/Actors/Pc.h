@@ -41,7 +41,7 @@ public:
   void UpdateFootprints(int kind);
 
   bool ProcessState() override;
-  void SetState(int state, int resetPosition) override;
+  void SetState(int state, bool resetPosition) override;
   void SetSprRobe(int first, int second) override;
   void SetSprActFull(
     int first, int second, int third, std::int64_t weapon, int sixth, int seventh, int eighth, int ninth, int tenth, int eleventh
@@ -51,7 +51,7 @@ public:
   ) override;
   void SetSprJob(int job) override;
   void SetSprHead(int value) override;
-  void SetSprWeapon(int first, int second) override;
+  void SetSprWeapon(std::int64_t weapon) override;
   void SetSprWeapon2(std::int64_t weapon) override;
   void SetSprAccessory(int value) override;
   void SetSprAccessory2(int value) override;
@@ -79,6 +79,8 @@ public:
   void RefreshAccessory3() override;
   void SetSex(int value) override;
 
+  float CalcMotionSpeedScale(int speed);
+  void UpdateBodyExtent();
   void AddMsgEffect(CGameObject* effect);
   void RenderBodyOutline(int layer, const float* position, float x, float y, float distanceScale, float scale, float depth, std::uint32_t color);
   bool IsDrawOnTop();
@@ -100,13 +102,19 @@ public:
   CRes* GetEquipAction(unsigned slot) const;
   CRes* GetEquipSprite(int slot) const;
   int JobActionBase(int state);
+  CRes* LoadFirstJobAction();
+  CRes* LoadFirstJobSprite();
+  bool IsTopLayerRobe();
+  void UpdateRidingPalette();
+  void OffsetAccessoryLayerDepth(int layer, SpriteQuad& quad, float bottomDepth, float topDepth);
+  void DrawRobe(bool drawOnTop, int argument, int* order, const float* position, float x, float y, float distanceScale, float scale, float depth);
   bool IsCostumeOutfit() const;
   int GetDualWieldWeaponType(int first, int second);
   bool HasAppearanceOverride();
   void DrawBody(int argument, int layer, const float* position, float x, float y, float distanceScale, float scale, float depth);
   void RenderOverlaySprite(const float* matrix, int);
   void UpdateGaugeWindow();
-  void DrawLayers(const float* matrix, int padding_0030, char blendVariant);
+  void DrawLayers(const float* matrix, int blendMode, char blendVariant);
 
   float* GetExtent(float* extent) const override;
 
@@ -172,7 +180,7 @@ public:
   void Render(int argument) override;
 
   /* 04F8 */ float motionY;
-  /* 04FC */ int destCellZ;
+  /* 04FC */ std::uint32_t fadeStep;
   /* 0500 */ unsigned char padding_0500[0x0C];
   /* 050C */ CPc* blurSource;
 };
@@ -188,9 +196,9 @@ public:
   void Render(int argument) override;
 
   /* 04F8 */ float motionY;
-  /* 04FC */ int destCellZ;
+  /* 04FC */ std::uint32_t fadeStep;
   /* 0500 */ unsigned char padding_0500[0x0C];
-  /* 050C */ int preMoveOn;
+  /* 050C */ std::uint32_t processCount;
   /* 0510 */ CPc* sourcePc;
   /* 0514 */ int padding_0514;
 };
@@ -206,9 +214,9 @@ public:
   void Render(int argument) override;
 
   /* 04F8 */ float motionY;
-  /* 04FC */ int destCellZ;
+  /* 04FC */ std::uint32_t fadeStep;
   /* 0500 */ unsigned char padding_0500[0x0C];
-  /* 050C */ int preMoveOn;
+  /* 050C */ std::uint32_t processCount;
   /* 0510 */ CPc* sourcePc;
   /* 0514 */ int padding_0514;
 };
@@ -216,6 +224,7 @@ public:
 class CPlayer : public CPc {
 public:
   CPlayer();
+  ~CPlayer() override;
   bool OnProcess() override;
   void SendMsg(
     CGameObject* sender, std::int64_t message, std::int64_t b, std::int64_t c, std::int64_t d, std::int64_t e, std::int64_t f, std::int64_t g
@@ -223,6 +232,8 @@ public:
   static int AngleToDirection(float angle);
 
   bool IsSpecialState(int state) const;
+  bool IsInFollowRange(CGameActor* target, int range);
+  void ProcessPreengagedMove();
   void ReapplySkillEffects();
   void RegisterPos() override;
   void UnRegisterPos() override;
@@ -232,7 +243,7 @@ public:
   float AdjustFollowDistance(CGameActor* target, float distance);
   void UpdatePendingAction();
   void Initialize();
-  void SetState(int state, int resetPosition) override;
+  void SetState(int state, bool resetPosition) override;
 
   /* 04F8 */ int destCellX;
   /* 04FC */ int destCellZ;
@@ -281,12 +292,12 @@ public:
   void SetAction(unsigned animation, int motion, int repeat) override;
   void ProcessMotion() override;
   bool ProcessState() override;
-  void SetState(int first, int second) override;
+  void SetState(int first, bool second) override;
   void SetSprActFull(int first, int second, int third, std::int64_t weapon, int sixth, int seventh, int eighth, int ninth, int tenth, int eleventh) override;
   void SetSprAct2(int first, int second, int third, std::int64_t weapon, int sixth, int seventh, int eighth, int ninth, int tenth, int eleventh) override;
   void SetSprJob(int value) override;
   void SetSprHead(int value) override;
-  void SetSprWeapon(int first, int second) override;
+  void SetSprWeapon(std::int64_t weapon) override;
   void SetSprWeapon2(std::int64_t weapon) override;
   void SetSprAccessory(int value) override;
   void SetSprAccessory2(int value) override;

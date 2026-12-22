@@ -23,6 +23,9 @@ __forceinline int Random(int range) {
 }
 }
 
+// GLOBAL: gl_29584
+float g_pokjukScaleFactor = 1.01f;
+
 // OFFSET: 0x00B76DF0
 // FUNCTION: fn_46041
 CSphereWind2Effect::CSphereWind2Effect() : CEffect(EF_BABY) {
@@ -30,7 +33,7 @@ CSphereWind2Effect::CSphereWind2Effect() : CEffect(EF_BABY) {
 
 // OFFSET: 0x00B76E90
 // FUNCTION: fn_46042
-__declspec(noinline) CSphereWind2Effect::~CSphereWind2Effect() {
+CSphereWind2Effect::~CSphereWind2Effect() {
 }
 
 // OFFSET: 0x00B77340
@@ -149,8 +152,8 @@ static __forceinline void StoreSegment(EffectPoint (&lastPoints)[2], CParticle* 
 void CSphereWind2Effect::UpdateSegmentVertices(CParticle* particle) {
   if (particle && particle->elapsedFrames > 0) {
     const int texPart = particle->columnIndex;
-    const int step = static_cast<int>(static_cast<float>(particle->angleParameter) / 20.0f);
-    const int pitch = static_cast<int>(static_cast<float>(step * texPart) + particle->angle) % 360;
+    const int step = static_cast<int>(particle->angleParameter / 20.0f);
+    const int pitch = static_cast<int>(step * texPart + particle->angle) % 360;
 
     EffectPoint points[4];
     const int angle = particle->phaseParameter;
@@ -162,52 +165,52 @@ void CSphereWind2Effect::UpdateSegmentVertices(CParticle* particle) {
 
 // OFFSET: 0x00B778C0
 // FUNCTION: fn_46045
-__forceinline void CSphereWind2Effect::UpdateSegment(CParticle* particle) {
-  if (particle) {
-    if (particle->elapsedFrames > 0) {
-      int alpha = particle->alpha;
-      if (particle->elapsedFrames <= 25) {
-        alpha += 2;
-      } else if (particle->elapsedFrames > 70) {
-        alpha -= 2;
-      }
-
-      particle->alpha = alpha >= 0 ? alpha : 0;
-      const float scale = particle->scale * 1.01f;
-      particle->scale = scale;
-
-      const int oldAngle = particle->phaseParameter;
-      particle->phaseParameter = oldAngle + (oldAngle + 1 < 360 ? 1 : -359);
-      const int texPart = particle->columnIndex;
-
-      float& spin = particle->angle;
-      float rotation = particle->animationParameters[0] + spin;
-      if (rotation >= 360.0f) {
-        rotation -= 360.0f;
-      }
-      spin = rotation;
-
-      const int step = static_cast<int>(static_cast<float>(particle->angleParameter) / g_fireflyGroundOffset);
-      const int pitch = static_cast<int>(static_cast<float>(step * texPart) + particle->angle) % 360;
-      const int angle = particle->phaseParameter;
-      EffectPoint points[4];
-      const float radius = particle->speedParameter;
-      points[0].y = scale * g_sinTable[angle] * g_cosTable[pitch];
-      points[0].z = scale * g_sinTable[pitch];
-      points[0].x = scale * g_cosTable[angle] * g_cosTable[pitch];
-      points[1].x = -g_sinTable[angle] * radius;
-      points[1].y = radius * g_cosTable[angle];
-      points[1].z = 0.0f;
-      const vector3d offset = {0.0f, particle->animationParameter, 0.0f};
-      points[3].x = points[0].x + points[1].x + offset.x;
-      points[3].y = points[0].y + points[1].y + offset.y;
-      points[3].z = points[0].z + points[1].z + offset.z;
-      points[2].x = points[0].x - points[1].x + offset.x;
-      points[2].y = points[0].y - points[1].y + offset.y;
-      points[2].z = points[0].z - points[1].z + offset.z;
-      StoreSegment(this->lastPoints, particle, texPart, points);
-    }
+void CSphereWind2Effect::UpdateSegment(CParticle* particle) {
+  if (!particle || particle->elapsedFrames <= 0) {
+    return;
   }
+
+  int alpha = particle->alpha;
+  if (particle->elapsedFrames <= 25) {
+    alpha += 2;
+  } else if (particle->elapsedFrames > 70) {
+    alpha -= 2;
+  }
+  particle->alpha = alpha >= 0 ? alpha : 0;
+
+  particle->phaseParameter += particle->phaseParameter + 1 < 360 ? 1 : -359;
+  const int texPart = particle->columnIndex;
+  particle->scale *= 1.01f;
+  const float& scale = particle->scale;
+
+  float& spin = particle->angle;
+  float rotation = particle->animationParameters[0] + spin;
+  if (rotation >= g_fullCircleAngle) {
+    rotation -= g_fullCircleAngle;
+  }
+  spin = rotation;
+
+  const int angle = particle->phaseParameter;
+  const int step = static_cast<int>(particle->angleParameter / 20.0f);
+  const int pitch = static_cast<int>(step * texPart + rotation) % 360;
+
+  EffectPoint points[4];
+  points[0].x = scale * g_cosTable[angle] * g_cosTable[pitch];
+  const float sinAngle = g_sinTable[angle];
+  points[0].y = scale * sinAngle * g_cosTable[pitch];
+  points[0].z = g_sinTable[pitch] * scale;
+  points[1].x = -sinAngle * particle->speedParameter;
+  points[1].y = particle->speedParameter * g_cosTable[angle];
+  points[1].z = 0.0f;
+  const float offsetY = particle->animationParameter;
+  points[3].x = points[1].x + points[0].x + 0.0f;
+  points[3].y = points[0].y + points[1].y + offsetY;
+  points[3].z = points[0].z + points[1].z + 0.0f;
+  points[2].z = points[0].z - points[1].z + 0.0f;
+  points[2].x = points[0].x - points[1].x + 0.0f;
+  points[2].y = points[0].y - points[1].y + offsetY;
+
+  StoreSegment(this->lastPoints, particle, texPart, points);
 }
 
 // OFFSET: 0x00B775F0
@@ -215,11 +218,52 @@ __forceinline void CSphereWind2Effect::UpdateSegment(CParticle* particle) {
 void CSphereWind2Effect::OnProcess() {
   for (auto it = this->particles.begin(); it != this->particles.end(); ++it) {
     CParticle* particle = *it;
-    vector3d& particlePosition = (*it)->position;
-    particlePosition.x = this->position[0];
-    particlePosition.y = this->position[1];
-    particlePosition.z = this->position[2];
-    this->UpdateSegment(particle);
+    particle->position = this->positionVector;
+
+    if (particle && particle->elapsedFrames > 0) {
+      int alpha = particle->alpha;
+      if (particle->elapsedFrames <= 25) {
+        alpha += 2;
+      } else if (particle->elapsedFrames > 70) {
+        alpha -= 2;
+      }
+      particle->alpha = alpha >= 0 ? alpha : 0;
+
+      particle->phaseParameter += particle->phaseParameter + 1 < 360 ? 1 : -359;
+      const int texPart = particle->columnIndex;
+      particle->scale *= 1.01f;
+      const float& scale = particle->scale;
+
+      if (particle->animationParameters[0] + particle->angle >= 360.0f) {
+        particle->angle = particle->animationParameters[0] + particle->angle - 360.0f;
+      } else {
+        particle->angle = particle->animationParameters[0] + particle->angle;
+      }
+
+      const int angle = particle->phaseParameter;
+      const int step = static_cast<int>(particle->angleParameter / 20.0f);
+      const int pitch = static_cast<int>(step * texPart + particle->angle) % 360;
+
+      EffectPoint points[4];
+      const float cosAngle = g_cosTable[angle];
+      points[0].x = scale * cosAngle * g_cosTable[pitch];
+      const float sinAngle = g_sinTable[angle];
+      points[0].y = scale * sinAngle * g_cosTable[pitch];
+      points[0].z = g_sinTable[pitch] * scale;
+
+      const float radius = particle->speedParameter;
+      points[1].x = -sinAngle * radius;
+      points[1].y = radius * cosAngle;
+      points[1].z = 0.0f;
+      points[2].x = points[0].x - points[1].x + 0.0f;
+      points[2].y = points[0].y - points[1].y + particle->animationParameter;
+      points[2].z = points[0].z - points[1].z + 0.0f;
+      points[3].x = points[0].x + points[1].x + 0.0f;
+      points[3].y = points[0].y + points[1].y + particle->animationParameter;
+      points[3].z = points[0].z + points[1].z + 0.0f;
+      StoreSegment(this->lastPoints, particle, texPart, points);
+    }
+
     ++particle->elapsedFrames;
   }
 }

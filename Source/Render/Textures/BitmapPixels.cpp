@@ -55,7 +55,6 @@ void BitmapPixels::Create(int newWidth, int newHeight) {
   info.bmiHeader.biClrUsed = 0;
   info.bmiHeader.biClrImportant = 0;
   this->bitmap = CreateDIBSection(nullptr, &info, DIB_RGB_COLORS, reinterpret_cast<void**>(&this->pixels), nullptr, 0);
-
   if (!this->bitmap) {
     this->pixels = nullptr;
   }
@@ -70,7 +69,6 @@ __declspec(noinline) HGDIOBJ CDCBitmap::Create(int width, int height) {
   this->m_bitmap.dirty = true;
   this->m_bitmap.height = height;
   this->ClearTextures();
-
   BITMAPINFO info;
   info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
   info.bmiHeader.biWidth = this->m_bitmap.width;
@@ -84,7 +82,6 @@ __declspec(noinline) HGDIOBJ CDCBitmap::Create(int width, int height) {
   info.bmiHeader.biClrUsed = 0;
   info.bmiHeader.biClrImportant = 0;
   this->m_bitmap.bitmap = CreateDIBSection(nullptr, &info, DIB_RGB_COLORS, reinterpret_cast<void**>(&this->m_bitmap.pixels), nullptr, 0);
-
   if (!this->m_bitmap.bitmap) {
     this->m_bitmap.pixels = nullptr;
   }
@@ -125,7 +122,6 @@ void CDCBitmap::Fill(const RECT* rectangle, std::uint32_t color) {
 
   this->m_bitmap.dirty = true;
   const std::uint32_t converted = ((color >> 16) & 0xFF) + ((color & 0xFF) << 16) + (color & 0xFF000000) + (color & 0xFF00);
-
   if (rectangle) {
     for (int y = rectangle->top; y < rectangle->bottom; ++y) {
       for (int x = rectangle->left; x < rectangle->right; ++x) {
@@ -150,7 +146,6 @@ void CDCBitmap::Copy(int x, int y, int copyWidth, int copyHeight, const std::uin
 
   this->m_bitmap.dirty = true;
   const std::int32_t count = static_cast<std::int32_t>(this->m_bitmap.width * this->m_bitmap.height);
-
   for (int row = 0; row < copyHeight; ++row) {
     for (int column = 0; column < copyWidth; ++column) {
       const std::uint32_t value = source[column + row * copyWidth];
@@ -194,17 +189,20 @@ void CDCBitmap::CopyFrom(int x, int y, int sourceX, int sourceY, int copyWidth, 
 // OFFSET: 0x00547840
 // FUNCTION: fn_01844
 void CDCBitmap::BlendFrom(std::uint32_t x, std::uint32_t y, int copyWidth, int copyHeight, const CDCBitmap& source) {
+  const auto& sourceBitmap = source.m_bitmap;
   std::uint32_t* pixels = this->m_bitmap.pixels;
   if (!pixels) {
     return;
   }
 
-  const std::uint32_t width = this->m_bitmap.width;
+  const std::uint32_t widthValues[1] = {this->m_bitmap.width};
+  const std::uint32_t& width = widthValues[0];
   if (x >= width) {
     return;
   }
 
-  const std::uint32_t height = this->m_bitmap.height;
+  const std::uint32_t heightValues[1] = {this->m_bitmap.height};
+  const std::uint32_t& height = heightValues[0];
   if (y >= height) {
     return;
   }
@@ -219,8 +217,8 @@ void CDCBitmap::BlendFrom(std::uint32_t x, std::uint32_t y, int copyWidth, int c
 
   this->m_bitmap.dirty = true;
   std::uint32_t* destination = pixels + (y * width + x);
-  const std::uint32_t* input = source.m_bitmap.pixels;
-  const std::uint32_t sourceWidth = source.m_bitmap.width;
+  const std::uint32_t* input = sourceBitmap.pixels;
+  const std::uint32_t sourceWidth = sourceBitmap.width;
 
   for (int row = 0; row < copyHeight; ++row) {
     if (!destination || !input) {
@@ -229,9 +227,11 @@ void CDCBitmap::BlendFrom(std::uint32_t x, std::uint32_t y, int copyWidth, int c
 
     for (int column = 0; column < copyWidth; ++column) {
       if (source.m_alpha == true) {
-        const std::uint32_t target = destination[column];
+        const std::uint32_t targetValues[1] = {destination[column]};
+        const std::uint32_t& target = targetValues[0];
         const WORD targetLow = static_cast<WORD>(target);
-        const std::uint32_t sourceLow = static_cast<WORD>(input[column]);
+        const std::uint32_t sourceLowValues[1] = {static_cast<WORD>(input[column])};
+        const std::uint32_t& sourceLow = sourceLowValues[0];
         const WORD targetAlpha = static_cast<WORD>(target >> 24);
         const WORD sourceAlpha = static_cast<WORD>(input[column] >> 24);
         const BYTE blue = GetBValue(target) * (255 - sourceAlpha) / 255 + GetBValue(input[column]) * sourceAlpha / 255;
@@ -247,7 +247,6 @@ void CDCBitmap::BlendFrom(std::uint32_t x, std::uint32_t y, int copyWidth, int c
     destination += this->m_bitmap.width;
   }
 }
-
 // INLINED
 static int BrightenChannel(int value, int amount) {
   int bright = value + amount;
@@ -270,7 +269,6 @@ void CDCBitmap::Brighten(int x, int y, int copyWidth, int copyHeight, int amount
   this->m_bitmap.dirty = true;
   const int right = std::min(this->m_bitmap.width, static_cast<std::uint32_t>(x + copyWidth));
   const int bottom = std::min(this->m_bitmap.height, static_cast<std::uint32_t>(y + copyHeight));
-
   for (int row = y; row < bottom; ++row) {
     for (int column = x; column < right; ++column) {
       std::uint32_t& pixel = this->m_bitmap.pixels[column + row * this->m_bitmap.width];
@@ -294,7 +292,6 @@ void CDCBitmap::Dim(int x, int y, int copyWidth, int copyHeight, int percent) {
   const int right = std::min(this->m_bitmap.width, static_cast<std::uint32_t>(x + copyWidth));
   const int bottom = std::min(this->m_bitmap.height, static_cast<std::uint32_t>(y + copyHeight));
   const float factor = static_cast<float>(100 - percent) * 0.01f;
-
   for (int row = y; row < bottom; ++row) {
     for (int column = x; column < right; ++column) {
       std::uint32_t& pixel = this->m_bitmap.pixels[column + row * this->m_bitmap.width];
@@ -321,7 +318,8 @@ void CDCBitmap::CopyRegion(
   this->m_bitmap.dirty = true;
 
   for (int sourceY = sourceTop, destinationY = y; sourceY < sourceBottom; ++sourceY, ++destinationY) {
-    if (sourceY < 0 || sourceHeight <= sourceY || destinationY < 0 || this->m_bitmap.height <= static_cast<unsigned>(destinationY)) {
+    if (sourceY < 0 || sourceHeight <= sourceY || destinationY < 0 || this->m_bitmap.height <= static_cast<unsigned>(destinationY) ||
+        sourceLeft >= sourceRight) {
       continue;
     }
 
@@ -347,9 +345,9 @@ void CDCBitmap::CopyRegion(
           channels[channel] = static_cast<int>(sourceChannels[channel] * sourceAlpha / 255 + targetChannels[channel] * (255 - sourceAlpha) / 255);
         }
 
-        const std::uint32_t outputAlpha = static_cast<std::uint32_t>(std::max(sourceAlpha, targetAlpha));
+        const std::int64_t outputAlpha = std::max(sourceAlpha, targetAlpha);
         this->m_bitmap.pixels[destinationX + destinationY * this->m_bitmap.width] =
-          (outputAlpha << 24) + (static_cast<BYTE>(channels[0]) << 16) + (static_cast<BYTE>(channels[1]) << 8) + static_cast<BYTE>(channels[2]);
+          static_cast<std::uint32_t>(outputAlpha << 24) + (static_cast<BYTE>(channels[0]) << 16) + (static_cast<BYTE>(channels[1]) << 8) + static_cast<BYTE>(channels[2]);
       } else {
         this->m_bitmap.pixels[destinationX + destinationY * this->m_bitmap.width] = input;
       }
@@ -422,7 +420,6 @@ void CDCBitmap::DrawSurface(
 
           const float alpha = SurfacePixelAlpha(value);
           this->FilterPixel4444(filter, value, &red, &green, &blue);
-
           for (int dy = 0; dy < scaleY; ++dy) {
             for (int dx = 0; dx < scaleX; ++dx) {
               destinationX = x + (sourceWidth - column - 1) * scaleX + dx;
@@ -431,12 +428,9 @@ void CDCBitmap::DrawSurface(
                   this->m_bitmap.height > static_cast<unsigned>(destinationY)) {
                 const float inverse = 1.0f - alpha;
                 const int index = destinationX + destinationY * width;
-                outputRed =
-                  static_cast<unsigned>(static_cast<float>((pixels[index] >> 16) & 0xFF) * inverse + static_cast<float>(red) * alpha);
-                outputGreen =
-                  static_cast<unsigned>(static_cast<float>((pixels[index] >> 8) & 0xFF) * inverse + static_cast<float>(green) * alpha);
-                outputBlue =
-                  static_cast<unsigned>(static_cast<float>(pixels[index] & 0xFF) * inverse + static_cast<float>(blue) * alpha);
+                outputRed = static_cast<unsigned>(static_cast<float>((pixels[index] >> 16) & 0xFF) * inverse + static_cast<float>(red) * alpha);
+                outputGreen = static_cast<unsigned>(static_cast<float>((pixels[index] >> 8) & 0xFF) * inverse + static_cast<float>(green) * alpha);
+                outputBlue = static_cast<unsigned>(static_cast<float>(pixels[index] & 0xFF) * inverse + static_cast<float>(blue) * alpha);
                 pixels[index] = PackPixel(0, outputRed, outputGreen, outputBlue);
               }
             }
@@ -453,7 +447,6 @@ void CDCBitmap::DrawSurface(
 
           const float alpha = SurfacePixelAlpha(value);
           this->FilterPixel4444(filter, value, &red, &green, &blue);
-
           if (!&pixels[(y + (row + 1) * scaleY - 1) * width + x + column * scaleX + scaleX - 1]) {
             continue;
           }
@@ -466,12 +459,9 @@ void CDCBitmap::DrawSurface(
                   this->m_bitmap.height > static_cast<unsigned>(destinationY)) {
                 const float inverse = 1.0f - alpha;
                 const int index = destinationX + destinationY * width;
-                outputRed =
-                  static_cast<unsigned>(static_cast<float>((pixels[index] >> 16) & 0xFF) * inverse + static_cast<float>(red) * alpha);
-                outputGreen =
-                  static_cast<unsigned>(static_cast<float>((pixels[index] >> 8) & 0xFF) * inverse + static_cast<float>(green) * alpha);
-                outputBlue =
-                  static_cast<unsigned>(static_cast<float>(pixels[index] & 0xFF) * inverse + static_cast<float>(blue) * alpha);
+                outputRed = static_cast<unsigned>(static_cast<float>((pixels[index] >> 16) & 0xFF) * inverse + static_cast<float>(red) * alpha);
+                outputGreen = static_cast<unsigned>(static_cast<float>((pixels[index] >> 8) & 0xFF) * inverse + static_cast<float>(green) * alpha);
+                outputBlue = static_cast<unsigned>(static_cast<float>(pixels[index] & 0xFF) * inverse + static_cast<float>(blue) * alpha);
                 pixels[index] = PackPixel(0, outputRed, outputGreen, outputBlue);
               }
             }
@@ -489,7 +479,6 @@ void CDCBitmap::DrawSurface(
           }
 
           this->FilterPixel1555(filter, value, &red, &green, &blue);
-
           for (int dy = 0; dy < scaleY; ++dy) {
             for (int dx = 0; dx < scaleX; ++dx) {
               destinationX = x + (sourceWidth - column - 1) * scaleX + dx;
@@ -511,7 +500,6 @@ void CDCBitmap::DrawSurface(
           }
 
           this->FilterPixel1555(filter, value, &red, &green, &blue);
-
           if (!&pixels[(y + (row + 1) * scaleY - 1) * width + x + column * scaleX + scaleX - 1]) {
             continue;
           }
@@ -550,9 +538,9 @@ void CDCBitmap::DrawScaledSurface(
   int x, int y, int drawWidth, int drawHeight, CSurface* source, int sourceWidth, int sourceHeight, float scaleX, float scaleY, std::uint32_t color,
   bool mirrored, int offsetX, int offsetY, int sourceX, int sourceY
 ) {
-  if (!source || x < 0 || this->m_bitmap.width < static_cast<unsigned>(x) || y < 0 || this->m_bitmap.height < static_cast<unsigned>(y) || drawWidth < 0 || drawHeight < 0 ||
-      this->m_bitmap.width < static_cast<unsigned>(x) + drawWidth || this->m_bitmap.height < static_cast<unsigned>(y) + drawHeight || scaleX <= 0.0f || scaleY <= 0.0f ||
-      static_cast<float>(color) <= 0.0f) {
+  if (!source || x < 0 || this->m_bitmap.width < static_cast<unsigned>(x) || y < 0 || this->m_bitmap.height < static_cast<unsigned>(y) || drawWidth < 0 ||
+      drawHeight < 0 || this->m_bitmap.width < static_cast<unsigned>(x) + drawWidth || this->m_bitmap.height < static_cast<unsigned>(y) + drawHeight ||
+      scaleX <= 0.0f || scaleY <= 0.0f || static_cast<float>(color) <= 0.0f) {
     return;
   }
 
@@ -601,11 +589,9 @@ void CDCBitmap::DrawScaledSurface(
 
           std::uint32_t& destination = destinationPixels[this->m_bitmap.width * (offsetY + row) + column + offsetX];
           const std::uint32_t pixel = destination;
-          const unsigned red =
-            static_cast<unsigned>(static_cast<float>((pixel >> 16) & 0xFF) * inverse + static_cast<float>((value >> 4) & 0xF0) * redScale);
+          const unsigned red = static_cast<unsigned>(static_cast<float>((pixel >> 16) & 0xFF) * inverse + static_cast<float>((value >> 4) & 0xF0) * redScale);
           const unsigned green = static_cast<unsigned>(static_cast<float>((pixel >> 8) & 0xFF) * inverse + static_cast<float>(value & 0xF0) * greenScale);
-          const unsigned blue =
-            static_cast<unsigned>(static_cast<float>((value & 0x0F) << 4) * blueScale + static_cast<float>(pixel & 0xFF) * inverse);
+          const unsigned blue = static_cast<unsigned>(static_cast<float>((value & 0x0F) << 4) * blueScale + static_cast<float>(pixel & 0xFF) * inverse);
           destination = PackPixel(0xFF, red, green, blue);
         }
       }
@@ -620,8 +606,8 @@ void CDCBitmap::DrawScaledSurface(
             continue;
           }
 
-          const int index = sourceWidth - 1 + static_cast<int>(static_cast<float>(row) * inverseY) * stride -
-                            static_cast<int>(static_cast<float>(column) * inverseX);
+          const int index =
+            sourceWidth - 1 + static_cast<int>(static_cast<float>(row) * inverseY) * stride - static_cast<int>(static_cast<float>(column) * inverseX);
           if (index < 0 || limit <= index) {
             continue;
           }
@@ -633,11 +619,9 @@ void CDCBitmap::DrawScaledSurface(
 
           std::uint32_t& destination = destinationPixels[this->m_bitmap.width * (offsetY + row) + column + offsetX];
           const std::uint32_t pixel = destination;
-          const unsigned red =
-            static_cast<unsigned>(static_cast<float>((pixel >> 16) & 0xFF) * inverse + static_cast<float>((value >> 4) & 0xF0) * redScale);
+          const unsigned red = static_cast<unsigned>(static_cast<float>((pixel >> 16) & 0xFF) * inverse + static_cast<float>((value >> 4) & 0xF0) * redScale);
           const unsigned green = static_cast<unsigned>(static_cast<float>((pixel >> 8) & 0xFF) * inverse + static_cast<float>(value & 0xF0) * greenScale);
-          const unsigned blue =
-            static_cast<unsigned>(static_cast<float>((value & 0x0F) << 4) * blueScale + static_cast<float>(pixel & 0xFF) * inverse);
+          const unsigned blue = static_cast<unsigned>(static_cast<float>((value & 0x0F) << 4) * blueScale + static_cast<float>(pixel & 0xFF) * inverse);
           destination = PackPixel(0xFF, red, green, blue);
         }
       }
@@ -666,11 +650,9 @@ void CDCBitmap::DrawScaledSurface(
 
           std::uint32_t& destination = destinationPixels[this->m_bitmap.width * (offsetY + row) + column + offsetX];
           const std::uint32_t pixel = destination;
-          const unsigned red =
-            static_cast<unsigned>(static_cast<float>((pixel >> 16) & 0xFF) * inverse + static_cast<float>((value >> 7) & 0xF8) * redScale);
+          const unsigned red = static_cast<unsigned>(static_cast<float>((pixel >> 16) & 0xFF) * inverse + static_cast<float>((value >> 7) & 0xF8) * redScale);
           const unsigned green = static_cast<unsigned>(static_cast<float>((pixel >> 8) & 0xFF) * inverse + static_cast<float>((value >> 2) & 0xF8) * greenScale);
-          const unsigned blue =
-            static_cast<unsigned>(static_cast<float>((value & 0x1F) << 3) * blueScale + static_cast<float>(pixel & 0xFF) * inverse);
+          const unsigned blue = static_cast<unsigned>(static_cast<float>((value & 0x1F) << 3) * blueScale + static_cast<float>(pixel & 0xFF) * inverse);
           destination = PackPixel(0xFF, red, green, blue);
         }
       }
@@ -685,8 +667,8 @@ void CDCBitmap::DrawScaledSurface(
             continue;
           }
 
-          const int index = sourceWidth - 1 + static_cast<int>(static_cast<float>(row) * inverseY) * stride -
-                            static_cast<int>(static_cast<float>(column) * inverseX);
+          const int index =
+            sourceWidth - 1 + static_cast<int>(static_cast<float>(row) * inverseY) * stride - static_cast<int>(static_cast<float>(column) * inverseX);
           if (index < 0 || limit <= index) {
             continue;
           }
@@ -698,11 +680,9 @@ void CDCBitmap::DrawScaledSurface(
 
           std::uint32_t& destination = destinationPixels[this->m_bitmap.width * (offsetY + row) + column + offsetX];
           const std::uint32_t pixel = destination;
-          const unsigned red =
-            static_cast<unsigned>(static_cast<float>((pixel >> 16) & 0xFF) * inverse + static_cast<float>((value >> 7) & 0xF8) * redScale);
+          const unsigned red = static_cast<unsigned>(static_cast<float>((pixel >> 16) & 0xFF) * inverse + static_cast<float>((value >> 7) & 0xF8) * redScale);
           const unsigned green = static_cast<unsigned>(static_cast<float>((pixel >> 8) & 0xFF) * inverse + static_cast<float>((value >> 2) & 0xF8) * greenScale);
-          const unsigned blue =
-            static_cast<unsigned>(static_cast<float>((value & 0x1F) << 3) * blueScale + static_cast<float>(pixel & 0xFF) * inverse);
+          const unsigned blue = static_cast<unsigned>(static_cast<float>((value & 0x1F) << 3) * blueScale + static_cast<float>(pixel & 0xFF) * inverse);
           destination = PackPixel(0xFF, red, green, blue);
         }
       }
@@ -723,19 +703,17 @@ void CDCBitmap::DrawRleSprite(int x, int y, const CSprRes& sprite, const ActionF
 
     const SpriteRleImage* image = sprite.images[cell.imageType][cell.image];
     const int left = x - image->width / 2;
-    const std::int16_t imageHeight = image->height;
-    const int top = y - imageHeight / 2;
+    const int top = y - image->height / 2;
 
     const int copyWidth = static_cast<int>(std::min(static_cast<std::uint32_t>(left + image->width), this->m_bitmap.width)) - std::max(left, 0);
-    const int copyHeight = static_cast<int>(std::min(static_cast<std::uint32_t>(top + imageHeight), this->m_bitmap.height)) - std::max(top, 0);
-
+    const int copyHeight = [&]() {
+      return static_cast<int>(std::min(static_cast<std::uint32_t>(top + image->height), this->m_bitmap.height)) - std::max(top, 0);
+    }();
     const int rowSkip = image->width - copyWidth;
     const int sourceSkip = std::max(-top, 0) * image->width + std::max(-left, 0);
-
     int keyCount = 0;
     const std::uint8_t* source = image->runs;
     std::uint32_t* destination = this->m_bitmap.pixels + std::max(top, 0) * this->m_bitmap.width + std::max(left, 0);
-
     int i;
     int j;
 
@@ -922,7 +900,6 @@ void CDCBitmap::ScaleCopy(int x, int y, int sourceWidth, int sourceHeight, int d
     for (int row = 0; row < sourceHeight; ++row) {
       for (int column = 1; column <= sourceWidth; ++column) {
         int next = static_cast<int>(static_cast<float>(column) * scaleX);
-
         for (int index = output; index < next; ++index) {
           scratch[row * drawWidth + index] = source[row * sourceWidth + column - 1];
         }
@@ -959,7 +936,6 @@ void CDCBitmap::ScaleCopy(int x, int y, int sourceWidth, int sourceHeight, int d
 
       for (int row = 1; row <= sourceHeight; ++row) {
         int next = static_cast<int>(static_cast<float>(row) * scaleY);
-
         for (int index = output; index < next; ++index) {
           if (static_cast<unsigned>(y + index) >= this->m_bitmap.height) {
             continue;

@@ -38,6 +38,9 @@
 #include <list>
 #include <string>
 
+// GLOBAL: gl_26176
+extern const char g_gradeBLiteral[] = "B";
+
 #pragma pack(push, 1)
 struct RefiningSelectPacket {
   /* 0000 */ std::int16_t id;
@@ -87,7 +90,7 @@ UIRefiningWnd::UIRefiningWnd()
 
 // OFFSET: 0x007F4D20
 // FUNCTION: fn_46430
-__declspec(noinline) UIRefiningWnd::~UIRefiningWnd() = default;
+UIRefiningWnd::~UIRefiningWnd() = default;
 
 // OFFSET: 0x007F4A70
 // FUNCTION: fn_09891
@@ -239,7 +242,7 @@ __declspec(noinline) void UIRefiningWnd::Reset() {
 // OFFSET: 0x007F54B0
 // FUNCTION: fn_09904
 std::uint32_t UIRefiningWnd::SelectedMaterialValue() {
-  if (this->item.identity[1] > 0 && this->materials.size() > 0 && this->selectedMaterial >= 0 &&
+  if (this->item.itemIndex > 0 && this->materials.size() > 0 && this->selectedMaterial >= 0 &&
       this->materials.size() > static_cast<unsigned>(this->selectedMaterial)) {
     return this->materials[this->selectedMaterial].cost;
   }
@@ -260,6 +263,16 @@ int UIRefiningWnd::SlotAt(int x, int y) {
   return index;
 }
 
+// OFFSET: 0x007F5550
+// FUNCTION: fn_49243
+int UIRefiningWnd::SelectedMaterialSuccessRate() {
+  if (this->item.itemIndex > 0 && this->materials.size() > 0 && this->selectedMaterial >= 0 &&
+      this->materials.size() > static_cast<unsigned>(this->selectedMaterial)) {
+    return this->materials[this->selectedMaterial].successRate;
+  }
+  return 0;
+}
+
 // INLINED
 static bool LacksItems(int required, const ITEM_INFO& item) {
   return required > item.quantity;
@@ -267,11 +280,18 @@ static bool LacksItems(int required, const ITEM_INFO& item) {
 
 // INLINED
 static __forceinline int SelectedSuccessRate(const UIRefiningWnd* window) {
-  if (window->item.identity[1] > 0 && window->materials.size() != 0 && window->selectedMaterial >= 0 &&
-      window->materials.size() > static_cast<unsigned>(window->selectedMaterial)) {
-    return window->materials[window->selectedMaterial].successRate;
+  if (window->item.itemIndex <= 0) {
+    return 0;
   }
-  return 0;
+  const unsigned count = window->materials.size();
+  if (count == 0) {
+    return 0;
+  }
+  const int selected = window->selectedMaterial;
+  if (selected < 0 || count <= static_cast<unsigned>(selected)) {
+    return 0;
+  }
+  return window->materials[selected].successRate;
 }
 
 // OFFSET: 0x007F8E60
@@ -374,7 +394,8 @@ void UIRefiningWnd::ApplyResult() {
   } else {
     bool same = true;
     if (this->materials.size() == count) {
-      for (const RefiningMaterial& material : this->materials) {
+      for (auto it = this->materials.begin(); it != this->materials.end(); ++it) {
+        const RefiningMaterial& material = *it;
         auto found = std::find_if(this->nextMaterials.begin(), this->nextMaterials.end(), [&material](const RefiningMaterial& next) {
           return material.itemId == next.itemId;
         });
@@ -391,10 +412,7 @@ void UIRefiningWnd::ApplyResult() {
 
     {
       UIRefining_BtnAgain* button = this->againButton;
-      button->remainingCount = this->item.identity[1] > 0 && this->materials.size() > 0 && this->selectedMaterial >= 0 &&
-          this->materials.size() > static_cast<unsigned>(this->selectedMaterial)
-        ? this->materials[this->selectedMaterial].successRate
-        : 0;
+      button->remainingCount = this->SelectedMaterialSuccessRate();
       button->Invalidate();
     }
 
@@ -516,7 +534,7 @@ void UIRefining_Notice::Paint() {
 // OFFSET: 0x007F72A0
 // FUNCTION: fn_09913
 void UIRefiningWnd::OnLBtnDblClk(int x, int y) {
-  if (this->item.identity[1] > 0 && static_cast<unsigned>(x - 109) <= 46 && static_cast<unsigned>(y - 201) <= 46) {
+  if (this->item.itemIndex > 0 && static_cast<unsigned>(x - 109) <= 46 && static_cast<unsigned>(y - 201) <= 46) {
     this->Reset();
   }
 }
@@ -529,7 +547,7 @@ void UIRefiningWnd::OnLBtnDown(int x, int y) {
     return;
   }
 
-  if (this->state == REFINING_STATE_READY && this->item.identity[1] > 0 && static_cast<unsigned>(x - 109) <= 46 && static_cast<unsigned>(y - 201) <= 46) {
+  if (this->state == REFINING_STATE_READY && this->item.itemIndex > 0 && static_cast<unsigned>(x - 109) <= 46 && static_cast<unsigned>(y - 201) <= 46) {
     g_modeMgr.GetGameMode()->BeginDragItem(DRAG_REFINING, this->item, 1, -1);
   }
 }
@@ -562,26 +580,12 @@ void UIRefiningWnd::OnLBtnUp(int x, int y) {
     button->cost = this->SelectedMaterialValue();
     button->Invalidate();
 
-    if (this->materials[slot].successRate < 100 && this->catalystEnabled == 0) {
-      int messageId = 0;
-      switch (this->materials[slot].itemId) {
+    auto it = this->materials.begin() + slot;
+    if (it->successRate < 100 && this->catalystEnabled == 0) {
+      switch (it->itemId) {
       case ITEMID_CARNIUM:
       case ITEMID_BRADIUM:
-        messageId = MSI_REFINING_FAIL_ITEM_DISAPPEAR_OR_ITEM_DOWNGRADE;
-        break;
-      case ITEMID_HD_CARNIUM:
-      case ITEMID_HD_BRADIUM:
-      case ITEMID_HD_ORIDECON:
-      case ITEMID_HD_ELUNIUM:
-      case ITEMID_LI_HD_BRADIUM:
-      case ITEMID_LI_HD_CARNIUM:
-      case ITEMID_LI_HD_ORIDECON:
-      case ITEMID_LI_HD_ELUNIUM:
-      case ITEMID_ETHERNIUM:
-      case ITEMID_ETHERDEOCON:
-      case ITEMID_ENRICHED_ETHERNIUM:
-      case ITEMID_ENRICHED_ETHERDEOCON:
-        messageId = MSI_REFINING_FAIL_ITEM_DOWMGRADE;
+        this->notice->SetNotice(LookupMessage(MSI_REFINING_FAIL_ITEM_DISAPPEAR_OR_ITEM_DOWNGRADE), 0, 0);
         break;
       case ITEMID_ORIDECON:
       case ITEMID_ELUNIUM:
@@ -595,13 +599,25 @@ void UIRefiningWnd::OnLBtnUp(int x, int y) {
       case ITEMID_HD_ETEL_BRADIUM:
       case ITEMID_ETEL_CARNIUM:
       case ITEMID_HD_ETEL_CARNIUM:
-        messageId = MSI_REFINING_FAIL_ITEM_DISAPPEAR;
+        this->notice->SetNotice(LookupMessage(MSI_REFINING_FAIL_ITEM_DISAPPEAR), 0, 0);
+        break;
+      case ITEMID_HD_CARNIUM:
+      case ITEMID_HD_BRADIUM:
+      case ITEMID_HD_ORIDECON:
+      case ITEMID_HD_ELUNIUM:
+      case ITEMID_LI_HD_BRADIUM:
+      case ITEMID_LI_HD_CARNIUM:
+      case ITEMID_LI_HD_ORIDECON:
+      case ITEMID_LI_HD_ELUNIUM:
+      case ITEMID_ETHERNIUM:
+      case ITEMID_ETHERDEOCON:
+      case ITEMID_ENRICHED_ETHERNIUM:
+      case ITEMID_ENRICHED_ETHERDEOCON:
+        this->notice->SetNotice(LookupMessage(MSI_REFINING_FAIL_ITEM_DOWMGRADE), 0, 0);
         break;
       }
-      if (messageId != 0) {
-        this->notice->SetNotice(LookupMessage(messageId), 0, 0);
-      }
     }
+    this->Invalidate();
   } else {
     if (slot != 4 || this->catalystCount <= 0) {
       return;
@@ -628,9 +644,8 @@ void UIRefiningWnd::OnLBtnUp(int x, int y) {
       highlight = 1;
     }
     notice->SetNotice(text, duration, highlight);
+    this->Invalidate();
   }
-
-  this->Invalidate();
 }
 
 // OFFSET: 0x007F76C0
@@ -701,7 +716,7 @@ void UIRefiningWnd::OnProcess() {
     this->notice->OnProcess();
   }
 
-  if (this->state == REFINING_STATE_READY && this->refiningButton->Disabled() == 1 && this->item.identity[1] > 0 && this->selectedMaterial >= 0 &&
+  if (this->state == REFINING_STATE_READY && this->refiningButton->Disabled() == 1 && this->item.itemIndex > 0 && this->selectedMaterial >= 0 &&
       static_cast<unsigned>(this->selectedMaterial) < this->materials.size()) {
     {
       auto* refiningButton = this->refiningButton;
@@ -827,7 +842,7 @@ void UIRefiningWnd::OnRBtnUp(int x, int y) {
     if (slot >= 0) {
       if (static_cast<unsigned>(slot) < this->materials.size()) {
         ITEM_INFO info = g_session.LookupClientItem(this->materials[slot].itemId, 0);
-        if (info.identity[1] > 0) {
+        if (info.itemIndex > 0) {
           UIWindow* window = g_windowMgr.EnsureWindow(WID_ITEMCOLLECTIONWND);
           if (window) {
             window->SendMsg(nullptr, UM_ITEMEXPLANATION, reinterpret_cast<std::intptr_t>(&info), 0, 0, 0);
@@ -841,7 +856,7 @@ void UIRefiningWnd::OnRBtnUp(int x, int y) {
           return;
         }
         ITEM_INFO info = g_session.LookupClientItem(this->catalystItemId, 0);
-        if (info.identity[1] > 0) {
+        if (info.itemIndex > 0) {
           UIWindow* window = g_windowMgr.EnsureWindow(WID_ITEMCOLLECTIONWND);
           if (window) {
             window->SendMsg(nullptr, UM_ITEMEXPLANATION, reinterpret_cast<std::intptr_t>(&info), 0, 0, 0);
@@ -852,7 +867,7 @@ void UIRefiningWnd::OnRBtnUp(int x, int y) {
     }
   }
 
-  if (this->item.identity[1] > 0 && static_cast<unsigned>(x - 109) <= 46 && static_cast<unsigned>(y - 201) <= 46) {
+  if (this->item.itemIndex > 0 && static_cast<unsigned>(x - 109) <= 46 && static_cast<unsigned>(y - 201) <= 46) {
     UIWindow* window = g_windowMgr.EnsureWindow(WID_ITEMCOLLECTIONWND);
     if (window) {
       window->SendMsg(nullptr, UM_ITEMEXPLANATION, reinterpret_cast<std::intptr_t>(&this->item), 0, 0, 0);
@@ -905,7 +920,7 @@ int UIRefiningWnd::SendMsg(
       break;
     case ID_OK:
       if (this->requestPending != 1) {
-        const std::uint32_t index = this->item.identity[1];
+        const std::uint32_t index = this->item.itemIndex;
         if (index != 0) {
           if (g_session.m_zeny < static_cast<int>(this->SelectedMaterialValue())) {
             this->notice->SetNotice(LookupMessage(MSI_NOTENOUGH_ZENY), 3000, 1);
@@ -948,12 +963,12 @@ int UIRefiningWnd::SendMsg(
   case UM_REFRESHITEM:
     if (this->state == REFINING_STATE_WAIT || this->state == REFINING_STATE_READY) {
       const ITEM_INFO info = g_session.LookupClientItemByIdentity(argument1);
-      if (g_session.HasSwapEquipmentItem(info.identity[1]) == 1) {
+      if (g_session.HasSwapEquipmentItem(info.itemIndex) == 1) {
         g_modeMgr.GetGameMode()->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
         return -1;
       }
 
-      if (info.identity[1] > 0) {
+      if (info.itemIndex > 0) {
         if (info.identified == 1) {
           RefiningSelectPacket packet;
           packet.id = ID_CZ_REFINING_SELECT_ITEM;
@@ -982,7 +997,7 @@ void UIRefiningWnd::ApplyItem(int id, int count, const RefiningMaterial* materia
     }
 
     ITEM_INFO found = g_session.LookupClientItemByIdentity(id);
-    if (found.identity[1] <= 0) {
+    if (found.itemIndex <= 0) {
       return;
     }
 
@@ -1035,12 +1050,12 @@ void UIRefiningWnd::ApplyItem(int id, int count, const RefiningMaterial* materia
   case REFINING_STATE_FAIL:
   case REFINING_STATE_DOWNGRADE:
   case REFINING_STATE_FAIL2: {
-    if (id == -1 || this->item.identity[1] != static_cast<std::uint32_t>(id)) {
+    if (id == -1 || this->item.itemIndex != static_cast<std::uint32_t>(id)) {
       return;
     }
 
     ITEM_INFO found = g_session.LookupClientItemByIdentity(id);
-    if (found.identity[1] <= 0) {
+    if (found.itemIndex <= 0) {
       return;
     }
 
@@ -1179,11 +1194,11 @@ void UIRefiningWnd::Paint() {
     background = static_cast<const std::string&>(FormatOwnedString("유저인터페이스\\refining_renewal\\bg_refining_wait_%02d.bmp", this->frame));
     break;
   case REFINING_STATE_READY:
-    background = static_cast<const std::string&>(FormatOwnedString("유저인터페이스\\refining_renewal\\bg_refining%s_ready_%02d.bmp", this->catalystCount > 0 ? "A" : "B", this->frame));
+    background = static_cast<const std::string&>(FormatOwnedString("유저인터페이스\\refining_renewal\\bg_refining%s_ready_%02d.bmp", this->catalystCount > 0 ? "A" : g_gradeBLiteral, this->frame));
     break;
   case REFINING_STATE_PROCESS:
     if (this->frame <= 8) {
-      background = static_cast<const std::string&>(FormatOwnedString("유저인터페이스\\refining_renewal\\bg_refining%s_process_%02d.bmp", this->catalystEnabled == 1 ? "A" : "B", this->frame));
+      background = static_cast<const std::string&>(FormatOwnedString("유저인터페이스\\refining_renewal\\bg_refining%s_process_%02d.bmp", this->catalystEnabled == 1 ? "A" : g_gradeBLiteral, this->frame));
     } else {
       background = static_cast<const std::string&>(FormatOwnedString("유저인터페이스\\refining_renewal\\bg_refining_process_%02d.bmp", this->frame));
     }
@@ -1238,7 +1253,7 @@ void UIRefiningWnd::Paint() {
     }
   }
 
-  if (this->item.identity[1] > 0) {
+  if (this->item.itemIndex > 0) {
     this->DrawItemIcon(120, 212, this->item, 0);
     if (0 < this->item.grade) {
       this->DrawBitmap(120, 224,

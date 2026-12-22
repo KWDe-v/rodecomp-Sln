@@ -29,6 +29,7 @@ public:
   virtual void SetSpeed(float speed);
   void CopyVolumes(const std::list<ModelVolume*>& source);
   void Fade();
+  void DrawBounds(const float* matrix);
 
   // INLINED
   vector3d GetPosition() const {
@@ -79,7 +80,8 @@ public:
   /* 016C */ int shade;
 
 protected:
-  void FinishBounds(const float* bounds, bool modern);
+  template <bool Modern>
+  void FinishBounds(const BoundingBox& bounds);
   bool Reversed() const;
 };
 

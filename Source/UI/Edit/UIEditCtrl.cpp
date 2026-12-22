@@ -133,12 +133,20 @@
 #include "UI/Edit/UICandidateWnd.h"
 #include "UI/Items/UIMakeTargetProcessWnd.h"
 
+// OFFSET: 0x0047D6B0
+// FUNCTION: fn_48945
 // GLOBAL: gl_24651
 const std::string g_itemLinkOpen = "<ITEML>";
+// OFFSET: 0x0047D650
+// FUNCTION: fn_48944
 // GLOBAL: gl_24652
 const std::string g_itemLinkClose = "</ITEML>";
+// OFFSET: 0x0047D860
+// FUNCTION: fn_48947
 // GLOBAL: gl_24647
 static const std::string g_editNaviTagBegin = "<NAVIL>";
+// OFFSET: 0x0047D800
+// FUNCTION: fn_48946
 // GLOBAL: gl_24648
 static const std::string g_editNaviTagEnd = "</NAVIL>";
 
@@ -185,8 +193,8 @@ static void SetEditBackground(UIEditCtrl& edit, int red, int green, int blue) {
 // INLINED
 static __forceinline void SetEditMaximum(UIEditCtrl& edit, int value) {
   edit.maximum = value;
-  if (edit.maximum > 0x169) {
-    edit.maximum = 0x169;
+  if (edit.maximum > 361) {
+    edit.maximum = 361;
   }
 
   edit.text.reserve(edit.maximum);
@@ -448,13 +456,13 @@ void UIEditCtrl::PaintText() {
 
 // OFFSET: 0x00858D50
 // FUNCTION: fn_10768
-__declspec(noinline) int UIEditCtrl::Length() const {
+int UIEditCtrl::Length() const {
   return static_cast<int>(g_windowMgr.GetHoverWindow() == this ? g_serverLanguage->text.size() : this->text.size());
 }
 
 // OFFSET: 0x00858D20
 // FUNCTION: fn_10767
-__declspec(noinline) const char* UIEditCtrl::Text() {
+const char* UIEditCtrl::Text() {
   if (g_windowMgr.GetHoverWindow() == this) {
     this->Synchronize();
   }
@@ -493,7 +501,7 @@ int UIEditCtrl::HasNaviLinkTag(const std::string& text) {
 
 // OFFSET: 0x00865DD0
 // FUNCTION: fn_10937
-__declspec(noinline) void UIEditCtrl::Background(int red, int green, int blue) {
+void UIEditCtrl::Background(int red, int green, int blue) {
   this->red = red;
   this->green = green;
   this->blue = blue;
@@ -522,7 +530,7 @@ void UIEditCtrl3::SetTagColor(std::uint32_t color) {
 
 // OFFSET: 0x008542B0
 // FUNCTION: fn_45635
-__declspec(noinline) void UIEditCtrl3::ClearTags() {
+void UIEditCtrl3::ClearTags() {
   for (auto entry = this->entries.begin(); entry != this->entries.end();) {
     for (unsigned index = 0; index < entry->size(); ++index) {
       this->RemoveChild((*entry)[index], 1);
@@ -543,7 +551,7 @@ void UIEditCtrl::TextColor(std::uint32_t primary, std::uint32_t secondary) {
 
 // OFFSET: 0x00868570
 // FUNCTION: fn_10960
-__declspec(noinline) void UIEditCtrl::TextColor(int red, int green, int blue, std::uint32_t secondary) {
+void UIEditCtrl::TextColor(int red, int green, int blue, std::uint32_t secondary) {
   this->textColor = RGB(red, green, blue);
   this->secondColor = secondary;
   this->Invalidate();
@@ -1029,6 +1037,11 @@ std::string UIEditCtrl3::ResolveItemLinks(const std::string& source) {
   return result;
 }
 
+// INLINED
+static std::string ItemTagButtonLabel(const UIItemTagButton* button) {
+  return button->label;
+}
+
 // OFFSET: 0x008595F0
 // FUNCTION: fn_10777
 std::string UIEditCtrl3::PlaceLineLinks(const char* line, std::string& text, const int* lineIndex) {
@@ -1042,7 +1055,7 @@ std::string UIEditCtrl3::PlaceLineLinks(const char* line, std::string& text, con
   int start;
   std::vector<UIItemTagButton*> buttons;
 
-  for (;;) {
+  while (true) {
     std::string link = "";
     const int previous = position;
     start = previous;
@@ -1082,8 +1095,7 @@ std::string UIEditCtrl3::PlaceLineLinks(const char* line, std::string& text, con
             buttons.push_back(button);
             button->line = *lineIndex;
             button->column = this->TextWidth(result.c_str(), 0, 0, 12, 0, 0) - this->textY;
-            const std::string buttonLabel(button->label);
-            result.append(buttonLabel.data(), buttonLabel.size());
+            result += ItemTagButtonLabel(button);
           }
         }
 
@@ -1097,31 +1109,31 @@ std::string UIEditCtrl3::PlaceLineLinks(const char* line, std::string& text, con
     ITEM_INFO item;
     if (this->DecodeItemLink(fields, item)) {
       const std::string name = this->BracketFittedText(item.DisplayName(0));
-      if (name.size() + result.size() > std::strlen(line)) {
+      if (name.size() + result.size() <= std::strlen(line)) {
+        UIItemTagButton* button = new (std::nothrow) UIItemTagButton();
+        button->item = item;
+        button->Configure(name.c_str(), 0x82F2E1, 0, 12, 0, 0);
+        button->SetTooltip(item.DisplayName(0).c_str());
+        button->m_hoverColor = 0x82F2E1;
+        button->SetId(ID_ITEM_TAG);
+        button->ResizeToTextClipped(this->TextWidth(name.c_str(), 0, 0, 12, 0, 0) + 1, button->geometry.height);
+        this->AddChild(button);
+        buttons.push_back(button);
+        button->line = *lineIndex;
+        button->column = this->TextWidth(result.c_str(), 0, 0, 12, 0, 0) - this->textY;
+        result += name;
+        position += static_cast<int>(link.size() + g_itemLinkClose.size() + g_itemLinkOpen.size());
+      } else {
         start = previous + static_cast<int>(chunk.size());
         break;
       }
-
-      UIItemTagButton* button = new (std::nothrow) UIItemTagButton();
-      button->item = item;
-      button->Configure(name.c_str(), 0x82F2E1, 0, 12, 0, 0);
-      button->m_tooltip = item.DisplayName(0).c_str();
-      button->m_hoverColor = 0x82F2E1;
-      button->SetId(ID_ITEM_TAG);
-      button->ResizeToTextClipped(this->TextWidth(name.c_str(), 0, 0, 12, 0, 0) + 1, button->geometry.height);
-      this->AddChild(button);
-      buttons.push_back(button);
-      button->line = *lineIndex;
-      button->column = this->TextWidth(result.c_str(), 0, 0, 12, 0, 0) - this->textY;
-      result += name;
-      position += static_cast<int>(link.size() + g_itemLinkClose.size() + g_itemLinkOpen.size());
     }
   }
 
   if (result.size() < std::strlen(line)) {
     const int room = static_cast<int>(std::strlen(line) - result.size());
     if (room > 0 && remaining.size() >= static_cast<unsigned>(room)) {
-      result += remaining.substr(0, room);
+      result.append(remaining.substr(0, room));
       start += room;
     }
   }
@@ -1139,6 +1151,14 @@ void UIEditCtrl3::WrapText(std::vector<std::string>& lines, const std::string& t
     width += 3 - this->scrollBar->geometry.width;
   }
   this->WrapTextWithBreaks(text.c_str(), &lines, &this->lineBreaks, width);
+}
+
+// OFFSET: 0x00869730
+// FUNCTION: fn_10967
+void UIButton::SetTooltip(const char* text) {
+  if (text) {
+    this->m_tooltip = text;
+  }
 }
 
 // OFFSET: 0x00869810
@@ -1482,7 +1502,8 @@ void UIEditCtrl3::DecodeLinkFields(const std::string& link, std::vector<int>& fi
   if (optionCount) {
     fields[cardCount + 8] = optionCount;
     for (unsigned int i = 0; i < options.size(); ++i) {
-      fields[cardCount + 9 + i] = options[i];
+      const int index = cardCount + 9 + i;
+      fields[index] = options[i];
     }
   }
 
@@ -1521,14 +1542,14 @@ bool UIEditCtrl3::LinkDisplayName(const std::string& encoded, std::string& outpu
 // OFFSET: 0x00857B60
 // FUNCTION: fn_10763
 bool UIEditCtrl3::ExtractItemLink(std::string& text, std::string& link, int& position, const char* source) {
-  std::size_t close = text.find(g_itemLinkClose);
+  std::size_t close = text.find(g_itemLinkClose.c_str(), 0, g_itemLinkClose.size());
   if (close == std::string::npos) {
     return false;
   }
 
   while (close != std::string::npos) {
     text = text.substr(0, close);
-    std::size_t open = text.find(g_itemLinkOpen);
+    std::size_t open = text.find(g_itemLinkOpen.c_str(), 0, g_itemLinkOpen.size());
     if (close != std::string::npos && open == std::string::npos) {
       position += g_itemLinkClose.size();
       text = source;
@@ -1536,29 +1557,26 @@ bool UIEditCtrl3::ExtractItemLink(std::string& text, std::string& link, int& pos
       return true;
     }
 
-    close = text.find(g_itemLinkClose);
-    if (open != std::string::npos) {
-      do {
-        const std::size_t openLength = g_itemLinkOpen.size();
-        position += open;
-        text = text.substr(open + openLength);
-        open = text.find(g_itemLinkOpen);
-        close = text.find(g_itemLinkClose);
-        if (open != std::string::npos) {
-          position += openLength;
+    close = text.find(g_itemLinkClose.c_str(), 0, g_itemLinkClose.size());
+    while (open != std::string::npos) {
+      position += open;
+      text = text.substr(open + g_itemLinkOpen.size());
+      open = text.find(g_itemLinkOpen.c_str(), 0, g_itemLinkOpen.size());
+      close = text.find(g_itemLinkClose.c_str(), 0, g_itemLinkClose.size());
+      if (open != std::string::npos) {
+        position += g_itemLinkOpen.size();
+      } else {
+        link = text;
+        text = source;
+        std::string name("");
+        if (!this->LinkDisplayName(link, name)) {
+          position += link.size() + g_itemLinkClose.size() + g_itemLinkOpen.size();
+          text = text.substr(position);
+          return true;
         }
-      } while (open != std::string::npos);
 
-      link = text;
-      text = source;
-      std::string name("");
-      if (!this->LinkDisplayName(link, name)) {
-        position += link.size() + g_itemLinkClose.size() + g_itemLinkOpen.size();
-        text = text.substr(position);
-        return true;
+        text = text.substr(position + link.size() + g_itemLinkClose.size() + g_itemLinkOpen.size());
       }
-
-      text = text.substr(position + link.size() + g_itemLinkClose.size() + g_itemLinkOpen.size());
     }
   }
 

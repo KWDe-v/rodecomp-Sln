@@ -12,21 +12,29 @@
 
 struct EZ2STREffectRecord;
 
+struct SelectPackageItemRecord {
+  /* 0000 */ std::string item;
+  /* 0018 */ int cnt;
+  /* 001C */ int hour;
+  /* 0020 */ bool guid;
+  /* 0024 */ int refine;
+  /* 0028 */ std::string randomOption;
+  /* 0040 */ bool enabled;
+};
+
 class JsonCppLoader {
 public:
   JsonCppLoader();
   virtual ~JsonCppLoader();
-
   jsoncons::json GetValue(const std::string& key, const jsoncons::json& node, jsoncons::json_type type);
   jsoncons::json_type GetValueType(const jsoncons::json& value);
   void Fail(const char* format, ...);
   bool LoadBson(const std::string& path);
-
   bool GetIntValue(const jsoncons::json& node, const std::string& key, int* out);
   bool GetStringValue(const jsoncons::json& node, const std::string& key, std::string* out);
   bool GetMapStringIntValue(const jsoncons::json& node, const std::string& key, std::map<std::string, int>* out);
   bool GetMapStringStringValue(const jsoncons::json& node, const std::string& key, std::map<std::string, std::string>* out);
-  bool GetMapStringIntVectorValue(const jsoncons::json& node, const std::string& key, std::map<std::string, std::vector<int> >* out);
+  bool GetMapStringIntVectorValue(const jsoncons::json& node, const std::string& key, std::map<std::string, std::vector<int>>* out);
   bool GetMapStringBoolValue(const jsoncons::json& node, const std::string& key, std::map<std::string, bool>* out);
   bool GetIntVectorValue(const jsoncons::json& node, const std::string& key, std::vector<int>* out);
   bool GetDoubleVectorValue(const jsoncons::json& node, const std::string& key, std::vector<double>* out);
@@ -38,10 +46,9 @@ public:
   bool GetEZ2STREffect(std::map<std::string, EZ2STREffectRecord>* out);
   bool GetReputeGroupData(std::map<int, ReputeGroupRecord>* out);
   bool GetReputeInfoData(std::map<int, ReputeInfoRecord>* out);
-
+  bool GetSelectPackageItemData(std::map<std::string, std::vector<std::vector<SelectPackageItemRecord>>>* out);
 private:
   JsonCppLoader(const JsonCppLoader&) = delete;
-
 public:
   /* 0008 */ jsoncons::json document;
   /* 0018 */ std::string error;

@@ -16,6 +16,8 @@ public:
   HRESULT Initialize(HWND window, GUID* drawIdentity, const GUID* renderIdentity, const DDSURFACEDESC2* mode, DWORD flags);
   HRESULT CreateDevice(GUID* drawIdentity, const GUID* renderIdentity, const DDSURFACEDESC2* mode, DWORD flags);
   HRESULT CreateSurfaces(const DDSURFACEDESC2* mode, DWORD flags);
+  HRESULT CreateDirectDraw(GUID* drawIdentity, DWORD flags);
+  HRESULT CreateDirect3D(const GUID* renderIdentity, DWORD flags);
   HRESULT Close();
   void DestroyRenderer(CRenderer* renderer);
   HRESULT Clear(DWORD color);
@@ -41,7 +43,6 @@ public:
   __declspec(noinline) HRESULT RestoreAllSurfaces();
   void SetDialogClipper(int enabled);
   bool CalibrateTextureCoordinates();
-
   CRenderer* CreateRenderer();
   std::uint16_t PackColor(int red, int green, int blue);
   DWORD UnpackBlue(std::uint16_t pixel) const;
@@ -60,7 +61,6 @@ public:
   DWORD RedShift();
   IDirectDrawSurface7* RenderTarget();
   D3DDEVICEDESC7 Capabilities() const;
-
   /* 0000 */ HWND window;
   /* 0004 */ DWORD width;
   /* 0008 */ DWORD height;

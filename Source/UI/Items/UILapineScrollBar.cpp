@@ -262,11 +262,14 @@ void UILapineBoxWnd::Paint() {
   this->DrawCenteredText(115, 76, FormatOwnedString("%d", this->maxItems).c_str(), 14, 0, 11, 0xFFFFFF, 0);
 
   for (unsigned index = 0; index < this->items.size(); ++index) {
-    const auto position = this->MaterialPosition(index);
-    auto* shadow = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\lapine\\shadow_item_off.bmp")));
-    const int x = position.first;
-    const int y = position.second;
-    this->DrawBitmap(x - 4, y + 11, shadow, true);
+    int x;
+    int y;
+    {
+      const auto position = this->MaterialPosition(index);
+      x = position.first;
+      y = position.second;
+    }
+    this->DrawBitmap(x - 4, y + 11, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\lapine\\shadow_item_off.bmp"))), true);
     this->DrawItemAndQuantity(x, y, this->items[index], 0, 0);
   }
 
@@ -280,7 +283,7 @@ void UILapineBoxWnd::Paint() {
 // FUNCTION: fn_04177
 bool UILapineBoxWnd::AddIngredient(std::uint32_t id, int quantity) {
   if (this->items.size() < 10) {
-    if (std::find_if(this->items.begin(), this->items.end(), [id](ITEM_INFO entry) { return id == entry.identity[1]; }) != this->items.end()) {
+    if (std::find_if(this->items.begin(), this->items.end(), [id](ITEM_INFO entry) { return id == entry.itemIndex; }) != this->items.end()) {
       return false;
     }
     ITEM_INFO item = g_session.LookupClientItemByIdentity(id);
@@ -317,7 +320,7 @@ bool UILapineBoxWnd::AddIngredient(std::uint32_t id, int quantity) {
 // FUNCTION: fn_04178
 unsigned char UILapineBox_IngredientListWnd::AddIngredient(std::uint32_t id) {
   ITEM_INFO owned = g_session.LookupClientItemByIdentity(id);
-  if (owned.identity[1] <= 0) {
+  if (owned.itemIndex <= 0) {
     return 0;
   }
 
@@ -326,7 +329,7 @@ unsigned char UILapineBox_IngredientListWnd::AddIngredient(std::uint32_t id) {
     return 0;
   }
 
-  if (g_session.HasSwapEquipmentItem(owned.identity[1]) == 1) {
+  if (g_session.HasSwapEquipmentItem(owned.itemIndex) == 1) {
     return 0;
   }
 
@@ -339,7 +342,7 @@ unsigned char UILapineBox_IngredientListWnd::AddIngredient(std::uint32_t id) {
     return 0;
   }
 
-  auto entry = std::find_if(this->items.begin(), this->items.end(), [id](UIIngredientInfoWnd* info) { return id == info->item.identity[1]; });
+  auto entry = std::find_if(this->items.begin(), this->items.end(), [id](UIIngredientInfoWnd* info) { return id == info->item.itemIndex; });
   if (entry != this->items.end()) {
     (*entry)->item.quantity += it->quantity;
     (*entry)->insufficient = 0;
@@ -379,11 +382,24 @@ UILapineScrollBar::UILapineScrollBar() : UIScrollBar() {
 
 // OFFSET: 0x005FF370
 // FUNCTION: fn_04143
-__declspec(noinline) UIIngredientInfoWnd::~UIIngredientInfoWnd() = default;
+UIIngredientInfoWnd::~UIIngredientInfoWnd() = default;
 
+struct LapineCombineClosePacket {
+  /* 0000 */ short id;
+};
+
+// OFFSET: 0x005FF400
+// FUNCTION: fn_48999
 UILapineBoxWnd::~UILapineBoxWnd() {
   this->items.clear();
-  short packetType = ID_CZ_RANDOM_COMBINE_ITEM_UI_CLOSE;
+
+  LapineCombineClosePacket packet;
+  packet.id = ID_CZ_RANDOM_COMBINE_ITEM_UI_CLOSE;
   CRagConnection& connection = GetRagConnection();
-  connection.Send(GetRagConnection().GetPacketSize(packetType), &packetType);
+  const int packetSize = GetRagConnection().GetPacketSize(packet.id);
+  connection.Send(packetSize, &packet);
 }
+
+// OFFSET: 0x005FF4E0
+// FUNCTION: fn_49000
+UILapineBox_IngredientListWnd::~UILapineBox_IngredientListWnd() = default;

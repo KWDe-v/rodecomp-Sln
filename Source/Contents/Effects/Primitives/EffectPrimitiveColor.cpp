@@ -14,10 +14,10 @@ static __forceinline void LimitAlpha(CEffectPrim& primitive) {
     }
   }
 
-  if (primitive.state.isDisappear == 0 && primitive.state.duration - primitive.state.stateCnt > primitive.state.master->state.duration - primitive.state.master->state.stateCnt + 1) {
+  if (primitive.state.isDisappear == 0 && primitive.state.duration - primitive.state.stateCnt > primitive.state.master->duration - primitive.state.master->stateCnt + 1) {
     primitive.state.isDisappear = 1;
     primitive.state.pattern &= ~0x80u;
-    primitive.state.alphaSpeed = -(primitive.state.alpha / static_cast<float>(primitive.state.master->state.duration - primitive.state.master->state.stateCnt));
+    primitive.state.alphaSpeed = -(primitive.state.alpha / static_cast<float>(primitive.state.master->duration - primitive.state.master->stateCnt));
   }
 }
 
@@ -25,6 +25,7 @@ static __forceinline void LimitAlpha(CEffectPrim& primitive) {
 // FUNCTION: fn_19849
 void CEffectPrim::ProcessAlpha() {
   std::uint32_t pattern;
+  const float& speedRef = this->state.alphaSpeed;
 
   if (this->state.alphaCycle != 0) {
     int index = this->state.colorCycleIndex;
@@ -66,7 +67,7 @@ void CEffectPrim::ProcessAlpha() {
     this->state.alphaSpeed = -(this->state.alpha / static_cast<float>(this->state.duration - this->state.stateCnt)) * this->state.alphaDelta;
   }
 
-  const float sum = this->state.alphaSpeed + this->state.alpha;
+  const float sum = speedRef + this->state.alpha;
   auto& minAlphaRef = this->state.minAlpha;
   const float minimum = minAlphaRef > sum ? minAlphaRef : sum;
   const float bounded = this->state.maxAlpha < minimum ? this->state.maxAlpha : minimum;

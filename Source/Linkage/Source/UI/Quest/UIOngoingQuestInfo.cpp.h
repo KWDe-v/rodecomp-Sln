@@ -1,5 +1,16 @@
 #pragma once
 
+#include <functional>
+
+class CUIListItem;
+
+template <>
+// OFFSET: 0x009BEF60
+// FUNCTION: fn_49463
+inline std::_Func_class<void, CUIListItem*>::~_Func_class() noexcept {
+  this->_Tidy();
+}
+
 #include "UI/Window/WindowId.h"
 #include "UI/Quest/UIOngoingQuestInfo.h"
 #include "Client/Input/InputCharset.h"
@@ -40,7 +51,6 @@ inline std::function<void __cdecl(OngoingQuestInfo::CUIRewardItem *,OngoingQuest
 template std::function<void(CUIListItem*)>& std::function<void(CUIListItem*)>::operator=(const std::function<void(CUIListItem*)>&);
 template __declspec(noinline) std::_Tree_find_result<std::_Tree_node<std::pair<const unsigned int, RenewQuestOngoingInfo>, void*>*>
 std::map<unsigned int, RenewQuestOngoingInfo>::_Mybase::_Find_lower_bound<unsigned int>(const unsigned int&) const;
-
 // OFFSET: 0x00A4FA80
 // FUNCTION: fn_16219
 template <>
@@ -63,7 +73,6 @@ constexpr void std::vector<OngoingQuestInfo::CUIRewardItem *,std::allocator<Ongo
 
   const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
   const size_type _Newcapacity = _Calculate_growth(_Newsize);
-
   const pointer _Newvec = _Getal().allocate(_Newcapacity);
   const pointer _Appended_first = _Newvec + _Oldsize;
   pointer _Appended_last = _Appended_first;
@@ -119,3 +128,5 @@ inline void std::_Func_class<void,OngoingQuestInfo::CUIRewardItem *,OngoingQuest
     _Right._Reset_move(std::move(_Temp));
   }
 }
+
+template void CUIListBoxEx<OngoingQuestInfo::CUIRewardItem, OngoingQuestInfo::CRewardItemData>::ClearItems();

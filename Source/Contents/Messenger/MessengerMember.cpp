@@ -134,6 +134,45 @@ public:
   /* 0118 */ std::vector<MiniPartyIconPosition> iconPositions;
 };
 
+template <>
+template <>
+// OFFSET: 0x00738100
+// FUNCTION: fn_07663
+constexpr void std::vector<MiniPartyIconPosition,std::allocator<MiniPartyIconPosition> >::_Resize_reallocate<std::_Value_init_tag>(const size_type _Newsize, std::_Value_init_tag const& _Val) {
+  if (_Newsize > max_size()) {
+    _Xlength();
+  }
+
+  auto& _My_data = _Mypair._Myval2;
+  pointer& _Myfirst = _My_data._Myfirst;
+  pointer& _Mylast = _My_data._Mylast;
+
+  const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
+  const size_type _Newcapacity = _Calculate_growth(_Newsize);
+
+  const pointer _Newvec = _Getal().allocate(_Newcapacity);
+  const pointer _Appended_first = _Newvec + _Oldsize;
+  pointer _Appended_last = _Appended_first;
+
+  _TRY_BEGIN
+  _Appended_last = _Ufill(_Appended_first, _Newsize - _Oldsize, _Val);
+  _Umove_if_noexcept(_Myfirst, _Mylast, _Newvec);
+  _CATCH_ALL
+  _Destroy(_Appended_first, _Appended_last);
+  _Getal().deallocate(_Newvec, _Newcapacity);
+  _RERAISE;
+  _CATCH_END
+
+  _Change_array(_Newvec, _Newsize, _Newcapacity);
+}
+
+template <>
+// OFFSET: 0x00738400
+// FUNCTION: fn_07665
+constexpr std::vector<MiniPartyIconPosition,std::allocator<MiniPartyIconPosition> >::~vector() noexcept {
+  _Tidy();
+}
+
 class UIFriendOptionWnd : public UIFrameWnd {
 public:
   UIFriendOptionWnd();
@@ -221,6 +260,8 @@ public:
   /* 028C */ int mode;
 };
 
+// OFFSET: 0x0044AE30
+// FUNCTION: fn_49063
 // GLOBAL: gl_25250
 std::string g_messengerNamelessTag = "<NAMELESS>";
 
@@ -340,6 +381,8 @@ std::uint32_t MessengerMember::Deserialize(const std::vector<unsigned char>& dat
   return offset;
 }
 
+// OFFSET: 0x00738500
+// FUNCTION: fn_49269
 // OFFSET: 0x00738590
 // FUNCTION: fn_07667
 UIDragMiniPartyWnd::~UIDragMiniPartyWnd() = default;
@@ -364,94 +407,92 @@ void UIDragMiniPartyWnd::OnCreate(int, int) {
 void UIDragMiniPartyWnd::Paint() {
   this->ClearSurface(0xFFFFFFFF);
   std::string prefix = "유저인터페이스\\renewalparty\\";
-  if (this->member.valid) {
-    const int job = this->member.job;
-    int dead = 0;
-    if (this->member.dead == 1) {
+  if (!this->member.valid) {
+    return;
+  }
+  const int job = this->member.job;
+  int yOffset = 0;
+  int dead = 0;
+  if (this->member.dead == 1) {
+    dead = 1;
+  } else if (g_session.m_aid == this->member.accountId) {
+    if (g_modeMgr.GetGameMode()->isPlayerDead == 1) {
       dead = 1;
-    } else if (g_session.m_aid == this->member.accountId) {
-      if (g_modeMgr.GetGameMode()->isPlayerDead == 1) {
-        dead = 1;
-      }
     }
+  }
+  if (this->member.leader == 0) {
+    yOffset = 2;
+  }
+  char path[256];
+  if (!dead) {
+    sprintf(path, "%sicon_jobs_%d.bmp", prefix.c_str(), job);
+  } else {
+    sprintf(path, "%sicon_jobs_%d_die.bmp", prefix.c_str(), job);
+  }
+  this->DrawBitmap(
+    this->iconPositions[this->iconIndex].x,
+    this->iconPositions[this->iconIndex].y + yOffset,
+    static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(path))),
+    true
+  );
 
-    int yOffset = this->member.leader ? 0 : 2;
-    const char* jobFmt = "%sicon_jobs_%d.bmp";
-    if (dead) {
-      jobFmt = "%sicon_jobs_%d_die.bmp";
-    }
-    char path[256];
-    sprintf(path, jobFmt, prefix.c_str(), job);
-    this->DrawBitmap(
-      this->iconPositions[this->iconIndex].x,
-      this->iconPositions[this->iconIndex].y + yOffset,
-      static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(path))),
-      true
-    );
+  if (this->member.leader == 0) {
+    sprintf(path, "%sico_partyCrown.bmp", prefix.c_str());
+    CBitmapRes* crownBmp = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(path)));
+    this->DrawBitmap(this->iconPositions[this->iconIndex].x + 2, 0, crownBmp, true);
+  }
 
-    if (this->member.leader == 0) {
-      sprintf(path, "%sico_partyCrown.bmp", prefix.c_str());
-      this->DrawBitmap(
-        this->iconPositions[this->iconIndex].x + 2,
-        0,
-        static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(path))),
-        true
-      );
-    }
+  const std::string mapName = g_session.GetMapDisplayName(this->member.map.c_str());
+  char text[256];
+  sprintf(text, "%d %s(%s)", this->member.level, this->member.name.c_str(), mapName.c_str());
+  std::string clipped = this->FitDisplayText(this->geometry.width - 67, text, 0, 12, 1);
+  this->DrawTextAt(
+    this->iconPositions[this->iconIndex].x + 28,
+    this->iconPositions[this->iconIndex].y + 3,
+    clipped.c_str(),
+    0,
+    0,
+    12,
+    0x00B07F72,
+    1,
+    0
+  );
 
-    const std::string mapName = g_session.GetMapDisplayName(this->member.map.c_str());
-    char text[256];
-    sprintf(text, "%d %s(%s)", this->member.level, this->member.name.c_str(), mapName.c_str());
-    std::string clipped = this->FitDisplayText(this->geometry.width - 0x43, text, 0, 12, 1);
+  if (this->gauge) {
+    char hpText[128];
+    sprintf(hpText, "%d/%d", this->gauge->current, this->gauge->maximum);
+    const int len = static_cast<int>(strlen(hpText));
+    const int hpY = this->gauge->geometry.y - 4;
+    const int hpX = this->gauge->geometry.x + 66;
     this->DrawTextAt(
-      this->iconPositions[this->iconIndex].x + 0x1C,
-      this->iconPositions[this->iconIndex].y + 3,
-      clipped.c_str(),
+      hpX,
+      hpY,
+      hpText,
+      len,
+      0,
+      10,
       0,
       0,
-      12,
-      0x00B07F72,
-      1,
       0
     );
+  }
 
-    if (this->gauge) {
-      char hpText[128];
-      sprintf(hpText, "%d/%d", this->gauge->current, this->gauge->maximum);
-      int len = static_cast<int>(strlen(hpText));
-      this->DrawTextAt(
-        this->gauge->geometry.x + 0x42,
-        this->gauge->geometry.y - 4,
-        hpText,
-        len,
-        0,
-        10,
-        0,
-        0,
-        0
-      );
-    }
-
-    memset(text, 0, 0x100);
-    if (this->member.offline == 0) {
-      if (this->member.accountId == g_session.m_aid) {
-        sprintf(text, "%sicon_party_me.bmp", prefix.c_str());
-      } else {
-        sprintf(text, "%sicon_party_on.bmp", prefix.c_str());
-      }
+  memset(text, 0, 0x100);
+  if (this->member.offline == 0) {
+    if (this->member.accountId == g_session.m_aid) {
+      sprintf(text, "%sicon_party_me.bmp", prefix.c_str());
     } else {
-      sprintf(text, "%sicon_party_off.bmp", prefix.c_str());
+      sprintf(text, "%sicon_party_on.bmp", prefix.c_str());
     }
+  } else {
+    sprintf(text, "%sicon_party_off.bmp", prefix.c_str());
+  }
 
-    CBitmapRes* statusBmp = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(text)));
-    if (this->gauge) {
-      this->DrawBitmap(
-        static_cast<int>(this->geometry.width * 0.8f),
-        this->gauge->geometry.y - 5,
-        statusBmp,
-        true
-      );
-    }
+  CBitmapRes* statusBmp = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(text)));
+  if (this->gauge) {
+    const int statusY = this->gauge->geometry.y - 5;
+    const int statusX = static_cast<int>(this->geometry.width * 0.8f);
+    this->DrawBitmap(statusX, statusY, statusBmp, true);
   }
 }
 
@@ -609,6 +650,8 @@ UIJobIconButton::UIJobIconButton() : UIBitmapButton() {
   this->offline = 0;
 }
 
+// OFFSET: 0x00739390
+// FUNCTION: fn_49266
 // OFFSET: 0x007393E0
 // FUNCTION: fn_07686
 UIJobIconButton::~UIJobIconButton() = default;
@@ -1175,22 +1218,18 @@ void UIMessengerGroupWnd::OnLBtnDown(int x, int y) {
   if (previous != this->selected) {
     this->Invalidate();
   }
-  if (!member.valid || member.offline != 0) {
-    return;
-  }
+  if (member.valid && member.offline == 0) {
+    CGameMode* gameMode = g_modeMgr.GetGameMode();
+    if (gameMode) {
+      gameMode->TargetActorByAid(member.accountId);
+      MessengerMember selectedMember = this->MemberAtIndex(this->selected);
+      if (this->mode != MESSENGER_TAB_PARTY || g_session.m_lockMouse == true || g_windowMgr.HasMiniPartyMember(selectedMember.accountId) == true) {
+        return;
+      }
 
-  CGameMode* gameMode = g_modeMgr.GetGameMode();
-  if (!gameMode) {
-    return;
-  }
-
-  gameMode->TargetActorByAid(member.accountId);
-  MessengerMember selectedMember = this->MemberAtIndex(this->selected);
-  if (this->mode == MESSENGER_TAB_PARTY && g_session.m_lockMouse != true && g_windowMgr.HasMiniPartyMember(selectedMember.accountId) != true) {
-    gameMode->SetDragIds(DRAG_MESSENGER_MEMBER, this->selected);
-    if (!g_windowMgr.transientWnd) {
-      UIDragMiniPartyWnd* window = new (std::nothrow) UIDragMiniPartyWnd(selectedMember);
-      {
+      gameMode->SetDragIds(DRAG_MESSENGER_MEMBER, this->selected);
+      if (!g_windowMgr.transientWnd) {
+        UIDragMiniPartyWnd* window = new (std::nothrow) UIDragMiniPartyWnd(selectedMember);
         window->SetSize(this->geometry.width, this->rowHeight);
         window->Move(-1000, -1000);
         g_windowMgr.ShowTransient(window);
@@ -1489,17 +1528,18 @@ int UIMessengerGroupWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a,
       auto it = this->members.begin();
       while (it != this->members.end()) {
         if (it->valid && !it->offline) {
-          CRenderObject* actor;
+          CGameActor* actor;
           int current;
           int maximum;
+          CWorld* scene = gameMode->scene;
           if (it->accountId == g_session.m_aid) {
-            actor = gameMode->scene->player;
             current = g_session.hp;
             maximum = g_session.maxHp;
+            actor = scene->player;
           } else {
-            actor = gameMode->scene->GetGameActorByAID(it->accountId);
+            actor = scene->GetGameActorByAID(it->accountId);
             if (actor) {
-              UIPcGage* gauge = static_cast<UIPcGage*>(static_cast<CPc*>(static_cast<CGameActor*>(actor))->gaugeWindow);
+              UIPcGage* gauge = static_cast<UIPcGage*>(static_cast<CPc*>(actor)->gaugeWindow);
               if (gauge) {
                 current = gauge->current;
                 maximum = gauge->maximum;
@@ -1525,9 +1565,13 @@ int UIMessengerGroupWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a,
         } else if (g_session.m_aid == it->accountId && gameMode->isPlayerDead == 1) {
           dead = 1;
         }
-        std::string prefix = "유저인터페이스\\renewalparty\\";
-        const char* format = dead ? "%sicon_jobs_%d_die.bmp" : "%sicon_jobs_%d.bmp";
-        sprintf(path, format, prefix.c_str(), it->job);
+        const std::string prefix = "유저인터페이스\\renewalparty\\";
+        const int job = it->job;
+        if (!dead) {
+          sprintf(path, "%sicon_jobs_%d.bmp", prefix.c_str(), job);
+        } else {
+          sprintf(path, "%sicon_jobs_%d_die.bmp", prefix.c_str(), job);
+        }
         this->jobIcons[index]->SetBitmap(path, 0, 0);
         this->jobIcons[index]->SetBitmap(path, 1, 0);
         this->jobIcons[index]->SetBitmap(path, 2, 0);
@@ -1539,18 +1583,20 @@ int UIMessengerGroupWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a,
 
     this->UpdateScroll();
     this->Invalidate();
-    char title[64];
-    const char* titles[2] = {LookupMessage(MSI_FRIEND), LookupMessage(MSI_PARTY)};
-    if (this->mode == MESSENGER_TAB_PARTY) {
-      if (g_session.partyName.size()) {
-        sprintf(title, "%s(%s)", titles[1], g_session.partyName.c_str());
+    {
+      char title[64];
+      const char* titles[2] = {LookupMessage(MSI_FRIEND), LookupMessage(MSI_PARTY)};
+      if (this->mode == MESSENGER_TAB_PARTY) {
+        if (g_session.partyName.size()) {
+          sprintf(title, "%s(%s)", titles[1], g_session.partyName.c_str());
+        } else {
+          sprintf(title, "%s", titles[1]);
+        }
       } else {
-        sprintf(title, "%s", titles[1]);
+        sprintf(title, "%s(%d/%d)", titles[this->mode], this->members.size(), 40);
       }
-    } else {
-      sprintf(title, "%s(%d/%d)", titles[this->mode], this->members.size(), 40);
+      this->titleText->SetTextFitted(title);
     }
-    this->titleText->SetTextFitted(title);
     if (g_windowMgr.modal) {
       g_windowMgr.modal->SendMsg(nullptr, UM_REFRESH, 0, 0, 0, 0);
     }
@@ -1627,12 +1673,20 @@ int UIMessengerGroupWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a,
       menu->SendMsg(nullptr, UM_ADJUSTSIZE, 0, 0, 0, 0);
       int x = g_mouse.x + 1;
       int y = g_mouse.y + 1;
-      x = std::max(x, 1);
+      if (x < 1) {
+        x = 1;
+      }
       const int maxX = g_renderer->viewport.width - menu->geometry.width;
-      x = std::min(x, maxX);
-      y = std::max(y, 1);
+      if (x > maxX) {
+        x = maxX;
+      }
+      if (y < 1) {
+        y = 1;
+      }
       const int maxY = g_renderer->viewport.height - menu->geometry.height;
-      y = std::min(y, maxY);
+      if (y > maxY) {
+        y = maxY;
+      }
       menu->Move(x, y);
     }
     break;
@@ -1640,81 +1694,80 @@ int UIMessengerGroupWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a,
     if (this->menuItems.begin() == this->menuItems.end()) {
       break;
     }
-    const MessengerMember& member = this->MemberAtIndex(this->selected);
+    MessengerMember member = this->MemberAtIndex(this->selected);
     if (member.name.find(g_messengerNamelessTag, 0) != std::string::npos) {
-      g_windowMgr.Confirm(LookupMessage(MSI_CALLING_USERNAME), 0, true, false, 0, aMessage, 0x118, 0x78, 0);
+      g_windowMgr.Confirm(LookupMessage(MSI_CALLING_USERNAME), 0, true, false, 0, aMessage, 280, 120, 0);
       break;
     }
-    if (!member.valid) {
-      break;
-    }
-    switch (this->menuItems[a].value) {
-    case MENUID_EXPEL:
-    case MENUID_DELETE_WHISPER_NAME:
-      this->SendMsg(nullptr, UM_COMMAND, ID_DELETE_FRIEND, 0, 0, 0);
-      break;
-    case MENUID_QUERYINFO:
-      this->SendMsg(nullptr, UM_COMMAND, ID_FRIEND_INFO, 0, 0, 0);
-      break;
-    case MENUID_SEND_MSG:
-      this->SendMsg(nullptr, UM_COMMAND, ID_SENDMSG, 0, 0, 0);
-      break;
-    case MENUID_TALKONLYTWO:
-      this->SendMsg(nullptr, UM_COMMAND, ID_TALK, 0, 0, 0);
-      break;
-    case MENUID_LEAVE:
-      this->SendMsg(nullptr, UM_COMMAND, ID_LEAVE, 0, 0, 0);
-      break;
-    case MENUID_MAKE_WHISPER_WINDOW:
-      this->SendMsg(nullptr, UM_MAKE_WHISPER_WINDOW, 0, 0, 0, 0);
-      break;
-    case MENUID_INVITE_IN_PARTY:
-      if (this->selected != -1) {
+    if (member.valid) {
+      switch (this->menuItems[a].value) {
+      case MENUID_SEND_MSG:
+        this->SendMsg(nullptr, UM_COMMAND, ID_SENDMSG, 0, 0, 0);
+        break;
+      case MENUID_TALKONLYTWO:
+        this->SendMsg(nullptr, UM_COMMAND, ID_TALK, 0, 0, 0);
+        break;
+      case MENUID_QUERYINFO:
+        this->SendMsg(nullptr, UM_COMMAND, ID_FRIEND_INFO, 0, 0, 0);
+        break;
+      case MENUID_EXPEL:
+      case MENUID_DELETE_WHISPER_NAME:
+        this->SendMsg(nullptr, UM_COMMAND, ID_DELETE_FRIEND, 0, 0, 0);
+        break;
+      case MENUID_LEAVE:
+        this->SendMsg(nullptr, UM_COMMAND, ID_LEAVE, 0, 0, 0);
+        break;
+      case MENUID_MAKE_WHISPER_WINDOW:
+        this->SendMsg(nullptr, UM_MAKE_WHISPER_WINDOW, 0, 0, 0, 0);
+        break;
+      case MENUID_INVITE_IN_PARTY:
+        if (this->selected != -1) {
+          const MessengerMember& target = this->MemberAtIndex(this->selected);
+          if (target.valid) {
+            g_modeMgr.currentMode->SendMsg(MM_REQ_JOIN_GROUP, reinterpret_cast<int>(target.name.c_str()), 0, 0, 0);
+          }
+        }
+        break;
+      case MENUID_YIELD_PARTYMASTER:
+        if (this->selected != -1) {
+          const MessengerMember& target = this->MemberAtIndex(this->selected);
+          if (target.valid && !target.offline) {
+            if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_YIELD_PARTYMASTER), 2, false, false, 0, aMessage, 280, 120, 0) == ID_YES) {
+              g_modeMgr.currentMode->SendMsg(MM_GROUP_CHANGE_MASTER, target.accountId, 0, 0, 0);
+            }
+          } else {
+            g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
+            const char* message = LookupMessage(MSI_CANNOT_YIELD_PARTYMASTER);
+            g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xFF, 3, 0, 0);
+          }
+        }
+        break;
+      case MENUID_WRITE_RODEX: {
         const MessengerMember& target = this->MemberAtIndex(this->selected);
         if (target.valid) {
-          g_modeMgr.currentMode->SendMsg(MM_REQ_JOIN_GROUP, reinterpret_cast<int>(target.name.c_str()), 0, 0, 0);
+          g_modeMgr.currentMode->SendMsg(MM_OPEN_WRITE_RODEX, reinterpret_cast<int>(target.name.c_str()), 0, 0, 0);
         }
+        break;
       }
-      break;
-    case MENUID_YIELD_PARTYMASTER:
-      if (this->selected != -1) {
+      case MENUID_OPEN_MINIPARTY: {
         const MessengerMember& target = this->MemberAtIndex(this->selected);
-        if (target.valid && !target.offline) {
-          if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_YIELD_PARTYMASTER), 2, false, false, 0, aMessage, 0x118, 0x78, 0) == ID_YES) {
-            g_modeMgr.currentMode->SendMsg(MM_GROUP_CHANGE_MASTER, target.accountId, 0, 0, 0);
+        if (target.valid) {
+          SessionRecord0734 record = g_session.FindMiniPartyRecord(target.accountId);
+          if (record.active != 1) {
+            const int cell = g_windowMgr.FindMiniPartyCell();
+            this->OpenMiniPartyWnd(cell, target);
           }
-        } else {
-          g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
-          const char* message = LookupMessage(MSI_CANNOT_YIELD_PARTYMASTER);
-          g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xFF, 3, 0, 0);
         }
+        break;
       }
-      break;
-    case MENUID_WRITE_RODEX: {
-      const MessengerMember& target = this->MemberAtIndex(this->selected);
-      if (target.valid) {
-        g_modeMgr.currentMode->SendMsg(MM_OPEN_WRITE_RODEX, reinterpret_cast<int>(target.name.c_str()), 0, 0, 0);
-      }
-      break;
-    }
-    case MENUID_OPEN_MINIPARTY: {
-      const MessengerMember& target = this->MemberAtIndex(this->selected);
-      if (target.valid) {
-        SessionRecord0734 record = g_session.FindMiniPartyRecord(target.accountId);
-        if (record.active != 1) {
-          const int cell = g_windowMgr.FindMiniPartyCell();
-          this->OpenMiniPartyWnd(cell, target);
+      case MENUID_CLOSE_MINIPARTY: {
+        const MessengerMember& target = this->MemberAtIndex(this->selected);
+        if (target.valid) {
+          g_windowMgr.CloseMiniPartyWindow(target.accountId);
         }
+        break;
       }
-      break;
-    }
-    case MENUID_CLOSE_MINIPARTY: {
-      const MessengerMember& target = this->MemberAtIndex(this->selected);
-      if (target.valid) {
-        g_windowMgr.CloseMiniPartyWindow(target.accountId);
       }
-      break;
-    }
     }
     break;
   }
@@ -1746,7 +1799,7 @@ int UIMessengerGroupWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a,
       if (!g_session.m_lockMouse && this->selected != -1) {
         const MessengerMember& member = this->MemberAtIndex(this->selected);
         if (member.valid) {
-          g_windowMgr.Confirm(LookupMessage(MSI_NOTSUPPORTEDYET), 0, true, false, 0, aMessage, 0x118, 0x78, 0);
+          g_windowMgr.Confirm(LookupMessage(MSI_NOTSUPPORTEDYET), 0, true, false, 0, aMessage, 280, 120, 0);
         }
       }
       break;
@@ -1784,11 +1837,11 @@ int UIMessengerGroupWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a,
         const MessengerMember& member = this->MemberAtIndex(this->selected);
         if (member.valid) {
           if (this->mode == MESSENGER_TAB_FRIEND) {
-            if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_DELETE), 2, false, false, 0, aMessage, 0x118, 0x78, 0) == ID_YES) {
+            if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_DELETE), 2, false, false, 0, aMessage, 280, 120, 0) == ID_YES) {
               g_modeMgr.currentMode->SendMsg(MM_DELETE_FRIEND, member.accountId, member.characterId, 0, 0);
             }
           } else if (!(member.name == g_session.DecodePlayerName())) {
-            if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_EXPEL), 2, false, false, 0, aMessage, 0x118, 0x78, 0) == ID_YES) {
+            if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_EXPEL), 2, false, false, 0, aMessage, 280, 120, 0) == ID_YES) {
               g_modeMgr.currentMode->SendMsg(MM_REQ_EXPEL_GROUP_MEMBER, reinterpret_cast<int>(member.name.c_str()), 0, 0, 0);
             }
           }
@@ -1797,15 +1850,21 @@ int UIMessengerGroupWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a,
       break;
     case ID_CLOSE:
       g_windowMgr.CloseWindow(WID_MESSENGERWND);
-      break;
+      return 0;
     case ID_LEAVE:
       if (!g_session.m_lockMouse && this->selected != -1) {
         const MessengerMember& member = this->MemberAtIndex(this->selected);
-        if (member.valid && member.name == g_session.DecodePlayerName()) {
-          if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_LEAVE), 2, false, false, 0, aMessage, 0x118, 0x78, 0) == ID_YES) {
-            g_modeMgr.currentMode->SendMsg(MM_REQ_LEAVE_GROUP, 0, 0, 0, 0);
-          }
+        if (!member.valid) {
+          break;
         }
+        if (member.name != g_session.DecodePlayerName()) {
+          break;
+        }
+        if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_LEAVE), 2, false, false, 0, aMessage, 280, 120, 0) != ID_YES) {
+          break;
+        }
+        g_modeMgr.currentMode->SendMsg(MM_REQ_LEAVE_GROUP, 0, 0, 0, 0);
+        return 0;
       }
       break;
     case ID_RADIOBTN: {
@@ -1823,17 +1882,13 @@ int UIMessengerGroupWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a,
           this->tabs[index]->SendMsg(this, UM_SETSTATE, 0, 0, 0, 0);
         }
       }
-      int secondTip;
-      int firstTip;
       if (this->mode == MESSENGER_TAB_FRIEND) {
-        secondTip = MSI_DELETE;
-        firstTip = MSI_FRIEND_SETTING;
+        this->buttons[3]->SetTooltip(LookupMessage(MSI_FRIEND_SETTING));
+        this->buttons[4]->SetTooltip(LookupMessage(MSI_DELETE));
       } else {
-        secondTip = MSI_EXPEL;
-        firstTip = MSI_PARTY_SETTING;
+        this->buttons[3]->SetTooltip(LookupMessage(MSI_PARTY_SETTING));
+        this->buttons[4]->SetTooltip(LookupMessage(MSI_EXPEL));
       }
-      this->buttons[3]->SetTooltip(LookupMessage(firstTip));
-      this->buttons[4]->SetTooltip(LookupMessage(secondTip));
       if (this->mode != previous) {
         this->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
       }
@@ -1849,15 +1904,19 @@ int UIMessengerGroupWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a,
       for (auto it = this->members.begin(); it != this->members.end(); ++it, ++index) {
         if (it->valid && !it->offline && it->accountId == static_cast<std::uint32_t>(b)) {
           CRenderObject* actor;
+          int current;
+          int maximum;
           if (it->accountId == g_session.m_aid) {
             actor = gameMode->scene->player;
-            c = g_session.hp;
-            d = g_session.maxHp;
+            current = g_session.hp;
+            maximum = g_session.maxHp;
           } else {
             actor = gameMode->scene->GetGameActorByAID(it->accountId);
+            current = c;
+            maximum = d;
           }
           if (actor) {
-            this->gauges[index]->SetValues(c, d);
+            this->gauges[index]->SetValues(current, maximum);
           }
           this->UpdateGauges();
           this->Invalidate();
@@ -1866,12 +1925,14 @@ int UIMessengerGroupWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a,
       }
       break;
     }
-    case ID_MINI:
+    case ID_MINI: {
+      UIBitmapButton* miniButton = this->iconModeButtons[1];
       this->iconIndex = 1;
-      this->iconModeButtons[1]->Enable(1);
+      miniButton->Enable(1);
       this->iconModeButtons[0]->Enable(0);
       this->SendMsg(sender, UM_RESIZE, RESIZE_BOTTOM_RIGHT, 0xF3, 0xB3, 0);
       break;
+    }
     case ID_SORT_MINIPARTY:
       if (g_session.m_lockMouse != true) {
         g_windowMgr.RearrangeMiniPartyWindows();
@@ -1916,7 +1977,7 @@ int UIMessengerGroupWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a,
       break;
     case ID_LEAVE_PARTY:
       if (!g_session.m_lockMouse) {
-        if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_LEAVE), 2, false, false, 0, aMessage, 0x118, 0x78, 0) == ID_YES) {
+        if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_LEAVE), 2, false, false, 0, aMessage, 280, 120, 0) == ID_YES) {
           g_modeMgr.currentMode->SendMsg(MM_REQ_LEAVE_GROUP, 0, 0, 0, 0);
           if (g_windowMgr.partyInvitationToWnd) {
             g_windowMgr.CloseWindow(WID_PARTYINVITATIONTOWND);
@@ -1936,7 +1997,7 @@ int UIMessengerGroupWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a,
           if (g_session.partyLeader) {
             g_windowMgr.EnsureWindow(WID_PARTYINVITATIONTOWND);
           } else {
-            g_windowMgr.Confirm(LookupMessage(MSI_YOU_ARE_NOT_PARTYMASTER), 4, true, false, 0, aMessage, 0x118, 0x78, 0);
+            g_windowMgr.Confirm(LookupMessage(MSI_YOU_ARE_NOT_PARTYMASTER), 4, true, false, 0, aMessage, 280, 120, 0);
           }
         }
         if (this->mode == MESSENGER_TAB_PARTY) {
@@ -1949,12 +2010,14 @@ int UIMessengerGroupWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a,
         }
       }
       break;
-    case ID_RESTORE_PARTY_LIST:
+    case ID_RESTORE_PARTY_LIST: {
+      UIBitmapButton* restoreButton = this->iconModeButtons[1];
       this->iconIndex = 0;
-      this->iconModeButtons[1]->Enable(0);
+      restoreButton->Enable(0);
       this->iconModeButtons[0]->Enable(1);
       this->SendMsg(sender, UM_RESIZE, RESIZE_BOTTOM_RIGHT, 0x111, 0x146, 0);
       break;
+    }
     }
     break;
   case UM_SCROLLVERT:
@@ -1964,9 +2027,9 @@ int UIMessengerGroupWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a,
     if (message == UM_SCROLLVERTPAGEUP) {
       this->scrollTop = previous - this->visibleRows + 1;
     } else if (message == UM_SCROLLVERTPAGEDOWN) {
-      this->scrollTop = this->visibleRows - 1 + previous;
+      this->scrollTop = previous + this->visibleRows - 1;
     } else {
-      this->scrollTop = a + previous;
+      this->scrollTop += a;
     }
     if (previous != this->scrollTop) {
       this->UpdateScroll();
@@ -1979,12 +2042,14 @@ int UIMessengerGroupWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a,
       int width = static_cast<int>(b);
       int height = static_cast<int>(c);
       if (this->iconIndex == 0) {
-        width = 0x111;
-        height = std::max(0x146, height);
+        width = 273;
+        if (height < 326) {
+          height = 326;
+        }
       } else if (this->iconIndex == 1) {
-        width = 0xF3;
-        if (height < 0xB3) {
-          height = 0xB3;
+        width = 243;
+        if (height < 179) {
+          height = 179;
         }
       }
       if (this->mode) {
@@ -2095,6 +2160,12 @@ UIMiniPartyInfoWnd::UIMiniPartyInfoWnd()
     : UIFrameWnd(0), m_gauge(nullptr), m_owner(nullptr) {
   this->m_entries.clear();
 }
+
+// OFFSET: 0x00740090
+// FUNCTION: fn_49347
+// OFFSET: 0x007400F0
+// FUNCTION: fn_07727
+UIMiniPartyInfoWnd::~UIMiniPartyInfoWnd() = default;
 
 // OFFSET: 0x00740250
 // FUNCTION: fn_07729

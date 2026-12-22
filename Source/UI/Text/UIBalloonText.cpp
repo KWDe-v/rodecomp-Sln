@@ -198,23 +198,22 @@ void UINameBalloonText::Paint() {
       }
     }
   } else if (this->monsterType != MONSTER_BALLOON_NO_ICON) {
-    const char* name;
+    const char* name = nullptr;
     if (this->monsterType == MONSTER_BALLOON_BOSS) {
       name = "유저인터페이스\\montype_boss.bmp";
     } else if (this->monsterType == MONSTER_BALLOON_MVP) {
       name = "유저인터페이스\\montype_mvp.bmp";
-    } else {
-      goto lines;
     }
 
-    CBitmapRes* icon = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(name)));
-    if (icon) {
-      this->DrawBitmap(0, 0, icon, true);
-      x += icon->image.width;
+    if (name) {
+      CBitmapRes* icon = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(name)));
+      if (icon) {
+        this->DrawBitmap(0, 0, icon, true);
+        x += icon->image.width;
+      }
     }
   }
 
-lines:
   for (auto line = this->m_lines.begin(); line != this->m_lines.end(); ++line) {
     this->DrawOutlinedText(
       x, y, line->c_str(), static_cast<unsigned>(line->size()), this->m_textColor, this->m_outlineColor, 0, g_nameBalloonFontHeight,
@@ -354,16 +353,16 @@ void UINameBalloonText::SetName(const CActorNameCard& info, bool stripHash, unsi
   }
 
   if (g_serviceFlag05) {
-    if (info.displayName[0] != '\0') {
-      this->m_lines.push_back(info.displayName.c_str());
+    if (*(info.displayName.begin()+0) != '\0') {
+      this->m_lines.push_back(&*(info.displayName.begin()+0));
     }
 
-    if (info.clanName[0] == '\0') {
+    if (*(info.clanName.begin()+0) == '\0') {
       this->nameWidth = 0;
     } else {
       char position[260];
       std::memset(position, 0, sizeof(position));
-      strncpy_s(position, sizeof(position), info.clanName.c_str(), info.clanName.size());
+      strncpy_s(position, sizeof(position), &*(info.clanName.begin()+0), info.clanName.size());
       if (g_forbiddenWords.Contains(position) == true) {
         std::string masked = "";
         g_forbiddenWords.Mask(position, &masked);
@@ -371,22 +370,22 @@ void UINameBalloonText::SetName(const CActorNameCard& info, bool stripHash, unsi
       this->m_lines.push_back(position);
     }
 
-    this->m_lines.push_back(name.c_str());
+    this->m_lines.push_back(&*(name.begin()+0));
   } else {
-    if (info.displayName[0] != '\0') {
-      this->m_lines.push_back(info.displayName.c_str());
+    if (*(info.displayName.begin()+0) != '\0') {
+      this->m_lines.push_back(&*(info.displayName.begin()+0));
     }
 
-    if (info.title[0] != '\0') {
-      name = static_cast<const std::string&>(FormatOwnedString("[%s] %s", info.title.c_str(), name.c_str()));
+    if (*(info.title.begin()+0) != '\0') {
+      name = static_cast<const std::string&>(FormatOwnedString("[%s] %s", &*(info.title.begin()+0), &*(name.begin()+0)));
     }
 
-    if (info.partyName[0] == '\0') {
-      this->m_lines.push_back(name.c_str());
+    if (*(info.partyName.begin()+0) == '\0') {
+      this->m_lines.push_back(&*(name.begin()+0));
     } else {
       char party[260];
       std::memset(party, 0, sizeof(party));
-      strncpy_s(party, sizeof(party), info.partyName.c_str(), info.partyName.size());
+      strncpy_s(party, sizeof(party), &*(info.partyName.begin()+0), info.partyName.size());
       if (g_forbiddenWords.Contains(party) == true) {
         std::string masked = "";
         g_forbiddenWords.Mask(party, &masked);
@@ -395,9 +394,9 @@ void UINameBalloonText::SetName(const CActorNameCard& info, bool stripHash, unsi
       char line[260];
       std::memset(line, 0, sizeof(line));
       if (g_serviceType == ServiceKorea) {
-        sprintf_s(line, sizeof(line), "%s『%s』", name.c_str(), party);
+        sprintf_s(line, sizeof(line), "%s『%s』", &*(name.begin()+0), party);
       } else {
-        sprintf_s(line, sizeof(line), "%s (%s)", name.c_str(), party);
+        sprintf_s(line, sizeof(line), "%s (%s)", &*(name.begin()+0), party);
       }
       this->m_lines.push_back(line);
     }
@@ -407,8 +406,7 @@ void UINameBalloonText::SetName(const CActorNameCard& info, bool stripHash, unsi
       std::memset(guild, 0, sizeof(guild));
       strncpy_s(guild, sizeof(guild), info.guildName.c_str(), info.guildName.size());
       if (g_forbiddenWords.Contains(guild) == true) {
-        std::string masked;
-        masked.assign("", 0);
+        std::string masked = "";
         g_forbiddenWords.Mask(guild, &masked);
       }
 
@@ -507,33 +505,38 @@ void UIVerticalNameBalloonText::SetNameLines(const CActorNameCard& info, bool st
     }
   }
 
-  char line[256];
   if (g_serviceFlag05) {
     if (info.clanName[0] == '\0') {
       this->textHeight = 0;
     } else {
       this->m_lines.push_back(info.clanName.c_str());
-      const int height = this->VerticalTextHeight(this->m_lines.back().c_str(), this->m_lines.back().size(), 0, g_nameBalloonFontHeight, g_serviceFlag06);
-      this->textHeight = std::max(height + 8, 32);
+      this->textHeight = std::max(
+        this->VerticalTextHeight(this->m_lines.back().c_str(), this->m_lines.back().size(), 0, g_nameBalloonFontHeight, g_serviceFlag06) + 8, 32
+      );
     }
     this->m_lines.push_back(name.c_str());
-    const int nameHeight = this->VerticalTextHeight(this->m_lines.back().c_str(), 0, 0, g_nameBalloonFontHeight, g_serviceFlag06);
-    this->textHeight = std::max(nameHeight + 8, this->textHeight);
+    this->textHeight = std::max(
+      this->VerticalTextHeight(this->m_lines.rbegin()->c_str(), 0, 0, g_nameBalloonFontHeight, g_serviceFlag06) + 8, this->textHeight
+    );
   } else {
     if (info.partyName[0] == '\0') {
       this->m_lines.push_back(name.c_str());
     } else {
+      char line[256];
       std::sprintf(line, "%s (%s)", name.c_str(), info.partyName.c_str());
       this->m_lines.push_back(line);
     }
-    const int firstHeight = this->VerticalTextHeight(this->m_lines.back().c_str(), this->m_lines.back().size(), 0, g_nameBalloonFontHeight, g_serviceFlag06);
-    this->textHeight = std::max(firstHeight + 8, 32);
+    this->textHeight = std::max(
+      this->VerticalTextHeight(this->m_lines.back().c_str(), this->m_lines.back().size(), 0, g_nameBalloonFontHeight, g_serviceFlag06) + 8, 32
+    );
 
     if (info.guildName[0] != '\0') {
+      char line[256];
       std::sprintf(line, "%s [%s]", info.guildName.c_str(), info.clanName.c_str());
       this->m_lines.push_back(line);
-      const int guildHeight = this->VerticalTextHeight(this->m_lines.back().c_str(), 0, 0, g_nameBalloonFontHeight, g_serviceFlag06);
-      this->textHeight = std::max(guildHeight + 8, this->textHeight);
+      this->textHeight = std::max(
+        this->VerticalTextHeight(this->m_lines.rbegin()->c_str(), 0, 0, g_nameBalloonFontHeight, g_serviceFlag06) + 8, this->textHeight
+      );
     }
   }
 

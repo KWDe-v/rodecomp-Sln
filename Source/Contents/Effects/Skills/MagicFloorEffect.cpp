@@ -18,7 +18,7 @@ CMagicFloorEffect::CMagicFloorEffect() : CEffect(EF_MAGIC_FLOOR) {
 
 // OFFSET: 0x00B48300
 // FUNCTION: fn_45960
-__declspec(noinline) CMagicFloorEffect::~CMagicFloorEffect() {
+CMagicFloorEffect::~CMagicFloorEffect() {
 }
 
 // OFFSET: 0x00B48400
@@ -104,7 +104,7 @@ void CMagicFloorEffect::UpdateRingVertices(CParticle* particle) {
   const int segment = particle->columnIndex;
   float radius = particle->speedParameter;
   const float height = segment * motion[0] + depth;
-  int angle = static_cast<int>(static_cast<float>(segment * 45) + particle->angle);
+  int angle = static_cast<int>(segment * 45 + particle->angle);
   angle = angle % 360;
   if (segment > 0) {
     for (int step = 1; step <= segment; ++step) {
@@ -168,7 +168,7 @@ __forceinline void CMagicFloorEffect::ResetFloor(CParticle* particle) {
   particle->position.z = this->position[2];
   particle->scale = this->scaleParameter;
   particle->angle = static_cast<float>(this->baseAngle);
-  particle->phaseParameter = static_cast<int>(static_cast<float>(particle->rowIndex) * this->rotationParameter);
+  particle->phaseParameter = static_cast<int>(particle->rowIndex * this->rotationParameter);
   particle->alpha = this->baseAlpha;
   particle->sourceBlend = 5;
   particle->destinationBlend = 7;
@@ -258,33 +258,32 @@ __forceinline void CMagicFloorEffect::UpdateCloud(CParticle* particle) {
 
     const int segment = particle->columnIndex;
     const float radius = particle->animationParameter;
-    const int angle =
-      static_cast<int>(static_cast<float>(static_cast<int>(static_cast<float>(sweep) / 20.0f) * segment) +
-                       particle->angle) %
-      360;
+    const int angle = static_cast<int>(static_cast<int>(sweep / 20.0f) * segment + particle->angle) % 360;
     const int tilt = particle->phaseParameter;
-    const float spread = radius * g_cosTable[tilt];
-    const float height = radius * g_sinTable[tilt];
     const float cosine = g_cosTable[angle];
     const float sine = g_sinTable[angle];
-    const float offsetX = cosine * spread;
-    const float offsetZ = sine * spread;
+    const float offsetX = radius * g_cosTable[tilt] * cosine;
+    const float height = radius * g_sinTable[tilt];
+    const float offsetZ = radius * g_cosTable[tilt] * sine;
 
     EffectPoint points[4];
     const float floorRadius = this->scaleParameter;
     points[0].x = floorRadius * cosine;
     points[0].y = -particle->speedParameter;
     points[0].z = floorRadius * sine;
-    points[1].x = points[0].x + offsetX;
+    points[1].x = points[0].x;
+    points[1].x += offsetX;
     points[1].y = points[0].y - height;
     points[1].z = points[0].z + offsetZ;
 
-    particle->vertices[3].x = points[0].x;
-    particle->vertices[3].y = points[0].y;
-    particle->vertices[3].z = points[0].z;
-    particle->vertices[1].x = points[1].x;
-    particle->vertices[1].y = points[1].y;
-    particle->vertices[1].z = points[1].z;
+    float* vertex1 = &particle->vertices[1].x;
+    vertex1[0] = points[1].x;
+    vertex1[1] = points[1].y;
+    vertex1[2] = points[1].z;
+    float* vertex3 = &particle->vertices[3].x;
+    vertex3[0] = points[0].x;
+    vertex3[1] = points[0].y;
+    vertex3[2] = points[0].z;
 
     if (segment != 0) {
       particle->vertices[0].x = this->lastPoints[1].x;

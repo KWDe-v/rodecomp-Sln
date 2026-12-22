@@ -8,29 +8,22 @@
 #include <bit>
 #include <cstring>
 
-namespace {
-  // INLINED
-  unsigned Component(unsigned pixel, DWORD mask, const DeviceOwnerDX7::Channel& channel) {
-    return ((pixel & mask) >> channel.shift) << channel.expansion;
-  }
-}
-
 // OFFSET: 0x0054A740
 // FUNCTION: fn_45916
 DWORD DeviceOwnerDX7::UnpackBlue(std::uint16_t pixel) const {
-  return Component(pixel, this->blueMask, this->blue);
+  return ((pixel & this->blueMask) >> this->blue.shift) << this->blue.expansion;
 }
 
 // OFFSET: 0x0054A770
 // FUNCTION: fn_45917
 DWORD DeviceOwnerDX7::UnpackGreen(std::uint16_t pixel) const {
-  return Component(pixel, this->greenMask, this->green);
+  return ((pixel & this->greenMask) >> this->green.shift) << this->green.expansion;
 }
 
 // OFFSET: 0x0054A7A0
 // FUNCTION: fn_45918
 DWORD DeviceOwnerDX7::UnpackRed(std::uint16_t pixel) const {
-  return Component(pixel, this->redMask, this->red);
+  return ((pixel & this->redMask) >> this->red.shift) << this->red.expansion;
 }
 
 // OFFSET: 0x0054B040
@@ -38,6 +31,7 @@ DWORD DeviceOwnerDX7::UnpackRed(std::uint16_t pixel) const {
 bool DeviceOwnerDX7::CalibrateTextureCoordinates() {
   std::uint32_t pattern[16] = {0, 0, 0xFFFFFFFF, 0xFFFFFFFF, 0, 0, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0, 0, 0xFFFFFFFF, 0xFFFFFFFF, 0, 0};
   CSurfaceDX7 readback(*this, this->width, this->height);
+  auto& surface = readback.m_surface;
   CTextureDX7 texture(*this, 4, 4, TextureFormat::A1R5G5B5);
   texture.Upload(0, 0, 4, 4, pattern, 0, 0);
   this->device->SetRenderState(D3DRENDERSTATE_ALPHATESTENABLE, 0);
@@ -46,7 +40,6 @@ bool DeviceOwnerDX7::CalibrateTextureCoordinates() {
   this->device->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_LINEAR);
   this->device->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_LINEAR);
   this->device->SetTexture(0, texture.NativeSurface());
-
   unsigned i = 0, columns = this->width >> 2;
   unsigned rows = this->height >> 2;
   int bestScore = -1024;
@@ -62,19 +55,21 @@ bool DeviceOwnerDX7::CalibrateTextureCoordinates() {
     }
 
     for (j = 0; j < columns * rows; ++j) {
-      if (static_cast<int>(i + j) > 0xFFFF) {
+      const int sampleIndex = static_cast<int>(i + j);
+      if (sampleIndex > 0xFFFF) {
         break;
       }
 
       int x = static_cast<int>(j % columns) * 4;
       int y = static_cast<int>(j / columns) * 4;
-      float tu = static_cast<float>(static_cast<int>(i + j) % 256) * 0.00390625f;
-      float tv = static_cast<float>(static_cast<int>(i + j) / 256) * 0.00390625f;
-
+      float tu = static_cast<float>(sampleIndex % 256) * 0.00390625f;
+      float tv = static_cast<float>(sampleIndex / 256) * 0.00390625f;
       ScreenPoint xy[2] = {ScreenPoint(static_cast<float>(x), static_cast<float>(y)), ScreenPoint(static_cast<float>(x + 4), static_cast<float>(y + 4))};
+      const float textureWidth = static_cast<float>(texture.TextureWidth());
+      const float textureHeight = static_cast<float>(texture.TextureHeight());
       ScreenPoint uv[2] = {
-        ScreenPoint((tu + 0.0f) / texture.TextureWidth(), (tv + 0.0f) / texture.TextureHeight()),
-        ScreenPoint((tu + g_effectIconRadius) / texture.TextureWidth(), (tv + g_effectIconRadius) / texture.TextureHeight())};
+        ScreenPoint((tu + 0.0f) / textureWidth, (tv + 0.0f) / textureHeight),
+        ScreenPoint((tu + 4.0f) / textureWidth, (tv + 4.0f) / textureHeight)};
       RenderVertex vertices[4] = {
         {xy[0].x, xy[0].y, 0.00001f, 0.99999f, 0xFFFFFFFF, 0xFFFFFFFF, uv[0].x, uv[0].y},
         {xy[0].x, xy[1].y, 0.00001f, 0.99999f, 0xFFFFFFFF, 0xFFFFFFFF, uv[0].x, uv[1].y},
@@ -86,11 +81,10 @@ bool DeviceOwnerDX7::CalibrateTextureCoordinates() {
     }
 
     this->device->EndScene();
-    readback.m_surface->Blt(nullptr, this->renderTarget, nullptr, DDBLT_WAIT, nullptr);
-
+    surface->Blt(nullptr, this->renderTarget, nullptr, DDBLT_WAIT, nullptr);
     locked.dwSize = sizeof(locked);
     ZeroMemory(&locked.dwFlags, sizeof(locked) - 4);
-    if (FAILED(readback.m_surface->Lock(nullptr, &locked, DDLOCK_WAIT, nullptr))) {
+    if (FAILED(surface->Lock(nullptr, &locked, DDLOCK_WAIT, nullptr))) {
       return false;
     }
 
@@ -102,41 +96,41 @@ bool DeviceOwnerDX7::CalibrateTextureCoordinates() {
 
       int bright = 0;
       int dark = 0;
+      const int column = static_cast<int>(j % columns);
+      const int row = static_cast<int>(j / columns);
 
       for (int k = 0; k < 16; ++k) {
-        int x = static_cast<int>(j % columns) * 4 + k % 4;
-        int y = static_cast<int>(j / columns) * 4 + k / 4;
+        int x = column * 4 + k % 4;
+        int y = row * 4 + k / 4;
         DWORD pixel;
         if (pixelBytes == 2) {
-          pixel = *reinterpret_cast<WORD*>(static_cast<BYTE*>(locked.lpSurface) + y * locked.lPitch + x * 2);
+          pixel = *reinterpret_cast<WORD*>(static_cast<BYTE*>(locked.lpSurface) + y * locked.lPitch + x * pixelBytes);
         } else {
           pixel = *reinterpret_cast<DWORD*>(static_cast<BYTE*>(locked.lpSurface) + y * locked.lPitch + x * pixelBytes);
         }
 
-        const WORD sample = static_cast<WORD>(pixel);
-        const DWORD intensity = this->UnpackGreen(sample) + this->UnpackBlue(sample) + this->UnpackRed(sample);
-        if (pattern[k]) {
-          bright += intensity;
+        if (pattern[k] != 0) {
+          bright += this->UnpackRed(pixel) + this->UnpackGreen(pixel) + this->UnpackBlue(pixel);
         } else {
-          dark += intensity;
+          dark += this->UnpackRed(pixel) + this->UnpackGreen(pixel) + this->UnpackBlue(pixel);
         }
       }
 
       if (bright >= 0x1680 && dark <= 0x180) {
-        int difference = bright - dark;
-        if (difference > bestScore) {
-          bestScore = difference;
+        if (bright - dark > bestScore) {
+          bestScore = bright - dark;
           best = static_cast<int>(i + j);
         }
       }
     }
-    readback.m_surface->Unlock(nullptr);
-
+    surface->Unlock(nullptr);
     i += columns * rows;
   }
 
-  g_textureOffsetX = static_cast<float>(best % 256) * 0.00390625f;
-  g_textureOffsetY = static_cast<float>(best / 256) * 0.00390625f;
+  const float offsetX = static_cast<float>(best % 256) * 0.00390625f;
+  const float offsetY = static_cast<float>(best / 256) * 0.00390625f;
+  g_textureOffsetX = offsetX;
+  g_textureOffsetY = offsetY;
   this->device->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_LINEAR);
   this->device->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_LINEAR);
   return true;

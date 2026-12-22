@@ -3,6 +3,7 @@
 #include "Contents/Items/ItemInfo.h"
 #include "Contents/Items/ItemLink.h"
 #include "Contents/Items/ItemNaming.h"
+#include "Resource/Json/JsonCppLoader.h"
 #include "UI/Buttons/UIItemTagButton.h"
 #include "UI/Chat/UINewChatWnd.h"
 #include "UI/Dialogs/UINpcEditDialogWnd.h"
@@ -86,6 +87,20 @@ UIItemTagCtrl::~UIItemTagCtrl() {
 // OFFSET: 0x00870EB0
 // FUNCTION: fn_48615
 UIItemTagOnChat::~UIItemTagOnChat() = default;
+
+// OFFSET: 0x00870F00
+// FUNCTION: fn_49335
+// OFFSET: 0x00873500
+// FUNCTION: fn_11153
+UIItemTagOnMail::~UIItemTagOnMail() {
+  this->ClearTags();
+}
+
+// OFFSET: 0x00870F70
+// FUNCTION: fn_49334
+UIItemTagOnMegaPhone::~UIItemTagOnMegaPhone() {
+  this->ClearTags();
+}
 
 // OFFSET: 0x00879830
 // FUNCTION: fn_11218
@@ -238,13 +253,13 @@ void UIItemTagCtrl::AddItemTag(const ITEM_INFO& item, unsigned int color) {
 
   std::string link = "";
   char delimiters[] = "!#$%&'()*+,-/";
-  if (this->ItemLinkNumberText(item.identity[2]).size() <= 5) {
-    for (unsigned int index = 0; index < 5 - this->ItemLinkNumberText(item.identity[2]).size(); ++index) {
+  if (this->ItemLinkNumberText(item.location).size() <= 5) {
+    for (unsigned int index = 0; index < 5 - this->ItemLinkNumberText(item.location).size(); ++index) {
       link += "0";
     }
   }
 
-  link += this->ItemLinkNumberText(item.identity[2]);
+  link += this->ItemLinkNumberText(item.location);
 
   link += item.IsEquipment() ? "1" : "0";
   link += this->ItemLinkNumberText(std::atoi(item.itemId.c_str()));
@@ -323,11 +338,11 @@ unsigned int UIItemTagCtrl::GetVisibleTagPrefix(std::string& visible, const std:
     break;
   }
 
-  if (text.size() < firstVisible) {
+  if (text.size() >= firstVisible) {
+    visible = text.substr(firstVisible);
     return firstVisible;
   }
 
-  visible = text.substr(firstVisible);
   return firstVisible;
 }
 
@@ -355,6 +370,91 @@ bool UIItemTagOnMegaPhone::CanInsertTag(const std::string& name, int width) {
   }
 }
 
+// OFFSET: 0x0087D240
+// FUNCTION: fn_11260
+bool UIItemTagCtrl::RemoveInvalidTag(std::list<ItemTagRecord>::iterator& entry) {
+  const std::string fitted = this->FitTextToWidth(entry->name, this->tagWidth / 2);
+  std::string remaining = this->taggedText;
+  const int bytes = static_cast<int>(std::strlen(fitted.c_str()));
+  int found = static_cast<int>(this->taggedText.find(fitted));
+
+  if (found == -1) {
+    this->RemoveTagChild(entry->child);
+    entry = this->tags.erase(entry);
+    return true;
+  }
+
+  int absolute = found;
+  int count = 0;
+
+  do {
+    std::string before = "";
+    if (found > 0) {
+      before = remaining.substr(found - 1, 1);
+    }
+
+    std::string after = "";
+    if (found + bytes >= 0) {
+      after = remaining.substr(found + bytes, 1);
+    }
+
+    bool atCursor;
+    if (before.find("<") != std::string::npos && after.find(">") == std::string::npos) {
+      atCursor = (!g_windowMgr.rodexComposeWnd || g_windowMgr.rodexComposeWnd->m_contents == g_windowMgr.GetHoverWindow()) &&
+                 absolute + bytes == g_serverLanguage->cursor;
+    } else if (before.find("<") == std::string::npos && after.find(">") != std::string::npos) {
+      atCursor = (!g_windowMgr.rodexComposeWnd || g_windowMgr.rodexComposeWnd->m_contents == g_windowMgr.GetHoverWindow()) &&
+                 absolute == g_serverLanguage->cursor;
+    } else if (before.find("<") != std::string::npos && after.find(">") != std::string::npos) {
+      ++count;
+      if (count > entry->index) {
+        return false;
+      }
+      atCursor = false;
+    } else {
+      remaining = remaining.substr(found + bytes);
+      if (absolute != found) {
+        absolute += found + bytes;
+      } else {
+        absolute += bytes;
+      }
+      found = static_cast<int>(remaining.find(fitted));
+      continue;
+    }
+
+    if (atCursor) {
+      if (before.find("<") != std::string::npos) {
+        remaining = this->taggedText.substr(0, absolute - 1);
+      } else {
+        remaining = this->taggedText.substr(0, absolute);
+      }
+      if (after.find(">") != std::string::npos) {
+        absolute += bytes + 1;
+      } else {
+        absolute += bytes;
+      }
+      remaining += this->taggedText.substr(absolute);
+      g_serverLanguage->ReplaceInput(remaining.c_str());
+      this->RemoveTagChild(entry->child);
+      entry = this->tags.erase(entry);
+      return true;
+    }
+
+    if (entry->index == 0) {
+      break;
+    }
+
+    remaining = remaining.substr(found + bytes);
+    found = static_cast<int>(remaining.find(fitted));
+    if (found == -1) {
+      return false;
+    }
+    absolute += found + bytes;
+  } while (found != -1);
+
+  return false;
+}
+
 // OFFSET: 0x008962C0
 // FUNCTION: fn_11517
 void UIItemTagCtrl::UpdateItemTags() {
@@ -365,14 +465,15 @@ void UIItemTagCtrl::UpdateItemTags() {
 
   std::string prefix = "";
   std::string remaining = this->taggedText;
-  if (!this->tags.empty()) {
+  if (this->tags.empty()) {
+    this->linkedText += remaining;
+  } else {
     for (auto entry = this->tags.begin(); entry != this->tags.end();) {
       if (this->RemoveInvalidTag(entry)) {
         break;
       }
 
-      auto current = entry;
-      const std::string fitted = this->FitTextToWidth(current->name, this->tagWidth / 2);
+      const std::string fitted = this->FitTextToWidth(entry->name, this->tagWidth / 2);
       std::string display = "<";
       display += fitted;
       display += ">";
@@ -383,37 +484,12 @@ void UIItemTagCtrl::UpdateItemTags() {
         prefix += head;
 
         std::string visible = head;
-        int firstVisible = 0;
-        int x;
-        UIWindow* hover = g_windowMgr.GetHoverWindow();
-        if (hover != nullptr) {
-          switch (hover->geometry.id) {
-          case ID_WHISPER_EDIT:
-          case ID_NPC_TEXT_EDIT:
-          case ID_CHAT_EDIT:
-          case ID_CHATROOM_EDIT:
-            firstVisible = static_cast<UIEditCtrl*>(hover)->firstVisible;
-            break;
-          }
-
-          if (prefix.size() >= static_cast<std::size_t>(firstVisible)) {
-            visible = prefix.substr(firstVisible);
-          }
-
-          if (firstVisible != 0) {
-            x = 1000;
-            if (prefix.size() > static_cast<std::size_t>(firstVisible)) {
-              x = 0;
-            }
-          } else {
-            x = 0;
-          }
+        const unsigned int firstVisible = this->GetVisibleTagPrefix(visible, prefix);
+        if (firstVisible != 0 && prefix.size() <= firstVisible) {
+          this->PlaceTagButton(entry->child, visible, 1000, 0);
         } else {
-          x = 0;
+          this->PlaceTagButton(entry->child, visible, 0, 0);
         }
-
-        const int y = 0;
-        this->PlaceTagButton(current->child, visible, x, y);
 
         const int bytes = static_cast<int>(std::strlen(fitted.c_str()));
         if (!g_windowMgr.rodexComposeWnd || g_windowMgr.rodexComposeWnd->m_contents == g_windowMgr.GetHoverWindow()) {
@@ -430,19 +506,19 @@ void UIItemTagCtrl::UpdateItemTags() {
 
         this->linkedText += head;
         this->linkedText += g_itemLinkTagBegin;
-        this->linkedText += current->link;
+        this->linkedText += entry->link;
         this->linkedText += g_itemLinkTagEnd;
-        prefix += display;
-        entry = ++current;
         remaining = remaining.substr(found + display.size());
+        prefix += display;
+        ++entry;
         if (entry == this->tags.end()) {
           break;
         }
       } else {
-        entry = ++current;
+        ++entry;
       }
     }
-  }
 
-  this->linkedText += remaining;
+    this->linkedText += remaining;
+  }
 }

@@ -2,6 +2,8 @@
 
 #include <vector>
 #include "UI/Dialogs/UITransMenuWnd.h"
+template __declspec(noinline) TransMenuItem* std::allocator<TransMenuItem>::allocate(const std::size_t);
+template __declspec(noinline) void std::vector<TransMenuItem>::_Change_array(TransMenuItem* const, const std::size_t, const std::size_t);
 
 template <>
 // OFFSET: 0x00951670
@@ -12,9 +14,7 @@ constexpr void std::vector<TransMenuItem,std::allocator<TransMenuItem> >::_Reall
   pointer& _Mylast = _My_data._Mylast;
 
   const auto _Size = static_cast<size_type>(_Mylast - _Myfirst);
-
   const pointer _Newvec = _Getal().allocate(_Newcapacity);
-
   _TRY_BEGIN
   _Umove_if_noexcept(_Myfirst, _Mylast, _Newvec);
   _CATCH_ALL

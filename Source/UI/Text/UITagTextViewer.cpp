@@ -10,6 +10,14 @@
 #include "UI/Lists/UIScrollBar.h"
 #include "UI/Text/CreateLineInfo.h"
 
+namespace {
+  // INLINED
+  void SetPosition(TagTextViewer::Position& position, float x, float y) {
+    position.x = x;
+    position.y = y;
+  }
+}
+
 // OFFSET: 0x0083E1B0
 // FUNCTION: fn_10515
 UITagTextViewer::UITagTextViewer()
@@ -95,6 +103,29 @@ void TagTextViewer::UIScroll::OnWheel(int delta) {
   } else {
     this->SendMsg(this->m_scrollBar, UM_SCROLLVERTPAGEUP, 0, 0, 0, 0);
   }
+}
+
+// OFFSET: 0x0083EF90
+// FUNCTION: fn_50996
+bool UITagTextViewer::FitHeight(int minimum) {
+  int height = this->m_font.fontHeight + 8;
+  if (!this->m_positions.empty()) {
+    for (std::map<UIWindow*, TagTextViewer::Position>::const_iterator it = this->m_positions.begin(); it != this->m_positions.end(); it++) {
+      if (it->second.y > static_cast<float>(height)) {
+        height = static_cast<int>(it->second.y);
+      }
+    }
+    height += this->m_font.fontHeight + 5;
+  }
+
+  height = std::max(height, minimum);
+  if (this->geometry.height == height) {
+    return false;
+  }
+
+  this->Resize(this->geometry.width, height);
+  this->UpdateScroll();
+  return true;
 }
 
 // OFFSET: 0x0083F030
@@ -264,19 +295,18 @@ void UITagTextViewer::SetAlign(unsigned char align) {
 void UITagTextViewer::AddText(const std::string& text) {
   this->m_texts.push_back(text);
   if (this->m_textWidth == 0) {
-    this->m_textWidth = this->geometry.width - this->m_margin - 0xD;
+    this->m_textWidth = this->geometry.width - this->m_margin - 13;
   }
 
-  const int previousCursor = this->m_cursorY;
-  const int spacing = previousCursor > 0 ? this->m_lineSpacing : 0;
-  const int lineStartY = previousCursor + spacing;
+  const int lineStartY = this->m_cursorY + (this->m_cursorY > 0 ? this->m_lineSpacing : 0);
   this->m_cursorY = lineStartY;
 
   CCreateLineInfo info(
     this, text.c_str(), this->m_textWidth, this->m_lineSpacing, this->m_font, this->m_outlined, this->m_outlineColor,
     false, 0xFFFFFF, this->m_horizontalAlign
   );
-  this->m_cursorY += info.m_height;
+  const int currentY = this->m_cursorY;
+  this->m_cursorY = currentY + info.m_height;
 
   int offset = std::max(this->m_topMargin, 0);
   if (this->geometry.height > this->m_topMargin + this->m_cursorY) {
@@ -290,10 +320,7 @@ void UITagTextViewer::AddText(const std::string& text) {
 
   for (std::map<UIWindow*, TagTextViewer::Position>::iterator it = this->m_positions.begin(); it != this->m_positions.end(); ++it) {
     it->first->Move(it->first->geometry.x, it->first->geometry.y - this->m_offsetY + offset);
-    const float y = static_cast<float>(it->first->geometry.y);
-    const float x = static_cast<float>(it->first->geometry.x);
-    it->second.y = y;
-    it->second.x = x;
+    SetPosition(it->second, static_cast<float>(it->first->geometry.x), static_cast<float>(it->first->geometry.y));
   }
   this->m_offsetY = offset;
 
@@ -321,7 +348,7 @@ void UITagTextViewer::Layout() {
   this->Clear();
   this->m_texts.push_back(joined);
   if (this->m_textWidth == 0) {
-    this->m_textWidth = this->geometry.width - this->m_margin - 0xD;
+    this->m_textWidth = this->geometry.width - this->m_margin - 13;
   }
 
   CCreateLineInfo info(
