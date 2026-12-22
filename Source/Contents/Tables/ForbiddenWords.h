@@ -17,8 +17,10 @@ struct ForbiddenWord {
 struct ForbiddenWords {
   /* 0000 */ std::vector<ForbiddenWord> words;
 
+  ForbiddenWords();
   ~ForbiddenWords();
   bool Load(const char* name);
+  void Add(char* token);
   bool Allows(const char* text) const;
   bool Contains(const char* text) const;
   bool CheckAndMask(char* text) const;

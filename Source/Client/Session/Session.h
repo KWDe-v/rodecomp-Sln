@@ -35,6 +35,7 @@ class UIWindowMgr;
 class CActRes;
 class CFile;
 class CGameActor;
+class CRes;
 class CRenderObject;
 class LuaScript;
 struct HotkeyInfo;
@@ -247,7 +248,9 @@ struct SubChatWndInfo {
 
 struct SessionEntry00A4 {
   /* 0000 */ std::string name;
-  /* 0018 */ unsigned char skillIdPositionAndMaxLevel[0x0C];
+  /* 0018 */ int skillId;
+  /* 001C */ int position;
+  /* 0020 */ int maxLevel;
   /* 0024 */ std::vector<int> values;
 };
 
@@ -282,6 +285,7 @@ public:
   int HotkeyCount(int tab) const;
   int HotkeyIndex(int tab, int index) const;
   bool SkillUsesPercentSp(int id) const;
+  BOOL IsBlank(char character) const;
   std::string ShortcutFilename(std::uint32_t identifier) const;
   bool HasEmotionHotkeyChanges() const;
   void SaveEmotionHotkeys() const;
@@ -884,6 +888,7 @@ public:
   SessionShop* FindShop(const int& shopId);
   int FindShopId(std::string name);
   CSkillInfo* FindGroupedSkill(std::uint32_t id);
+  SessionEntry00A4* FindSkillTreePosition(std::string jobName, int skillId);
   void AddFriend(MessengerMember& member);
   void AddPartyMember(MessengerMember& member);
   void ClearFriends();
@@ -892,6 +897,7 @@ public:
   int OnlinePartyCount() const;
   MessengerMember FriendAt(int index) const;
   MessengerMember PartyAt(int index) const;
+  MessengerMember* FindPartyMember(std::uint32_t accountId);
   MessengerMember PartyByAccount(std::uint32_t accountId) const;
   MessengerMember PartyByCharacter(std::uint32_t characterId) const;
   MessengerMember PartyByName(const char* name) const;
@@ -912,9 +918,13 @@ public:
   bool AddShopName(std::string name, int shopId);
   int SetPlayerSkillMode(int value);
   void SetElementalGid(int value);
+  void SetSessionIndex(int value);
   int GetElementalSize() const;
+  CRes* LoadAccessoryAction(int sex, std::string accessoryName);
+  CRes* LoadAccessorySprite(int sex, std::string accessoryName);
   void RequestBasicInfoRefresh();
   void PreloadCommonSprites();
+  void ReloadCommonSprites();
   void UnflagInventoryItem(int id);
   void UnflagMerchantShopItem(int id);
   void UnflagCartItem(int id);
@@ -929,6 +939,7 @@ public:
   void LoadRobeAlpha();
   void LoadDamageSkinSettings();
   BOOL LoadExceptionMinimapNameTable();
+  BOOL LoadMapObjectLightTable();
   BOOL LoadMapNameTable();
   BOOL LoadMapPosTable();
   BOOL ScaleMapPositions();
@@ -1031,6 +1042,7 @@ public:
   bool EquipInventoryItem(const ITEM_INFO& item, const char* name);
   bool UnequipItem(int location, std::uint32_t identity);
   bool OnItemEquipped(ITEM_INFO& item);
+  void AddSellItem(const ITEM_INFO& item);
   bool EquipCostumeItem(const ITEM_INFO& item, const char* name);
   bool UnequipCostumeItem(int location);
   bool EquipAlternateCostumeItem(const ITEM_INFO& item);
@@ -1148,6 +1160,14 @@ public:
   CSkillInfo LookupMercSkill(std::uint32_t id) const;
   CSkillInfo LookupAdditionalSkill(std::uint32_t id) const;
   CSkillInfo LookupSkill(std::uint32_t id);
+  CSkillInfo* AdditionalSkillPtrAt(int index);
+  CSkillInfo* FindAdditionalSkill(std::uint32_t id);
+  CSkillInfo* HomunSkillPtrAt(int index);
+  CSkillInfo* FindHomunSkill(std::uint32_t id);
+  CSkillInfo* MercSkillPtrAt(int index);
+  CSkillInfo* FindMercSkill(std::uint32_t id);
+  CSkillInfo* SkillInListAt(std::list<CSkillInfo>& skills, int index);
+  CSkillInfo* FindSkillInList(std::list<CSkillInfo>& skills, std::uint32_t id);
   void NotifySkillWindows();
   void RemoveSkill(std::uint32_t id);
   bool UpdateSkill(const CSkillInfo& value, unsigned char notify);
@@ -1169,6 +1189,7 @@ public:
   void GetPetFriendlyStateString(int friendly, char* buffer);
   int GetPetHungryState(int hunger);
   void GetPetHungryStateString(int hunger, char* buffer);
+  const char* GetPetHungryStateKey(int state) const;
   int GetPetEmotionNumber(int job, int action, int hungerLevel);
   void ClearItemSelection();
   bool IsDoramJob(int job) const;
@@ -1186,6 +1207,7 @@ public:
   int MercSkillLevel(int skillId) const;
   __declspec(noinline) int HomunSkillLevel(int skillId) const;
   int UseLevel(int id) const;
+  BOOL IsDefaultService() const;
   int SkillLevel(int id) const;
   CGameActor* FindGameActor(std::uint32_t aid) const;
   int GetPetTargetAid() const;
@@ -1216,11 +1238,13 @@ public:
   __declspec(noinline) void RemoveInventoryItem(std::uint32_t id, int quantity);
   bool AddExchangeItem(ITEM_INFO item);
   void PutExchangeItem(ITEM_INFO item);
+  void PutItemSlot(ITEM_INFO item);
   bool RemoveMerchantPurchaseSavedItem(const ITEM_INFO& item, unsigned char alternate);
   bool RemoveMerchantShopItem(const ITEM_INFO& item);
   bool RemoveMerchantMyShopItem(const ITEM_INFO& item, int type, unsigned char refresh);
   void RemoveMerchantPurchaseItem(ITEM_INFO& item);
   void RemoveMerchantHopeToSellItem(const ITEM_INFO& item);
+  void RemoveMerchantMirrorItem(const ITEM_INFO& item);
   void RemoveItem1718ByItemId(const ITEM_INFO& item);
   void RemoveShopItem(const ITEM_INFO& item);
   void RemoveItem1720ByName(const ITEM_INFO& item);
@@ -1310,6 +1334,7 @@ public:
   std::vector<unsigned char> BuildEntryQueueReplayRecords();
   std::vector<unsigned char> BuildRenewQuestReplayRecords();
   std::vector<unsigned char> BuildMessengerReplayRecords();
+  std::vector<unsigned char> BuildMapPropertyPacket() const;
   std::vector<char> BuildSkillListReplayPacket(short id);
   void SetHomunculusAutoFeed(bool enabled);
   void SetPetAutoFeed(bool enabled);
@@ -1369,6 +1394,8 @@ public:
   void InitJobSpriteNames();
   const char* GetEFSTImgFileName(int efstId, int type);
   int IsTreeGroupTwo(int job) const;
+  bool IsHighJob(int job) const;
+  bool IsClassicJob(int job) const;
   bool IsTreeGroupThree(int job) const;
   bool IsThirdJobOrHigher(int job);
   std::string GetSexName(int sex);
@@ -1405,8 +1432,10 @@ public:
   ITEM_INFO FindCostumeItem(std::uint32_t id, int* index) const;
   ITEM_INFO FindEquippedItem(std::uint32_t id, int* index) const;
   ITEM_INFO GetExchangeItem(int index) const;
+  ITEM_INFO GetSellItemAt(int index) const;
   int HasSwapEquipmentItem(std::uint32_t id) const;
   const std::vector<std::string>* GetFogParameters(const char* rswName, int* found);
+  int GetExtendedSkillLevel(int skillId) const;
   std::string GetPlayerHeadSprName();
   std::string GetImfName(int job);
   std::string GetBodyImfName(int job, int sex, int head, int costumeJob);
@@ -1425,6 +1454,7 @@ public:
   int GetSpPercent() const;
   bool IsMapObjectLightEnabled(const char* name) const;
   int GetInventoryItemCount(int itemId) const;
+  const char* GetItemResource(const char* itemId, int identified) const;
   ITEM_INFO GetInventoryCategoryItemInfoBySequence(int list, int index) const;
   void AddInventoryCategoryItem(const ITEM_INFO& item, int list);
   int GetCommandId(const char* name) const;
@@ -1433,6 +1463,7 @@ public:
   ITEM_INFO GetItemSlot(int index) const;
   ITEM_INFO GetAlternateEquippedItemAt(int index) const;
   int GetShopItemNumByItemId(const ITEM_INFO& item) const;
+  unsigned char IsUniqueShopItem(const ITEM_INFO& item) const;
   int GetShopItemNumOf(const ITEM_INFO& item) const;
   std::uint16_t GetShopItemPriceFactorByItemId(const ITEM_INFO& item) const;
   std::uint16_t GetShopItemPriceFactor(const ITEM_INFO& item) const;

@@ -134,6 +134,11 @@ bool EquipmentPropertyDefinition::IsTwoDimensional() const {
   return this->separatorMode != 0;
 }
 
+// OFFSET: 0x006BF780
+// FUNCTION: fn_52099
+bool EquipmentPropertyDefinition::IsValid() const {
+  return this->group != 0 && this->group != -1 && this->id != 0 && this->id != -1;
+}
 
 // OFFSET: 0x006A1AA0
 // FUNCTION: fn_06013
@@ -3701,6 +3706,18 @@ __declspec(noinline) CSkillInfo* CSession::FindGroupedSkill(std::uint32_t id) {
   return this->m_skillBundle.FindGrouped(id);
 }
 
+// OFFSET: 0x00E16520
+// FUNCTION: fn_52095
+SessionEntry00A4* CSession::FindSkillTreePosition(std::string jobName, int skillId) {
+  for (auto it = this->m_skillTreePositions.begin(); it != this->m_skillTreePositions.end(); ++it) {
+    if (it->first == jobName && it->second.skillId == skillId) {
+      return &it->second;
+    }
+  }
+
+  return nullptr;
+}
+
 // OFFSET: 0x006BEA40
 // FUNCTION: fn_06287
 int GetSkillLevel(lua_State* state) {
@@ -4009,6 +4026,13 @@ MessengerMember CSession::PartyAt(int index) const {
   }
 
   return MessengerMember(0);
+}
+
+// OFFSET: 0x00DE05F0
+// FUNCTION: fn_52044
+MessengerMember* CSession::FindPartyMember(std::uint32_t accountId) {
+  const auto member = std::find_if(this->m_partyMembers.begin(), this->m_partyMembers.end(), [accountId](const MessengerMember& value) { return accountId == value.accountId; });
+  return member == this->m_partyMembers.end() ? nullptr : &*member;
 }
 
 // OFFSET: 0x00DE00D0
