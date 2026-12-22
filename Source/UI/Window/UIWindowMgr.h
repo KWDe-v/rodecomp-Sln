@@ -751,6 +751,7 @@ public:
   bool IsLastFocus(UIWindow* value);
   bool IsBlockedByMacroCheck(const int& id);
   void FocusPrevious();
+  UIWindow* GetPreviousFocus();
   void RefreshFocus(UIWindow* const& excludedRoot);
   void SetPressedWindowRoot(UIWindow* window);
   bool IsHoverOnWindow01C8Button();
@@ -815,6 +816,9 @@ public:
   bool ProcessDialogCharacter(int character, int unused);
   void BroadcastToggle(int argument);
   void BroadcastMouseCheck(int x, int y);
+  bool CancelWindow(WindowId id);
+  bool HasActiveBrowser();
+  bool NotifyHoverParent();
 };
 
 extern UIWindowMgr g_windowMgr;

@@ -283,6 +283,8 @@ public:
   unsigned BaseJob(unsigned job) const;
   HotkeyInfo GetHotkeyInfo(int tab, int index) const;
   int HotkeyCount(int tab) const;
+  int HiddenHotkeyCount(int tab, int count) const;
+  bool IsHiddenHotkey(int tab, int index) const;
   int HotkeyIndex(int tab, int index) const;
   bool SkillUsesPercentSp(int id) const;
   BOOL IsBlank(char character) const;
@@ -889,6 +891,7 @@ public:
   int FindShopId(std::string name);
   CSkillInfo* FindGroupedSkill(std::uint32_t id);
   SessionEntry00A4* FindSkillTreePosition(std::string jobName, int skillId);
+  CSkillInfo* FindOwnedSkill(std::uint32_t id);
   void AddFriend(MessengerMember& member);
   void AddPartyMember(MessengerMember& member);
   void ClearFriends();
@@ -1379,6 +1382,7 @@ public:
   bool HasItemCount(int itemId, int count) const;
   __declspec(noinline) void NormalizeHead(int* head, int job);
   int GetDisplayJob();
+  int GetShapeShiftJob();
   const char* GetHitWaveName(int job);
   const char* GetWeaponHitWaveName(int weapon);
   void InitJobHitWaveName();

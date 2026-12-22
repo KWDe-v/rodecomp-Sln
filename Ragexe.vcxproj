@@ -118,6 +118,10 @@
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Client_Application_ErrorDialog.cpp.obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="Source\Client\Application\GitRevisionOutput.cpp">
+      <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)Source_Client_Application_GitRevisionOutput.cpp.obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="Source\Client\Application\Launcher.cpp">
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Client\Application\Launcher.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Client_Application_Launcher.cpp.obj</ObjectFileName>
@@ -1441,6 +1445,10 @@
     <ClCompile Include="Source\Contents\Movies\BinkMovie.cpp">
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Movies_BinkMovie.cpp.obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="Source\Contents\Movies\OpeningMovie.cpp">
+      <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)Source_Contents_Movies_OpeningMovie.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Contents\Movies\BinkMovies.cpp">
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Movies\BinkMovies.cpp.h" %(AdditionalOptions)</AdditionalOptions>
@@ -3730,6 +3738,10 @@
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Utility\Random\RandomBytes.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Utility_Random_RandomBytes.cpp.obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="Source\Utility\Random\SequenceRandomGenerator.cpp">
+      <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)Source_Utility_Random_SequenceRandomGenerator.cpp.obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="Source\Utility\Text\Base64.cpp">
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Utility_Text_Base64.cpp.obj</ObjectFileName>
@@ -3753,6 +3765,10 @@
     <ClCompile Include="Source\Utility\Text\LanguageCharset.cpp">
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Utility_Text_LanguageCharset.cpp.obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="Source\Utility\Text\NameValidator.cpp">
+      <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)Source_Utility_Text_NameValidator.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Utility\Text\StringUtil.cpp">
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Utility\Text\StringUtil.cpp.h" %(AdditionalOptions)</AdditionalOptions>
@@ -4053,6 +4069,7 @@
     <ClInclude Include="Source\Client\Application\ApplicationMessages.h" />
     <ClInclude Include="Source\Client\Application\ApplicationWindow.h" />
     <ClInclude Include="Source\Client\Application\ErrorDialog.h" />
+    <ClInclude Include="Source\Client\Application\GitRevisionOutput.h" />
     <ClInclude Include="Source\Client\Application\Launcher.h" />
     <ClInclude Include="Source\Client\Application\LaunchInfo.h" />
     <ClInclude Include="Source\Client\Application\ReassemblySerialOutput.h" />
@@ -4317,6 +4334,7 @@
     <ClInclude Include="Source\Contents\Movement\MovementRouteInterpolation.h" />
     <ClInclude Include="Source\Contents\Movement\TerrainPathSearch.h" />
     <ClInclude Include="Source\Contents\Movies\BinkMovie.h" />
+    <ClInclude Include="Source\Contents\Movies\OpeningMovie.h" />
     <ClInclude Include="Source\Contents\Movies\BinkMovies.h" />
     <ClInclude Include="Source\Contents\Navigation\NavigationManager.h" />
     <ClInclude Include="Source\Contents\Party\AdvenPartyInfo.h" />
@@ -5328,6 +5346,7 @@
     <ClInclude Include="Source\Utility\Async\NRecycleObject.h" />
     <ClInclude Include="Source\Utility\Async\NRecycleObjectPoolMgr.h" />
     <ClInclude Include="Source\Utility\Cipher\AES.h" />
+    <ClInclude Include="Source\Utility\Cipher\CipherPrimitives.h" />
     <ClInclude Include="Source\Utility\Cipher\CryptName.h" />
     <ClInclude Include="Source\Utility\Cipher\EncryptedName.h" />
     <ClInclude Include="Source\Utility\Cipher\LocalEncryptedName.h" />
@@ -5356,6 +5375,7 @@
     <ClInclude Include="Source\Utility\Math\ScalarConversion.h" />
     <ClInclude Include="Source\Utility\Math\Vector3d.h" />
     <ClInclude Include="Source\Utility\Random\RandomBytes.h" />
+    <ClInclude Include="Source\Utility\Random\SequenceRandomGenerator.h" />
     <ClInclude Include="Source\Utility\Singleton.h" />
     <ClInclude Include="Source\Utility\Text\Base64.h" />
     <ClInclude Include="Source\Utility\Text\FormatString.h" />
@@ -5363,6 +5383,7 @@
     <ClInclude Include="Source\Utility\Text\GuidParse.h" />
     <ClInclude Include="Source\Utility\Text\HexString.h" />
     <ClInclude Include="Source\Utility\Text\LanguageCharset.h" />
+    <ClInclude Include="Source\Utility\Text\NameValidator.h" />
     <ClInclude Include="Source\Utility\Text\SourceMessage.h" />
     <ClInclude Include="Source\Utility\Text\StringUtil.h" />
     <ClInclude Include="Source\Utility\Text\TextEscapes.h" />

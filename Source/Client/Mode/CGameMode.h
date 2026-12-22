@@ -508,10 +508,14 @@ public:
   void ReceiveCartOff(const unsigned char* data);
   void ReceiveStoreClosed(const unsigned char* data);
   void ReceiveExchangeItemUndo(const unsigned char* data);
+  void UpdateRegisteredWindows();
   void RefreshRegisteredWindows();
   void DrawTimeAttack();
   void ClearExpiredSprites();
   bool ConsumeWheelDelay(std::uint32_t delay);
+  char* MakeTickText(char* output, int length);
+  void RefuseBlockedWhispers();
+  void AppendTextFile(const char* name, const char* text, bool stamped);
   void ReceiveWhisperAck2(const unsigned char* data);
   void ReceiveGameGuardAuth(const unsigned char* data);
   void ReceiveActorHonor(const unsigned char* data);
@@ -923,6 +927,7 @@ public:
   void ReceiveAttackRange(const unsigned char* data);
   void ReceiveNotifyFont(const unsigned char* data);
   void ReceiveChangeGuild(const unsigned char* data);
+  void ReceiveOpenSelectCart(const unsigned char* data);
   void ReceiveNpcSpriteChange(const unsigned char* data);
   void ReceiveMonsterInfo(const unsigned char* data);
   void ReceiveOpenEditDialog(const unsigned char* data);

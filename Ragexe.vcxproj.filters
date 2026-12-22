@@ -954,6 +954,9 @@
     <ClCompile Include="Source\Client\Application\ErrorDialog.cpp">
       <Filter>Source\Client\Application</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Client\Application\GitRevisionOutput.cpp">
+      <Filter>Source\Client\Application</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Client\Application\Launcher.cpp">
       <Filter>Source\Client\Application</Filter>
     </ClCompile>
@@ -1945,6 +1948,9 @@
       <Filter>Source\Contents\Movement</Filter>
     </ClCompile>
     <ClCompile Include="Source\Contents\Movies\BinkMovie.cpp">
+      <Filter>Source\Contents\Movies</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Contents\Movies\OpeningMovie.cpp">
       <Filter>Source\Contents\Movies</Filter>
     </ClCompile>
     <ClCompile Include="Source\Contents\Movies\BinkMovies.cpp">
@@ -3663,6 +3669,9 @@
     <ClCompile Include="Source\Utility\Random\RandomBytes.cpp">
       <Filter>Source\Utility\Random</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Utility\Random\SequenceRandomGenerator.cpp">
+      <Filter>Source\Utility\Random</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Utility\Text\Base64.cpp">
       <Filter>Source\Utility\Text</Filter>
     </ClCompile>
@@ -3679,6 +3688,9 @@
       <Filter>Source\Utility\Text</Filter>
     </ClCompile>
     <ClCompile Include="Source\Utility\Text\LanguageCharset.cpp">
+      <Filter>Source\Utility\Text</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Utility\Text\NameValidator.cpp">
       <Filter>Source\Utility\Text</Filter>
     </ClCompile>
     <ClCompile Include="Source\Utility\Text\StringUtil.cpp">
@@ -3942,6 +3954,9 @@
       <Filter>Source\Client\Application</Filter>
     </ClInclude>
     <ClInclude Include="Source\Client\Application\ErrorDialog.h">
+      <Filter>Source\Client\Application</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Client\Application\GitRevisionOutput.h">
       <Filter>Source\Client\Application</Filter>
     </ClInclude>
     <ClInclude Include="Source\Client\Application\Launcher.h">
@@ -4734,6 +4749,9 @@
       <Filter>Source\Contents\Movement</Filter>
     </ClInclude>
     <ClInclude Include="Source\Contents\Movies\BinkMovie.h">
+      <Filter>Source\Contents\Movies</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Contents\Movies\OpeningMovie.h">
       <Filter>Source\Contents\Movies</Filter>
     </ClInclude>
     <ClInclude Include="Source\Contents\Movies\BinkMovies.h">
@@ -7769,6 +7787,9 @@
     <ClInclude Include="Source\Utility\Cipher\AES.h">
       <Filter>Source\Utility\Cipher</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Utility\Cipher\CipherPrimitives.h">
+      <Filter>Source\Utility\Cipher</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Utility\Cipher\CryptName.h">
       <Filter>Source\Utility\Cipher</Filter>
     </ClInclude>
@@ -7853,6 +7874,9 @@
     <ClInclude Include="Source\Utility\Random\RandomBytes.h">
       <Filter>Source\Utility\Random</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Utility\Random\SequenceRandomGenerator.h">
+      <Filter>Source\Utility\Random</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Utility\Singleton.h">
       <Filter>Source\Utility</Filter>
     </ClInclude>
@@ -7872,6 +7896,9 @@
       <Filter>Source\Utility\Text</Filter>
     </ClInclude>
     <ClInclude Include="Source\Utility\Text\LanguageCharset.h">
+      <Filter>Source\Utility\Text</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Text\NameValidator.h">
       <Filter>Source\Utility\Text</Filter>
     </ClInclude>
     <ClInclude Include="Source\Utility\Text\SourceMessage.h">

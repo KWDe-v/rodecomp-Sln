@@ -2,6 +2,7 @@
 #define RAGNAROK_SOURCE_RESOURCE_JSON_JSONCPPLOADER_H
 
 #include <cstddef>
+#include <list>
 #include <map>
 #include <string>
 #include <vector>
@@ -11,6 +12,14 @@
 #include "Contents/Repute/ReputeRecords.h"
 
 struct EZ2STREffectRecord;
+
+struct JsonSampleRecord {
+  /* 0000 */ int intValue;
+  /* 0004 */ std::string stringValue;
+  /* 001C */ std::vector<int> intVectorValue;
+  /* 0028 */ std::map<std::string, bool> boolValues;
+  /* 0030 */ std::map<std::string, std::string> stringValues;
+};
 
 struct SelectPackageItemRecord {
   /* 0000 */ std::string item;
@@ -44,6 +53,11 @@ struct SkillInfoRecord {
   /* 0058 */ std::string unknown_0058;
 };
 
+struct FormulaRecord {
+  /* 0000 */ int version;
+  /* 0004 */ std::map<std::string, std::vector<std::vector<int>>> data;
+};
+
 class JsonCppLoader {
 public:
   JsonCppLoader();
@@ -53,6 +67,7 @@ public:
   void Fail(const char* format, ...);
   bool LoadBson(const std::string& path);
   bool GetIntValue(const jsoncons::json& node, const std::string& key, int* out);
+  bool GetDoubleValue(const jsoncons::json& node, const std::string& key, double* out);
   bool GetStringValue(const jsoncons::json& node, const std::string& key, std::string* out);
   bool GetMapStringIntValue(const jsoncons::json& node, const std::string& key, std::map<std::string, int>* out);
   bool GetMapStringStringValue(const jsoncons::json& node, const std::string& key, std::map<std::string, std::string>* out);
@@ -68,11 +83,15 @@ public:
   bool LoadJson(const std::vector<unsigned char>& buffer);
   bool GetMapIntStringData(std::map<int, std::string>* out);
   bool GetNProtectAuthErrorData(NProtectAuthErrorRecord* out);
+  bool GetFormulaData(std::map<std::string, FormulaRecord>* out);
   bool GetSkillInfoData(std::map<std::string, SkillInfoRecord>* out);
   bool GetEZ2STREffect(std::map<std::string, EZ2STREffectRecord>* out);
   bool GetReputeGroupData(std::map<int, ReputeGroupRecord>* out);
   bool GetReputeInfoData(std::map<int, ReputeInfoRecord>* out);
   bool GetSelectPackageItemData(std::map<std::string, std::vector<std::vector<SelectPackageItemRecord>>>* out);
+  bool GetStringListData(std::vector<std::string>* out);
+  bool GetStringList(std::list<std::string>* out);
+  bool GetSampleData(JsonSampleRecord* out);
 private:
   JsonCppLoader(const JsonCppLoader&) = delete;
 public:

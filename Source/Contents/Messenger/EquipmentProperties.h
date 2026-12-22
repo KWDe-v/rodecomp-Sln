@@ -136,6 +136,8 @@ namespace EquipmentProperties {
     int& GetId();
     EquipmentPropertyStore& GetProperties();
     bool IsPretend();
+    void AddPretend(bool pretend);
+    void SetInfo(CEquipmentInfo* info);
     void CallOnStartEquip(lua_State* state);
     void NotifyProperties(const COLORREF& color, bool negative, std::string_view suffix);
     void AddProperty(const std::string& name, const char* op, const int& index, const int& value, const int& key);
@@ -184,6 +186,7 @@ namespace EquipmentProperties {
     std::vector<CEquipmentAttachable>& GetAttachables();
     __declspec(noinline) bool IsActive();
     __declspec(noinline) bool UpdateActive();
+    bool SetActive(bool active);
   };
 
   class CEquipmentExpansion : public CEquipment {

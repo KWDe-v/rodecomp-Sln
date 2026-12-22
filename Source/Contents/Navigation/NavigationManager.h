@@ -544,6 +544,7 @@ public:
   CNavi_Link* FindLinkByName(const char* name);
   CNavi_Link* FindLink(unsigned int key, bool byId);
   CNavi_Object* FindObject(int id, unsigned short kinds);
+  int FindMapRoute(std::vector<CNavi_Link*>* route, bool direct, bool allowGates, bool includeObjects, bool allowWarps, int side);
   bool IsLinkBlocked(CNavi_Link* link, bool allowGates, bool allowWarps, int side);
   bool SelectFinalEntry(int index, int* best, bool direct);
   int FindRoute(std::vector<CNavi_Link*>* route, bool direct, bool allowGates, bool includeObjects, bool allowWarps, int side);
@@ -587,6 +588,7 @@ public:
   void MeasureLinks(int x, int y, const std::vector<CNavi_Link*>& links, std::vector<NaviLink>& out) const;
   CNaviInfo* GetTargetMap(const NavigationTarget& target) const;
   int GetTargetFlag(const NavigationTarget& target) const;
+  std::string TrimNameSuffix(std::string name) const;
   int SaveCurrentTarget();
   CNaviInfo* FindObject(const char* name) const;
   std::pair<int, int> GetMapCell(const char* name) const;
