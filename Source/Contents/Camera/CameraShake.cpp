@@ -1,0 +1,85 @@
+#include "Contents/Camera/Camera.h"
+#include "Contents/Camera/CameraState.h"
+#include "Utility/Math/AffineMatrix.h"
+
+#include <cstdlib>
+#include <windows.h>
+#include <timeapi.h>
+
+namespace {
+  // INLINED
+  float Jitter(float divisor) {
+    int selected = std::rand() % 5;
+    if (selected < 0) {
+      selected = 0;
+    }
+    return static_cast<float>(selected - 2) / divisor;
+  }
+}
+
+// OFFSET: 0x00ADCAC0
+// FUNCTION: fn_17932
+void CView::Start(int enabled, unsigned duration, float horizontal, float distance, float pitch) {
+  this->shake.enabled = enabled;
+  const unsigned time = timeGetTime();
+  this->shake.distance = distance;
+  this->shake.start = time;
+  this->shake.horizontal = horizontal;
+  this->shake.pitch = pitch;
+  switch (duration) {
+  case CAMERA_SHAKE_DEFAULT:
+    this->shake.duration = 650;
+    break;
+  case CAMERA_SHAKE_SHORT:
+    this->shake.duration = 200;
+    break;
+  default:
+    this->shake.duration = duration;
+    break;
+  }
+}
+
+// OFFSET: 0x00ADCB30
+// FUNCTION: fn_17933
+void CView::SetAmplitudes(float horizontal, float distance, float pitch) {
+  this->shake.horizontal = horizontal;
+  this->shake.pitch = pitch;
+  this->shake.distance = distance;
+}
+
+// OFFSET: 0x00ADC7A0
+// FUNCTION: fn_17931
+void CView::Apply() {
+  if (!this->shake.enabled) {
+    return;
+  }
+
+  if (timeGetTime() >= this->shake.start + this->shake.duration) {
+    this->camera.target = this->camera.desiredTarget;
+    this->camera.distance = this->camera.desiredDistance;
+    this->shake.enabled = 0;
+    this->camera.pitch = this->camera.desiredPitch;
+
+    return;
+  }
+
+  if (!g_worldViewDrawn) {
+    return;
+  }
+
+  g_worldViewDrawn = 0;
+
+  // GLOBAL: gl_24565
+  static float horizontal = this->shake.horizontal;
+  this->camera.target.x += (Jitter(10.0f) + horizontal) * ClientCosine(static_cast<int>(this->camera.yaw));
+  this->camera.target.z += (Jitter(10.0f) + horizontal) * -ClientSine(static_cast<int>(this->camera.yaw));
+  horizontal = -horizontal;
+  // GLOBAL: gl_24566
+  static float distance = this->shake.distance;
+  this->camera.distance += Jitter(10.0f) + distance;
+  distance = -distance;
+  // GLOBAL: gl_24567
+  static float pitch = this->shake.pitch;
+  this->camera.pitch += Jitter(15.0f) + pitch;
+  pitch = -pitch;
+}

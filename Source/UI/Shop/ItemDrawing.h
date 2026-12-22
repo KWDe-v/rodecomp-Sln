@@ -1,0 +1,7 @@
+#ifndef RAGNAROK_SOURCE_UI_SHOP_ITEMDRAWING_H
+#define RAGNAROK_SOURCE_UI_SHOP_ITEMDRAWING_H
+
+struct ITEM_INFO;
+class UIWindow;
+
+#endif

@@ -1,0 +1,252 @@
+#include "UI/Text/ColoredText.h"
+#include "Resource/Json/JsonCppLoader.h"
+#include "UI/Text/TextMarkup.h"
+#include "UI/Buttons/UITextButton.h"
+#include "UI/Text/UITextViewer.h"
+
+#include <windows.h>
+#include <utility>
+#include <string_view>
+
+namespace {
+  // INLINED
+  bool Hex(unsigned char value) {
+    return (value >= '0' && value <= '9') || (value >= 'a' && value <= 'f') || (value >= 'A' && value <= 'F');
+  }
+}
+
+// GLOBAL: gl_24593
+const std::string g_naviTagBegin = "<NAVI>";
+
+// GLOBAL: gl_24594
+const std::string g_naviTagEnd = "</NAVI>";
+
+// GLOBAL: gl_25478
+static const std::string g_infoTagBegin = "<INFO>";
+
+// GLOBAL: gl_25479
+static const std::string g_infoTagEnd = "</INFO>";
+
+// GLOBAL: gl_25480
+static const std::string g_itemLinkTagOpen = "<ITEML>";
+
+// GLOBAL: gl_24595
+const std::string g_itemTagBegin = "<ITEM>";
+
+// GLOBAL: gl_24596
+const std::string g_itemTagEnd = "</ITEM>";
+
+// GLOBAL: gl_24599
+const std::string g_questTagBegin = "<QUEST>";
+
+// GLOBAL: gl_24600
+const std::string g_questTagEnd = "</QUEST>";
+
+// OFFSET: 0x00A7CA90
+// FUNCTION: fn_16949
+void UIWindow::ExtractNavigationTextLinks(const std::string& text, std::vector<TextLink>& links) {
+  ExtractTextLinks(text, g_naviTagBegin, g_naviTagEnd, links);
+}
+
+// GLOBAL: gl_24597
+const std::string g_tipBoxTagBegin = "<TIPBOX>";
+
+// GLOBAL: gl_24598
+const std::string g_tipBoxTagEnd = "</TIPBOX>";
+
+// OFFSET: 0x00A7D690
+// FUNCTION: fn_16951
+void UIWindow::ExtractTipBoxTextLinks(const std::string& text, std::vector<TextLink>& links) {
+  ExtractTextLinks(text, g_tipBoxTagBegin, g_tipBoxTagEnd, links);
+}
+
+// GLOBAL: gl_24591
+static const std::string g_urlTagBegin = "<URL>";
+
+// GLOBAL: gl_24592
+static const std::string g_urlTagEnd = "</URL>";
+
+// OFFSET: 0x00A7D6B0
+// FUNCTION: fn_16952
+void UIWindow::ExtractUrlTextLinks(const std::string& text, std::vector<TextLink>& links) {
+  ExtractTextLinks(text, g_urlTagBegin, g_urlTagEnd, links);
+}
+
+// OFFSET: 0x00A81A70
+// FUNCTION: fn_16980
+bool UIWindow::HasTextLinks(const std::string& text) {
+  bool hasLink = false;
+  if (text.find(g_urlTagBegin) != std::string::npos) {
+    hasLink = true;
+  }
+
+  if (text.find(g_itemTagBegin) != std::string::npos || text.find(g_tipBoxTagBegin) != std::string::npos) {
+    return true;
+  }
+
+  if (text.find(g_naviTagBegin) != std::string::npos) {
+    hasLink = true;
+  }
+
+  if (text.find(g_itemLinkTagOpen) != std::string::npos || text.find(g_questTagBegin) != std::string::npos) {
+    return true;
+  }
+
+  return hasLink;
+}
+
+// OFFSET: 0x008791E0
+// FUNCTION: fn_11214
+std::string UIWindow::ExpandTextEscapes(const std::string& text) {
+  std::string result = text;
+  auto position = result.find("\\n");
+
+  while (position != std::string::npos) {
+    result.replace(position, 2, "\n");
+    position = result.find("\\n");
+  }
+
+  position = result.find("\\r");
+
+  while (position != std::string::npos) {
+    result.replace(position, 2, "\r");
+    position = result.find("\\r");
+  }
+
+  return result;
+}
+
+// OFFSET: 0x00A7EDC0
+// FUNCTION: fn_16961
+std::string UIWindow::RemoveTextColors(const char* text) {
+  const std::string_view view(text);
+  const char* end = view.data() + view.size();
+  const char* current = view.data();
+  std::string result;
+
+  while (current < end) {
+    const char* next = SegmentEnd(current, end);
+    result += std::string(current, next);
+
+    if (next >= end) {
+      break;
+    }
+
+    current = next == nullptr ? nullptr : (*next == '^' ? next + 7 : next);
+  }
+
+  return result;
+}
+
+// OFFSET: 0x00A7FEC0
+// FUNCTION: fn_16968
+const std::string UIWindow::DisplayUrlTextTag(const std::string& text) {
+  return DisplayTextTag(text, g_urlTagBegin, g_urlTagEnd);
+}
+
+// OFFSET: 0x00A7EF40
+// FUNCTION: fn_16962
+const std::string UIWindow::RemoveTextLinkInfo(const std::string& source) {
+  std::string text = source;
+  int position = static_cast<int>(text.find(g_infoTagBegin));
+
+  if (position == -1) {
+    return source;
+  }
+
+  std::string result = "";
+
+  do {
+    if (position > 0) {
+      result += text.substr(0, position);
+    }
+
+    const int close = static_cast<int>(text.find(g_infoTagEnd.data(), 0, g_infoTagEnd.size()));
+
+    if (close == -1) {
+      continue;
+    }
+
+    text = text.substr(g_infoTagEnd.size() + close);
+    position = static_cast<int>(text.find(g_infoTagBegin.data(), 0, g_infoTagBegin.size()));
+  } while (position != -1);
+
+  return result + text;
+}
+
+// OFFSET: 0x00A7CAB0
+// FUNCTION: fn_16950
+void UIWindow::ExtractTextLinks(const std::string& source, const std::string& begin, const std::string& end, std::vector<TextLink>& links) {
+  std::string text = source;
+  int position = static_cast<int>(text.find(begin));
+
+  if (position == -1) {
+    return;
+  }
+
+  std::uint32_t offset;
+
+  {
+    std::string prefix = text.substr(0, position);
+    prefix = RemoveTextLinkInfo(prefix);
+    offset = static_cast<std::uint32_t>(prefix.size());
+  }
+
+  do {
+    position += static_cast<int>(begin.size());
+    std::string tail(text, position);
+    const int close = static_cast<int>(tail.find(end.data(), 0, end.size()));
+
+    if (close != -1) {
+      std::string display = tail.substr(0, close);
+      const int info = static_cast<int>(display.find(g_infoTagBegin.data(), 0, g_infoTagBegin.size()));
+      std::string metadata;
+
+      if (info != -1) {
+        display = tail.substr(0, info);
+        metadata = tail.substr(info + g_infoTagBegin.size());
+        const int infoEnd = static_cast<int>(metadata.find(g_infoTagEnd));
+
+        if (infoEnd != -1) {
+          metadata = metadata.substr(0, infoEnd);
+        }
+      }
+
+      TextLink link;
+      link.position = offset;
+      link.display = display;
+      link.metadata = metadata;
+      links.push_back(link);
+      offset += static_cast<std::uint32_t>(display.size());
+
+      text = std::string(tail, end.size() + close);
+      position = static_cast<int>(text.find(begin));
+
+      if (position != -1) {
+        std::string prefix(text, 0, position);
+        prefix = RemoveTextLinkInfo(prefix);
+        offset += static_cast<std::uint32_t>(prefix.size());
+      }
+    }
+  } while (position != -1);
+}
+
+// OFFSET: 0x00877650
+// FUNCTION: fn_11210
+void UITextViewer::SplitTextLinkArguments(std::string text, UITextButton* button) {
+  if (text.empty()) {
+    return;
+  }
+
+  std::string remaining = text;
+  auto comma = remaining.find(",");
+
+  while (comma != std::string::npos) {
+    const std::string argument = remaining.substr(0, comma);
+    button->AddLine(argument);
+    remaining = remaining.substr(comma + 1);
+    comma = remaining.find(",");
+  }
+
+  button->AddLine(remaining);
+}

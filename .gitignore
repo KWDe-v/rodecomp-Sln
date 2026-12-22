@@ -1,0 +1,13 @@
+build/
+
+# stray object files (build output belongs in build/) and lib.exe .exp side-outputs
+*.obj
+ThirdParty/ImportLibs/*.exp
+
+# import-lib sources: only the generated *.lib are needed to build; the *.def
+# (used once to produce them via lib.exe /DEF) are kept locally but not versioned
+ThirdParty/ImportLibs/*.def
+
+# Visual Studio local state
+.vs/
+*.vcxproj.user

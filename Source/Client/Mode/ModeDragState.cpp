@@ -1,0 +1,117 @@
+#include "Client/Mode/ModeDragState.h"
+#include "Client/Mode/CGameMode.h"
+#include "UI/Window/WindowId.h"
+#include "Client/Session/Session.h"
+#include "Contents/Items/BarterMarketItemMgr.h"
+#include "Contents/Items/ItemDescription.h"
+#include "Contents/Items/ItemInfo.h"
+#include "Contents/Items/ItemResources.h"
+#include "UI/Window/UIWindow.h"
+#include "UI/Window/UIWindowMgr.h"
+#include "UI/Window/WindowManagerWindows.h"
+
+#include <cstring>
+
+// OFFSET: 0x00CEC930
+// FUNCTION: fn_21357
+void CGameMode::ClearDrag() {
+  this->drag.identified = 0;
+  this->drag.id = 0;
+  this->drag.name = "";
+  this->drag.itemValue = 0;
+  this->drag.resource = "";
+  this->drag.source = DRAG_NONE;
+  this->drag.quantity = 0;
+  this->drag.slot = -1;
+  this->drag.skillLevel = 0;
+  this->drag.refine = 0;
+  for (int card = 0; card < 4; ++card) {
+    this->drag.cards[card] = 0;
+  }
+  this->drag.barterId = -1;
+  this->drag.grade = 0;
+}
+
+// OFFSET: 0x00CFE140
+// FUNCTION: fn_21429
+void CGameMode::BeginDragItem(int sourceValue, const ITEM_INFO& item, int quantityValue, int slotValue) {
+  g_windowMgr.ShowWindowById(WID_ITEMDROPCNTWND, 0);
+
+  this->ClearDrag();
+  if (item.identity[1] > 0) {
+    this->drag.source = sourceValue;
+    this->drag.skill = 0;
+    this->drag.id = item.identity[1];
+    this->drag.quantity = quantityValue;
+    this->drag.resource = g_session.ItemDragResource(item.itemId.c_str(), item.identified);
+    this->drag.name = item.itemId.c_str();
+    this->drag.itemValue = item.prices[0];
+    this->drag.price = item.prices[1];
+    this->drag.type = item.identity[0];
+    this->drag.identified = item.identified;
+    this->drag.slot = slotValue;
+    this->drag.refine = item.refiningLevel;
+    std::memcpy(this->drag.cards, item.cards, sizeof(this->drag.cards));
+    this->drag.optionCount = item.optionCount;
+
+    for (int index = 0; index < this->drag.optionCount; ++index) {
+      this->drag.options[index] = item.options[index];
+    }
+
+    this->drag.grade = static_cast<std::uint16_t>(item.grade);
+    this->drag.uniqueItem = item.uniqueItem;
+    this->drag.equipmentLocation = item.identity[2];
+    this->drag.viewId = item.sprite;
+  }
+}
+
+// OFFSET: 0x00CFE2A0
+// FUNCTION: fn_21430
+void CGameMode::BeginDragSkill(int sourceValue, std::uint32_t idValue, const char* nameValue, int level, int slotValue) {
+  g_windowMgr.ShowWindowById(WID_ITEMDROPCNTWND, 0);
+  this->ClearDrag();
+  this->drag.source = sourceValue;
+  this->drag.id = idValue;
+  this->drag.identified = 0;
+  this->drag.resource = g_session.SkillDragResource(nameValue);
+  this->drag.name = nameValue;
+  this->drag.skillName = nameValue;
+  this->drag.skillLevel = level;
+  this->drag.skill = 1;
+  this->drag.slot = slotValue;
+}
+
+// OFFSET: 0x00CFDF90
+// FUNCTION: fn_21427
+void CGameMode::BeginDragBarterItem(int sourceValue, const BarterMarketItem& item, int quantityValue, int slotValue) {
+  g_windowMgr.ShowWindowById(WID_ITEMDROPCNTWND, 0);
+  this->ClearDrag();
+  this->drag.source = sourceValue;
+  this->drag.quantity = quantityValue;
+  this->drag.skill = 0;
+  this->drag.resource = g_session.ItemDragResource(item.name.c_str(), item.flag_24);
+  this->drag.name = item.name.c_str();
+  this->drag.itemValue = item.price;
+  this->drag.type = item.itemType;
+  this->drag.identified = item.flag_24;
+  this->drag.slot = slotValue;
+  this->drag.barterId = item.id;
+}
+
+// OFFSET: 0x00CFE060
+// FUNCTION: fn_21428
+void CGameMode::BeginDragBarterEntry(int sourceValue, const BarterMarketEntry& entry, int quantityValue, int slotValue) {
+  g_windowMgr.ShowWindowById(WID_ITEMDROPCNTWND, 0);
+  this->ClearDrag();
+  this->drag.source = sourceValue;
+  this->drag.quantity = quantityValue;
+  this->drag.skill = 0;
+  this->drag.resource = g_session.ItemDragResource(entry.name.c_str(), entry.flag_24);
+  this->drag.name = entry.name.c_str();
+  this->drag.itemValue = entry.field_8;
+  this->drag.type = entry.field_0;
+  this->drag.identified = entry.flag_24;
+  this->drag.slot = slotValue;
+  this->drag.refine = entry.refine;
+  this->drag.barterId = entry.id;
+}
