@@ -130,6 +130,7 @@ class UICashEmotionPack_Unpurchase : public UICashEmotionPack {
 
 public:
   explicit __declspec(noinline) UICashEmotionPack_Unpurchase();
+  ~UICashEmotionPack_Unpurchase() override;
   void Paint() override;
   void OnLBtnDown(int x, int y) override;
   void OnLBtnDblClk(int x, int y) override;
@@ -148,6 +149,7 @@ protected:
 class UICashEmotionScrollBar : public UIScrollBar {
 public:
   __declspec(noinline) explicit UICashEmotionScrollBar();
+  ~UICashEmotionScrollBar() override;
 
   void Paint() override;
 
@@ -3081,3 +3083,22 @@ void UISpriteButton::SetSprite(const char* name) {
 // FUNCTION: fn_10666
 UIHeadsprButton::UIHeadsprButton() : UISpriteButton() {
 }
+
+using AllocTreeUiWindowPointNode = std::allocator<std::_Tree_node<std::pair<UIWindow* const, tagPOINT>, void*>>;
+
+struct TreeUiWindowPointNodeAllocDtor : std::_Tree_temp_node_alloc<AllocTreeUiWindowPointNode> {
+  ~TreeUiWindowPointNodeAllocDtor();
+};
+
+// OFFSET: 0x007CC3F0
+// FUNCTION: fn_52560
+TreeUiWindowPointNodeAllocDtor::~TreeUiWindowPointNodeAllocDtor() {
+}
+
+// OFFSET: 0x007CB6B0
+// FUNCTION: fn_52702
+UICashEmotionPack_Unpurchase::~UICashEmotionPack_Unpurchase() = default;
+
+// OFFSET: 0x007CBFA0
+// FUNCTION: fn_52703
+UICashEmotionScrollBar::~UICashEmotionScrollBar() = default;
