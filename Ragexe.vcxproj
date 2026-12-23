@@ -1947,7 +1947,7 @@
       <ObjectFileName>$(IntDir)Source_File_DirectoryRemoval.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\File\File.cpp">
-      <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\zlib" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\zlib" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\File\File.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_File_File.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\File\FileCreation.cpp">
@@ -4645,6 +4645,7 @@
     <ClInclude Include="Source\Linkage\Source\Contents\World\WorldViewSpatial.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\File\CommonObject.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\File\DirectoryRemoval.cpp.h" />
+    <ClInclude Include="Source\Linkage\Source\File\File.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\File\FileCreation.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\File\MapName.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\File\ResourcePath.cpp.h" />

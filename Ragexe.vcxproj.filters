@@ -5657,6 +5657,9 @@
     <ClInclude Include="Source\Linkage\Source\File\DirectoryRemoval.cpp.h">
       <Filter>Source\Linkage\Source\File</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Linkage\Source\File\File.cpp.h">
+      <Filter>Source\Linkage\Source\File</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Linkage\Source\File\FileCreation.cpp.h">
       <Filter>Source\Linkage\Source\File</Filter>
     </ClInclude>
