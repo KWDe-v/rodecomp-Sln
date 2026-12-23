@@ -75,6 +75,12 @@ static bool HaveType(const std::uint32_t* table, unsigned char ch, std::uint32_t
   return table[ch] & type ? true : false;
 }
 
+// OFFSET: 0x00AC4E90
+// FUNCTION: fn_52727
+std::uint32_t LexiconBoundary::GetFlags(unsigned char character) const {
+  return this->flags[character];
+}
+
 // OFFSET: 0x00AC4EA0
 // FUNCTION: fn_17634
 bool LexiconBoundary::Matches(unsigned char previous, unsigned char current, unsigned char options) const {
@@ -200,7 +206,8 @@ unsigned int LexiconBoundary::SegmentText(const unsigned char* text, int length,
     return 0;
   }
 
-  end = text + (length ? length : static_cast<int>(std::strlen(reinterpret_cast<const char*>(text))));
+  const int textLength = length ? length : static_cast<int>(std::strlen(reinterpret_cast<const char*>(text)));
+  end = text + textLength;
 
   lengths[0] = output = 0;
   node.offset = 0;
@@ -329,12 +336,13 @@ unsigned int LexiconBoundary::SegmentText(const unsigned char* text, int length,
           } else {
             run++;
             scan++;
-            if (data[node.offset] < 0x20) {
-              if ((data[node.offset] & 2) && !HaveType(this->flags, *scan, 0x100)) {
+            const unsigned char mark = data[node.offset];
+            if (mark < 0x20) {
+              if ((mark & 2) && !HaveType(this->flags, *scan, 0x100)) {
                 positions[count++] = run;
                 positions[count] = 0;
               }
-              if (data[node.offset] & 4) {
+              if (mark & 4) {
                 entry = data + node.offset + 1;
                 break;
               }
@@ -364,7 +372,8 @@ unsigned int LexiconBoundary::SegmentText(const unsigned char* text, int length,
       if (count == 1 && this->MatchLexicon(data, start, start + positions[0], end, 0) == 0) {
         best = positions[0];
         for (candidate = 1; candidate < positions[count - 1]; candidate++) {
-          weight = this->MatchLexicon(data, start, start + candidate, end, 0);
+          const unsigned char* const candidateEnd = start + candidate;
+          weight = this->MatchLexicon(data, start, candidateEnd, end, 0);
           if (weight + candidate > best) {
             positions[0] = static_cast<unsigned char>(candidate);
             chosen = 0;
@@ -435,10 +444,10 @@ unsigned int LexiconBoundary::SegmentText(const unsigned char* text, int length,
   if (lengths[output]) {
     ++output;
   }
-  const unsigned int total = output;
-  lengths[total] = 0;
+  unsigned char* const last = lengths + output;
+  *last = 0;
 
-  return total;
+  return static_cast<unsigned int>(last - lengths);
 }
 
 // OFFSET: 0x00AC3FF0

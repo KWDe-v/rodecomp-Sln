@@ -2626,3 +2626,43 @@ UIRuneSet_Info::UIRuneSet_Info() : UIWindow(0), m_runeSet(nullptr), m_rewards{nu
 UIRuneSetinfoList::UIRuneSetinfoList() : UIRuneSetList() {
   this->m_itemHeight = 15;
 }
+
+// OFFSET: 0x008155E0
+// FUNCTION: fn_52728
+UIDecomlist::~UIDecomlist() = default;
+
+// OFFSET: 0x00815640
+// FUNCTION: fn_52729
+UIEquipRuneSetWnd::~UIEquipRuneSetWnd() = default;
+
+// OFFSET: 0x00815690
+// FUNCTION: fn_52730
+UIRuneList::~UIRuneList() = default;
+
+// OFFSET: 0x00815740
+// FUNCTION: fn_52731
+UIRuneSetReWard::~UIRuneSetReWard() = default;
+
+// OFFSET: 0x008157B0
+// FUNCTION: fn_52732
+UIRuneSet_Info::~UIRuneSet_Info() = default;
+
+// OFFSET: 0x008159B0
+// FUNCTION: fn_52740
+UIRuneSystem_DecomResultWnd::~UIRuneSystem_DecomResultWnd() = default;
+
+// OFFSET: 0x00815A00
+// FUNCTION: fn_52741
+UIRuneSystem_Decom_RadioBtn::~UIRuneSystem_Decom_RadioBtn() = default;
+
+// OFFSET: 0x00815A60
+// FUNCTION: fn_52742
+UIRuneSystem_tagListWnd::~UIRuneSystem_tagListWnd() = default;
+
+// OFFSET: 0x00815AB0
+// FUNCTION: fn_52743
+UIRune_Decom::~UIRune_Decom() = default;
+
+// OFFSET: 0x00815B20
+// FUNCTION: fn_52744
+UIRune_Info::~UIRune_Info() = default;
