@@ -1694,1154 +1694,749 @@ void EquipmentProperties::CEquipmentPropertiesMgr::SetWindow(UIWindow* window) {
 // OFFSET: 0x006A6490
 // FUNCTION: fn_06059
 int __stdcall subspconsumption(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("subspconsumption", state, 2, 1, 2, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("subspconsumption", state, 2, 1, 2, -1);
   return 0;
 }
 
 // OFFSET: 0x006A6550
 // FUNCTION: fn_06060
 int __stdcall SubSPdrain(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubSPdrain", state, 2, 1, 2, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubSPdrain", state, 2, 1, 2, -1);
   return 0;
 }
 
 // OFFSET: 0x006A6610
 // FUNCTION: fn_06061
 int __stdcall SubSkillDelay(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubSkillDelay", state, 2, 2, 1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubSkillDelay", state, 2, 2, 1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A66D0
 // FUNCTION: fn_06062
 int __stdcall SubSkillMDamage(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubSkillMDamage", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubSkillMDamage", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A6790
 // FUNCTION: fn_06063
 int __stdcall SubSkillSP(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubSkillSP", state, 2, 2, 1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubSkillSP", state, 2, 2, 1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A6850
 // FUNCTION: fn_06064
 int __stdcall SubSpecificSpellCastTime(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubSpecificSpellCastTime", state, 2, 2, 1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubSpecificSpellCastTime", state, 2, 2, 1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A6910
 // FUNCTION: fn_06065
 int __stdcall SubSpellCastTime(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubSpellCastTime", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubSpellCastTime", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A69D0
 // FUNCTION: fn_06066
 int __stdcall SubSpellDelay(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubSpellDelay", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubSpellDelay", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A6A90
 // FUNCTION: fn_06067
 int __stdcall AddEXPPercent_KillRace(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddEXPPercent_KillRace", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddEXPPercent_KillRace", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A6B50
 // FUNCTION: fn_06068
 int __stdcall AddExtParam(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddExtParam", state, 3, 3, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddExtParam", state, 3, 3, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A6C10
 // FUNCTION: fn_06069
 int __stdcall AddGuideAttack(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddGuideAttack", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddGuideAttack", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A6CD0
 // FUNCTION: fn_06070
 int __stdcall AddHPdrain(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddHPdrain", state, 2, 1, 2, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddHPdrain", state, 2, 1, 2, -1);
   return 0;
 }
 
 // OFFSET: 0x006A6D90
 // FUNCTION: fn_06071
 int __stdcall AddHealModifyPercent(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddHealModifyPercent", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddHealModifyPercent", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A6E50
 // FUNCTION: fn_06072
 int __stdcall AddHealValue(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddHealValue", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddHealValue", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A6F10
 // FUNCTION: fn_06073
 int __stdcall AddIgnore_MRES_RacePercent(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddIgnore_MRES_RacePercent", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddIgnore_MRES_RacePercent", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A6FD0
 // FUNCTION: fn_06074
 int __stdcall AddIgnore_RES_RacePercent(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddIgnore_RES_RacePercent", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddIgnore_RES_RacePercent", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A7090
 // FUNCTION: fn_06075
 int __stdcall AddMDamage_Property(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddMDamage_Property", state, 3, 3, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddMDamage_Property", state, 3, 3, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A7150
 // FUNCTION: fn_06076
 int __stdcall AddMDamage_Size(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddMDamage_Size", state, 3, 3, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddMDamage_Size", state, 3, 3, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A7210
 // FUNCTION: fn_06077
 int __stdcall AddAttrTolerace(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddAttrTolerace", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddAttrTolerace", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A72D0
 // FUNCTION: fn_06078
 int __stdcall AddMdamage_Class(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddMdamage_Class", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddMdamage_Class", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A7390
 // FUNCTION: fn_06079
 int __stdcall AddMdamage_Race(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddMdamage_Race", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddMdamage_Race", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A7450
 // FUNCTION: fn_06080
 int __stdcall AddMeleeAttackDamage(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddMeleeAttackDamage", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddMeleeAttackDamage", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A7510
 // FUNCTION: fn_06081
 int __stdcall AddMeleeAttackReflect(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddMeleeAttackReflect", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddMeleeAttackReflect", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A75D0
 // FUNCTION: fn_06082
 int __stdcall AddNeverknockback(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddNeverknockback", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddNeverknockback", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A7690
 // FUNCTION: fn_06083
 int __stdcall AddRaceTolerace(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddRaceTolerace", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddRaceTolerace", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A7750
 // FUNCTION: fn_06084
 int __stdcall AddRangeAttackDamage(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddRangeAttackDamage", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddRangeAttackDamage", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A7810
 // FUNCTION: fn_06085
 int __stdcall AddReceiveItem_Equip(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddReceiveItem_Equip", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddReceiveItem_Equip", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A78D0
 // FUNCTION: fn_06086
 int __stdcall AddReflectMagic(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddReflectMagic", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddReflectMagic", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A7990
 // FUNCTION: fn_06087
 int __stdcall AddReflectTolerace(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddReflectTolerace", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddReflectTolerace", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A7A50
 // FUNCTION: fn_06088
 int __stdcall addattrtolerace(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("addattrtolerace", state, 3, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("addattrtolerace", state, 3, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A7B10
 // FUNCTION: fn_06089
 int __stdcall AddSFCTEquipAmount(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddSFCTEquipAmount", state, 3, 2, 3, 1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddSFCTEquipAmount", state, 3, 2, 3, 1);
   return 0;
 }
 
 // OFFSET: 0x006A7BD0
 // FUNCTION: fn_06090
 int __stdcall AddSFCTEquipPermill(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddSFCTEquipPermill", state, 3, 3, 3, 1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddSFCTEquipPermill", state, 3, 3, 3, 1);
   return 0;
 }
 
 // OFFSET: 0x006A7C90
 // FUNCTION: fn_06091
 int __stdcall AddSPconsumption(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddSPconsumption", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddSPconsumption", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A7D50
 // FUNCTION: fn_06092
 int __stdcall addspconsumption(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("addspconsumption", state, 2, 1, 2, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("addspconsumption", state, 2, 1, 2, -1);
   return 0;
 }
 
 // OFFSET: 0x006A7E10
 // FUNCTION: fn_06093
 int __stdcall AddSPdrain(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddSPdrain", state, 2, 1, 2, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddSPdrain", state, 2, 1, 2, -1);
   return 0;
 }
 
 // OFFSET: 0x006A7ED0
 // FUNCTION: fn_06094
 int __stdcall AddSkillDelay(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddSkillDelay", state, 2, 2, 1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddSkillDelay", state, 2, 2, 1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A7F90
 // FUNCTION: fn_06095
 int __stdcall AddSkillMDamage(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddSkillMDamage", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddSkillMDamage", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A8050
 // FUNCTION: fn_06096
 int __stdcall AddSkillSP(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddSkillSP", state, 2, 2, 1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddSkillSP", state, 2, 2, 1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A8110
 // FUNCTION: fn_06097
 int __stdcall AddSpecificSpellCastTime(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddSpecificSpellCastTime", state, 2, 2, 1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddSpecificSpellCastTime", state, 2, 2, 1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A81D0
 // FUNCTION: fn_06098
 int __stdcall AddSpellCastTime(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddSpellCastTime", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddSpellCastTime", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A8290
 // FUNCTION: fn_06099
 int __stdcall AddBowAttackDamage(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddBowAttackDamage", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddBowAttackDamage", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A8350
 // FUNCTION: fn_06100
 int __stdcall AddSpellDelay(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddSpellDelay", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddSpellDelay", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A84D0
 // FUNCTION: fn_06102
 int __stdcall Clairvoyance(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("Clairvoyance", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("Clairvoyance", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A8590
 // FUNCTION: fn_06103
 int __stdcall ClassAddDamage(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("ClassAddDamage", state, 3, 3, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("ClassAddDamage", state, 3, 3, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A8650
 // FUNCTION: fn_06104
 int __stdcall ClassSubDamage(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("ClassSubDamage", state, 3, 3, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("ClassSubDamage", state, 3, 3, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A87D0
 // FUNCTION: fn_06106
 int __stdcall DisableSkill(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("DisableSkill", state, 2, 2, 1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("DisableSkill", state, 2, 2, 1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A8890
 // FUNCTION: fn_06107
 int __stdcall EnableSkill(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("EnableSkill", state, 2, 2, 1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("EnableSkill", state, 2, 2, 1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A8950
 // FUNCTION: fn_06108
 int __stdcall IndestructibleArmor(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("IndestructibleArmor", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("IndestructibleArmor", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A8A10
 // FUNCTION: fn_06109
 int __stdcall IndestructibleWeapon(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("IndestructibleWeapon", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("IndestructibleWeapon", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A8AD0
 // FUNCTION: fn_06110
 int __stdcall AddCRIPercent_Race(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddCRIPercent_Race", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddCRIPercent_Race", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A8B90
 // FUNCTION: fn_06111
 int __stdcall Magicimmune(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("Magicimmune", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("Magicimmune", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A8C50
 // FUNCTION: fn_06112
 int __stdcall NoDispell(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("NoDispell", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("NoDispell", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A8D10
 // FUNCTION: fn_06113
 int __stdcall NoJamstone(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("NoJamstone", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("NoJamstone", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A8DD0
 // FUNCTION: fn_06114
 int __stdcall NoMadogearfuel(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("NoMadogearfuel", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("NoMadogearfuel", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A8E90
 // FUNCTION: fn_06115
 int __stdcall PerfectDamage(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("PerfectDamage", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("PerfectDamage", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A8F50
 // FUNCTION: fn_06116
 int __stdcall RaceAddDamage(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("RaceAddDamage", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("RaceAddDamage", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A9010
 // FUNCTION: fn_06117
 int __stdcall RaceAddDamageSelf(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("RaceAddDamageSelf", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("RaceAddDamageSelf", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A90D0
 // FUNCTION: fn_06118
 int __stdcall RaceSubDamage(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("RaceSubDamage", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("RaceSubDamage", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A9190
 // FUNCTION: fn_06119
 int __stdcall RaceSubDamageSelf(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("RaceSubDamageSelf", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("RaceSubDamageSelf", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A9250
 // FUNCTION: fn_06120
 int __stdcall Reincarnation(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("Reincarnation", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("Reincarnation", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A9310
 // FUNCTION: fn_06121
 int __stdcall AddDamage_CRI(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddDamage_CRI", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddDamage_CRI", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A93D0
 // FUNCTION: fn_06122
 int __stdcall SetIgnoreDEFClass(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SetIgnoreDEFClass", state, 1, -1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SetIgnoreDEFClass", state, 1, -1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A9490
 // FUNCTION: fn_06123
 int __stdcall SetIgnoreDEFRace(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SetIgnoreDEFRace", state, 1, -1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SetIgnoreDEFRace", state, 1, -1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A9550
 // FUNCTION: fn_06124
 int __stdcall SetIgnoreDefClass_Percent(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SetIgnoreDefClass_Percent", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SetIgnoreDefClass_Percent", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A9610
 // FUNCTION: fn_06125
 int __stdcall SetIgnoreDefRace_Percent(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SetIgnoreDefRace_Percent", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SetIgnoreDefRace_Percent", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A96D0
 // FUNCTION: fn_06126
 int __stdcall SetIgnoreMdefClass(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SetIgnoreMdefClass", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SetIgnoreMdefClass", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A9790
 // FUNCTION: fn_06127
 int __stdcall SetIgnoreMdefRace(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SetIgnoreMdefRace", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SetIgnoreMdefRace", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A9850
 // FUNCTION: fn_06128
 int __stdcall SetInvestigate(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SetInvestigate", state, 0, -1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SetInvestigate", state, 0, -1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A8410
 // FUNCTION: fn_06101
 int __stdcall BodyAttribute(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("BodyAttribute", state, 1, -1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("BodyAttribute", state, 1, -1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A8710
 // FUNCTION: fn_06105
 int __stdcall Condition(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("Condition", state, 3, -1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("Condition", state, 3, -1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A9910
 // FUNCTION: fn_06129
 int __stdcall SplashAttack(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  int count;
-  int valuePosition;
-  int indexPosition;
-  int keyPosition;
-  keyPosition = -1;
-  indexPosition = -1;
-  valuePosition = 1;
-  count = 1;
-  g_equipmentPropertiesMgr->ApplyProperty("SplashAttack", state, count, valuePosition, indexPosition, keyPosition);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SplashAttack", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A99D0
 // FUNCTION: fn_06130
 int __stdcall SubAttrTolerace(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  int keyPosition = -1;
-  int indexPosition = -1;
-  int valuePosition = 2;
-  int count = 2;
-  g_equipmentPropertiesMgr->ApplyProperty("SubAttrTolerace", state, count, valuePosition, indexPosition, keyPosition);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubAttrTolerace", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A9A90
 // FUNCTION: fn_06131
 int __stdcall subattrtolerace(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  int keyPosition = -1;
-  int indexPosition = -1;
-  int valuePosition = 2;
-  int count = 3;
-  g_equipmentPropertiesMgr->ApplyProperty("subattrtolerace", state, count, valuePosition, indexPosition, keyPosition);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("subattrtolerace", state, 3, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A9B50
 // FUNCTION: fn_06132
 int __stdcall AddDamage_HIT(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  int keyPosition = -1;
-  int indexPosition = -1;
-  int valuePosition = 2;
-  int count = 2;
-  g_equipmentPropertiesMgr->ApplyProperty("AddDamage_HIT", state, count, valuePosition, indexPosition, keyPosition);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddDamage_HIT", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A9C10
 // FUNCTION: fn_06133
 int __stdcall SubBowAttackDamage(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  int keyPosition = -1;
-  int indexPosition = -1;
-  int valuePosition = 2;
-  int count = 2;
-  g_equipmentPropertiesMgr->ApplyProperty("SubBowAttackDamage", state, count, valuePosition, indexPosition, keyPosition);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubBowAttackDamage", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A9CD0
 // FUNCTION: fn_06134
 int __stdcall SubCRIPercent_Race(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  int keyPosition = -1;
-  int indexPosition = -1;
-  int valuePosition = 2;
-  int count = 2;
-  g_equipmentPropertiesMgr->ApplyProperty("SubCRIPercent_Race", state, count, valuePosition, indexPosition, keyPosition);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubCRIPercent_Race", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A9D90
 // FUNCTION: fn_06135
 int __stdcall SubDamage_CRI(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  int keyPosition = -1;
-  int indexPosition = -1;
-  int valuePosition = 2;
-  int count = 2;
-  g_equipmentPropertiesMgr->ApplyProperty("SubDamage_CRI", state, count, valuePosition, indexPosition, keyPosition);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubDamage_CRI", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A9E50
 // FUNCTION: fn_06136
 int __stdcall SubDamage_HIT(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  int keyPosition = -1;
-  int indexPosition = -1;
-  int valuePosition = 2;
-  int count = 2;
-  g_equipmentPropertiesMgr->ApplyProperty("SubDamage_HIT", state, count, valuePosition, indexPosition, keyPosition);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubDamage_HIT", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A9F10
 // FUNCTION: fn_06137
 int __stdcall SubDamage_Property(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  int keyPosition = -1;
-  int indexPosition = -1;
-  int valuePosition = 3;
-  int count = 3;
-  g_equipmentPropertiesMgr->ApplyProperty("SubDamage_Property", state, count, valuePosition, indexPosition, keyPosition);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubDamage_Property", state, 3, 3, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006A9FD0
 // FUNCTION: fn_06138
 int __stdcall SubDamage_SKID(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  int keyPosition = -1;
-  int indexPosition = 2;
-  int valuePosition = 3;
-  int count = 3;
-  g_equipmentPropertiesMgr->ApplyProperty("SubDamage_SKID", state, count, valuePosition, indexPosition, keyPosition);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubDamage_SKID", state, 3, 3, 2, -1);
   return 0;
 }
 
 // OFFSET: 0x006AA090
 // FUNCTION: fn_06139
 int __stdcall SubDamage_Size(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  int keyPosition = -1;
-  int indexPosition = -1;
-  int valuePosition = 3;
-  int count = 3;
-  g_equipmentPropertiesMgr->ApplyProperty("SubDamage_Size", state, count, valuePosition, indexPosition, keyPosition);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubDamage_Size", state, 3, 3, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AA150
 // FUNCTION: fn_06140
 int __stdcall SubEXPPercent_KillRace(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  int keyPosition = -1;
-  int indexPosition = -1;
-  int valuePosition = 2;
-  int count = 2;
-  g_equipmentPropertiesMgr->ApplyProperty("SubEXPPercent_KillRace", state, count, valuePosition, indexPosition, keyPosition);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubEXPPercent_KillRace", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AA210
 // FUNCTION: fn_06141
 int __stdcall SubExtParam(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  int keyPosition = -1;
-  int indexPosition = -1;
-  int valuePosition = 3;
-  int count = 3;
-  g_equipmentPropertiesMgr->ApplyProperty("SubExtParam", state, count, valuePosition, indexPosition, keyPosition);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubExtParam", state, 3, 3, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AA2D0
 // FUNCTION: fn_06142
 int __stdcall SubGuideAttack(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  int keyPosition = -1;
-  int indexPosition = -1;
-  int valuePosition = 1;
-  int count = 1;
-  g_equipmentPropertiesMgr->ApplyProperty("SubGuideAttack", state, count, valuePosition, indexPosition, keyPosition);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubGuideAttack", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AA390
 // FUNCTION: fn_06143
 int __stdcall AddDamage_Property(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  int keyPosition = -1;
-  int indexPosition = -1;
-  int valuePosition = 3;
-  int count = 3;
-  g_equipmentPropertiesMgr->ApplyProperty("AddDamage_Property", state, count, valuePosition, indexPosition, keyPosition);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddDamage_Property", state, 3, 3, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AA450
 // FUNCTION: fn_06144
 int __stdcall SubHPdrain(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  int keyPosition = -1;
-  int indexPosition = 2;
-  int valuePosition = 1;
-  int count = 2;
-  g_equipmentPropertiesMgr->ApplyProperty("SubHPdrain", state, count, valuePosition, indexPosition, keyPosition);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubHPdrain", state, 2, 1, 2, -1);
   return 0;
 }
 
 // OFFSET: 0x006AA510
 // FUNCTION: fn_06145
 int __stdcall SubHealModifyPercent(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  int keyPosition = -1;
-  int indexPosition = -1;
-  int valuePosition = 1;
-  int count = 1;
-  g_equipmentPropertiesMgr->ApplyProperty("SubHealModifyPercent", state, count, valuePosition, indexPosition, keyPosition);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubHealModifyPercent", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AA5D0
 // FUNCTION: fn_06146
 int __stdcall SubHealValue(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  int keyPosition = -1;
-  int indexPosition = -1;
-  int valuePosition = 1;
-  int count = 1;
-  g_equipmentPropertiesMgr->ApplyProperty("SubHealValue", state, count, valuePosition, indexPosition, keyPosition);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubHealValue", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AA690
 // FUNCTION: fn_06147
 int __stdcall SubIgnore_MRES_RacePercent(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  int keyPosition = -1;
-  int indexPosition = -1;
-  int valuePosition = 2;
-  int count = 2;
-  g_equipmentPropertiesMgr->ApplyProperty("SubIgnore_MRES_RacePercent", state, count, valuePosition, indexPosition, keyPosition);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubIgnore_MRES_RacePercent", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AA750
 // FUNCTION: fn_06148
 int __stdcall SubIgnore_RES_RacePercent(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  int keyPosition = -1;
-  int indexPosition = -1;
-  int valuePosition = 2;
-  int count = 2;
-  g_equipmentPropertiesMgr->ApplyProperty("SubIgnore_RES_RacePercent", state, count, valuePosition, indexPosition, keyPosition);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubIgnore_RES_RacePercent", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AA810
 // FUNCTION: fn_06149
 int __stdcall SubMDamage_Property(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubMDamage_Property", state, 3, 3, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubMDamage_Property", state, 3, 3, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AA8D0
 // FUNCTION: fn_06150
 int __stdcall SubMDamage_Size(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubMDamage_Size", state, 3, 3, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubMDamage_Size", state, 3, 3, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AA990
 // FUNCTION: fn_06151
 int __stdcall SubMdamage_Class(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubMdamage_Class", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubMdamage_Class", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AAA50
 // FUNCTION: fn_06152
 int __stdcall SubMdamage_Race(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubMdamage_Race", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubMdamage_Race", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AAB10
 // FUNCTION: fn_06153
 int __stdcall SubMeleeAttackDamage(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubMeleeAttackDamage", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubMeleeAttackDamage", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AABD0
 // FUNCTION: fn_06154
 int __stdcall AddDamage_SKID(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddDamage_SKID", state, 3, 3, 2, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddDamage_SKID", state, 3, 3, 2, -1);
   return 0;
 }
 
 // OFFSET: 0x006AAC90
 // FUNCTION: fn_06155
 int __stdcall SubMeleeAttackReflect(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubMeleeAttackReflect", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubMeleeAttackReflect", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AAD50
 // FUNCTION: fn_06156
 int __stdcall SubNeverknockback(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubNeverknockback", state, 0, -1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubNeverknockback", state, 0, -1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AAE10
 // FUNCTION: fn_06157
 int __stdcall SubRaceTolerace(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubRaceTolerace", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubRaceTolerace", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AAED0
 // FUNCTION: fn_06158
 int __stdcall SubRangeAttackDamage(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubRangeAttackDamage", state, 2, 2, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubRangeAttackDamage", state, 2, 2, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AAF90
 // FUNCTION: fn_06159
 int __stdcall SubReceiveItem_Equip(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubReceiveItem_Equip", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubReceiveItem_Equip", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AB050
 // FUNCTION: fn_06160
 int __stdcall SubReflectMagic(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubReflectMagic", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubReflectMagic", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AB110
 // FUNCTION: fn_06161
 int __stdcall SubReflectTolerace(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubReflectTolerace", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubReflectTolerace", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AB1D0
 // FUNCTION: fn_06162
 int __stdcall SubSFCTEquipAmount(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubSFCTEquipAmount", state, 3, 2, 3, 1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubSFCTEquipAmount", state, 3, 2, 3, 1);
   return 0;
 }
 
 // OFFSET: 0x006AB290
 // FUNCTION: fn_06163
 int __stdcall SubSFCTEquipPermill(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubSFCTEquipPermill", state, 3, 2, 3, 1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubSFCTEquipPermill", state, 3, 2, 3, 1);
   return 0;
 }
 
 // OFFSET: 0x006AB350
 // FUNCTION: fn_06164
 int __stdcall SubSPconsumption(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("SubSPconsumption", state, 1, 1, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("SubSPconsumption", state, 1, 1, -1, -1);
   return 0;
 }
 
 // OFFSET: 0x006AB410
 // FUNCTION: fn_06165
 int __stdcall AddDamage_Size(lua_State* state) {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-  }
-  g_equipmentPropertiesMgr->ApplyProperty("AddDamage_Size", state, 3, 3, -1, -1);
+  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->ApplyProperty("AddDamage_Size", state, 3, 3, -1, -1);
   return 0;
 }
 
@@ -4901,10 +4496,7 @@ void CGameMode::ReceiveShopItemList(const unsigned char* data) {
       const ShopItemPacketEntry& entry = packet->entries[i];
       g_session.SetShopItem(shopId, entry.index, entry.itemId, entry.first, entry.second);
     }
-    if (g_equipmentPropertiesMgr == nullptr) {
-      g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
-    }
-    g_equipmentPropertiesMgr->RefreshShop();
+    EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->RefreshShop();
   }
 }
 

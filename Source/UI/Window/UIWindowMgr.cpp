@@ -1379,10 +1379,7 @@ void UIWindowMgr::AddWhisperName(const char* name) {
 // FUNCTION: fn_17127
 void UIWindowMgr::RefreshFrameSkins() {
   for (UIWindow* window : this->rendered) {
-    if (CUIRegisterMgr::s_instance == nullptr) {
-      CUIRegisterMgr::s_instance = new (std::nothrow) CUIRegisterMgr;
-    }
-    auto& entries = CUIRegisterMgr::s_instance->entries;
+    auto& entries = CUIRegisterMgr::GetInstance()->entries;
     const int id = window->geometry.id;
     if (entries.end() != entries.find(id)) {
       static_cast<CUIFrameWnd*>(window)->RefreshSkinColors();
@@ -1953,7 +1950,7 @@ void UIWindowMgr::SendEmotionHotkey(int index) {
 
   CMode* mode = g_modeMgr.currentMode;
   if (text[0] != '/') {
-    g_windowMgr.chatInputText = text;
+    g_windowMgr.SetChatInputText(text);
     if (g_session.m_chatTarget == 2) {
       if (g_guildInfo.m_guildId != 0) {
         mode->SendMsg(MM_CHAT_GUILD, 0, 0, 0, 0);
@@ -1975,7 +1972,7 @@ void UIWindowMgr::SendEmotionHotkey(int index) {
     int talkType;
     const int offset = g_session.GetTalkType(text, &talkType, parts);
     if (offset != -1) {
-      g_windowMgr.chatInputText = text + offset;
+      g_windowMgr.SetChatInputText(text + offset);
     }
     g_modeMgr.currentMode->SendMsg(MM_PROCESS_TALK_TYPE, talkType, reinterpret_cast<int>(parts), 0, 0);
   }

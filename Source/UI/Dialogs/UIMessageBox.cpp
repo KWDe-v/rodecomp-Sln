@@ -716,16 +716,6 @@ __forceinline void UIMessageBox::FormatCountdown() {
   this->messageText = text;
 }
 
-// INLINED
-static int UIX(int x) {
-  return (g_renderer->viewport.width - 640) / 2 + x;
-}
-
-// INLINED
-static int UIY(int y) {
-  return (g_renderer->viewport.height - 480) / 2 + y;
-}
-
 // OFFSET: 0x008A7350
 // FUNCTION: fn_11713
 void UIMessageBox::Configure(
@@ -749,7 +739,7 @@ void UIMessageBox::Configure(
   this->SetSize(width, height);
   this->OnCreate(width, height);
   this->OnSize(width, height);
-  this->Move(UIX(185), UIY(180));
+  this->Move(UIWindowMgr::CenterOnViewportX(185), UIWindowMgr::CenterOnViewportY(180));
   int inset = 0;
 
   if (icon) {
@@ -2503,14 +2493,11 @@ int UIReplayRECControlWnd::SendMsg(UIWindow* sender, int message, std::intptr_t 
 void UILoginWnd::OnProcess() {
   if (g_windowMgr.GetHoverWindow() == this->idEdit) {
     this->idEdit->TextColor(0, 0, 0, 0xFFFFFFFF);
-    if (this->idPlaceholder == true) {
-      EncryptedName<3, 0x2D51E3B7236175EDULL>& placeholder = OBFUSCATE_STRING("ID", 0x2D51E3B7236175EDULL);
-      if (std::strcmp(placeholder.Text(), this->idEdit->Text()) == 0) {
-        this->idEdit->SetText("");
-        goto password;
-      }
+    if (this->idPlaceholder == true && std::strcmp(OBFUSCATE_STRING("ID", 0x2D51E3B7236175EDULL).Text(), this->idEdit->Text()) == 0) {
+      this->idEdit->SetText("");
+    } else {
+      this->idPlaceholder = false;
     }
-    this->idPlaceholder = false;
   } else {
     if (std::strcmp("", this->idEdit->Text()) == 0) {
       this->idEdit->TextColor(156, 156, 156, 0xFFFFFFFF);
@@ -2523,7 +2510,6 @@ void UILoginWnd::OnProcess() {
     }
   }
 
-password:
   if (g_windowMgr.GetHoverWindow() == this->passwordEdit) {
     HIMC context = ImmGetContext(hWnd);
     DWORD conversion;
@@ -4140,7 +4126,7 @@ void UIMessageBoxAutoreturn::Configure(const char* text, int timeout) {
   this->SetSize(280, 120);
   this->OnCreate(280, 120);
   this->OnSize(280, 120);
-  this->Move(UIX(185), UIY(180));
+  this->Move(UIWindowMgr::CenterOnViewportX(185), UIWindowMgr::CenterOnViewportY(180));
 
   this->viewer = new UITextViewer();
   this->viewer->Configure(10, 22, 260, 48, 0);
