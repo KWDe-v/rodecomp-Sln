@@ -1706,9 +1706,10 @@ int CLoginMode::SendKeycryptErrorInfo() {
   }
 
   char message[4096];
-  _itoa(g_session.m_aid, message, 10);
-  std::strcat(message, OBFUSCATE_TEXT("\n", 0x5DE7712FAB613F75ULL));
-  char* end = message + std::strlen(message);
+  char* end = message;
+  _itoa(g_session.m_aid, end, 10);
+  std::strcat(end, OBFUSCATE_TEXT("\n", 0x5DE7712FAB613F75ULL));
+  end += std::strlen(end);
   std::memcpy(end, this->keycryptErrorInfo.c_str(), this->keycryptErrorInfo.size() + 1);
   end += this->keycryptErrorInfo.size() + 1;
   SendUdp(OBFUSCATE_TEXT("nplog.ragnarok.co.id", 0x81F58DED5D470D01ULL), 6001, message, end - message);
@@ -1736,10 +1737,11 @@ void CLoginMode::ConnectAccountServer() {
       SecureZeroMemory(&endpoint, sizeof(endpoint));
       if (g_session.GetOption(0x12) == 1) {
         StringFormat(endpoint.address, sizeof(endpoint.address), static_cast<std::size_t>(-1), OBFUSCATE_TEXT("128.241.92.211", 0x87E3D1C50D572DEFULL));
+        endpoint.port = 6800;
       } else {
         StringFormat(endpoint.address, sizeof(endpoint.address), static_cast<std::size_t>(-1), OBFUSCATE_TEXT("128.241.92.212", 0x51BB39B763BBBD8DULL));
+        endpoint.port = 6800;
       }
-      endpoint.port = 6800;
       break;
     case ServiceIndonesia:
       SecureZeroMemory(&endpoint, sizeof(endpoint));

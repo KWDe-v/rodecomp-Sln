@@ -3117,6 +3117,14 @@ void UISkillListWnd::StoreInfo() {
   }
 }
 
+// OFFSET: 0x00994820
+// FUNCTION: fn_52448
+void UIMerchantShopMakeWnd::LimitQuantity(int quantity, int limit, int* result) {
+  if (limit) {
+    *result = quantity <= limit ? quantity : limit;
+  }
+}
+
 // OFFSET: 0x00994840
 // FUNCTION: fn_13437
 void UIMerchantShopMakeWnd::SetSuspended(unsigned char suspend) {
@@ -3502,6 +3510,12 @@ bool UIItemStoreWnd::SortReversed() {
   this->items.sort();
   this->items.reverse();
   return true;
+}
+
+// OFFSET: 0x00996930
+// FUNCTION: fn_52430
+void UIItemStoreFindWnd::SetTabIndex(int index) {
+  this->tabIndex = index;
 }
 
 // OFFSET: 0x00996940
@@ -4173,6 +4187,18 @@ void UISkillListWnd::UpdateRowButtons() {
       this->levelLabels[row]->Move(-200, y);
     }
   }
+}
+
+// OFFSET: 0x0098A900
+// FUNCTION: fn_52392
+void UIItemBaseWnd::Refresh() {
+  this->Invalidate();
+}
+
+// OFFSET: 0x0098A910
+// FUNCTION: fn_52393
+void UISkillListWnd::Refresh() {
+  this->Invalidate();
 }
 
 // OFFSET: 0x00974630

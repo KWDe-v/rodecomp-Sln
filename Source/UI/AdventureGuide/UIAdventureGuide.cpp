@@ -102,6 +102,48 @@ template void CUIListBoxEx<AdventureGuide::CUIItemInfo, AdventureGuide::CItemDat
 template void CUIListBoxEx<AdventureGuide::CUIMonsterInfo, AdventureGuide::CMonsterData>::ClearItems();
 template void CUIListBoxEx<AdventureGuide::CUIQuestInfo, AdventureGuide::CQuestInfo>::ClearItems();
 template void CUIListBoxEx<AdventureGuide::CUITabInfo, Guide_Intro::Contents>::ClearItems();
+
+// OFFSET: 0x009D2680
+// FUNCTION: fn_52427
+// OFFSET: 0x009D2630
+// FUNCTION: fn_52426
+// OFFSET: 0x009D2590
+// FUNCTION: fn_52424
+// OFFSET: 0x009D25E0
+// FUNCTION: fn_52425
+template <class T, class D> void CUIListBoxEx<T, D>::HighlightItem(CUIListItem* item) {
+  for (T* other : this->items) {
+    other->SetHighlighted(item == other);
+  }
+}
+
+template void CUIListBoxEx<AdventureGuide::CUIItemInfo, AdventureGuide::CItemData>::HighlightItem(CUIListItem* item);
+template void CUIListBoxEx<AdventureGuide::CUIMonsterInfo, AdventureGuide::CMonsterData>::HighlightItem(CUIListItem* item);
+template void CUIListBoxEx<AdventureGuide::CUIQuestInfo, AdventureGuide::CQuestInfo>::HighlightItem(CUIListItem* item);
+template void CUIListBoxEx<AdventureGuide::CUITabInfo, Guide_Intro::Contents>::HighlightItem(CUIListItem* item);
+
+// OFFSET: 0x009C2860
+// FUNCTION: fn_52415
+// OFFSET: 0x009C2810
+// FUNCTION: fn_52414
+// OFFSET: 0x009C2770
+// FUNCTION: fn_52412
+// OFFSET: 0x009C27C0
+// FUNCTION: fn_52413
+template <class T, class D> std::optional<D*> CUIListBoxEx<T, D>::SelectedData() {
+  const int index = static_cast<int>(this->selected);
+  if (index >= 0 && index < this->data.size()) {
+    auto node = this->data.begin();
+    std::advance(node, index);
+    return &*node;
+  }
+  return std::nullopt;
+}
+
+template std::optional<AdventureGuide::CItemData*> CUIListBoxEx<AdventureGuide::CUIItemInfo, AdventureGuide::CItemData>::SelectedData();
+template std::optional<AdventureGuide::CMonsterData*> CUIListBoxEx<AdventureGuide::CUIMonsterInfo, AdventureGuide::CMonsterData>::SelectedData();
+template std::optional<AdventureGuide::CQuestInfo*> CUIListBoxEx<AdventureGuide::CUIQuestInfo, AdventureGuide::CQuestInfo>::SelectedData();
+template std::optional<Guide_Intro::Contents*> CUIListBoxEx<AdventureGuide::CUITabInfo, Guide_Intro::Contents>::SelectedData();
 template int CUIListBoxEx<AdventureGuide::CUIQuestInfo, AdventureGuide::CQuestInfo>::AddData(const AdventureGuide::CQuestInfo& value, bool refresh);
 template int CUIListBoxEx<AdventureGuide::CUITabInfo, Guide_Intro::Contents>::AddData(const Guide_Intro::Contents& value, bool refresh);
 
@@ -249,6 +291,54 @@ void CUIAdventureGuide::OnCreate(int width, int height) {
 // FUNCTION: fn_45467
 void CUIAdventureGuide::OnClose() {
   g_windowMgr.CloseWindow(WID_ADVENTUREGUIDE);
+}
+
+// OFFSET: 0x009DBF30
+// FUNCTION: fn_52429
+int AdventureGuide::CUIItemInfo::GetEquipLocation() {
+  int location;
+  if (this->type == TYPE_WEAPON) {
+    location = this->location <= 9 ? 2 : 0x22;
+  } else if (this->type == TYPE_ARMOR) {
+    switch (this->location) {
+    case GUIDE_EQUIP_HEAD_TOP:
+      location = EQP_HEAD_TOP;
+      break;
+    case GUIDE_EQUIP_HEAD_MID:
+      location = EQP_HEAD_MID;
+      break;
+    case GUIDE_EQUIP_HEAD_LOW:
+      location = EQP_HEAD_LOW;
+      break;
+    case GUIDE_EQUIP_ARMOR:
+      location = EQP_ARMOR;
+      break;
+    case GUIDE_EQUIP_GARMENT:
+      location = EQP_GARMENT;
+      break;
+    case GUIDE_EQUIP_SHIELD:
+      location = EQP_HAND_L;
+      break;
+    case GUIDE_EQUIP_SHOES:
+      location = EQP_SHOES;
+      break;
+    case GUIDE_EQUIP_ACCESSORY_BOTH:
+      location = EQP_ACC_RL;
+      break;
+    case GUIDE_EQUIP_ACCESSORY_RIGHT:
+      location = EQP_ACC_R;
+      break;
+    case GUIDE_EQUIP_ACCESSORY_LEFT:
+      location = EQP_ACC_L;
+      break;
+    default:
+      location = 0;
+      break;
+    }
+  } else {
+    location = 0;
+  }
+  return location;
 }
 
 // OFFSET: 0x009C14F0

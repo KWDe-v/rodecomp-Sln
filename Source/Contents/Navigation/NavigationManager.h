@@ -281,6 +281,7 @@ public:
   CNavi_Object& operator=(const CNavi_Object& other);
 
   bool HasId(const unsigned int& id) const;
+  bool HasId(const int& id) const;
   bool HasCell(const std::pair<int, int>& cell) const;
   bool IsSameObject(const CNavi_Object& other) const;
   bool IsNamed(const char* name) const;
@@ -442,6 +443,7 @@ public:
   std::vector<CNavi_Link*>* Links();
   CNavi_Object* FindMob(unsigned int key, bool byId);
   CNavi_Object* FindMob(const CNavi_Object* mob);
+  std::vector<CNavi_Object*>::iterator MobsBegin();
   std::vector<CNavi_Object*>::iterator MobsEnd();
   std::vector<CNavi_Object*>* Mobs();
   void SortLinks();
