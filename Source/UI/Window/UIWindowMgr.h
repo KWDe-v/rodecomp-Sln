@@ -657,6 +657,7 @@ public:
   UIWindow* CreateLayoutWindow(int id);
   RECT GetMiniPartyUsableArea();
   __declspec(noinline) UIWindow* FindSnapExcludedWindow(int cell);
+  void BroadcastPageDown();
   void BroadcastMsg3();
   void Schedule(UIWindow* window);
   __declspec(noinline) void AddRendered(UIWindow* window);
@@ -819,6 +820,7 @@ public:
   bool CancelWindow(WindowId id);
   bool HasActiveBrowser();
   bool NotifyHoverParent();
+  bool AddBrowser(HWND window, CWebBrowser* browser);
 };
 
 extern UIWindowMgr g_windowMgr;

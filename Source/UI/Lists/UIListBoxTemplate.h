@@ -28,6 +28,7 @@ public:
   virtual void SetSelected(bool selected);
   virtual void SetHighlighted(bool highlighted);
   virtual void SetFrozen(bool frozen);
+  void ChangeState(int state);
   __declspec(noinline) void SetImageResources(CBitmapRes* normal, CBitmapRes* hover, CBitmapRes* pressed, CBitmapRes* disabled);
   // INLINED
   void SetOnHover(std::function<void(CUIListItem*)> callback) { this->onHover = callback; }
@@ -249,6 +250,8 @@ public:
 
   void LoadSkin(bool resolveSkin) override;
 
+  void OnScroll(int position);
+  void HighlightItem(CUIListItem* item);
   void SelectItem(CUIListItem* item);
   bool SelectListItem(T* item);
   bool SelectFirstItem();
@@ -457,6 +460,7 @@ public:
   std::optional<D*> SelectedData();
   void HighlightItem(CUIListItem* item);
   int EmplaceData(D&& value, bool refresh);
+  std::optional<D*> DataAt(int index);
   // OFFSET: 0x00A36CF0
   // FUNCTION: fn_15442
   // OFFSET: 0x00A36DD0
@@ -714,6 +718,10 @@ public:
   // FUNCTION: fn_51107
   // OFFSET: 0x00A55530
   // FUNCTION: fn_49611
+  // OFFSET: 0x009DB150
+  // FUNCTION: fn_52292
+  // OFFSET: 0x009DB040
+  // FUNCTION: fn_52289
   int AddData(const D& value, bool refresh) {
     this->data.push_back(value);
     if (refresh) {

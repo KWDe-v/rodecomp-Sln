@@ -459,6 +459,19 @@ __declspec(noinline) GameSettingsUI::CUIOptionItem::CUIOptionItem()
     : CUIListItem(), m_check(nullptr), m_runButton(nullptr), m_label(nullptr), m_description(nullptr), m_optionId(static_cast<TALKTYPE>(300)) {
 }
 
+// OFFSET: 0x00A1F1C0
+// FUNCTION: fn_52343
+template <>
+std::optional<TALKTYPE*> CUIListBoxEx<GameSettingsUI::CUIOptionItem, TALKTYPE>::SelectedData() {
+  const int index = static_cast<int>(this->selected);
+  if (index >= 0 && index < this->data.size()) {
+    auto node = this->data.begin();
+    std::advance(node, index);
+    return &*node;
+  }
+  return std::nullopt;
+}
+
 // OFFSET: 0x00A1F210
 // FUNCTION: fn_15384
 template <>
@@ -1403,12 +1416,145 @@ void GameSettingsUI::CUIGroupRodexSpam::OnInit() {
   this->m_offText->SetText(LookupMessage(MSI_GAME_SETTINGS_RODEX_SPAM_ON));
 }
 
+// OFFSET: 0x00A34810
+// FUNCTION: fn_52344
+template <>
+void CUIListBoxEx<GameSettingsUI::CUIComboItem, std::string>::HighlightItem(CUIListItem* item) {
+  for (GameSettingsUI::CUIComboItem* other : this->items) {
+    other->SetHighlighted(item == other);
+  }
+}
+
+// OFFSET: 0x00A34860
+// FUNCTION: fn_52345
+template <>
+void CUIListBoxEx<GameSettingsUI::CUIOptionItem, TALKTYPE>::HighlightItem(CUIListItem* item) {
+  for (GameSettingsUI::CUIOptionItem* other : this->items) {
+    other->SetHighlighted(item == other);
+  }
+}
+
 // OFFSET: 0x00A41CE0
 // FUNCTION: fn_15998
 void GameSettingsUI::CUIGroupTrilinear::OnInit() {
   this->m_title->SetText(LookupMessage(MSI_GAME_SETTINGS_TRILINEAR));
   this->m_onText->SetText(LookupMessage(MSI_GAME_SETTINGS_ON));
   this->m_offText->SetText(LookupMessage(MSI_GAME_SETTINGS_OFF));
+}
+
+// OFFSET: 0x00A1F080
+// FUNCTION: fn_52326
+template <>
+std::optional<RenderAdapter*> CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderAdapter>::SelectedData() {
+  const int index = static_cast<int>(this->selected);
+  if (index >= 0 && index < this->data.size()) {
+    auto node = this->data.begin();
+    std::advance(node, index);
+    return &*node;
+  }
+  return std::nullopt;
+}
+
+// OFFSET: 0x00A1F0D0
+// FUNCTION: fn_52327
+template <>
+std::optional<DisplayMode*> CUIListBoxEx<GameSettingsUI::CUIComboItem, DisplayMode>::SelectedData() {
+  const int index = static_cast<int>(this->selected);
+  if (index >= 0 && index < this->data.size()) {
+    auto node = this->data.begin();
+    std::advance(node, index);
+    return &*node;
+  }
+  return std::nullopt;
+}
+
+// OFFSET: 0x00A1F120
+// FUNCTION: fn_52328
+template <>
+std::optional<RenderBackend*> CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderBackend>::SelectedData() {
+  const int index = static_cast<int>(this->selected);
+  if (index >= 0 && index < this->data.size()) {
+    auto node = this->data.begin();
+    std::advance(node, index);
+    return &*node;
+  }
+  return std::nullopt;
+}
+
+// OFFSET: 0x00A3FBE0
+// FUNCTION: fn_52330
+template <>
+std::optional<RenderAdapter*> CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderAdapter>::DataAt(int index) {
+  if (index >= 0 && index < this->data.size()) {
+    auto node = this->data.begin();
+    std::advance(node, index);
+    return &*node;
+  }
+  return std::nullopt;
+}
+
+// OFFSET: 0x00A3FC30
+// FUNCTION: fn_52332
+template <>
+std::optional<DisplayMode*> CUIListBoxEx<GameSettingsUI::CUIComboItem, DisplayMode>::DataAt(int index) {
+  if (index >= 0 && index < this->data.size()) {
+    auto node = this->data.begin();
+    std::advance(node, index);
+    return &*node;
+  }
+  return std::nullopt;
+}
+
+// OFFSET: 0x00A3FC80
+// FUNCTION: fn_52334
+template <>
+std::optional<RenderBackend*> CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderBackend>::DataAt(int index) {
+  if (index >= 0 && index < this->data.size()) {
+    auto node = this->data.begin();
+    std::advance(node, index);
+    return &*node;
+  }
+  return std::nullopt;
+}
+
+// OFFSET: 0x00A34720
+// FUNCTION: fn_52339
+template <>
+void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderAdapter>::HighlightItem(CUIListItem* item) {
+  for (GameSettingsUI::CUIComboItem* other : this->items) {
+    other->SetHighlighted(item == other);
+  }
+}
+
+// OFFSET: 0x00A34770
+// FUNCTION: fn_52340
+template <>
+void CUIListBoxEx<GameSettingsUI::CUIComboItem, DisplayMode>::HighlightItem(CUIListItem* item) {
+  for (GameSettingsUI::CUIComboItem* other : this->items) {
+    other->SetHighlighted(item == other);
+  }
+}
+
+// OFFSET: 0x00A347C0
+// FUNCTION: fn_52341
+template <>
+void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderBackend>::HighlightItem(CUIListItem* item) {
+  for (GameSettingsUI::CUIComboItem* other : this->items) {
+    other->SetHighlighted(item == other);
+  }
+}
+
+// OFFSET: 0x00A1F170
+// FUNCTION: fn_52342
+template <>
+std::optional<std::string*> CUIListBoxEx<GameSettingsUI::CUIComboItem, std::string>::SelectedData() {
+  const int index = static_cast<int>(this->selected);
+  if (index >= 0 && index < this->data.size()) {
+    auto node = this->data.begin();
+    std::advance(node, index);
+    return &*node;
+  }
+  return std::nullopt;
 }
 
 // OFFSET: 0x00A193A0

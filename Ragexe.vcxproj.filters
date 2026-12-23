@@ -3609,6 +3609,12 @@
     <ClCompile Include="Source\Utility\Cipher\CipherPrimitives.cpp">
       <Filter>Source\Utility\Cipher</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Utility\Cipher\FealDecrypt.cpp">
+      <Filter>Source\Utility\Cipher</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Utility\Cipher\FealEncrypt.cpp">
+      <Filter>Source\Utility\Cipher</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Utility\Cipher\Rc4.cpp">
       <Filter>Source\Utility\Cipher</Filter>
     </ClCompile>
@@ -3623,6 +3629,9 @@
     </ClCompile>
     <ClCompile Include="Source\Utility\Cipher\XorBytes.cpp">
       <Filter>Source\Utility\Cipher</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Utility\ClientUtility.cpp">
+      <Filter>Source\Utility</Filter>
     </ClCompile>
     <ClCompile Include="Source\Utility\Compression.cpp">
       <Filter>Source\Utility</Filter>
@@ -6293,6 +6302,9 @@
     <ClInclude Include="Source\Linkage\Source\Utility\AES.cpp.h">
       <Filter>Source\Linkage\Source\Utility</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Linkage\Source\Utility\ClientUtility.cpp.h">
+      <Filter>Source\Linkage\Source\Utility</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Utility\Async\NAsyncWorkMgr.cpp.h">
       <Filter>Source\Linkage\Source\Utility\Async</Filter>
     </ClInclude>
@@ -7715,6 +7727,9 @@
     <ClInclude Include="Source\UI\Window\UIPadding.h">
       <Filter>Source\UI\Window</Filter>
     </ClInclude>
+    <ClInclude Include="Source\UI\Window\UIProgressBar.h">
+      <Filter>Source\UI\Window</Filter>
+    </ClInclude>
     <ClInclude Include="Source\UI\Window\UIRegisterMgr.h">
       <Filter>Source\UI\Window</Filter>
     </ClInclude>
@@ -7794,6 +7809,9 @@
       <Filter>Source\Utility\Cipher</Filter>
     </ClInclude>
     <ClInclude Include="Source\Utility\Cipher\EncryptedName.h">
+      <Filter>Source\Utility\Cipher</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Cipher\Feal.h">
       <Filter>Source\Utility\Cipher</Filter>
     </ClInclude>
     <ClInclude Include="Source\Utility\Cipher\LocalEncryptedName.h">

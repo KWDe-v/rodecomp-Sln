@@ -11726,46 +11726,51 @@ static_assert(sizeof(EffectNumberPacket) == 0xE);
 // FUNCTION: fn_21764
 void CGameMode::ReceiveEffectNumber(const unsigned char* data) {
   const EffectNumberPacket* packet = reinterpret_cast<const EffectNumberPacket*>(data);
-  auto& sceneRef = this->scene;
-  if (g_session.m_isPvpZone == 0 && sceneRef->isPKZone == 0) {
+  if (g_session.m_isPvpZone == 0 && this->scene->isPKZone == 0) {
     return;
   }
 
   CGameActor* actor;
-  if (packet->aid == g_session.m_aid && (actor = sceneRef->player) != nullptr) {
-    if (packet->count == 1) {
-      if (static_cast<CPlayer*>(actor)->pkRank != 1) {
-        g_session.m_timeAttackStart = timeGetTime();
-      }
-    } else {
+  if (packet->aid == g_session.m_aid && this->scene->player != nullptr) {
+    actor = this->scene->player;
+    if (packet->count == 1 && this->scene->player->pkRank != 1) {
+      g_session.m_timeAttackStart = timeGetTime();
+    } else if (packet->count != 1) {
       g_session.m_timeAttackStart = 0;
     }
 
-    const int previous = sceneRef->player->pkRank;
-    const int count = packet->count;
-    if (previous != count) {
-      if (previous > 10 && count <= 10) {
+    if (this->scene->player->pkRank != packet->count) {
+      if (this->scene->player->pkRank > 10 && packet->count <= 10) {
         char text[256];
-        std::sprintf(text, LookupMessage(MSI_RANK_IN_TEN), g_session.DecodePlayerName(), count);
+        std::sprintf(text, LookupMessage(MSI_RANK_IN_TEN), g_session.DecodePlayerName(), packet->count);
         g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF, 0, 0, 0);
-      } else if (previous <= 10 && count > 10) {
+      } else if (this->scene->player->pkRank <= 10 && packet->count > 10) {
         char text[256];
-        std::sprintf(text, LookupMessage(MSI_RANK_OUT_TEN), g_session.DecodePlayerName(), count);
+        std::sprintf(text, LookupMessage(MSI_RANK_OUT_TEN), g_session.DecodePlayerName(), packet->count);
         g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF, 0, 0, 0);
       }
-      g_soundMgr->PlayWave("effect\\number_change.wav", sceneRef->player->placement.position.x, 0.0f, sceneRef->player->placement.position.z, 250, 40, 1.0f, 0);
+      const vector3d& position = this->scene->player->placement.position;
+      g_soundMgr->PlayWave("effect\\number_change.wav", position.x, 0.0f, position.z, 250, 40, 1.0f, 0);
     }
-    sceneRef->player->pkTotal = packet->value;
-    sceneRef->player->pkRank = packet->count;
+    this->scene->player->pkTotal = packet->value;
+    this->scene->player->pkRank = packet->count;
   } else {
-    actor = sceneRef->GetGameActorByAID(packet->aid);
+    actor = this->scene->GetGameActorByAID(packet->aid);
     const std::uint32_t state = actor->GetStateFlags();
     if (IsCloaking(state) || IsHiding(state) || IsInvisible(state)) {
       return;
     }
   }
 
-  if (!IsAdminAccount(actor->render.accountId) || g_session.IsAdminSubMode(ADMIN_SUBMODE_PRIVILEGED)) {
+  if (!IsAdminAccount(actor->render.accountId)) {
+    actor->SendMsg(nullptr, AM_CHANGE_RANK, packet->value, packet->count, 0, 0, 0, 0);
+    actor->SendMsg(nullptr, AM_DELETE_EFFECT, EF_TOPRANK, 0, 0, 0, 0, 0);
+    if (packet->count <= 10) {
+      if (CRagEffect* effect = actor->LaunchEffect(EF_TOPRANK, vector3d{0.0f, 0.0f, 0.0f}, 0.0f)) {
+        effect->SendMsg(nullptr, AM_SETCOUNT, packet->count, 0, 0);
+      }
+    }
+  } else if (g_session.IsAdminSubMode(ADMIN_SUBMODE_PRIVILEGED)) {
     actor->SendMsg(nullptr, AM_CHANGE_RANK, packet->value, packet->count, 0, 0, 0, 0);
     actor->SendMsg(nullptr, AM_DELETE_EFFECT, EF_TOPRANK, 0, 0, 0, 0, 0);
     if (packet->count <= 10) {
@@ -14278,36 +14283,35 @@ void CGameMode::ReceiveActorStandEntryFont(const unsigned char* data) {
       created = new CPc;
     }
 
-    actor = created;
-    if (actor && entry.head == 0x2E) {
+    if (created && entry.head == 0x2E) {
       if (g_session.petGid == packet->aid) {
         g_session.petAccessory = entry.accessory;
       }
       if (entry.accessory) {
-        actor->SetActionName(g_session.GetPetAccActName(entry.accessory));
+        created->SetActionName(g_session.GetPetAccActName(entry.accessory));
       }
     }
-    this->scene->objects.push_back(actor);
-    this->scene->actors.push_back(actor);
-    if (actor) {
-      actor->SendMsg(nullptr, AM_INITSTANDENTRY2, reinterpret_cast<std::intptr_t>(&entry), 0, 0, 0, 0, 0);
-      if (g_session.GetSiegeMode() && entry.head != 0x2E && actor->sceneNameWindow == nullptr) {
-        if (!g_session.IsPlayerJobId(actor->GetEffectiveJob(-1))) {
-          if (g_session.IsGuardianJob(actor->GetEffectiveJob(-1))) {
-            this->ShowGuildEmblem(actor, packet->guildId, packet->guildVersion);
+    this->scene->objects.push_back(created);
+    this->scene->actors.push_back(created);
+    if (created) {
+      created->SendMsg(nullptr, AM_INITSTANDENTRY2, reinterpret_cast<std::intptr_t>(&entry), 0, 0, 0, 0, 0);
+      if (g_session.GetSiegeMode() && entry.head != 0x2E && created->sceneNameWindow == nullptr) {
+        if (!g_session.IsPlayerJobId(created->GetEffectiveJob(-1))) {
+          if (g_session.IsGuardianJob(created->GetEffectiveJob(-1))) {
+            this->ShowGuildEmblem(created, packet->guildId, packet->guildVersion);
           }
         } else {
-          this->ShowGuildEmblem(actor, packet->guildId, packet->guildVersion);
+          this->ShowGuildEmblem(created, packet->guildId, packet->guildVersion);
         }
       }
-      actor->render.font = packet->font;
+      created->render.font = packet->font;
       if (this->partyPosList.find(packet->aid) != this->partyPosList.end() || this->guildPosList.find(packet->aid) != this->guildPosList.end()) {
-        actor->SetGroupMemberVisible(1);
+        created->SetGroupMemberVisible(1);
       }
     }
   }
 
-  this->ApplyActorStatusEffects(entry.aid, packet->effectState, packet->level, packet->virtue);
+  this->ApplyActorStatusEffects(packet->aid, packet->effectState, packet->level, packet->virtue);
 }
 
 // INLINED
@@ -17182,63 +17186,6 @@ void CGameMode::ReceiveRateInfo(const unsigned char* packet) {
   g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>("=================================================================="), 0x62B0FF, 0, 0, 0);
 }
 
-namespace {
-#pragma pack(push, 1)
-  struct PACKET_ZC_BROADCAST2 {
-    /* 0000 */ std::uint16_t packetType;
-    /* 0002 */ std::uint16_t packetLength;
-    /* 0004 */ unsigned char fontColor[4];
-    /* 0008 */ std::int16_t fontType;
-    /* 000A */ std::int16_t fontSize;
-    /* 000C */ std::int16_t fontAlign;
-    /* 000E */ std::int16_t fontY;
-  };
-#pragma pack(pop)
-
-#if defined(_WIN32) && !defined(_WIN64)
-  static_assert(sizeof(PACKET_ZC_BROADCAST2) == 0x10);
-#endif
-}
-
-// OFFSET: 0x00D21EB0
-// FUNCTION: fn_21658
-void CGameMode::ReceiveColorBroadcast(const unsigned char* data) {
-  const auto* p = reinterpret_cast<const PACKET_ZC_BROADCAST2*>(data);
-  char text[256];
-  std::memcpy(text, p + 1, p->packetLength - sizeof(PACKET_ZC_BROADCAST2));
-  const int length = static_cast<int>(std::strlen(text));
-  if (g_forbiddenWords.Contains(text)) {
-    std::string masked("");
-    g_forbiddenWords.Mask(text, &masked);
-  }
-
-  std::string message(text);
-  const int hashPosition = static_cast<int>(message.find('#'));
-  const int colonPosition = static_cast<int>(message.find(':'));
-  if (hashPosition > 0 && hashPosition < length) {
-    char part[256];
-    std::memcpy(part, text, hashPosition);
-    part[hashPosition] = '\0';
-    message = part;
-    if (colonPosition > 0 && colonPosition < length) {
-      std::memcpy(part, text + colonPosition, length - colonPosition + 1);
-      message += part;
-    }
-  }
-
-  if (UIBroadcastBalloon* balloon = this->EnsureBroadcastBalloon()) {
-    const int color = (p->fontColor[0] << 16) | (p->fontColor[1] << 8) | p->fontColor[2];
-    BroadcastBalloonMessage balloonMessage;
-    balloonMessage.fontHeight = p->fontSize;
-    message = g_windowMgr.chatWnd->ConvertChat(message);
-    balloonMessage.lines.emplace_back(message, color);
-    balloon->AddMessage(0, balloonMessage);
-    g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message.c_str()), color, 0x19, 0, 0);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY2, reinterpret_cast<std::intptr_t>(message.c_str()), color, 0x19, 0, 0);
-  }
-}
-
 #pragma pack(push, 1)
 struct PACKET_ZC_BROADCAST {
   /* 0000 */ std::uint16_t packetType;
@@ -19350,8 +19297,9 @@ void CGameMode::ReceiveSkillUse(std::uint16_t skillId, int level, std::uint32_t 
         CRagEffect* effect = source->LaunchEffect(EF_FROSTDIVER3, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
         if (effect) {
           vector3d position = source->placement.position;
-          int angle = std::rand() % 36;
-          if (angle < 0) {
+          const int remainder = std::rand() % 36;
+          std::uint32_t angle = remainder;
+          if (remainder < 0) {
             angle = 0;
           }
           const short index = static_cast<short>(angle + count * 36);

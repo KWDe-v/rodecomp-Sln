@@ -3658,6 +3658,14 @@
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Utility_Cipher_CipherPrimitives.cpp.obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="Source\Utility\Cipher\FealDecrypt.cpp">
+      <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)Source_Utility_Cipher_FealDecrypt.cpp.obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="Source\Utility\Cipher\FealEncrypt.cpp">
+      <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)Source_Utility_Cipher_FealEncrypt.cpp.obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="Source\Utility\Cipher\Rc4.cpp">
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Utility_Cipher_Rc4.cpp.obj</ObjectFileName>
@@ -3677,6 +3685,10 @@
     <ClCompile Include="Source\Utility\Cipher\XorBytes.cpp">
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Utility_Cipher_XorBytes.cpp.obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="Source\Utility\ClientUtility.cpp">
+      <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Utility\ClientUtility.cpp.h" %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)Source_Utility_ClientUtility.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Utility\Compression.cpp">
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\zlib" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
@@ -4848,6 +4860,7 @@
     <ClInclude Include="Source\Linkage\Source\UI\Window\WindowRetirement.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Window\WindowSprite.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Utility\AES.cpp.h" />
+    <ClInclude Include="Source\Linkage\Source\Utility\ClientUtility.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Utility\Async\NAsyncWorkMgr.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Utility\Async\NAsyncWorkQueue.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Utility\Async\NMessageMgr.cpp.h" />
@@ -5322,6 +5335,7 @@
     <ClInclude Include="Source\UI\Window\UIEnums.h" />
     <ClInclude Include="Source\UI\Window\UIFrameWnd.h" />
     <ClInclude Include="Source\UI\Window\UIPadding.h" />
+    <ClInclude Include="Source\UI\Window\UIProgressBar.h" />
     <ClInclude Include="Source\UI\Window\UIRegisterMgr.h" />
     <ClInclude Include="Source\UI\Window\UIResizer.h" />
     <ClInclude Include="Source\UI\Window\UITab.h" />
@@ -5349,6 +5363,7 @@
     <ClInclude Include="Source\Utility\Cipher\CipherPrimitives.h" />
     <ClInclude Include="Source\Utility\Cipher\CryptName.h" />
     <ClInclude Include="Source\Utility\Cipher\EncryptedName.h" />
+    <ClInclude Include="Source\Utility\Cipher\Feal.h" />
     <ClInclude Include="Source\Utility\Cipher\LocalEncryptedName.h" />
     <ClInclude Include="Source\Utility\Cipher\Obfuscate.h" />
     <ClInclude Include="Source\Utility\Cipher\Rc4.h" />

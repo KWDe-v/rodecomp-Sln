@@ -1,3 +1,5 @@
+#include "Utility/Cipher/Feal.h"
+
 #include <cstdlib>
 #include <cstring>
 
@@ -81,7 +83,7 @@ unsigned short g_sboxEntries[8][64] = {
 };
 
 // GLOBAL: gl_25014
-unsigned char g_mistyS7[128] = {
+static unsigned char g_mistyS7[128] = {
   0x1F, 0x24, 0x13, 0x6C, 0x37, 0x2E, 0x3F, 0x4A, 0x5D, 0x0F, 0x40, 0x56, 0x25, 0x51, 0x1C, 0x04, 0x0B, 0x46, 0x20, 0x0D, 0x7B, 0x35, 0x44, 0x42, 0x2B, 0x1E,
   0x41, 0x14, 0x4B, 0x79, 0x15, 0x6F, 0x01, 0x6D, 0x6E, 0x63, 0x18, 0x77, 0x23, 0x05, 0x26, 0x76, 0x00, 0x31, 0x2D, 0x7A, 0x7F, 0x61, 0x19, 0x12, 0x65, 0x2F,
   0x30, 0x39, 0x08, 0x68, 0x5F, 0x78, 0x2A, 0x4C, 0x64, 0x45, 0x75, 0x3D, 0x59, 0x48, 0x03, 0x57, 0x7C, 0x4F, 0x62, 0x3C, 0x1D, 0x21, 0x5E, 0x27, 0x6A, 0x70,
@@ -90,7 +92,7 @@ unsigned char g_mistyS7[128] = {
 };
 
 // GLOBAL: gl_25015
-unsigned int g_mistyS9[512] = {
+static unsigned int g_mistyS9[512] = {
   0x03D, 0x1D1, 0x080, 0x0A8, 0x057, 0x1B9, 0x162, 0x148, 0x0D9, 0x105, 0x062, 0x07A, 0x021, 0x1FF, 0x112, 0x108, 0x149, 0x1C7, 0x174, 0x03E, 0x13B, 0x1B7,
   0x08E, 0x1C6, 0x0AE, 0x010, 0x095, 0x1EF, 0x04E, 0x0F2, 0x1FD, 0x085, 0x0C7, 0x14A, 0x037, 0x07E, 0x0EB, 0x164, 0x193, 0x1D8, 0x0A3, 0x11E, 0x055, 0x02C,
   0x01D, 0x1A2, 0x163, 0x118, 0x001, 0x09D, 0x0F8, 0x1A0, 0x16D, 0x1F3, 0x01C, 0x146, 0x07D, 0x0D1, 0x082, 0x1EA, 0x183, 0x12D, 0x0F4, 0x19E, 0x1D3, 0x0DD,
@@ -1560,20 +1562,6 @@ unsigned int* CryptonSetKey(const unsigned int* input, unsigned int keyBits) {
   return g_cryptonDecryptKeys;
 }
 
-// OFFSET: 0x00B0BDD0
-// FUNCTION: fn_18399
-void StoreLittleEndian32(unsigned int value, unsigned char* bytes) {
-  union {
-    unsigned int all;
-    unsigned char bytes[4];
-  } half;
-  half.all = value;
-  *bytes++ = half.bytes[0];
-  *bytes++ = half.bytes[1];
-  *bytes++ = half.bytes[2];
-  *bytes = half.bytes[3];
-}
-
 // OFFSET: 0x00B0BE00
 // FUNCTION: fn_51891
 void StoreLittleEndian16(unsigned int value, unsigned char* bytes) {
@@ -1684,26 +1672,6 @@ unsigned int FealFK(unsigned int alpha, unsigned int beta) {
   return result.all;
 }
 
-// OFFSET: 0x00B110F0
-// FUNCTION: fn_51997
-void FealDecryptBlock(const unsigned char* cipher, unsigned char* plain) {
-  unsigned int right = LoadLittleEndian32(cipher);
-  unsigned int left = LoadLittleEndian32(cipher + 4);
-  right ^= g_fealWhiteningKey2;
-  left ^= g_fealWhiteningKey3;
-  left ^= right;
-  for (int round = 7; round >= 0; --round) {
-    unsigned int next = right ^ FealF(left, g_fealKeySchedule[round]);
-    right = left;
-    left = next;
-  }
-  right ^= left;
-  right ^= g_fealWhiteningKey1;
-  left ^= g_fealWhiteningKey0;
-  StoreLittleEndian32(left, plain);
-  StoreLittleEndian32(right, plain + 4);
-}
-
 // OFFSET: 0x00B11210
 // FUNCTION: fn_51896
 void FealSetKey(const unsigned char* key) {
@@ -1745,32 +1713,6 @@ void FealSetKey(const unsigned char* key) {
   g_fealWhiteningKey1 = FealCombineSubkeys(g_fealKeySchedule + 10);
   g_fealWhiteningKey2 = FealCombineSubkeys(g_fealKeySchedule + 12);
   g_fealWhiteningKey3 = FealCombineSubkeys(g_fealKeySchedule + 14);
-}
-
-// OFFSET: 0x00B11170
-// FUNCTION: fn_51996
-void FealEncryptBlock(const unsigned char* plain, unsigned char* cipher) {
-  unsigned int l, r, next;
-  int round;
-
-  l = LoadLittleEndian32(plain);
-  r = LoadLittleEndian32(plain + 4);
-  l ^= g_fealWhiteningKey0;
-  r ^= g_fealWhiteningKey1;
-  r ^= l;
-
-  for (round = 0; round < 8; ++round) {
-    next = l ^ FealF(r, g_fealKeySchedule[round]);
-    l = r;
-    r = next;
-  }
-
-  l ^= r;
-  r ^= g_fealWhiteningKey2;
-  l ^= g_fealWhiteningKey3;
-
-  StoreLittleEndian32(r, cipher);
-  StoreLittleEndian32(l, cipher + 4);
 }
 
 // OFFSET: 0x00B113E0
@@ -2066,8 +2008,9 @@ unsigned char HareNextByte(HareContext* context) {
   context->boxes[other][context->box][context->position] = context->boxes[other][context->box][left];
   context->boxes[other][context->box][left] = swap;
 
-  if (++context->position == 0) {
-    ++context->box;
+  context->position = (context->position + 1) % 256;
+  if (context->position == 0) {
+    context->box = (context->box + 1) % 256;
   }
 
   if (context->box > 3) {
@@ -2907,9 +2850,9 @@ int TurtleSetKey(const unsigned char* key, int keyLength, KeyedBoxContext* conte
   }
 
   context->blockSize = blockSize;
-  context->startRounds[0] = 0;
+  context->startRounds[3] = boxCount / 4 * 3;
+  context->startRounds[2] = boxCount / 4 * 2;
   context->startRounds[1] = boxCount / 4;
-  context->startRounds[2] = 2 * (boxCount / 4);
-  context->startRounds[3] = 3 * (boxCount / 4);
+  context->startRounds[0] = 0;
   return 0;
 }

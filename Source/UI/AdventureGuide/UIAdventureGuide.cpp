@@ -39,6 +39,39 @@ template <> __declspec(noinline) void CUIListBox<AdventureGuide::CUISubTab>::Sel
 template <> AdventureGuide::CUISubTab* CUIListBox<AdventureGuide::CUISubTab>::CreateItem();
 template <> AdventureGuide::CUITab* CUIListBox<AdventureGuide::CUITab>::CreateItem();
 
+// OFFSET: 0x009D4340
+// FUNCTION: fn_52401
+// OFFSET: 0x009D42B0
+// FUNCTION: fn_52400
+template <class T> void CUIListBox<T>::OnScroll(int position) {
+  int y = 0;
+  for (T* item : this->items) {
+    if (position <= item->geometry.height + y && y < this->geometry.height + position) {
+      item->Show(WINDOW_VISIBLE);
+      item->Move(this->itemX, this->itemY - position + y);
+    } else {
+      item->Show(WINDOW_HIDDEN);
+    }
+    y += item->geometry.height;
+  }
+}
+
+template void CUIListBox<AdventureGuide::CUISubTab>::OnScroll(int position);
+template void CUIListBox<AdventureGuide::CUITab>::OnScroll(int position);
+
+// OFFSET: 0x009DD910
+// FUNCTION: fn_52403
+// OFFSET: 0x009DD8D0
+// FUNCTION: fn_52402
+template <class T> void CUIListBox<T>::HighlightItem(CUIListItem* item) {
+  for (T* other : this->items) {
+    other->SetHighlighted(item == other);
+  }
+}
+
+template void CUIListBox<AdventureGuide::CUISubTab>::HighlightItem(CUIListItem* item);
+template void CUIListBox<AdventureGuide::CUITab>::HighlightItem(CUIListItem* item);
+
 // OFFSET: 0x009C28B0
 // FUNCTION: fn_13993
 // OFFSET: 0x009C2980
@@ -46,18 +79,7 @@ template <> AdventureGuide::CUITab* CUIListBox<AdventureGuide::CUITab>::CreateIt
 template <class T> void CUIListBox<T>::OnCreate(int width, int height) {
   this->scrollBar = new CUIVScrollBar();
   this->scrollBar->Show(WINDOW_HIDDEN);
-  this->scrollBar->SetOnChange([this](int position) {
-    int y = 0;
-    for (T* item : this->items) {
-      if (position <= item->geometry.height + y && y < this->geometry.height + position) {
-        item->Show(WINDOW_VISIBLE);
-        item->Move(this->itemX, this->itemY - position + y);
-      } else {
-        item->Show(WINDOW_HIDDEN);
-      }
-      y += item->geometry.height;
-    }
-  });
+  this->scrollBar->SetOnChange([this](int position) { this->OnScroll(position); });
   this->AddChild(this->scrollBar);
 }
 
@@ -80,6 +102,8 @@ template void CUIListBoxEx<AdventureGuide::CUIItemInfo, AdventureGuide::CItemDat
 template void CUIListBoxEx<AdventureGuide::CUIMonsterInfo, AdventureGuide::CMonsterData>::ClearItems();
 template void CUIListBoxEx<AdventureGuide::CUIQuestInfo, AdventureGuide::CQuestInfo>::ClearItems();
 template void CUIListBoxEx<AdventureGuide::CUITabInfo, Guide_Intro::Contents>::ClearItems();
+template int CUIListBoxEx<AdventureGuide::CUIQuestInfo, AdventureGuide::CQuestInfo>::AddData(const AdventureGuide::CQuestInfo& value, bool refresh);
+template int CUIListBoxEx<AdventureGuide::CUITabInfo, Guide_Intro::Contents>::AddData(const Guide_Intro::Contents& value, bool refresh);
 
 // OFFSET: 0x009C2D90
 // FUNCTION: fn_13999
@@ -260,6 +284,17 @@ int CUIListBoxEx<AdventureGuide::CUIItemInfo, AdventureGuide::CItemData>::AddDat
   return this->data.size() - 1;
 }
 
+// OFFSET: 0x009DAF10
+// FUNCTION: fn_52286
+template <>
+int CUIListBoxEx<AdventureGuide::CUIMonsterInfo, AdventureGuide::CMonsterData>::AddData(const AdventureGuide::CMonsterData& value, bool refresh) {
+  this->data.push_back(value);
+  if (refresh) {
+    this->UpdateScrollBar();
+  }
+  return this->data.size() - 1;
+}
+
 namespace AdventureGuide {
 
 // OFFSET: 0x009DC0B0
@@ -408,7 +443,7 @@ void CUIIntro::OnInit() {
   }
 
   for (const auto& entry : intro.texts) {
-    this->contents->data.push_back(entry.second);
+    this->contents->AddData(entry.second, false);
   }
 
   this->contents->UpdateScrollBar();
@@ -477,7 +512,7 @@ void CUIMonster::OnInit() {
     CMonsterData data;
     data.name = episode.name;
     data.values = episode.info.values;
-    this->monsterList->data.push_back(data);
+    this->monsterList->AddData(data, false);
   }
   this->monsterList->UpdateScrollBar();
 }
@@ -621,6 +656,19 @@ void CUIItem::LoadPage(int type, int id) {
   this->navigationButton->Show(WINDOW_HIDDEN);
 }
 
+// OFFSET: 0x009E0850
+// FUNCTION: fn_52297
+void CUIItem::ShowButtons(int visible) {
+  this->findButton->Show(visible);
+  this->navigationButton->Show(visible);
+}
+
+// OFFSET: 0x009E0880
+// FUNCTION: fn_52310
+void CUIMonster::ShowButtons(int visible) {
+  this->navigationButton->Show(visible);
+}
+
 // OFFSET: 0x009DDE50
 // FUNCTION: fn_14350
 void CUIMonster::LoadPage(int, int) {
@@ -638,7 +686,7 @@ void CUIQuest::LoadPage(int type, int id) {
     data.id = key;
     data.contents = content;
     data.type = type;
-    this->questList->data.push_back(data);
+    this->questList->AddData(data, false);
     if (type == ADVENTURE_GUIDE_EPISODE && !g_renewQuestMgr->IsNewQuest(content.questId)) {
       g_renewQuestMgr->AddStatusRequest(content.questId);
     }
