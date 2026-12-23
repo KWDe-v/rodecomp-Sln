@@ -3019,26 +3019,26 @@ static std::string ShapeShiftName(int form, int job) {
     switch (job) {
     case JT_KARNOS:
     case JT_KARNOS_B: {
-      return OBFUSCATE_BYTES_TEXT("WEREWOLF2", 0xA5FD29D7AB6DC59FULL);
+      return OBFUSCATE_KEY("WEREWOLF2", 0xA5FD29D7AB6DC59FULL).Text();
     }
     case JT_ALITEA: {
-      return OBFUSCATE_BYTES_TEXT("WEREWOLF3", 0xD97D5DBDBB2F2709ULL);
+      return OBFUSCATE_KEY("WEREWOLF3", 0xD97D5DBDBB2F2709ULL).Text();
     }
     default: {
-      return OBFUSCATE_BYTES_TEXT("WEREWOLF", 0xED796785D1DF137FULL);
+      return OBFUSCATE_KEY("WEREWOLF", 0xED796785D1DF137FULL).Text();
     }
     }
   case SHAPESHIFT_WERERAPTOR:
     switch (job) {
     case JT_KARNOS:
     case JT_KARNOS_B: {
-      return OBFUSCATE_BYTES_TEXT("WERERAPTOR2", 0x83EFBFBB37EDBDBDULL);
+      return OBFUSCATE_KEY("WERERAPTOR2", 0x83EFBFBB37EDBDBDULL).Text();
     }
     case JT_ALITEA: {
-      return OBFUSCATE_BYTES_TEXT("WERERAPTOR3", 0xBF2B4B31397FF5A7ULL);
+      return OBFUSCATE_KEY("WERERAPTOR3", 0xBF2B4B31397FF5A7ULL).Text();
     }
     default: {
-      return OBFUSCATE_BYTES_TEXT("WERERAPTOR", 0xDD3913D5D7F97BE1ULL);
+      return OBFUSCATE_KEY("WERERAPTOR", 0xDD3913D5D7F97BE1ULL).Text();
     }
     }
   default:
@@ -3222,7 +3222,7 @@ void CGameActor::SetEffectInstance(int effectId, int instance, bool on) {
 // OFFSET: 0x00CAAC80
 // FUNCTION: fn_21022
 void CGameActor::ResetJobEffects() {
-  this->levelAuraType = 0;
+  this->auraLevel = 0;
   this->SendMsg(this, AM_DELETE_EFFECT, EF_LEVEL99, 0, 0, 0, 0, 0);
   this->SendMsg(this, AM_DELETE_EFFECT, EF_LEVEL99_ORB1, 0, 0, 0, 0, 0);
   this->SendMsg(this, AM_DELETE_EFFECT, EF_LEVEL99_ORB2, 0, 0, 0, 0, 0);
@@ -5036,7 +5036,7 @@ void CGameActor::SetStatusStates(int bodyState, std::uint32_t stateFlags, int ef
         this->SendMsg(nullptr, AM_DELETE_EFFECT, EF_TOPRANK, 0, 0, 0, 0, 0);
         this->SendMsg(nullptr, AM_REMOVEGAGE, 0, 0, 0, 0, 0, 0);
       }
-      if (this->maxHp > 0) {
+      if (this->cartType > 0) {
         this->SendMsg(nullptr, AM_DELETE_CART, 0, 0, 0, 0, 0, 0);
       }
       if (HasFalcon(this->stateFlags)) {
@@ -5059,7 +5059,7 @@ void CGameActor::SetStatusStates(int bodyState, std::uint32_t stateFlags, int ef
       if (this->render.accountId != g_session.m_aid) {
         this->render.shadowVisible = 1;
       }
-      if (this->maxHp > 0) {
+      if (this->cartType > 0) {
         this->SendMsg(nullptr, AM_MAKE_CART, 0, 0, 0, 0, 0, 0);
       }
       if (HasFalcon(this->stateFlags)) {
@@ -5088,7 +5088,7 @@ void CGameActor::SetStatusStates(int bodyState, std::uint32_t stateFlags, int ef
         this->SendMsg(nullptr, AM_REMOVEGAGE, 0, 0, 0, 0, 0, 0);
         this->SendMsg(nullptr, AM_DELETE_EFFECT, EF_TOPRANK, 0, 0, 0, 0, 0);
       }
-      if (this->maxHp > 0) {
+      if (this->cartType > 0) {
         this->SendMsg(nullptr, AM_DELETE_CART, 0, 0, 0, 0, 0, 0);
       }
       if (HasFalcon(this->stateFlags)) {
@@ -5107,7 +5107,7 @@ void CGameActor::SetStatusStates(int bodyState, std::uint32_t stateFlags, int ef
       if (this->render.accountId != g_session.m_aid) {
         this->render.shadowVisible = 1;
       }
-      if (this->maxHp > 0) {
+      if (this->cartType > 0) {
         this->SendMsg(nullptr, AM_MAKE_CART, 0, 0, 0, 0, 0, 0);
       }
       if (HasFalcon(this->stateFlags)) {
@@ -5217,7 +5217,7 @@ void CGameActor::SetStatusStates(int bodyState, std::uint32_t stateFlags, int ef
           }
         }
       }
-      if (this->maxHp > 0) {
+      if (this->cartType > 0) {
         this->SendMsg(nullptr, AM_DELETE_CART, 0, 0, 0, 0, 0, 0);
       }
       if (HasFalcon(this->stateFlags)) {
@@ -5241,7 +5241,7 @@ void CGameActor::SetStatusStates(int bodyState, std::uint32_t stateFlags, int ef
           static_cast<CMsgEffect*>(*it)->m_visible = true;
         }
       }
-      if (this->maxHp > 0) {
+      if (this->cartType > 0) {
         this->SendMsg(nullptr, AM_MAKE_CART, 0, 0, 0, 0, 0, 0);
       }
       if (HasFalcon(this->stateFlags)) {

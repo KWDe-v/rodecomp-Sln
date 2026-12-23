@@ -106,7 +106,7 @@ struct CashEmotionPack {
   /* 001C */ unsigned int startTime;
   /* 0020 */ unsigned int endTime;
   /* 0024 */ int period;
-  /* 0028 */ bool saleBadge;
+  /* 0028 */ char saleBadge;
   /* 002C */ unsigned int originalStartTime;
   /* 0030 */ unsigned int originalEndTime;
 };
@@ -213,7 +213,7 @@ public:
   bool PlayEmotion(int packId, int emotionId);
   bool PlaySearchedEmotion(const std::string& name);
   bool IsChatProhibitEmotion(int emotionId);
-  __declspec(noinline) bool IsPackAvailable(unsigned int now, int packId);
+  bool IsPackAvailable(unsigned int now, int packId);
   bool IsOwnedPack(int packId);
   bool IsUnownedPack(int packId);
   void RemoveOwnedPack(int packId, bool refresh, bool clearExpiry);
@@ -228,7 +228,7 @@ public:
   void ShowMessageBox(const std::string& caption, const std::string& text);
   void ShowErrorMessage(const char* key, int value);
   void EmptyHandler59D040(int argument1, int argument2);
-  __declspec(noinline) int GetServerTime();
+  int GetServerTime();
   int ToServerTime(int localTime) const;
   std::string LocalTimeText(const __time32_t* time);
   std::string UtcTimeText(const __time32_t* time);
@@ -252,7 +252,7 @@ public:
   void LoadScripts();
   void InsertEmotion(int packId, int emotionId, int actionIndex, int frameIndex, const char* actFile, const char* sprFile);
   void AddEmotionOrder(int packId, int emotionId);
-  void AddPack(int packId, const char* name, int price, unsigned int startTime, unsigned int endTime, int period, int limited);
+  void AddPack(int packId, const char* name, int price, unsigned int startTime, unsigned int endTime, int period, int saleBadge);
   void AcquirePack(int packId, unsigned int expiry);
 
 protected:

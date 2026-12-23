@@ -158,8 +158,8 @@ public:
   /* 04AC */ std::map<int, std::pair<int, int>> unknown_04AC;
   /* 04B4 */ std::vector<CSprRes*> equipSprites;
   /* 04C0 */ std::vector<CActRes*> equipActions;
-  /* 04CC */ int pkState;
-  /* 04D0 */ int bodyStyle;
+  /* 04CC */ int gid;
+  /* 04D0 */ int bodyCostume;
   /* 04D4 */ int appearanceJob;
   /* 04D8 */ unsigned char alternateDoramAppearance[1];
   /* 04D9 */ bool isHelmRobe;
@@ -294,6 +294,7 @@ struct GrannyPcLight {
 class CGrannyPc : public CGameActor {
 public:
   CGrannyPc();
+  ~CGrannyPc() override;
   bool OnProcess() override;
   void SendMsg(
     CGameObject* sender, std::int64_t message, std::int64_t b, std::int64_t c, std::int64_t d, std::int64_t e, std::int64_t f, std::int64_t g
@@ -434,7 +435,7 @@ static_assert(offsetof(CHalluPC, sourcePc) == 0x510);
 static_assert(offsetof(CHalluPC2, sourcePc) == 0x510);
 static_assert(offsetof(CPc, weapon) == 0x448);
 static_assert(offsetof(CPc, secondaryWeapon) == 0x44C);
-static_assert(offsetof(CPc, pkState) == 0x4CC);
+static_assert(offsetof(CPc, gid) == 0x4CC);
 static_assert(offsetof(CPc, madogearType) == 0x4DC);
 static_assert(offsetof(CPc, arrowEffectSuppressed) == 0x4E0);
 #endif

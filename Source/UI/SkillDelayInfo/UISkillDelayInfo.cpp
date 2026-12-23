@@ -183,7 +183,7 @@ void CUIDelayItem::OnCreate(int width, int height) {
   this->level->SetFitText(0);
   this->level->SetAlign(6, 6);
   // GLOBAL: gl_25165
-  this->level->SetFont(std::string(OBFUSCATE_ARRAY_TEXT("Gulim", 0xE33F2FF779878559ULL, std::uint8_t)));
+  this->level->SetFont(OBFUSCATE_KEY("Gulim", 0xE33F2FF779878559ULL).Text());
   this->level->SetFontHeight(12);
   this->level->SetBold(0);
   this->level->SetColor(0);
@@ -211,7 +211,7 @@ void CUITime::OnCreate(int width, int height) {
   this->text->SetFitText(0);
   this->text->SetAlign(6, 6);
   // GLOBAL: gl_25166
-  this->text->SetFont(std::string(OBFUSCATE_ARRAY_TEXT("Gulim", 0xD5A78DB38D8DAFABULL, std::uint8_t)));
+  this->text->SetFont(OBFUSCATE_KEY("Gulim", 0xD5A78DB38D8DAFABULL).Text());
   this->text->SetFontHeight(12);
   this->text->SetBold(0);
   this->text->SetColor(0);
@@ -692,8 +692,7 @@ void CUISkillDelayInfo::OnCreate(int width, int height) {
   this->delayList->AddNewItem();
   this->AddChild(this->delayList);
 
-  auto& description = this->description;
-  description = new CUITextViewer();
+  this->description = new CUITextViewer();
   this->description->SetSize(330, 35);
   this->description->Move(11, 334);
   this->description->SetTextOffset(0, 0);
