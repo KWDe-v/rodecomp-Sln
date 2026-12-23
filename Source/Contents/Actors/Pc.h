@@ -293,6 +293,7 @@ struct GrannyPcLight {
 
 class CGrannyPc : public CGameActor {
 public:
+  CGrannyPc();
   bool OnProcess() override;
   void SendMsg(
     CGameObject* sender, std::int64_t message, std::int64_t b, std::int64_t c, std::int64_t d, std::int64_t e, std::int64_t f, std::int64_t g
@@ -372,7 +373,8 @@ public:
   /* 0F3C */ int motion;
   /* 0F40 */ unsigned char padding_0F40[4];
   /* 0F44 */ char modelName[0x104];
-  /* 1048 */ unsigned char padding_1048[8];
+  /* 1048 */ int unknown_1048;
+  /* 104C */ int unknown_104C;
   /* 1050 */ granny_control* controls[20];
   /* 10A0 */ unsigned char snapFacing;
   /* 10A1 */ unsigned char padding_10A1[3];
@@ -385,14 +387,7 @@ public:
   /* 2550 */ granny_world_pose* worldPose;
   /* 2554 */ CTexture* shadowTexture;
   /* 2558 */ std::vector<vector3d> attachmentPositions;
-  union {
-    /* 2564 */ GrannyHairPivot hairPivot;
-    struct {
-      /* 2564 */ int attachLayer;
-      /* 2568 */ int padding_2568;
-      /* 256C */ matrix attachTransform;
-    };
-  };
+  /* 2564 */ GrannyHairPivot hairPivot;
 };
 
 #if defined(_WIN32) && !defined(_WIN64)
@@ -422,8 +417,7 @@ static_assert(offsetof(CGrannyPc, meshTextures) == 0x10A8);
 static_assert(offsetof(CGrannyPc, meshIndices) == 0x1558);
 static_assert(offsetof(CGrannyPc, meshTriangleCounts) == 0x1A08);
 static_assert(offsetof(CGrannyPc, meshTransforms) == 0x1EB8);
-static_assert(offsetof(CGrannyPc, attachLayer) == 0x2564);
-static_assert(offsetof(CGrannyPc, attachTransform) == 0x256C);
+static_assert(offsetof(CGrannyPc, hairPivot) == 0x2564);
 static_assert(sizeof(CBlurPC) == 0x510);
 static_assert(sizeof(CHalluPC) == 0x518);
 static_assert(sizeof(CHalluPC2) == 0x518);

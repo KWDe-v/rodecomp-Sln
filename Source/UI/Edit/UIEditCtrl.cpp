@@ -811,6 +811,22 @@ void UITextureButton::VisitChildren() {
   );
 }
 
+// INLINED
+static int PositionWithin(int size, int position, int limit) {
+  const int result = limit < size + position ? limit - size : position;
+  return position >= 0 ? result : 0;
+}
+
+// OFFSET: 0x00858830
+// FUNCTION: fn_52446
+void KeepWithin(int width, int height, UIWindow* window) {
+  if (window) {
+    const int x = PositionWithin(window->geometry.width, window->geometry.x, width);
+    const int y = PositionWithin(window->geometry.height, window->geometry.y, height);
+    window->Move(x, y);
+  }
+}
+
 // OFFSET: 0x00858890
 // FUNCTION: fn_51447
 int UIEditCtrl3::WrappedTextHeight() {
