@@ -274,7 +274,7 @@ UIMessageBoxAutoreturn::UIMessageBoxAutoreturn() : UIFrameWnd(0) {
 // FUNCTION: fn_11665
 UIMonsterInfoWnd::UIMonsterInfoWnd()
     : UIFrameWnd(0) {
-  std::memset(&this->info, 0, offsetof(MonsterInfo, resistances) + sizeof(this->info.resistances));
+  std::memset(&this->info, 0, sizeof(this->info));
   this->actorId = 0;
 }
 
@@ -382,7 +382,7 @@ void UIMakeCharWnd::Paint() {
         texture = g_renderer->atlas.Insert(image, palette, record);
       }
     } else {
-      texture = static_cast<CTexture*>(const_cast<void*>(image->surface));
+      texture = image->surface;
     }
 
     this->geometry.surface->DrawSurface(
@@ -938,7 +938,7 @@ int UIMonsterInfoWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, st
     return 0;
   case UM_SET_MONSTER_INFO:
     if (a) {
-      std::memcpy(&this->info, reinterpret_cast<const void*>(a), offsetof(MonsterInfo, resistances) + sizeof(this->info.resistances));
+      this->info = *reinterpret_cast<const MonsterInfo*>(a);
     }
 
     this->Invalidate();

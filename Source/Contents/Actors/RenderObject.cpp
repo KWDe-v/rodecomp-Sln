@@ -507,7 +507,7 @@ void CRenderObject::SetAnimationSpeed(float speed) {
 // OFFSET: 0x00CC2810
 // FUNCTION: fn_21142
 void CGameActor::SetHealthState(int value) {
-  this->pkMode = value;
+  this->pkModeOrPetPerformance = value;
 }
 
 // OFFSET: 0x00CBF970
@@ -859,9 +859,9 @@ void CGameActor::SetImfFileName() {
 // FUNCTION: fn_21141
 void CGameActor::SetMsg2AI(const AiMessage* value, int index) {
   if (index == 0) {
-    std::memcpy(&this->homunMsg, value, sizeof(this->homunMsg));
+    this->homunMsg = *value;
   } else if (index == 1) {
-    std::memcpy(&this->merMsg, value, sizeof(this->merMsg));
+    this->merMsg = *value;
   }
 }
 
@@ -943,7 +943,7 @@ void CGameActor::SetRenderInfo(const float* bounds, float x, float y) {
       info->corners[1].z = depth + bounds[4];
       info->accountId = this->render.accountId;
       info->job = this->GetEffectiveJob(-1);
-      info->pkMode = this->pkMode;
+      info->pkMode = this->pkModeOrPetPerformance;
       if (this->objectType == NPC_PET_TYPE) {
         info->kind = ACTOR_PICK_PET;
       } else if (g_session.IsCompanionJob(this->GetEffectiveJob(-1))) {
@@ -1302,9 +1302,9 @@ void CGameActor::PlayGroundSkillEffect(int sender, const int* skill, int argumen
 // FUNCTION: fn_21145
 void CGameActor::SetResMsg2AI(const AiMessage* value, int index) {
   if (index == 0) {
-    std::memcpy(&this->homunResMsg, value, sizeof(this->homunResMsg));
+    this->homunResMsg = *value;
   } else if (index == 1) {
-    std::memcpy(&this->merResMsg, value, sizeof(this->merResMsg));
+    this->merResMsg = *value;
   }
 }
 
@@ -2676,12 +2676,11 @@ void CCharacterNpc::Render(int) {
     this->characterRender->BuildDrawList(this->render.trackBounds, &useBounds);
 
   CCharacterRender* characterRender = this->characterRender;
-  float bounds[5];
-  std::memcpy(bounds, &characterRender->renderBounds, sizeof(bounds));
+  const RenderBounds bounds = characterRender->renderBounds;
   const float tlvertY = characterRender->screenY;
   const float tlvertX = characterRender->screenX;
   if (useBounds == 1) {
-    this->SetRenderInfo(bounds, tlvertX, tlvertY);
+    this->SetRenderInfo(&bounds.left, tlvertX, tlvertY);
   } else {
     this->SetTlvert(tlvertX, tlvertY);
   }
@@ -2762,7 +2761,7 @@ void CCharacterNpc::SendMsg(
   switch (message) {
   case AM_INITSTANDENTRY: {
     this->CGameActor::SendMsg(sender, message, b, c, d, e, 0, 0);
-    CharacterNpcViewInfo* info = reinterpret_cast<CharacterNpcViewInfo*>(static_cast<std::intptr_t>(b));
+    CharacterNpcViewInfo* info = reinterpret_cast<CharacterNpcViewInfo*>(b);
     this->render.visible = g_session.IsVisibleJob(info->job);
     this->SetGuildInfo(info->guildId, info->guildEmblemVersion);
     if (this->characterRender != nullptr) {
@@ -2777,7 +2776,7 @@ void CCharacterNpc::SendMsg(
     if (this->characterRender == nullptr) {
       return;
     }
-    FillCharacterNpcRenderPrimary(this, reinterpret_cast<CharacterNpcViewInfo*>(static_cast<std::intptr_t>(b)));
+    FillCharacterNpcRenderPrimary(this, reinterpret_cast<CharacterNpcViewInfo*>(b));
     return;
   case AM_INITMOVEENTRY:
   case AM_INITMOVEENTRY2:
@@ -2786,7 +2785,7 @@ void CCharacterNpc::SendMsg(
       return;
     }
     this->characterRender = new CCharacterRender(0, 0);
-    FillCharacterNpcRenderSecondary(this, reinterpret_cast<CharacterNpcViewInfo*>(static_cast<std::intptr_t>(b)));
+    FillCharacterNpcRenderSecondary(this, reinterpret_cast<CharacterNpcViewInfo*>(b));
     return;
   case AM_MOVEENTRY:
   case AM_MOVEENTRY2:
@@ -2794,7 +2793,7 @@ void CCharacterNpc::SendMsg(
     if (this->characterRender == nullptr) {
       return;
     }
-    FillCharacterNpcRenderSecondary(this, reinterpret_cast<CharacterNpcViewInfo*>(static_cast<std::intptr_t>(b)));
+    FillCharacterNpcRenderSecondary(this, reinterpret_cast<CharacterNpcViewInfo*>(b));
     return;
   default:
     CNpc::SendMsg(sender, message, b, c, d, e, 0, 0);
@@ -2852,7 +2851,7 @@ void CGameActor::SetTransformJob(int value, int slot) {
 void CGameActor::SetTetraBall(int index, int on, int value) {
   CTetraBallEffect* ball = nullptr;
   if (on == 1) {
-    if (value == 0 || this->movementState[index] == value) {
+    if (value == 0 || this->tetraBalls[index] == value) {
       return;
     }
 
@@ -2906,7 +2905,7 @@ void CGameActor::SetTetraBall(int index, int on, int value) {
       }
     }
 
-    this->movementState[index] = value;
+    this->tetraBalls[index] = value;
     return;
   }
 
@@ -2922,7 +2921,7 @@ void CGameActor::SetTetraBall(int index, int on, int value) {
     }
   }
 
-  this->movementState[index] = 0;
+  this->tetraBalls[index] = 0;
 }
 
 // OFFSET: 0x00CC40C0
@@ -5477,9 +5476,9 @@ void CGameActor::SetStatusStates(int bodyState, std::uint32_t stateFlags, int ef
   }
 
   if ((this->effectState & (OPT2_DPOISON | OPT2_POISON | OPT2_CURSE)) == 0 && this->bodyState != OPT1_FREEZE && this->bodyState != OPT1_STONE && this->bodyState != OPT1_STONEWAIT &&
-      static_cast<int>(this->GetInstant(3)) != 1 && static_cast<int>(this->GetInstant(12)) != 1 &&
-      static_cast<int>(this->GetInstant(13)) != 1 && static_cast<int>(this->GetInstant(14)) != 1 &&
-      static_cast<int>(this->GetInstant(15)) != 1) {
+      this->GetInstant(3) != 1 && this->GetInstant(12) != 1 &&
+      this->GetInstant(13) != 1 && this->GetInstant(14) != 1 &&
+      this->GetInstant(15) != 1) {
     this->render.colorLocked = 0;
     color.green = 0xFF;
     color.red = 0xFF;

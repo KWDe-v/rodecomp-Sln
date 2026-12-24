@@ -111,7 +111,8 @@ public:
   bool OnProcess() override = 0;
   void SendMsg(CGameObject* sender, std::int64_t message, std::int64_t b, std::int64_t c, std::int64_t d, std::int64_t e, std::int64_t f, std::int64_t g) override;
 
-  /* 0158 */ int movementState[6];
+  /* 0158 */ int tetraBalls[5];
+  /* 016C */ int destinationCellX;
   /* 0170 */ int destCellY;
   /* 0174 */ int moveSpeed;
   /* 0178 */ int isCounter;
@@ -157,7 +158,7 @@ public:
   /* 02BC */ int bodyState;
   /* 02C0 */ std::uint32_t stateFlags;
   /* 02C4 */ int effectState;
-  /* 02C8 */ int pkMode;
+  /* 02C8 */ int pkModeOrPetPerformance;
   /* 02CC */ unsigned char isRiding;
   /* 02CD */ unsigned char padding_02CD[0x03];
   struct DamageDestPair { float x; float z; };
@@ -361,7 +362,7 @@ static_assert(offsetof(CGameActor, isNeverAnimation) == 0x238);
 static_assert(offsetof(CGameActor, routeStartTick) == 0x254);
 static_assert(offsetof(CGameActor, sex) == 0x260);
 static_assert(offsetof(CGameActor, bodyState) == 0x2BC);
-static_assert(offsetof(CGameActor, pkMode) == 0x2C8);
+static_assert(offsetof(CGameActor, pkModeOrPetPerformance) == 0x2C8);
 static_assert(offsetof(CGameActor, isGroupMemberVisible) == 0x2E4);
 static_assert(offsetof(CGameActor, hasSp) == 0x305);
 static_assert(offsetof(CGameActor, spGaugeValue) == 0x308);
@@ -375,7 +376,7 @@ static_assert(offsetof(CGameActor, transformPriority) == 0x3C8);
 static_assert(offsetof(CGameActor, charmType) == 0x3CC);
 static_assert(offsetof(CGameActor, job) == 0x25C);
 static_assert(offsetof(CGameActor, savedShapeShift) == 0x408);
-static_assert(offsetof(CGameActor, movementState) == 0x158);
+static_assert(offsetof(CGameActor, tetraBalls) == 0x158);
 static_assert(offsetof(CGameActor, hitWaveName) == 0x190);
 static_assert(offsetof(CGameActor, characterLevel) == 0x210);
 static_assert(offsetof(CGameActor, accel) == 0x214);

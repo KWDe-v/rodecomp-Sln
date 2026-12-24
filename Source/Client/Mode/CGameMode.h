@@ -63,10 +63,10 @@ struct PartyRosterEntry {
   /* 0004 */ std::uint32_t characterId;
   /* 0008 */ char name[24];
   /* 0020 */ char mapName[16];
-  /* 0030 */ unsigned char member;
+  /* 0030 */ unsigned char leader;
   /* 0031 */ unsigned char offline;
-  /* 0032 */ std::int16_t x;
-  /* 0034 */ std::int16_t y;
+  /* 0032 */ std::int16_t job;
+  /* 0034 */ std::int16_t level;
 };
 #pragma pack(pop)
 
@@ -435,7 +435,7 @@ public:
   void SpawnSkillWarningPlanes(std::uint32_t aid, std::uint16_t skillId, int level, std::int16_t x, std::int16_t y, int duration);
   void ReceiveRodexMailDeleteResult(int mailId, int result);
   void ReceiveItemReward2(const unsigned char* data);
-  void ApplyItemReward(ITEM_INFO reward, unsigned char result, std::uint16_t value);
+  void ApplyItemReward(ITEM_INFO reward, unsigned char result, std::uint16_t weight);
   void ReceiveItemReward(const unsigned char* data);
   void ReceiveWindow181Message(const unsigned char* packet);
   void ReceiveNamedResultNotice(const unsigned char* packet);
@@ -750,7 +750,7 @@ public:
   void ReceiveGuildLeave2(const unsigned char* data);
   void ReceivePartyInfo2(const unsigned char* data);
   void ReceiveWhisper(const unsigned char* data);
-  void RefreshInventoryOrEquipItem(std::uint16_t itemId, unsigned char damaged, std::uint16_t refine, ItemCardSlots cards, ItemSlotOptions options);
+  void RefreshInventoryOrEquipItem(std::uint16_t itemIndex, unsigned char damaged, std::uint16_t refine, ItemCardSlots cards, ItemSlotOptions options);
   void RefreshInventoryOrEquipItem2(const unsigned char* data);
   void CommitRefreshedItem(ITEM_INFO& item, long long location, long long position);
   void ReceiveRankingList(const unsigned char* data);
@@ -758,7 +758,7 @@ public:
   void ReceiveGuildStorageLogItems(const unsigned char* data);
   void ReceiveWhisper2(const unsigned char* data);
   void ProcessWhisper(int shortcutId, std::string name, std::string text, bool flag);
-  void SpawnGroundSkill(std::uint32_t aid, std::uint32_t owner, int value, std::int16_t x, std::int16_t y, int type, signed char level, unsigned char visible, unsigned char flags);
+  void SpawnGroundSkill(std::uint32_t aid, std::uint32_t owner, int characterId, std::int16_t x, std::int16_t y, int type, signed char range, unsigned char visible, unsigned char level);
   void Zc_Skill_Entry(unsigned char* record);
   void ReceiveStatusChangeEntry(const unsigned char* record);
   void ReceiveBroadcastBalloonNotice(const unsigned char* packet);
@@ -1038,7 +1038,8 @@ public:
   void ApplyCooldownStart(const void* packet);
   void LoadCooldownRecords(const void* packet);
   void NotifySkillCasting(
-    std::uint32_t source, std::uint32_t target, std::uint16_t skill, std::uint16_t x, std::uint16_t y, int tick, int level, unsigned char flag, int result
+    std::uint32_t sourceAid, std::uint32_t targetAid, std::uint16_t x, std::uint16_t y, std::uint16_t skillId, int property, int delay, unsigned char silent,
+    int result
   );
   void ReceiveItem1718List(const unsigned char* packet);
   void Zc_Spirits2(const unsigned char* data);

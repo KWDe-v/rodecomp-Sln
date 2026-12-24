@@ -1115,7 +1115,7 @@ bool CHalluNPC::OnProcess() {
   ++this->processCount;
   if (this->render.color >= this->fadeStep) {
     if (this->processCount == 110) {
-      static_cast<EffectActor*>(static_cast<CRenderObject*>(this))->LaunchEffect(EF_HALLUTIME, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
+      this->LaunchEffect(EF_HALLUTIME, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
     }
     if (this->processCount > 105 && (this->processCount & 3) == 0) {
       this->render.color -= this->fadeStep;
@@ -1132,7 +1132,7 @@ bool CHalluPC::OnProcess() {
   ++this->processCount;
   if (this->render.color >= this->fadeStep) {
     if (this->processCount == 110) {
-      static_cast<EffectActor*>(static_cast<CRenderObject*>(this))->LaunchEffect(EF_HALLUTIME, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
+      this->LaunchEffect(EF_HALLUTIME, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
     }
     if (this->processCount > 105 && (this->processCount & 3) == 0) {
       this->render.color -= this->fadeStep;
@@ -1819,10 +1819,10 @@ void CNpc::SetState(int state, bool) {
           this->render.isLieOnGround = false;
           this->render.trackBounds = 1;
           this->SetAction(MONSTER_SPRITE_ACTION_STAND, 4, MT_LOOP);
-          if (this->pkMode != PET_PERFORMANCE_NONE) {
+          if (this->pkModeOrPetPerformance != PET_PERFORMANCE_NONE) {
             int emotion;
             int hungerLevel = g_session.GetPetHungryState(g_session.petHunger);
-            switch (this->pkMode) {
+            switch (this->pkModeOrPetPerformance) {
               case PET_PERFORMANCE1:
                 emotion = g_session.GetPetEmotionNumber(this->GetEffectiveJob(-1), 7, hungerLevel);
                 this->SetAction(PET_SPRITE_ACTION_PERFORMANCE1, 4, MT_ONETIME);
@@ -1846,7 +1846,7 @@ void CNpc::SetState(int state, bool) {
             if (this->render.accountId == g_session.petGid) {
               g_modeMgr.GetGameMode()->SendMsg(MM_PET_ACT, emotion, 0, 0, 0);
             }
-            this->pkMode = PET_PERFORMANCE_NONE;
+            this->pkModeOrPetPerformance = PET_PERFORMANCE_NONE;
             this->render.isMotionFinished = false;
           } else {
             if (this->render.state != ST_STAND) {

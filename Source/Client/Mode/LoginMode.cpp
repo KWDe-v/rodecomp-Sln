@@ -49,6 +49,7 @@
 #include "Resource/Bitmap/TextureNames.h"
 #include "Security/NProtectGameGuardMgr.h"
 #include "UI/Buttons/UITextButton.h"
+#include "UI/Dialogs/MessageBoxType.h"
 #include "UI/Shop/UIBartermarketWnd.h"
 #include "UI/Window/UIWindow.h"
 #include "UI/Window/UIWindowMgr.h"
@@ -64,6 +65,7 @@
 #include "Utility/Text/TextTokens.h"
 #include "Client/Mode/CMode.h"
 #include "Client/Application/Registry.h"
+#include "Client/Session/SessionOptionId.h"
 #include "Contents/Actors/Pc.h"
 #include "Contents/Actors/RenderObject.h"
 #include "Contents/CashEmotion/CashEmotionMgr.h"
@@ -364,7 +366,7 @@ EncryptedName<103, 0xBF2B4B31397FF5A7ULL>& PasswordRetryExceededMessage::operato
 // OFFSET: 0x00D8D110
 // FUNCTION: fn_48734
 void CLoginMode::ReceiveAskGameRoom(const unsigned char* packet) {
-  if (g_windowMgr.Confirm(LookupMessage(MSI_ASK_PNGAMEROOM), 2, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
+  if (g_windowMgr.Confirm(LookupMessage(MSI_ASK_PNGAMEROOM), MESSAGE_BOX_YES_NO, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
     GameRoomReplyPacket reply;
     reply.id = ID_CA_REPLY_PNGAMEROOM;
     reply.permission = 1;
@@ -379,7 +381,7 @@ void CLoginMode::ReceiveAskGameRoom(const unsigned char* packet) {
 // OFFSET: 0x00D8D1B0
 // FUNCTION: fn_48735
 void CLoginMode::ReceiveEventResult(const unsigned char* packet) {
-  g_windowMgr.Confirm(LookupMessage(MSI_EVENT_RESULT), 0, true, false, 0, "메시지", 280, 120, 0);
+  g_windowMgr.Confirm(LookupMessage(MSI_EVENT_RESULT), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
 }
 
 // OFFSET: 0x00D8D1F0
@@ -387,7 +389,7 @@ void CLoginMode::ReceiveEventResult(const unsigned char* packet) {
 void CLoginMode::ReceiveNotifyError(const LoginMessagePacket* packet) {
   std::string message;
   message.assign(packet->text, reinterpret_cast<const char*>(packet) + packet->length);
-  g_windowMgr.Confirm(message.c_str(), 0, true, true, 0, "메시지", 280, 120, 0);
+  g_windowMgr.Confirm(message.c_str(), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0);
   g_charServerAccountIdPending = 0;
   this->pendingCursorType = LOGIN_STATE_LOGIN;
 }
@@ -407,7 +409,7 @@ void CLoginMode::ReceiveShutdownNotify(const ShutdownNoticePacket* packet) {
   char text[0x400];
   memset(text, 0, sizeof(text));
   _snprintf(text, sizeof(text), LookupMessage(MSI_SHOUTDOWN_TIME), when.tm_year + 1900, when.tm_mon + 1, when.tm_mday, when.tm_hour, when.tm_min, when.tm_sec);
-  g_windowMgr.Confirm(text, 0, true, true, 0, "메시지", 280, 120, 0);
+  g_windowMgr.Confirm(text, MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0);
   CPartialShutDownSchedule* schedule =
     new CPartialShutDownSchedule(static_cast<std::uint64_t>(startTime) * 10000000, static_cast<std::int64_t>(3600000), SCHEDULE_FIXED_INTERVAL);
   schedule->SetPeriod(endTime, startTime);
@@ -426,18 +428,18 @@ void CLoginMode::Hc_Ack_Change_CharName(const char* data) {
   UIWindow* window = g_windowMgr.newSelectCharWnd;
   switch (packet->value) {
   case CHARACTER_RENAME_SUCCESS:
-    g_windowMgr.Confirm(LookupMessage(MSI_CHANGE_NAME_SUCCESS), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_CHANGE_NAME_SUCCESS), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     if (window) {
       window->SendMsg(nullptr, UM_COMMAND, ID_CHANGE_NAME_SUCCESS, 0, 0, 0);
     }
     return;
   case CHARACTER_RENAME_ALREADY_CHANGED:
-    if (g_windowMgr.Confirm(LookupMessage(MSI_ALREADY_CHANGED_NAME), 0, true, true, 0, "메시지", 280, 120, 0) == ID_OK && g_windowMgr.changeNameWnd) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_ALREADY_CHANGED_NAME), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) == ID_OK && g_windowMgr.changeNameWnd) {
       g_windowMgr.CloseWindow(WID_CHANGENAMEWND);
     }
     return;
   case CHARACTER_RENAME_USER_NOT_REGISTERED:
-    if (g_windowMgr.Confirm(LookupMessage(MSI_NOTREGISTED_USER), 0, true, true, 0, "메시지", 280, 120, 0) != ID_OK) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_NOTREGISTED_USER), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) != ID_OK) {
       return;
     }
     if (window) {
@@ -445,12 +447,12 @@ void CLoginMode::Hc_Ack_Change_CharName(const char* data) {
     }
     return;
   case CHARACTER_RENAME_FAILED:
-    if (g_windowMgr.Confirm(LookupMessage(MSI_CHANGE_NAME_FAILURE), 0, true, true, 0, "메시지", 280, 120, 0) == ID_OK && g_windowMgr.changeNameWnd) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_CHANGE_NAME_FAILURE), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) == ID_OK && g_windowMgr.changeNameWnd) {
       g_windowMgr.CloseWindow(WID_CHANGENAMEWND);
     }
     return;
   case CHARACTER_RENAME_DUPLICATE_NAME:
-    if (g_windowMgr.Confirm(LookupMessage(MSI_DUPLICATED_CHAR_NAME), 0, true, true, 0, "메시지", 280, 120, 0) != ID_OK) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_DUPLICATED_CHAR_NAME), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) != ID_OK) {
       return;
     }
     if (window) {
@@ -458,17 +460,17 @@ void CLoginMode::Hc_Ack_Change_CharName(const char* data) {
     }
     return;
   case CHARACTER_RENAME_IN_GUILD:
-    if (g_windowMgr.Confirm(LookupMessage(MSI_FAILED_RENAME_BELONGS_TO_GUILD), 0, true, true, 0, "메시지", 280, 120, 0) == ID_OK && g_windowMgr.changeNameWnd) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_FAILED_RENAME_BELONGS_TO_GUILD), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) == ID_OK && g_windowMgr.changeNameWnd) {
       g_windowMgr.CloseWindow(WID_CHANGENAMEWND);
     }
     return;
   case CHARACTER_RENAME_IN_PARTY:
-    if (g_windowMgr.Confirm(LookupMessage(MSI_FAILED_RENAME_BELONGS_TO_PARTY), 0, true, true, 0, "메시지", 280, 120, 0) == ID_OK && g_windowMgr.changeNameWnd) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_FAILED_RENAME_BELONGS_TO_PARTY), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) == ID_OK && g_windowMgr.changeNameWnd) {
       g_windowMgr.CloseWindow(WID_CHANGENAMEWND);
     }
     return;
   case CHARACTER_RENAME_NAME_TOO_LONG:
-    if (g_windowMgr.Confirm(LookupMessage(MSI_FAILED_RENAME_OVER_LENGTH), 0, true, true, 0, "메시지", 280, 120, 0) != ID_OK) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_FAILED_RENAME_OVER_LENGTH), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) != ID_OK) {
       return;
     }
     if (window) {
@@ -476,7 +478,7 @@ void CLoginMode::Hc_Ack_Change_CharName(const char* data) {
     }
     return;
   case CHARACTER_RENAME_PREVENTED_NAME:
-    if (g_windowMgr.Confirm(LookupMessage(MSI_FAILED_RENAME_PREVENTNAM), 0, true, true, 0, "메시지", 280, 120, 0) != ID_OK) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_FAILED_RENAME_PREVENTNAM), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) != ID_OK) {
       return;
     }
     if (window) {
@@ -484,7 +486,7 @@ void CLoginMode::Hc_Ack_Change_CharName(const char* data) {
     }
     return;
   case CHARACTER_RENAME_FORBIDDEN_NAME:
-    if (g_windowMgr.Confirm(LookupMessage(MSI_FAILED_RENAME_FORBIDDEN), 0, true, true, 0, "메시지", 280, 120, 0) != ID_OK) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_FAILED_RENAME_FORBIDDEN), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) != ID_OK) {
       return;
     }
     if (window) {
@@ -492,7 +494,7 @@ void CLoginMode::Hc_Ack_Change_CharName(const char* data) {
     }
     return;
   case CHARACTER_RENAME_UNKNOWN_FAILURE:
-    if (g_windowMgr.Confirm(LookupMessage(MSI_FAILED_RENAME_UNKOWN), 0, true, true, 0, "메시지", 280, 120, 0) == ID_OK && g_windowMgr.changeNameWnd) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_FAILED_RENAME_UNKOWN), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) == ID_OK && g_windowMgr.changeNameWnd) {
       g_windowMgr.CloseWindow(WID_CHANGENAMEWND);
     }
     return;
@@ -636,7 +638,7 @@ void CLoginMode::ReceiveAcceptEnter(const AcceptEnterPacket* packet) {
     memset(text, 0, sizeof(text));
     const int count = this->characterCount;
     StringFormat(text, sizeof(text), static_cast<std::size_t>(-1), CharacterInfo2SizeErrorFormat{}().Text(), count, sizeof(CharacterInfo));
-    g_windowMgr.Confirm(text, 0, true, true, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(text, MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0);
   }
 
   g_session.characterSlotState = this->characterCount;
@@ -669,43 +671,43 @@ void CLoginMode::ReceiveCharacterResult(const CharacterResultPacket* packet) {
   UIWindow* window = g_windowMgr.newSelectCharWnd;
   switch (packet->result) {
   case CHARACTER_RENAME_SUCCESS:
-    g_windowMgr.Confirm(LookupMessage(MSI_CHANGE_NAME_SUCCESS), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_CHANGE_NAME_SUCCESS), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     if (window) {
       window->SendMsg(nullptr, UM_COMMAND, ID_CHANGE_NAME_SUCCESS, 0, 0, 0);
     }
     break;
   case CHARACTER_RENAME_ALREADY_CHANGED:
-    if (g_windowMgr.Confirm(LookupMessage(MSI_ALREADY_CHANGED_NAME), 0, true, true, 0, "메시지", 280, 120, 0) == ID_OK && window) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_ALREADY_CHANGED_NAME), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) == ID_OK && window) {
       window->SendMsg(nullptr, UM_COMMAND, ID_CANCEL, 0, 0, 0);
     }
     break;
   case CHARACTER_RENAME_USER_NOT_REGISTERED:
-    if (g_windowMgr.Confirm(LookupMessage(MSI_NOTREGISTED_USER), 0, true, true, 0, "메시지", 280, 120, 0) == ID_OK && window) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_NOTREGISTED_USER), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) == ID_OK && window) {
       window->SendMsg(nullptr, UM_COMMAND, ID_CANCEL, 0, 0, 0);
     }
     break;
   case CHARACTER_RENAME_FAILED:
-    if (g_windowMgr.Confirm(LookupMessage(MSI_CHANGE_NAME_FAILURE), 0, true, true, 0, "메시지", 280, 120, 0) == ID_OK && window) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_CHANGE_NAME_FAILURE), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) == ID_OK && window) {
       window->SendMsg(nullptr, UM_COMMAND, ID_CHANGE_NAME, 0, 0, 0);
     }
     break;
   case CHARACTER_RENAME_DUPLICATE_NAME:
-    if (g_windowMgr.Confirm(LookupMessage(MSI_DUPLICATED_CHAR_NAME), 0, true, true, 0, "메시지", 280, 120, 0) == ID_OK && window) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_DUPLICATED_CHAR_NAME), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) == ID_OK && window) {
       window->SendMsg(nullptr, UM_COMMAND, ID_CHANGE_NAME, 0, 0, 0);
     }
     break;
   case CHARACTER_RENAME_IN_GUILD:
-    if (g_windowMgr.Confirm(LookupMessage(MSI_FAILED_RENAME_BELONGS_TO_GUILD), 0, true, true, 0, "메시지", 280, 120, 0) == ID_OK && window) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_FAILED_RENAME_BELONGS_TO_GUILD), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) == ID_OK && window) {
       window->SendMsg(nullptr, UM_COMMAND, ID_CANCEL, 0, 0, 0);
     }
     break;
   case CHARACTER_RENAME_IN_PARTY:
-    if (g_windowMgr.Confirm(LookupMessage(MSI_FAILED_RENAME_BELONGS_TO_PARTY), 0, true, true, 0, "메시지", 280, 120, 0) == ID_OK && window) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_FAILED_RENAME_BELONGS_TO_PARTY), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) == ID_OK && window) {
       window->SendMsg(nullptr, UM_COMMAND, ID_CANCEL, 0, 0, 0);
     }
     break;
   case CHARACTER_RENAME_UNKNOWN_FAILURE:
-    if (g_windowMgr.Confirm(LookupMessage(MSI_FAILED_RENAME_UNKOWN), 0, true, true, 0, "메시지", 280, 120, 0) == ID_OK && window) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_FAILED_RENAME_UNKOWN), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) == ID_OK && window) {
       window->SendMsg(nullptr, UM_COMMAND, ID_CANCEL, 0, 0, 0);
     }
     break;
@@ -717,7 +719,7 @@ void CLoginMode::ReceiveCharacterResult(const CharacterResultPacket* packet) {
 void CLoginMode::ReceiveChangeCharacterSlot(const SecondPasswordStatePacket* packet) {
   switch (packet->result) {
   case 1:
-    g_windowMgr.Confirm(LookupMessage(MSI_CHANGE_CHARACTER_SLOT_FAILED), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_CHANGE_CHARACTER_SLOT_FAILED), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   }
 }
@@ -727,7 +729,7 @@ void CLoginMode::ReceiveChangeCharacterSlot(const SecondPasswordStatePacket* pac
 void CLoginMode::ReceiveChangeCharacterSlot2(const SecondPasswordStatePacket* packet) {
   switch (packet->result) {
   case 1:
-    g_windowMgr.Confirm(LookupMessage(MSI_CHANGE_CHARACTER_SLOT_FAILED), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_CHANGE_CHARACTER_SLOT_FAILED), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   }
 }
@@ -740,7 +742,7 @@ void CLoginMode::ReceiveCharacterPage(const CharacterPagePacket* packet) {
     char text[256];
     memset(text, 0, sizeof(text));
     StringFormat(text, sizeof(text), static_cast<std::size_t>(-1), OBFUSCATE_KEY("CHARACTER_INFO2 size error!! CHARACTER_INFO2 size : %d", 0x0399459DAF454F0FULL).Text(), sizeof(CharacterInfo));
-    g_windowMgr.Confirm(text, 0, true, true, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(text, MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0);
     return;
   }
 
@@ -749,7 +751,7 @@ void CLoginMode::ReceiveCharacterPage(const CharacterPagePacket* packet) {
     char text[256];
     memset(text, 0, sizeof(text));
     StringFormat(text, sizeof(text), static_cast<std::size_t>(-1), OBFUSCATE_KEY("CHARACTER_INFO2 Cnt Over %d / %d", 0xD5A78DB38D8DAFABULL).Text(), total, 68);
-    g_windowMgr.Confirm(text, 0, true, true, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(text, MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0);
     return;
   }
 
@@ -796,14 +798,14 @@ void CLoginMode::ReceiveValidCharacterName(const ShortResultPacket* packet) {
   if (packet->result != 0) {
     char text[300];
     sprintf(text, LookupMessage(MSI_CONFIRM_TO_CHANGE_NAME), g_session.m_renameName);
-    if (g_windowMgr.Confirm(text, 2, false, false, 0, "메시지", 280, 120, 0) == ID_YES) {
+    if (g_windowMgr.Confirm(text, MESSAGE_BOX_YES_NO, false, false, 0, "메시지", 280, 120, 0) == ID_YES) {
       ChangeCharacterNamePacket request;
       request.id = ID_CH_REQ_CHANGE_CHARNAME;
       request.gid = g_session.m_renameGid;
       GetRagConnection().Send(GetRagConnection().GetPacketSize(request.id), &request);
       return;
     }
-  } else if (g_windowMgr.Confirm(LookupMessage(MSI_CHARACTER_NAME_ALREADY_EXISTS), 0, true, true, 0, "메시지", 280, 120, 0) != ID_OK) {
+  } else if (g_windowMgr.Confirm(LookupMessage(MSI_CHARACTER_NAME_ALREADY_EXISTS), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) != ID_OK) {
     return;
   }
 
@@ -818,12 +820,12 @@ void CLoginMode::ReceiveAvailableSecondPassword(const SecondPasswordResultPacket
   switch (packet->result) {
   case SECOND_PASSWORD_TOGGLE_SUCCESS:
     g_windowMgr.CloseWindow(WID_SECONDPASSWORDINPUTWND);
-    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWDRD_AVAILABLE_SUCCESS), 0, true, false, 0, "메시지", 280, 120, 0);
-    g_windowMgr.newSelectCharWnd->DisableButtonById(0x1A2);
+    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWDRD_AVAILABLE_SUCCESS), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.newSelectCharWnd->DisableButtonById(SELECTCHAR_BUTTON_CHECK_SECOND_PASSWORD);
     break;
   case SECOND_PASSWORD_TOGGLE_FAILED:
     g_windowMgr.CloseWindow(WID_SECONDPASSWORDINPUTWND);
-    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWDRD_AVAILABLE_FAILED), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWDRD_AVAILABLE_FAILED), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
     break;
   }
@@ -913,7 +915,7 @@ void CLoginMode::ReceiveDeleteCharacter(const CharacterDeletePacket* packet) {
   }
 
   if (!message.empty()) {
-    g_windowMgr.Confirm(message.c_str(), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(message.c_str(), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
   }
   if (this->characterDeleted != true) {
     this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
@@ -946,7 +948,7 @@ void CLoginMode::ReceiveDeleteCancel(const CharacterDeletePacket* packet) {
   }
 
   if (!message.empty()) {
-    g_windowMgr.Confirm(message.c_str(), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(message.c_str(), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
   }
 }
 
@@ -992,7 +994,7 @@ void CLoginMode::ReceiveDeleteReservation(const CharacterDeletePacket* packet) {
   }
 
   if (!message.empty()) {
-    g_windowMgr.Confirm(message.c_str(), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(message.c_str(), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
   }
 }
 
@@ -1003,11 +1005,11 @@ void CLoginMode::ReceiveDeleteSecondPassword(const SecondPasswordResultPacket* p
   switch (packet->result) {
   case SECOND_PASSWORD_TOGGLE_SUCCESS:
     g_windowMgr.CloseWindow(WID_SECONDPASSWORDEDITWND);
-    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_DEL_SUCCESS), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_DEL_SUCCESS), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   case SECOND_PASSWORD_TOGGLE_FAILED:
     g_windowMgr.CloseWindow(WID_SECONDPASSWORDEDITWND);
-    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_DEL_FAILED), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_DEL_FAILED), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
     break;
   }
@@ -1020,21 +1022,21 @@ void CLoginMode::ReceiveEditSecondPassword(const SecondPasswordResultPacket* pac
   switch (packet->result) {
   case SECOND_PASSWORD_EDIT_SUCCESS:
     g_windowMgr.CloseWindow(WID_SECONDPASSWORDINPUTWND);
-    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_EDIT_SUCCESS), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_EDIT_SUCCESS), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   case SECOND_PASSWORD_EDIT_FAILED:
     g_windowMgr.CloseWindow(WID_SECONDPASSWORDINPUTWND);
-    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_EDIT_FAILED), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_EDIT_FAILED), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
     break;
   case SECOND_PASSWORD_EDIT_PERSONAL_NUMBER:
     g_windowMgr.CloseWindow(WID_SECONDPASSWORDINPUTWND);
-    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_EDIT_PERSONALNUM_PW), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_EDIT_PERSONALNUM_PW), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
     break;
   case SECOND_PASSWORD_EDIT_RESTRICTED:
     g_windowMgr.CloseWindow(WID_SECONDPASSWORDINPUTWND);
-    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_EDIT_RESTRICT_PW), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_EDIT_RESTRICT_PW), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
     break;
   }
@@ -1047,26 +1049,26 @@ void CLoginMode::ReceiveMakeSecondPassword(const SecondPasswordResultPacket* pac
   switch (packet->result) {
   case SECOND_PASSWORD_MAKE_SUCCESS:
     g_windowMgr.CloseWindow(WID_SECONDPASSWORDEDITWND);
-    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_MAKE_SUCCESS), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_MAKE_SUCCESS), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   case SECOND_PASSWORD_MAKE_DUPLICATE:
     g_windowMgr.CloseWindow(WID_SECONDPASSWORDEDITWND);
-    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_MAKE_DUPLICATED_PW), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_MAKE_DUPLICATED_PW), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
     break;
   case SECOND_PASSWORD_MAKE_RESTRICTED:
     g_windowMgr.CloseWindow(WID_SECONDPASSWORDEDITWND);
-    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_EDIT_RESTRICT_PW), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_EDIT_RESTRICT_PW), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
     break;
   case SECOND_PASSWORD_MAKE_PERSONAL_NUMBER:
     g_windowMgr.CloseWindow(WID_SECONDPASSWORDEDITWND);
-    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_EDIT_PERSONALNUM_PW), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_EDIT_PERSONALNUM_PW), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
     break;
   case SECOND_PASSWORD_MAKE_FAILED:
     g_windowMgr.CloseWindow(WID_SECONDPASSWORDEDITWND);
-    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_MAKE_FAILED), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_MAKE_FAILED), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
     break;
   }
@@ -1079,13 +1081,13 @@ void CLoginMode::ReceiveNotAvailableSecondPassword(const SecondPasswordResultPac
   switch (packet->result) {
   case SECOND_PASSWORD_TOGGLE_SUCCESS:
     g_windowMgr.CloseWindow(WID_SECONDPASSWORDINPUTWND);
-    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWDRD_NOT_AVAILABLE_SUCCESS), 0, true, false, 0, "메시지", 280, 120, 0);
-    g_windowMgr.newSelectCharWnd->EnableButtonById(0x1A2);
+    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWDRD_NOT_AVAILABLE_SUCCESS), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.newSelectCharWnd->EnableButtonById(SELECTCHAR_BUTTON_CHECK_SECOND_PASSWORD);
     g_session.m_passwordWndMode = PASSWORDWND_MODE_PASSED;
     break;
   case SECOND_PASSWORD_TOGGLE_FAILED:
     g_windowMgr.CloseWindow(WID_SECONDPASSWORDINPUTWND);
-    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWDRD_NOT_AVAILABLE_FAILED), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWDRD_NOT_AVAILABLE_FAILED), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
     break;
   }
@@ -1099,7 +1101,7 @@ void CLoginMode::ReceiveMapStates(const MapStatePacket* packet) {
     constexpr std::array<char, 34> source = OBFUSCATE_SOURCE("mismatch MapState size(size = %d)", 0x792FFD1325418FB5ULL);
     char text[256];
     sprintf(text, OBFUSCATE_DECRYPT(0x792FFD1325418FB5ULL, source), sizeof(MapStateInfo));
-    g_windowMgr.Confirm(text, 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(text, MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
     return;
   }
@@ -1117,7 +1119,7 @@ void CLoginMode::ReceiveMapStates(const MapStatePacket* packet) {
   }
 
   if (this->mapStates.size() == 0) {
-    g_windowMgr.Confirm(LookupMessage(MSI_NOT_EXIST_ENTRYMAP), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_NOT_EXIST_ENTRYMAP), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
     return;
   }
@@ -1143,7 +1145,7 @@ void CLoginMode::ReceiveRefuseDeleteCharacter(const ResultPacket* packet) {
     message = LookupMessage(MSI_CANNOT_DELETE_CHARACTER);
     break;
   }
-  g_windowMgr.Confirm(message, 0, true, false, 0, "메시지", 280, 120, 0);
+  g_windowMgr.Confirm(message, MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
   this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
 }
 
@@ -1163,11 +1165,11 @@ void CLoginMode::ReceiveRefuseEnter(const ResultPacket* packet) {
     replace = 0;
     break;
   case REFUSE_ENTER_RESTRICTED_MAKE_CHAR:
-    g_windowMgr.Confirm(LookupMessage(MSI_BAN_THAI_GGT_RESTRICTED_MAKE_CHAR), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_BAN_THAI_GGT_RESTRICTED_MAKE_CHAR), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     this->pendingCursorType = LOGIN_STATE_SELECT_SERVER;
     return;
   case REFUSE_ENTER_LIMIT_USER:
-    g_windowMgr.Confirm(LookupMessage(MSI_LIMIT_USER_MSG), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_LIMIT_USER_MSG), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     this->pendingCursorType = LOGIN_STATE_SELECT_SERVER;
     return;
   case REFUSE_ENTER_ACCESS_DENIED:
@@ -1177,7 +1179,7 @@ void CLoginMode::ReceiveRefuseEnter(const ResultPacket* packet) {
     break;
   }
   const char* message = LookupMessage(messageId);
-  g_windowMgr.Confirm(message, 0, true, replace, 0, "메시지", 280, 120, 0);
+  g_windowMgr.Confirm(message, MESSAGE_BOX_OK, true, replace, 0, "메시지", 280, 120, 0);
   g_charServerAccountIdPending = 0;
   this->pendingCursorType = LOGIN_STATE_LOGIN;
 }
@@ -1209,7 +1211,7 @@ void CLoginMode::ReceiveRefuseMakeCharacter(const ResultPacket* packet) {
     message = LookupMessage(MSI_CHARACTER_CREATION_DENIED);
     break;
   }
-  g_windowMgr.Confirm(message, 0, true, false, 0, "메시지", 280, 120, 0);
+  g_windowMgr.Confirm(message, MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
   this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
 }
 
@@ -1218,22 +1220,22 @@ void CLoginMode::ReceiveRefuseMakeCharacter(const ResultPacket* packet) {
 void CLoginMode::ReceiveRefuseSelectCharacter(const ResultPacket* packet) {
   switch (packet->result) {
   case CHARACTER_SELECT_INVALID_SLOT:
-    g_windowMgr.Confirm(LookupMessage(MSI_FR_INVALID_SLOT), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_FR_INVALID_SLOT), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   case CHARACTER_SELECT_INVALID_BASE_LEVEL:
-    g_windowMgr.Confirm(LookupMessage(MSI_FR_BASELVL), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_FR_BASELVL), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   case CHARACTER_SELECT_INVALID_JOB_LEVEL:
-    g_windowMgr.Confirm(LookupMessage(MSI_FR_INVALID_JOBLV), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_FR_INVALID_JOBLV), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   case CHARACTER_SELECT_INVALID_JOB:
-    g_windowMgr.Confirm(LookupMessage(MSI_FR_JOB), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_FR_JOB), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   case CHARACTER_SELECT_INVALID_MAP:
-    g_windowMgr.Confirm(LookupMessage(MSI_FR_MAP), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_FR_MAP), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   case CHARACTER_SELECT_INVALID_ZENY:
-    g_windowMgr.Confirm(LookupMessage(MSI_FR_INVALID_MONEY), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_FR_INVALID_MONEY), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   }
   if (GetRagConnection().NativeSocket() != INVALID_SOCKET) {
@@ -1358,7 +1360,7 @@ void CLoginMode::SubD97780(int value) {
   case LOGIN_STATE_CONNECT_CHARACTER_SERVER:
     if (static_cast<int>(timeGetTime()) > this->otpStarted + 0x13880) {
       GetRagConnection().Close();
-      if (g_windowMgr.Confirm(LookupMessage(MSI_SERVER_CONNECTION_FAILED), 0, true, false, 0, "메시지", 280, 120, 0) != ID_CONNECTION_FAILED_UNUSED_269) {
+      if (g_windowMgr.Confirm(LookupMessage(MSI_SERVER_CONNECTION_FAILED), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0) != ID_CONNECTION_FAILED_UNUSED_269) {
         this->otpStarted = timeGetTime();
         g_charServerAccountIdPending = 0;
         this->pendingCursorType = LOGIN_STATE_LOGIN;
@@ -1368,7 +1370,7 @@ void CLoginMode::SubD97780(int value) {
   case LOGIN_STATE_CONNECT_ZONE_SERVER:
     if (static_cast<int>(timeGetTime()) > this->otpStarted + 0x3A98) {
       GetRagConnection().Close();
-      if (g_windowMgr.Confirm(LookupMessage(MSI_SERVER_CONNECTION_FAILED), 0, true, false, 0, "메시지", 280, 120, 0) != ID_CONNECTION_FAILED_UNUSED_269) {
+      if (g_windowMgr.Confirm(LookupMessage(MSI_SERVER_CONNECTION_FAILED), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0) != ID_CONNECTION_FAILED_UNUSED_269) {
         this->otpStarted = timeGetTime();
         g_charServerAccountIdPending = 0;
         this->pendingCursorType = LOGIN_STATE_LOGIN;
@@ -1378,7 +1380,7 @@ void CLoginMode::SubD97780(int value) {
   case LOGIN_STATE_SELECT_SERVER:
     if (static_cast<int>(timeGetTime()) > this->otpStarted + 0x3A98) {
       GetRagConnection().Close();
-      if (g_windowMgr.Confirm(LookupMessage(MSI_SERVER_CONNECTION_FAILED), 0, true, false, 0, "메시지", 280, 120, 0) != ID_CONNECTION_FAILED_UNUSED_269) {
+      if (g_windowMgr.Confirm(LookupMessage(MSI_SERVER_CONNECTION_FAILED), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0) != ID_CONNECTION_FAILED_UNUSED_269) {
         g_modeMgr.Quit();
       }
     }
@@ -1390,7 +1392,7 @@ void CLoginMode::SubD97780(int value) {
         if (this->loginResponseReceived == true && this->otpPending == true) {
           this->otpTimedOut = true;
           if (g_windowMgr.HasModalWindow() != true) {
-            if (g_windowMgr.Confirm(LookupMessage(MSI_INPUT_TIME_EXCEEDED_SIGN_IN_AGAIN), 0, true, false, 0, "메시지", 280, 120, 0) == ID_OK) {
+            if (g_windowMgr.Confirm(LookupMessage(MSI_INPUT_TIME_EXCEEDED_SIGN_IN_AGAIN), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0) == ID_OK) {
               this->otpPending = false;
               this->otpTimedOut = false;
               this->loginResponseReceived = false;
@@ -1404,7 +1406,7 @@ void CLoginMode::SubD97780(int value) {
       if (static_cast<int>(timeGetTime()) > this->otpStarted + 0x13880) {
         GetRagConnection().Close();
         if (this->loginResponseReceived == false) {
-          if (g_windowMgr.Confirm(LookupMessage(MSI_REFUSE_RETRY_CONNECT_TC), 0, true, false, 0, "메시지", 280, 120, 0) == ID_OK) {
+          if (g_windowMgr.Confirm(LookupMessage(MSI_REFUSE_RETRY_CONNECT_TC), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0) == ID_OK) {
             this->loginResponseReceived = false;
             this->otpStarted = timeGetTime();
             this->pendingCursorType = LOGIN_STATE_LOGIN;
@@ -1594,7 +1596,7 @@ void CLoginMode::ReceiveRefuseLogin(const RefuseLoginPacket* packet) {
   GetRagConnection().Close();
   const int result = packet->result;
   constexpr std::array<char, 7> source = OBFUSCATE_SOURCE("%s(%d)", 0x050505679903579BULL);
-  g_windowMgr.Confirm(FormatString(OBFUSCATE_DECRYPT(0x050505679903579BULL, source), text, result), 0, true, false, 0, "메시지", 280, 120, 0);
+  g_windowMgr.Confirm(FormatString(OBFUSCATE_DECRYPT(0x050505679903579BULL, source), text, result), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
   g_charServerAccountIdPending = 0;
   this->pendingCursorType = LOGIN_STATE_LOGIN;
 }
@@ -1632,7 +1634,7 @@ void CLoginMode::ReceiveTarenRefuseLogin(const ResultPacket* packet) {
   GetRagConnection().Close();
   const int code = packet->result;
   const char* text = LookupMessage(message);
-  g_windowMgr.Confirm(FormatString(OBFUSCATE_KEY("%s(%d)", 0xDD3913D5D7F97BE1ULL).Text(), text, code), 0, true, false, 0, "메시지", 280, 120, 0);
+  g_windowMgr.Confirm(FormatString(OBFUSCATE_KEY("%s(%d)", 0xDD3913D5D7F97BE1ULL).Text(), text, code), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
   g_charServerAccountIdPending = 0;
   this->pendingCursorType = LOGIN_STATE_LOGIN;
 }
@@ -1727,7 +1729,7 @@ void CLoginMode::ConnectAccountServer() {
     switch (g_serviceType) {
     case ServiceThai:
       SecureZeroMemory(&endpoint, sizeof(endpoint));
-      if (g_session.GetOption(0x12) == 1) {
+      if (g_session.GetOption(SESSION_OPTION_COMMANDLINE_1ROC1) == 1) {
         StringFormat(endpoint.overrideAddress, sizeof(endpoint.overrideAddress), static_cast<std::size_t>(-1), OBFUSCATE_TEXT("thro-zone01c.gnjoy.in.th:50001", 0xDB27CB557D038759ULL));
       } else {
         StringFormat(endpoint.overrideAddress, sizeof(endpoint.overrideAddress), static_cast<std::size_t>(-1), OBFUSCATE_TEXT("thro-zone-t1.gnjoy.in.th:50001", 0x3FA3AFA7035DE3FFULL));
@@ -1735,7 +1737,7 @@ void CLoginMode::ConnectAccountServer() {
       break;
     case ServiceAmerica:
       SecureZeroMemory(&endpoint, sizeof(endpoint));
-      if (g_session.GetOption(0x12) == 1) {
+      if (g_session.GetOption(SESSION_OPTION_COMMANDLINE_1ROC1) == 1) {
         StringFormat(endpoint.address, sizeof(endpoint.address), static_cast<std::size_t>(-1), OBFUSCATE_TEXT("128.241.92.211", 0x87E3D1C50D572DEFULL));
         endpoint.port = 6800;
       } else {
@@ -1840,7 +1842,7 @@ void CLoginMode::ReceiveLoginErrorDetail(const LoginErrorDetailPacket* packet) {
     const int error = packet->error;
     message += FormatOwnedString(OBFUSCATE_KEY("(%d)", 0x271B45771F83DD9FULL).Text(), error);
     message += FormatOwnedString(OBFUSCATE_KEY(" [%s]", 0xC70319B5EB61598FULL).Text(), packet->detail);
-    g_windowMgr.Confirm(message.c_str(), 5, true, true, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(message.c_str(), MESSAGE_BOX_RESTART_LINK, true, true, 0, "메시지", 280, 120, 0);
     if (this->otpTimedOut != true) {
       if (error == LOGIN_ERROR_OTP_FAILED) {
         this->otpStarted = timeGetTime();
@@ -1913,7 +1915,7 @@ void CLoginMode::ReceiveLoginError(const LoginErrorPacket* packet) {
       caption = "메시지";
       protect = false;
     }
-    g_windowMgr.Confirm(message.c_str(), 5, true, true, 0, caption, 280, 120, protect);
+    g_windowMgr.Confirm(message.c_str(), MESSAGE_BOX_RESTART_LINK, true, true, 0, caption, 280, 120, protect);
     if (this->otpTimedOut != true) {
       if (error == LOGIN_ERROR_OTP_FAILED) {
         this->otpStarted = timeGetTime();
@@ -1960,7 +1962,7 @@ void CLoginMode::ReceiveRecoverOverweightPenalty(const IntValuePacket* packet) {
 // OFFSET: 0x00D9E1C0
 // FUNCTION: fn_48762
 void CLoginMode::ReceiveRefuseZoneEnter(const unsigned char* packet) {
-  g_windowMgr.Confirm(LookupMessage(MSI_ACCESS_DENIED), 0, true, false, 0, "메시지", 280, 120, 0);
+  g_windowMgr.Confirm(LookupMessage(MSI_ACCESS_DENIED), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
   GetRagConnection().Close();
   g_charServerAccountIdPending = 0;
   this->pendingCursorType = LOGIN_STATE_LOGIN;
@@ -2089,23 +2091,23 @@ void CLoginMode::SubD90C90(const PasswordModePacket* packet) {
   case PINCODE_WRONG:
     if (packet->count <= 0) {
       g_windowMgr.CloseWindow(WID_SECONDPASSWORDINPUTWND);
-      g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_INFO_5), 0, true, false, 0, "메시지", 280, 120, 0);
+      g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_INFO_5), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
       this->SendMsg(MM_QUIT, 0, 0, 0, 0);
     } else {
       g_windowMgr.CloseWindow(WID_SECONDPASSWORDINPUTWND);
       this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
-      g_windowMgr.Confirm(FormatOwnedString(LookupMessage(MSI_SECOND_PASSWORD_LOGIN_FAILED), packet->count).c_str(), 0, true, false, 0, "메시지", 280, 120, 0);
+      g_windowMgr.Confirm(FormatOwnedString(LookupMessage(MSI_SECOND_PASSWORD_LOGIN_FAILED), packet->count).c_str(), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     }
     break;
   case PINCODE_ILLEGAL:
     g_windowMgr.CloseWindow(WID_SECONDPASSWORDINPUTWND);
     this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
-    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_EDIT_RESTRICT_PW), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_EDIT_RESTRICT_PW), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   case PINCODE_KSSN:
     g_windowMgr.CloseWindow(WID_SECONDPASSWORDINPUTWND);
     this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
-    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_EDIT_PERSONALNUM_PW), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_EDIT_PERSONALNUM_PW), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   case PINCODE_NOTSET:
     g_session.m_passwordWndAccountId = packet->value;
@@ -2131,19 +2133,19 @@ void CLoginMode::SubD90C90(const PasswordModePacket* packet) {
   case PINCODE_UNKNOWN_9: {
     const char* text = LookupMessage(MSI_TAREN_LOGINREFUSE_FAIL_SYSTEM);
     constexpr std::array<char, 7> source = OBFUSCATE_SOURCE("%s(%d)", 0x0B8745519B1F95D7ULL);
-    g_windowMgr.Confirm(FormatString(OBFUSCATE_DECRYPT(0x0B8745519B1F95D7ULL, source), text, PINCODE_UNKNOWN_9), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(FormatString(OBFUSCATE_DECRYPT(0x0B8745519B1F95D7ULL, source), text, PINCODE_UNKNOWN_9), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   }
   case PINCODE_UNKNOWN_10: {
     const char* text = LookupMessage(MSI_TAREN_LOGINREFUSE_FAIL_SYSTEM);
     constexpr std::array<char, 7> source = OBFUSCATE_SOURCE("%s(%d)", 0xA597A7E7492B39D5ULL);
-    g_windowMgr.Confirm(FormatString(OBFUSCATE_DECRYPT(0xA597A7E7492B39D5ULL, source), text, PINCODE_UNKNOWN_10), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(FormatString(OBFUSCATE_DECRYPT(0xA597A7E7492B39D5ULL, source), text, PINCODE_UNKNOWN_10), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   }
   case PINCODE_UNKNOWN_11: {
     const char* text = LookupMessage(MSI_TAREN_LOGINREFUSE_FAIL_SYSTEM);
     constexpr std::array<char, 7> source = OBFUSCATE_SOURCE("%s(%d)", 0xFFABE3D5D1BBEF73ULL);
-    g_windowMgr.Confirm(FormatString(OBFUSCATE_DECRYPT(0xFFABE3D5D1BBEF73ULL, source), text, PINCODE_UNKNOWN_11), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(FormatString(OBFUSCATE_DECRYPT(0xFFABE3D5D1BBEF73ULL, source), text, PINCODE_UNKNOWN_11), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   }
   }
@@ -2168,11 +2170,11 @@ void CLoginMode::SubD911C0(const PasswordModePacket* packet) {
     ++this->passwordRetryCount;
     this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
     if (3 - this->passwordRetryCount <= 0) {
-      g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_INFO_3), 0, true, false, 0, "메시지", 280, 120, 0);
+      g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_INFO_3), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
       this->SendMsg(MM_QUIT, 0, 0, 0, 0);
     } else {
       g_windowMgr.Confirm(
-        FormatOwnedString(LookupMessage(MSI_SECOND_PASSWORD_LOGIN_FAILED), 3 - this->passwordRetryCount).c_str(), 0, true, false, 0, "메시지", 280, 120, 0
+        FormatOwnedString(LookupMessage(MSI_SECOND_PASSWORD_LOGIN_FAILED), 3 - this->passwordRetryCount).c_str(), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0
       );
     }
     break;
@@ -2180,12 +2182,12 @@ void CLoginMode::SubD911C0(const PasswordModePacket* packet) {
   case PINCODE_ILLEGAL:
     g_windowMgr.CloseWindow(WID_SECONDPASSWORDINPUTWND);
     this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
-    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_EDIT_RESTRICT_PW), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_EDIT_RESTRICT_PW), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   case PINCODE_KSSN:
     g_windowMgr.CloseWindow(WID_SECONDPASSWORDINPUTWND);
     this->pendingCursorType = LOGIN_STATE_SELECT_CHARACTER;
-    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_EDIT_PERSONALNUM_PW), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_SECOND_PASSWORD_EDIT_PERSONALNUM_PW), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   case PINCODE_NOTSET:
     g_session.m_passwordWndAccountId = packet->value;
@@ -2211,19 +2213,19 @@ void CLoginMode::SubD911C0(const PasswordModePacket* packet) {
   case PINCODE_UNKNOWN_9: {
     const char* text = LookupMessage(MSI_TAREN_LOGINREFUSE_FAIL_SYSTEM);
     constexpr std::array<char, 7> source = OBFUSCATE_SOURCE("%s(%d)", 0x49D33529F1556333ULL);
-    g_windowMgr.Confirm(FormatString(OBFUSCATE_DECRYPT(0x49D33529F1556333ULL, source), text, PINCODE_UNKNOWN_9), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(FormatString(OBFUSCATE_DECRYPT(0x49D33529F1556333ULL, source), text, PINCODE_UNKNOWN_9), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   }
   case PINCODE_UNKNOWN_10: {
     const char* text = LookupMessage(MSI_TAREN_LOGINREFUSE_FAIL_SYSTEM);
     constexpr std::array<char, 7> source = OBFUSCATE_SOURCE("%s(%d)", 0x01CB4F1DF9D3F931ULL);
-    g_windowMgr.Confirm(FormatString(OBFUSCATE_DECRYPT(0x01CB4F1DF9D3F931ULL, source), text, PINCODE_UNKNOWN_10), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(FormatString(OBFUSCATE_DECRYPT(0x01CB4F1DF9D3F931ULL, source), text, PINCODE_UNKNOWN_10), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   }
   case PINCODE_UNKNOWN_11: {
     const char* text = LookupMessage(MSI_TAREN_LOGINREFUSE_FAIL_SYSTEM);
     constexpr std::array<char, 7> source = OBFUSCATE_SOURCE("%s(%d)", 0xC5B1BBCD9BC9C997ULL);
-    g_windowMgr.Confirm(FormatString(OBFUSCATE_DECRYPT(0xC5B1BBCD9BC9C997ULL, source), text, PINCODE_UNKNOWN_11), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(FormatString(OBFUSCATE_DECRYPT(0xC5B1BBCD9BC9C997ULL, source), text, PINCODE_UNKNOWN_11), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     break;
   }
   }
@@ -2302,7 +2304,7 @@ void CLoginMode::Zc_Accept_Enter3(const AcceptEnterPositionPacket* packet) {
   g_session.m_startTimeTicks = std::chrono::system_clock::now().time_since_epoch().count();
   g_session.m_loginTimeTicks = std::chrono::system_clock::now().time_since_epoch().count();
   g_session.SetServerTime(packet->startTime);
-  g_session.SetOption(11, 1);
+  g_session.SetOption(SESSION_OPTION_WHISPER_BLOCK_SYNC, 1);
   const int x = (packet->posDir[0] << 2) | (packet->posDir[1] >> 6);
   const int y = ((packet->posDir[1] & 0x3F) << 4) | (packet->posDir[2] >> 4);
   const int dir = packet->posDir[2] & 0xF;
@@ -2315,7 +2317,7 @@ void CLoginMode::Zc_Accept_Enter3(const AcceptEnterPositionPacket* packet) {
   UIWaitWnd* waitWnd = static_cast<UIWaitWnd*>(g_windowMgr.EnsureWindow(WID_WAITWND));
   waitWnd->SetMessage(LookupMessage(MSI_PLEASE_BE_PATIENT), 17, 1);
   GetRagConnection().SetBlock(0);
-  g_session.SetOption(17, 0);
+  g_session.SetOption(SESSION_OPTION_ZONE_ENTER_PENDING, 0);
   if (g_pingLogEnabled) {
     FILE* file = fopen("PingLog.txt", "at");
     if (file) {
@@ -2396,7 +2398,7 @@ void CLoginMode::ShowLoginError(int code, int argument) {
   case REFUSE_INVALID_PASSWD:
     if (g_serviceType == ServiceKorea && ++g_loginFailCount >= 3) {
       message = std::string(PasswordRetryExceededMessage{}().Text());
-      if (g_windowMgr.Confirm(message.c_str(), 0, true, true, 0, "메시지", 280, 120, 0) == ID_OK) {
+      if (g_windowMgr.Confirm(message.c_str(), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) == ID_OK) {
         if (g_session.m_channelCopId == CHANNEL_COP_HANGAME) {
           constexpr std::array<char, 23> urlSource = OBFUSCATE_SOURCE("http://www.hangame.com", 0xED796785D1DF137FULL);
           const char* file = OBFUSCATE_DECRYPT(0xED796785D1DF137FULL, urlSource);
@@ -2479,7 +2481,7 @@ void CLoginMode::ShowLoginError(int code, int argument) {
     if (g_serviceType == ServiceKorea) {
       constexpr std::array<char, 48> textSource = OBFUSCATE_SOURCE("비밀 번호 변경 후, 다시 접속 해주시기 바랍니다.", 0xF14F79170939C7F1ULL);
       message = std::string(OBFUSCATE_DECRYPT(0xF14F79170939C7F1ULL, textSource));
-      if (g_windowMgr.Confirm(message.c_str(), 0, true, true, 0, "메시지", 280, 120, 0) == ID_OK) {
+      if (g_windowMgr.Confirm(message.c_str(), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) == ID_OK) {
         constexpr std::array<char, 65> urlSource = OBFUSCATE_SOURCE("http://www.ragnarok.co.kr/setNewPW/password_change_agreement.asp", 0x7F2DFFC1ABE91F2BULL);
         const char* file = OBFUSCATE_DECRYPT(0x7F2DFFC1ABE91F2BULL, urlSource);
         constexpr std::array<char, 5> source = OBFUSCATE_SOURCE("open", 0xFD69A9B3F311818DULL);
@@ -2497,7 +2499,7 @@ void CLoginMode::ShowLoginError(int code, int argument) {
     break;
   case REFUSE_BLOCK_INVALID: {
     message = static_cast<const std::string&>(FormatOwnedString(LookupMessage(MSI_RE17), argument));
-    if (g_windowMgr.Confirm(message.c_str(), 2, true, true, 0, "메시지", 280, 120, 0) == ID_YES) {
+    if (g_windowMgr.Confirm(message.c_str(), MESSAGE_BOX_YES_NO, true, true, 0, "메시지", 280, 120, 0) == ID_YES) {
       g_modeMgr.Quit();
     }
     message = "";
@@ -2607,7 +2609,7 @@ void CLoginMode::ShowLoginError(int code, int argument) {
     message = LookupMessage(MSI_REFUSE_LOGIN_ACCESSTICKET);
     break;
   case REFUSE_CHANGE_PASSWD_FORCE:
-    if (g_windowMgr.Confirm(LookupMessage(MSI_REFUSE_CHANGE_PASSWD_FORCE), 0, true, true, 0, "메시지", 280, 120, 0) == ID_OK) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_REFUSE_CHANGE_PASSWD_FORCE), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) == ID_OK) {
       const char* file = LookupMessage(MSI_REFUSE_CHANGE_PASSWD_SITE);
       constexpr std::array<char, 5> source = OBFUSCATE_SOURCE("open", 0x9B0F234DEFDF7593ULL);
       ShellExecuteA(hWnd, OBFUSCATE_DECRYPT(0x9B0F234DEFDF7593ULL, source), file, nullptr, nullptr, SW_SHOWNORMAL);
@@ -2642,7 +2644,7 @@ void CLoginMode::ShowLoginError(int code, int argument) {
   }
 
   if (!message.empty()) {
-    g_windowMgr.Confirm(message.c_str(), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(message.c_str(), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     if (code == REFUSE_INVALID_VERSION || code == REFUSE_DELETED_ACCOUNT) {
       this->SendMsg(MM_QUIT, 0, 0, 0, 0);
     }
@@ -3062,7 +3064,7 @@ int CLoginMode::SendMsg(int event, int argument1, int argument2, int argument3, 
   switch (event) {
   case MM_SOCKETERROR:
     GetRagConnection().Close();
-    if (g_windowMgr.Confirm(LookupMessage(MSI_UNABLE_TO_CONNECT_SERVER), 0, true, true, 0, "메시지", 280, 120, 0) != ID_CONNECTION_FAILED_UNUSED_269) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_UNABLE_TO_CONNECT_SERVER), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0) != ID_CONNECTION_FAILED_UNUSED_269) {
       g_charServerAccountIdPending = 0;
       this->pendingCursorType = LOGIN_STATE_LOGIN;
     }
@@ -3316,7 +3318,7 @@ int CLoginMode::SendMsg(int event, int argument1, int argument2, int argument3, 
     break;
   case LMM_DISCONNECT_ACSVR:
     GetRagConnection().Close();
-    if (g_windowMgr.Confirm(LookupMessage(MSI_SERVER_CONNECTION_FAILED), 0, true, false, 0, "메시지", 280, 120, 0) != ID_CONNECTION_FAILED_UNUSED_269) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_SERVER_CONNECTION_FAILED), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0) != ID_CONNECTION_FAILED_UNUSED_269) {
       this->otpStarted = timeGetTime();
       g_charServerAccountIdPending = 0;
       this->pendingCursorType = LOGIN_STATE_LOGIN;
@@ -3347,7 +3349,7 @@ int CLoginMode::SendMsg(int event, int argument1, int argument2, int argument3, 
       return 0;
     }
 
-    g_windowMgr.Confirm(LookupMessage(MSI_CANT_CONNECT_TO_PAY_SERVER), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_CANT_CONNECT_TO_PAY_SERVER), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     this->pendingCursorType = LOGIN_STATE_SELECT_SERVER;
     break;
   }
@@ -4027,7 +4029,7 @@ void CLoginMode::OnChangeState(int value) {
       packet.authCode = g_session.m_authCode;
       packet.sex = static_cast<unsigned char>(g_session.GetCurrentSex());
       GetRagConnection().Send(GetRagConnection().GetPacketSize(packet.packetType), &packet);
-      g_session.SetOption(17, 1);
+      g_session.SetOption(SESSION_OPTION_ZONE_ENTER_PENDING, 1);
       GetRagConnection().SetBlock(1);
       UIWaitWnd* tempWaitWnd = static_cast<UIWaitWnd*>(g_windowMgr.EnsureWindow(WID_WAITWND));
       tempWaitWnd->SetMessage(LookupMessage(MSI_WAITING_RESPONSE_FROM_SERVER), 16, 1);
@@ -4070,7 +4072,7 @@ void CLoginMode::OnChangeState(int value) {
     if (ReplayFileList::Instance().Open(REPLAY_FILE_READ, 0, 0) == 1) {
       this->pendingCursorType = LOGIN_STATE_PLAY_REPLAY;
     } else {
-      g_windowMgr.Confirm(LookupMessage(MSI_NOT_FOUND_REPLAY_FILE), 4, true, true, 0, "메시지", 280, 120, 0);
+      g_windowMgr.Confirm(LookupMessage(MSI_NOT_FOUND_REPLAY_FILE), MESSAGE_BOX_CANCEL, true, true, 0, "메시지", 280, 120, 0);
       this->pendingCursorType = LOGIN_STATE_REPLAY_SERVER_LIST;
     }
     break;

@@ -684,7 +684,7 @@ void CGameActor::ResetState() {
   this->stateFlags = 0;
   this->SetRiding(0);
   this->effectState = OPT2_NONE;
-  this->pkMode = 0;
+  this->pkModeOrPetPerformance = 0;
   this->vanishTime = 0;
   this->auraLevel = 0;
   this->hasLevelAura = 0;
@@ -712,9 +712,10 @@ void CGameActor::ResetState() {
   this->transformPriority = 0;
   this->charmType = 0;
   this->charmCount = 0;
-  for (int index = 0; index < 6; ++index) {
-    this->movementState[index] = 0;
+  for (int index = 0; index < 5; ++index) {
+    this->tetraBalls[index] = 0;
   }
+  this->destinationCellX = 0;
   this->hasHp = 0;
   this->cartType = 0;
   this->hpGaugeWindow = nullptr;
@@ -1453,7 +1454,8 @@ void CGameActor::ClearTetraBalls(int effectId) {
     break;
   }
 
-  for (int i = 0; i < 6; ++i) {
-    this->movementState[i] = 0;
+  for (int i = 0; i < 5; ++i) {
+    this->tetraBalls[i] = 0;
   }
+  this->destinationCellX = 0;
 }

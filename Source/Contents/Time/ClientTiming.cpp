@@ -689,15 +689,16 @@ void CSession::SetShopItem(int shopId, unsigned int index, int itemId, int first
   }
 }
 
-// INLINED
-static __forceinline int LookupShopId(CSession& session, std::string name) {
-  std::string key = name;
-  if (key.empty()) {
-    key = session.m_navigationPlayerMap;
+// OFFSET: 0x00DE3B10
+// FUNCTION: fn_23485
+int CSession::FindShopId(std::string name) {
+  std::string mapName = name;
+  if (mapName.empty()) {
+    mapName = this->m_navigationPlayerMap;
   }
 
-  const auto found = session.m_nameToId.find(key);
-  if (found == session.m_nameToId.end()) {
+  const auto found = this->m_nameToId.find(mapName);
+  if (found == this->m_nameToId.end()) {
     return -1;
   }
   return found->second;
@@ -706,7 +707,7 @@ static __forceinline int LookupShopId(CSession& session, std::string name) {
 // OFFSET: 0x00E006E0
 // FUNCTION: fn_23643
 bool CSession::AddShopName(std::string name, int shopId) {
-  if (LookupShopId(*this, name) != -1) {
+  if (this->FindShopId(name) != -1) {
     return true;
   }
 
@@ -968,8 +969,8 @@ void CSession::LoadDamageSkinSettings() {
 
 struct MapObjectLightLess {
   // INLINED
-  bool operator()(const MapObjectLightEntry& left, const MapObjectLightEntry& right) const {
-    return std::strcmp(left.name, right.name) < 0;
+  bool operator()(const std::pair<const char*, bool>& left, const std::pair<const char*, bool>& right) const {
+    return std::strcmp(left.first, right.first) < 0;
   }
 };
 
@@ -982,7 +983,7 @@ BOOL CSession::LoadMapObjectLightTable() {
   const bool result = this->m_tableLoader.LoadTokens(tokens, "mapObjLightTable.txt", COMMON_OBJECT_TOKENS_HASH);
   for (auto token = tokens.begin(); token != tokens.end(); token += 2) {
     const bool enabled = std::strcmp("off", token[1]) != 0;
-    this->m_mapObjectLights.push_back(MapObjectLightEntry{token[0], enabled});
+    this->m_mapObjectLights.push_back({token[0], enabled});
   }
   std::sort(this->m_mapObjectLights.begin(), this->m_mapObjectLights.end(), MapObjectLightLess());
   return result;

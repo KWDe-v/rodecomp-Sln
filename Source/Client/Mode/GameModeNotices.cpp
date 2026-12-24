@@ -2243,7 +2243,7 @@ void CGameMode::ReceiveRodexOpen(const unsigned char* packet) {
       g_windowMgr.EnsureWindow(WID_RODEXCOMPOSEWND);
       const char* recipient = open->recipient;
       if (recipient) {
-        static_cast<UIRodexContentsWnd*>(static_cast<UIWindow*>(g_windowMgr.rodexComposeWnd))->SetContentsText(recipient);
+        g_windowMgr.rodexComposeWnd->SetRecipientName(recipient);
       }
     }
   } else {
@@ -3827,7 +3827,7 @@ struct PacketLengthHeader {
 void CGameMode::ReceiveStorageNormalListOld(const unsigned char* data) {
   const auto* packet = reinterpret_cast<const PacketLengthHeader*>(data);
   g_windowMgr.EnsureWindow(WID_ITEMSTOREWND);
-  const int count = static_cast<unsigned int>(packet->length - 4) / sizeof(NormalItemRecord);
+  const int count = (packet->length - sizeof(PacketLengthHeader)) / sizeof(NormalItemRecord);
   const NormalItemRecord *records = reinterpret_cast<const NormalItemRecord*>(packet + 1);
   for (int i = 0; i < count; ++i) {
     ITEM_INFO item;
@@ -3908,7 +3908,7 @@ struct CardItemExpiryRecord {
 void CGameMode::ReceiveStorageEquipListOld(const unsigned char* data) {
   const auto* packet = reinterpret_cast<const PacketLengthHeader*>(data);
   g_windowMgr.EnsureWindow(WID_ITEMSTOREWND);
-  const int count = static_cast<unsigned int>(packet->length - 4) / sizeof(EquipItemRecord);
+  const int count = (packet->length - sizeof(PacketLengthHeader)) / sizeof(EquipItemRecord);
   const EquipItemRecord *records = reinterpret_cast<const EquipItemRecord*>(packet + 1);
   for (int i = 0; i < count; ++i) {
     ITEM_INFO item;
@@ -3934,7 +3934,7 @@ void CGameMode::ReceiveStorageEquipListOld(const unsigned char* data) {
 void CGameMode::ReceiveStorageItemListEquip(const unsigned char* data) {
   const auto* packet = reinterpret_cast<const PacketLengthHeader*>(data);
   g_windowMgr.EnsureWindow(WID_ITEMSTOREWND);
-  const int count = static_cast<unsigned int>(packet->length - 4) / sizeof(StorageEquipItemRecord);
+  const int count = (packet->length - sizeof(PacketLengthHeader)) / sizeof(StorageEquipItemRecord);
   for (int i = 0; i < count; ++i) {
     const StorageEquipItemRecord *record = reinterpret_cast<const StorageEquipItemRecord*>(packet + 1) + i;
     ITEM_INFO item;
@@ -3964,7 +3964,7 @@ void CGameMode::ReceiveStorageItemListEquip(const unsigned char* data) {
 void CGameMode::ReceiveStorageItemListNormal(const unsigned char* data) {
   const auto* packet = reinterpret_cast<const PacketLengthHeader*>(data);
   g_windowMgr.EnsureWindow(WID_ITEMSTOREWND);
-  const int count = static_cast<unsigned int>(packet->length - 4) / sizeof(StorageNormalItemRecord);
+  const int count = (packet->length - sizeof(PacketLengthHeader)) / sizeof(StorageNormalItemRecord);
   for (int i = 0; i < count; ++i) {
     const StorageNormalItemRecord *record = reinterpret_cast<const StorageNormalItemRecord*>(packet + 1) + i;
     ITEM_INFO item;
@@ -3992,7 +3992,7 @@ void CGameMode::ReceiveStorageItemListNormal(const unsigned char* data) {
 void CGameMode::ReceiveStorageNormalListOld2(const unsigned char* data) {
   const auto* packet = reinterpret_cast<const PacketLengthHeader*>(data);
   g_windowMgr.EnsureWindow(WID_ITEMSTOREWND);
-  const int count = static_cast<unsigned int>(packet->length - 4) / sizeof(CardItemRecord);
+  const int count = (packet->length - sizeof(PacketLengthHeader)) / sizeof(CardItemRecord);
   const CardItemRecord *records = reinterpret_cast<const CardItemRecord*>(packet + 1);
   for (int i = 0; i < count; ++i) {
     ITEM_INFO item;
@@ -4018,7 +4018,7 @@ void CGameMode::ReceiveStorageNormalListOld2(const unsigned char* data) {
 void CGameMode::ReceiveStorageNormalListOld3(const unsigned char* data) {
   const auto* packet = reinterpret_cast<const PacketLengthHeader*>(data);
   g_windowMgr.EnsureWindow(WID_ITEMSTOREWND);
-  const int count = static_cast<unsigned int>(packet->length - 4) / sizeof(CardItemExpiryRecord);
+  const int count = (packet->length - sizeof(PacketLengthHeader)) / sizeof(CardItemExpiryRecord);
   const CardItemExpiryRecord *entries = reinterpret_cast<const CardItemExpiryRecord*>(packet + 1);
   for (int i = 0; i < count; ++i) {
     ITEM_INFO item;
@@ -8142,7 +8142,7 @@ struct GuildMemberKickedPacket {
 struct GuildMemberLeftPacket2 {
   /* 0000 */ std::uint16_t packetType;
   /* 0002 */ std::uint32_t characterId;
-  /* 0006 */ char reason[30];
+  /* 0006 */ char reason[40];
 };
 #pragma pack(pop)
 
@@ -8275,10 +8275,10 @@ struct PartyRosterRecord50 {
   /* 0000 */ std::uint32_t accountId;
   /* 0004 */ char name[24];
   /* 001C */ char mapName[16];
-  /* 002C */ unsigned char member;
+  /* 002C */ unsigned char leader;
   /* 002D */ unsigned char offline;
-  /* 002E */ std::int16_t x;
-  /* 0030 */ std::int16_t y;
+  /* 002E */ std::int16_t job;
+  /* 0030 */ std::int16_t level;
 };
 #pragma pack(pop)
 
@@ -8326,10 +8326,10 @@ void CGameMode::SetPartyMemberList(const char* value, std::vector<PartyRosterEnt
     member.characterId = entry.characterId;
     member.name = name;
     member.map = map;
-    member.leader = entry.member;
+    member.leader = entry.leader;
     member.offline = entry.offline;
-    member.job = static_cast<std::uint16_t>(entry.x);
-    member.level = static_cast<std::uint16_t>(entry.y);
+    member.job = static_cast<std::uint16_t>(entry.job);
+    member.level = static_cast<std::uint16_t>(entry.level);
     member.color = member.offline == 0 ? 0x493A37 : 0xA38A86;
     if (member.accountId == g_session.m_aid && member.leader == 0) {
       member.color = 0x6F3007;
@@ -8373,10 +8373,10 @@ void CGameMode::ReceivePartyInfo2(const unsigned char* data) {
       entry.accountId = entries->accountId;
       std::memcpy(entry.name, entries->name, sizeof(entry.name));
       std::memcpy(entry.mapName, entries->mapName, sizeof(entry.mapName));
-      entry.member = entries->member;
+      entry.leader = entries->leader;
       entry.offline = entries->offline;
-      entry.x = entries->x;
-      entry.y = entries->y;
+      entry.job = entries->job;
+      entry.level = entries->level;
       members.push_back(entry);
       ++entries;
     } while (--remaining != 0);
@@ -8414,15 +8414,17 @@ void CGameMode::CommitRefreshedItem(ITEM_INFO& item, long long location, long lo
 
 // OFFSET: 0x00D6D850
 // FUNCTION: fn_22091
-void CGameMode::RefreshInventoryOrEquipItem(std::uint16_t itemId, unsigned char damaged, std::uint16_t refine, ItemCardSlots cards, ItemSlotOptions options) {
-  ITEM_INFO item = g_session.LookupClientItemByIdentity(itemId);
+void CGameMode::RefreshInventoryOrEquipItem(
+  std::uint16_t itemIndex, unsigned char damaged, std::uint16_t refine, ItemCardSlots cards, ItemSlotOptions options
+) {
+  ITEM_INFO item = g_session.LookupClientItemByIdentity(itemIndex);
   int lookup = 0;
   int slot = 0;
   if (item.itemIndex == 0) {
-    item = g_session.FindEquippedItem(itemId, &slot);
+    item = g_session.FindEquippedItem(itemIndex, &slot);
     lookup = 1;
     if (item.itemIndex == 0) {
-      item = g_session.FindCostumeItem(itemId, &slot);
+      item = g_session.FindCostumeItem(itemIndex, &slot);
       lookup = 2;
     }
   }
@@ -8516,21 +8518,30 @@ void CGameMode::ReceiveWhisper(const unsigned char* data) {
   this->ProcessWhisper(0, std::string(nameBuffer), text, packet->isAdmin != 0);
 }
 
+struct WhisperBlockListEntry {
+  /* 0000 */ char name[24];
+};
+
+static_assert(sizeof(WhisperBlockListEntry) == 24);
+
 // OFFSET: 0x00D48720
 // FUNCTION: fn_51032
 void CGameMode::ReceiveWhisperBlockList(const unsigned char* data) {
   const auto* packet = reinterpret_cast<const PacketLengthHeader*>(data);
   g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
-  const int count = (packet->length - 4) / 24;
+  constexpr int headerSize = sizeof(PacketLengthHeader);
+  constexpr int entrySize = sizeof(WhisperBlockListEntry);
+  const int count = (packet->length - headerSize) / entrySize;
   char name[25];
   name[24] = '\0';
   const char* text = LookupMessage(count != 0 ? MSI_BLOCK_LIST : MSI_NO_BLOCK_LIST);
   g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF00, 0, 0, 0);
   for (int i = 0; i < count; ++i) {
-    if (i * 24 + 4 > packet->length) {
+    if (i * entrySize + headerSize > packet->length) {
       break;
     }
-    std::memcpy(name, reinterpret_cast<const unsigned char*>(packet + 1) + i * 24, 24);
+    const auto* entry = reinterpret_cast<const WhisperBlockListEntry*>(packet + 1) + i;
+    std::memcpy(name, entry->name, sizeof(entry->name));
     g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(name), 0xFFFF00, 0, 0, 0);
   }
 }

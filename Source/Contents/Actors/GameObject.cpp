@@ -907,7 +907,7 @@ void CRenderObject::RenderBlur(
 void CRenderObject::DrawQuad(const SpriteQuad& quad, const std::uint32_t* palette, int blend, float offsetX, float offsetY, int depthOffset) {
   SpriteAtlasRecord record{};
   const SpriteRleImage* image = quad.image;
-  CTexture* texture = static_cast<CTexture*>(const_cast<void*>(image->surface));
+  CTexture* texture = image->surface;
   if (!texture) {
     texture = g_renderer->atlas.Find(image, palette, record);
     if (!texture) {
@@ -916,10 +916,10 @@ void CRenderObject::DrawQuad(const SpriteQuad& quad, const std::uint32_t* palett
   } else {
     record.u0 = 0.0f;
     record.v0 = 0.0f;
-    record.u1 = static_cast<float>(static_cast<const CTexture*>(image->surface)->ImageWidth()) /
-                static_cast<float>(static_cast<const CTexture*>(image->surface)->TextureWidth());
-    record.v1 = static_cast<float>(static_cast<const CTexture*>(image->surface)->ImageHeight()) /
-                static_cast<float>(static_cast<const CTexture*>(image->surface)->TextureHeight());
+    record.u1 = static_cast<float>(image->surface->ImageWidth()) /
+                static_cast<float>(image->surface->TextureWidth());
+    record.v1 = static_cast<float>(image->surface->ImageHeight()) /
+                static_cast<float>(image->surface->TextureHeight());
   }
 
   const double rhwBias = depthOffset * 0.0002;
@@ -2166,7 +2166,7 @@ void CGameActor::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t
   case AM_ATTR_STATE_CHANGE: {
     const int* states = reinterpret_cast<const int*>(b);
     this->SetStatusStates(states[0], states[1], states[2], true);
-    this->pkMode = states[3];
+    this->pkModeOrPetPerformance = states[3];
     break;
   }
   case AM_STANDENTRY: {
@@ -2186,7 +2186,7 @@ void CGameActor::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t
     this->render.angle = static_cast<float>((entry->direction + 4) * 45);
     this->xSize = entry->xSize;
     this->ySize = entry->ySize;
-    this->movementState[5] = entry->cellX;
+    this->destinationCellX = entry->cellX;
     this->destCellY = entry->cellY;
     this->headType = entry->head;
     this->SetStatusStates(entry->bodyState, entry->stateFlags, entry->effectState, false);
@@ -2220,7 +2220,7 @@ void CGameActor::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t
     this->render.angle = static_cast<float>((entry->direction + 4) * 45);
     this->xSize = entry->xSize;
     this->ySize = entry->ySize;
-    this->movementState[5] = entry->cellX;
+    this->destinationCellX = entry->cellX;
     this->destCellY = entry->cellY;
     this->moveSpeed = entry->speed;
     this->headType = entry->head;
@@ -2240,7 +2240,7 @@ void CGameActor::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t
     } else {
       this->SetState(ST_STAND, 1);
     }
-    this->pkMode = entry->pkMode;
+    this->pkModeOrPetPerformance = entry->pkMode;
     if (entry->job == JT_GUILD_FLAG || entry->job == JT_EMPELIUM) {
       this->SetGuildInfo(entry->guildId, entry->guildVersion);
     }
@@ -2269,7 +2269,7 @@ void CGameActor::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t
     this->headType = entry->head;
     this->SetSprAct(entry->job, entry->sex, 0);
     this->SetStatusStates(entry->bodyState, entry->stateFlags, entry->effectState, false);
-    this->pkMode = entry->pkMode;
+    this->pkModeOrPetPerformance = entry->pkMode;
     this->SetGuildInfo(entry->guildId, entry->guildVersion);
     this->SetPropensityInfo(entry->honor, entry->virtue);
     this->moveSpeed = entry->speed;
@@ -2281,7 +2281,7 @@ void CGameActor::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t
     this->placement.position.y =
       gameMode->scene->terrain->Height(this->placement.position.x, this->placement.position.z);
     if (this->FindRoute(entry->startX, entry->startY, entry->startSubX, entry->startSubY, entry->destX, entry->destY, entry->speed)) {
-      this->movementState[5] = entry->destX;
+      this->destinationCellX = entry->destX;
       this->destCellY = entry->destY;
       this->SetState(ST_MOVE, 1);
       this->pathStartCell = 0;
@@ -2308,11 +2308,11 @@ void CGameActor::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t
     this->headType = entry->head;
     this->SetSprAct(entry->job, entry->sex, 1);
     this->SetStatusStates(entry->bodyState, entry->stateFlags, entry->effectState, false);
-    this->pkMode = entry->pkMode;
+    this->pkModeOrPetPerformance = entry->pkMode;
     this->SetGuildInfo(entry->guildId, entry->guildVersion);
     this->SetPropensityInfo(entry->honor, entry->virtue);
     if (this->FindRoute(entry->startX, entry->startY, entry->startSubX, entry->startSubY, entry->destX, entry->destY, entry->speed)) {
-      this->movementState[5] = entry->destX;
+      this->destinationCellX = entry->destX;
       this->destCellY = entry->destY;
       this->SetState(ST_MOVE, 1);
       this->pathStartCell = 0;
@@ -2323,7 +2323,7 @@ void CGameActor::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t
     const int* route = reinterpret_cast<const int*>(b);
     this->routeStartTick = route[0];
     if (this->FindRoute(route[1], route[2], route[3], route[4], route[5], route[6], this->moveSpeed)) {
-      this->movementState[5] = route[5];
+      this->destinationCellX = route[5];
       this->destCellY = route[6];
       this->SetState(ST_MOVE, 1);
       this->pathStartCell = 0;
@@ -2393,12 +2393,12 @@ void CGameActor::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t
       g_windowMgr.Schedule(this->actorWindows[3]);
       this->actorWindows[3] = 0;
       if (this->render.accountId == g_session.m_aid) {
-        if (g_session.m_playerMessage82Pending == true) {
+        if (g_session.m_progressPending == true) {
           ProgressPacket packet;
           packet.packetType = ID_CZ_PROGRESS;
           GetRagConnection().Send(GetRagConnection().GetPacketSize(packet.packetType), &packet);
         }
-        g_session.m_playerMessage82Pending = false;
+        g_session.m_progressPending = false;
       }
     }
     break;
@@ -2465,7 +2465,7 @@ void CGameActor::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t
     if (e == 0) {
       lying = true;
     }
-    this->movementState[5] = destX;
+    this->destinationCellX = destX;
     this->destCellY = destY;
     if (found) {
       CGameMode* gameMode = g_modeMgr.GetGameMode();
@@ -2501,7 +2501,7 @@ void CGameActor::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t
     break;
   }
   case AM_CORRECT_POS:
-    this->movementState[5] = static_cast<int>(b);
+    this->destinationCellX = static_cast<int>(b);
     this->destCellY = static_cast<int>(c);
     mode->CellCenter(static_cast<int>(b), static_cast<int>(c), this->placement.position.x, this->placement.position.z);
     break;
