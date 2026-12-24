@@ -617,8 +617,9 @@ void CGameActor::OpenWordDisplay() {
 // OFFSET: 0x00CAFDD0
 // FUNCTION: fn_51331
 void CRenderObject::ConvertPaletteToGray(CPaletteRes* palette) {
-  std::uint8_t gray[1024];
-  for (int index = 0; index < 256; ++index) {
+  constexpr int paletteEntryCount = sizeof(palette->palette) / sizeof(palette->palette[0]);
+  std::uint8_t gray[paletteEntryCount * 4];
+  for (int index = 0; index < paletteEntryCount; ++index) {
     const int source = palette->palette[index];
     const int color = ((source & 0x1F) << 3) + ((source & 0x3E0) << 6) + ((source & 0x7C00) << 9) - 0x01000000;
     gray[index * 4 + 3] = static_cast<std::uint8_t>(color >> 24);
@@ -628,7 +629,7 @@ void CRenderObject::ConvertPaletteToGray(CPaletteRes* palette) {
     gray[index * 4 + 2] = value;
   }
 
-  ConvertSpritePalette(palette->palette, gray, 256);
+  ConvertSpritePalette(palette->palette, gray, paletteEntryCount);
 }
 
 // OFFSET: 0x00CAFEC0
@@ -3105,19 +3106,20 @@ void RenderBounds::Set(float left, float top, float right, float bottom, float o
 // OFFSET: 0x00CC4210
 // FUNCTION: fn_21160
 void RenderBounds::Include(const float* box) {
-  const float minX = box[1] < box[3] ? box[1] : box[3];
-  const float maxX = box[1] > box[3] ? box[1] : box[3];
+  enum BoxIndex : int { topIndex, firstXIndex, bottomIndex, secondXIndex };
+  const float minX = box[firstXIndex] < box[secondXIndex] ? box[firstXIndex] : box[secondXIndex];
+  const float maxX = box[firstXIndex] > box[secondXIndex] ? box[firstXIndex] : box[secondXIndex];
   if (this->left > minX) {
     this->left = minX;
   }
-  if (this->top > box[0]) {
-    this->top = box[0];
+  if (this->top > box[topIndex]) {
+    this->top = box[topIndex];
   }
   if (maxX > this->right) {
     this->right = maxX;
   }
-  if (box[2] > this->bottom) {
-    this->bottom = box[2];
+  if (box[bottomIndex] > this->bottom) {
+    this->bottom = box[bottomIndex];
   }
 }
 
@@ -4992,12 +4994,12 @@ CCharacterNpc::~CCharacterNpc() {
 
 // OFFSET: 0x00CBFC40
 // FUNCTION: fn_21120
-void CGameActor::SetStatusStates(int bodyState, std::uint32_t stateFlags, int effectState, bool notify) {
+void CGameActor::SetStatusStates(int bodyState, std::uint32_t stateFlags, int healthState, bool notify) {
   const int previousBodyState = this->bodyState;
   const std::uint32_t previousFlags = this->stateFlags;
   this->bodyState = bodyState;
   this->stateFlags = stateFlags;
-  this->effectState = effectState;
+  this->healthState = healthState;
   CWorld* world = g_modeMgr.GetGameMode()->scene;
   SpriteColor& color = this->render.colorChannels;
 
@@ -5362,7 +5364,7 @@ void CGameActor::SetStatusStates(int bodyState, std::uint32_t stateFlags, int ef
     }
   }
 
-  if (this->effectState & OPT2_DPOISON) {
+  if (this->healthState & OPT2_DPOISON) {
     if (this->render.accountId == g_session.m_aid) {
       g_playerPoisoned = 1;
     }
@@ -5380,7 +5382,7 @@ void CGameActor::SetStatusStates(int bodyState, std::uint32_t stateFlags, int ef
         this->LaunchEffect(EF_POISON, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
       }
     }
-  } else if (this->effectState & OPT2_POISON) {
+  } else if (this->healthState & OPT2_POISON) {
     if (this->render.accountId == g_session.m_aid) {
       g_playerPoisoned = 1;
     }
@@ -5407,7 +5409,7 @@ void CGameActor::SetStatusStates(int bodyState, std::uint32_t stateFlags, int ef
     g_playerPoisoned = 0;
   }
 
-  if (this->effectState & OPT2_CURSE) {
+  if (this->healthState & OPT2_CURSE) {
     this->SendMsg(nullptr, AM_MAKE_CURSE_EFFECT, 0, 0, 0, 0, 0, 0);
     this->render.colorLocked = 1;
     color.green = 0x32;
@@ -5423,7 +5425,7 @@ void CGameActor::SetStatusStates(int bodyState, std::uint32_t stateFlags, int ef
     this->SendMsg(nullptr, AM_DELETE_CURSE_EFFECT, 0, 0, 0, 0, 0, 0);
   }
 
-  if (this->effectState & OPT2_SILENCE) {
+  if (this->healthState & OPT2_SILENCE) {
     if (notify) {
       const vector3d& player = static_cast<const CRenderObject*>(g_modeMgr.GetGameMode()->scene->player)->placement.position;
       g_soundMgr->PlayWave(
@@ -5435,20 +5437,20 @@ void CGameActor::SetStatusStates(int bodyState, std::uint32_t stateFlags, int ef
     this->SendMsg(nullptr, AM_DELETE_SILENCE_EFFECT, 0, 0, 0, 0, 0, 0);
   }
 
-  if (this->effectState & OPT2_ANGELUS) {
+  if (this->healthState & OPT2_ANGELUS) {
     this->SendMsg(nullptr, AM_MAKE_ANGELUS_EFFECT, 0, 0, 0, 0, 0, 0);
   } else {
     this->SendMsg(nullptr, AM_DELETE_ANGELUS_EFFECT, 0, 0, 0, 0, 0, 0);
   }
 
-  if ((this->effectState & OPT2_CONFUSION) && notify) {
+  if ((this->healthState & OPT2_CONFUSION) && notify) {
     const vector3d& player = static_cast<const CRenderObject*>(g_modeMgr.GetGameMode()->scene->player)->placement.position;
     g_soundMgr->PlayWave(
       "_confusion.wav", this->placement.position.x - player.x, 0.0f, this->placement.position.z - player.z, 250, 40, 1.0f, 0
     );
   }
 
-  if (this->effectState & OPT2_BLIND) {
+  if (this->healthState & OPT2_BLIND) {
     if (this->render.accountId == g_session.m_aid) {
       g_overrideColor = 1;
     }
@@ -5475,7 +5477,7 @@ void CGameActor::SetStatusStates(int bodyState, std::uint32_t stateFlags, int ef
     this->render.isMotionFreezed = false;
   }
 
-  if ((this->effectState & (OPT2_DPOISON | OPT2_POISON | OPT2_CURSE)) == 0 && this->bodyState != OPT1_FREEZE && this->bodyState != OPT1_STONE && this->bodyState != OPT1_STONEWAIT &&
+  if ((this->healthState & (OPT2_DPOISON | OPT2_POISON | OPT2_CURSE)) == 0 && this->bodyState != OPT1_FREEZE && this->bodyState != OPT1_STONE && this->bodyState != OPT1_STONEWAIT &&
       this->GetInstant(3) != 1 && this->GetInstant(12) != 1 &&
       this->GetInstant(13) != 1 && this->GetInstant(14) != 1 &&
       this->GetInstant(15) != 1) {
