@@ -24,7 +24,7 @@ DirectDrawEnumeration::Filter g_directDrawFilter;
 // FUNCTION: fn_09777
 HRESULT DirectDrawEnumeration::Enumerate(Filter filter) {
   g_directDrawFilter = filter;
-  DirectDrawEnumerateExA(Adapter, nullptr, 7);
+  DirectDrawEnumerateExA(Adapter, nullptr, DDENUM_ATTACHEDSECONDARYDEVICES | DDENUM_DETACHEDSECONDARYDEVICES | DDENUM_NONDISPLAYDEVICES);
 
   if (g_directDrawModesSeen == 0) {
     return static_cast<HRESULT>(0x81000002u);
@@ -194,7 +194,8 @@ BOOL WINAPI DirectDrawEnumeration::Adapter(GUID* guid, char* description, char*,
   }
 
   DirectDrawDeviceRecord record{};
-  lstrcpynA(record.description, description, 39);
+  constexpr int descriptionCopyLimit = static_cast<int>(sizeof(record.description)) - 1;
+  lstrcpynA(record.description, description, descriptionCopyLimit);
   record.driverCaps.dwSize = sizeof(DDCAPS);
   record.emulationCaps.dwSize = sizeof(DDCAPS);
   draw->GetCaps(&record.driverCaps, &record.emulationCaps);

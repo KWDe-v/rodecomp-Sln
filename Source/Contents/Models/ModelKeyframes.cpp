@@ -85,58 +85,58 @@ ModelPositionKey::ModelPositionKey(int frame, float x, float y, float z) : frame
 // OFFSET: 0x0053FF20
 // FUNCTION: fn_01715
 void LegacyPositionTrack::Add(int frame, float x, float y, float z) {
-  ModelPositionKey key;
-  key.frame = frame;
-  key.x = x;
-  key.y = y;
-  key.z = z;
-  this->push_back(key);
+  ModelPositionKey positionKey;
+  positionKey.frame = frame;
+  positionKey.x = x;
+  positionKey.y = y;
+  positionKey.z = z;
+  this->push_back(positionKey);
 }
 
 // OFFSET: 0x0053FF80
 // FUNCTION: fn_52111
 void ModelPositionKeysV2::Add(int frame, float x, float y, float z) {
-  ModelVectorKey key;
-  key.frame = frame;
-  key.x = x;
-  key.y = y;
-  key.z = z;
-  this->push_back(std::move(key));
+  ModelVectorKey positionKey;
+  positionKey.frame = frame;
+  positionKey.x = x;
+  positionKey.y = y;
+  positionKey.z = z;
+  this->push_back(std::move(positionKey));
 }
 
 // OFFSET: 0x0053FFE0
 // FUNCTION: fn_01716
 void LegacyRotationTrack::Add(int frame, float x, float y, float z, float angle) {
-  angle *= 0.5f;
-  const float sine = ClientSin(angle);
+  const float halfAngle = angle * 0.5f;
+  const float sine = ClientSin(halfAngle);
   ModelRotationKey key;
   key.frame = frame;
   key.x = sine * x;
   key.y = sine * y;
   key.z = sine * z;
-  key.w = ClientCos(angle);
+  key.w = ClientCos(halfAngle);
   this->push_back(std::move(key));
 }
 
 // OFFSET: 0x00540080
 // FUNCTION: fn_48679
 void ModelQuaternionKeys::Add(int frame, float x, float y, float z, float angle) {
-  angle *= 0.5f;
-  const float sine = ClientSin(angle);
+  const float halfAngle = angle * 0.5f;
+  const float sine = ClientSin(halfAngle);
   ModelQuaternionKey key;
   key.frame = frame;
   key.x = sine * x;
   key.y = sine * y;
   key.z = sine * z;
-  key.w = ClientCos(angle);
+  key.w = ClientCos(halfAngle);
   this->push_back(std::move(key));
 }
 
 // OFFSET: 0x00540120
 // FUNCTION: fn_01717
 void LegacyScaleTrack::Add(int frame, float scaleX, float scaleY, float scaleZ, float x, float y, float z, float angle) {
-  angle *= 0.5f;
-  const float sine = ClientSin(angle);
+  const float halfAngle = angle * 0.5f;
+  const float sine = ClientSin(halfAngle);
   ModelScaleKey key;
   key.frame = frame;
   key.scaleX = scaleX;
@@ -145,7 +145,7 @@ void LegacyScaleTrack::Add(int frame, float scaleX, float scaleY, float scaleZ, 
   key.x = sine * x;
   key.y = sine * y;
   key.z = sine * z;
-  key.w = ClientCos(angle);
+  key.w = ClientCos(halfAngle);
   this->push_back(key);
 }
 

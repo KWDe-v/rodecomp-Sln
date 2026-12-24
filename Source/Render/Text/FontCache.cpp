@@ -93,12 +93,14 @@ bool FontEntry::operator<(const FontEntry& other) const {
 // OFFSET: 0x0054F770
 // FUNCTION: fn_45913
 const char* FontEntry::FindSystemFace() const {
+  constexpr DWORD reservedFlags = 0;
+  constexpr int matchingFaceResult = 0;
   LOGFONTA description = {};
   description.lfCharSet = static_cast<BYTE>(this->charset);
-  if (EnumFontFamiliesExA(GetDC(nullptr), &description, MatchFont, reinterpret_cast<LPARAM>(primary[this->family]), 0) == 0) {
+  if (EnumFontFamiliesExA(GetDC(nullptr), &description, MatchFont, reinterpret_cast<LPARAM>(primary[this->family]), reservedFlags) == matchingFaceResult) {
     return primary[this->family];
   }
-  if (EnumFontFamiliesExA(GetDC(nullptr), &description, MatchFont, reinterpret_cast<LPARAM>(fallback[this->family]), 0) == 0) {
+  if (EnumFontFamiliesExA(GetDC(nullptr), &description, MatchFont, reinterpret_cast<LPARAM>(fallback[this->family]), reservedFlags) == matchingFaceResult) {
     return fallback[this->family];
   }
   return nullptr;
@@ -201,7 +203,8 @@ __declspec(noinline) bool FontEntry::CreatePrivateFont() {
 // OFFSET: 0x0054E120
 // FUNCTION: fn_45912
 void FontEntry::LoadEmbeddedFont(std::int16_t familyIndex) {
-  this->font = CreateEmbeddedFont(12, familyIndex);
+  constexpr int legacyHeightArgument = 12;
+  this->font = CreateEmbeddedFont(legacyHeightArgument, familyIndex);
 }
 
 // OFFSET: 0x0054E140
