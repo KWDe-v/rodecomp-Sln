@@ -1,5 +1,6 @@
 #include "Client/Mode/GameModeEnums.h"
 #include "UI/Items/UIItemCollectionWnd.h"
+#include "UI/Menu/UIMenuIconWnd.h"
 #include "UI/Status/UIPetInfoWnd.h"
 #include "Contents/Navigation/NavigationManager.h"
 #include "Contents/Schedule/TimeScheduler.h"
@@ -91,6 +92,7 @@
 #include "UI/Party/UIPartySettingWnd.h"
 #include "UI/Rodex/UIRodexContentsWnd.h"
 #include "UI/Skill/UISkillListWnd.h"
+#include "UI/Chat/UINewChatWnd.h"
 
 namespace {
   enum PetActKind : int {
@@ -1673,7 +1675,7 @@ void CGameMode::ReceiveServerRateNotice(const unsigned char* packet) {
     break;
   }
   if (std::strlen(text) != 0) {
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF, 12, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF, CHAT_MESSAGE_PARTY_SETUP, 0, 0);
   }
 
   switch (g_session.partyItemCollect) {
@@ -1685,7 +1687,7 @@ void CGameMode::ReceiveServerRateNotice(const unsigned char* packet) {
     break;
   }
   if (std::strlen(text) != 0) {
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF, 12, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF, CHAT_MESSAGE_PARTY_SETUP, 0, 0);
   }
 
   switch (g_session.partyItemDistribute) {
@@ -1697,7 +1699,7 @@ void CGameMode::ReceiveServerRateNotice(const unsigned char* packet) {
     break;
   }
   if (std::strlen(text) != 0) {
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF, 12, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF, CHAT_MESSAGE_PARTY_SETUP, 0, 0);
   }
 }
 
@@ -1846,47 +1848,47 @@ void CGameMode::ReceiveStatusNotice(const unsigned char* packet) {
   switch (value->messageId) {
   case SKILLMSG_GOSPEL1:
     message = LookupMessage(MSI_GOSPEL1);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, 8, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, CHAT_MESSAGE_STATUS_CHANGE, 0, 0);
     break;
   case SKILLMSG_GOSPEL2:
     message = LookupMessage(MSI_GOSPEL2);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, 8, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, CHAT_MESSAGE_STATUS_CHANGE, 0, 0);
     break;
   case SKILLMSG_GOSPEL3:
     message = LookupMessage(MSI_GOSPEL3);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, 8, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, CHAT_MESSAGE_STATUS_CHANGE, 0, 0);
     break;
   case SKILLMSG_GOSPEL4:
     message = LookupMessage(MSI_GOSPEL4);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, 8, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, CHAT_MESSAGE_STATUS_CHANGE, 0, 0);
     break;
   case SKILLMSG_GOSPEL5:
     message = LookupMessage(MSI_GOSPEL5);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, 8, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, CHAT_MESSAGE_STATUS_CHANGE, 0, 0);
     break;
   case SKILLMSG_GOSPEL6:
     message = LookupMessage(MSI_GOSPEL6);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, 8, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, CHAT_MESSAGE_STATUS_CHANGE, 0, 0);
     break;
   case SKILLMSG_GOSPEL7:
     message = LookupMessage(MSI_GOSPEL7);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, 8, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, CHAT_MESSAGE_STATUS_CHANGE, 0, 0);
     break;
   case SKILLMSG_GOSPEL8:
     message = LookupMessage(MSI_GOSPEL8);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, 8, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, CHAT_MESSAGE_STATUS_CHANGE, 0, 0);
     break;
   case SKILLMSG_GOSPEL9:
     message = LookupMessage(MSI_GOSPEL9);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, 8, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, CHAT_MESSAGE_STATUS_CHANGE, 0, 0);
     break;
   case SKILLMSG_GOSPEL10:
     message = LookupMessage(MSI_GOSPEL10);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, 8, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, CHAT_MESSAGE_STATUS_CHANGE, 0, 0);
     break;
   case SKILLMSG_FULLSTRIP:
     message = LookupMessage(MSI_FULLSTRIP);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, 8, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x9B9BFF, CHAT_MESSAGE_STATUS_CHANGE, 0, 0);
     break;
   }
 }
@@ -2469,7 +2471,7 @@ void CGameMode::ReceiveRodexMailDeleteResult(int mailId, int result) {
         store = g_rodexMailStore;
         if (store->unreadCount == 0) {
           if (UIWindow* window = g_windowMgr.LookupWindow(WID_MENUICONWND)) {
-            window->SendMsg(nullptr, UM_COMMAND, ID_NOTICE, 476, 0, 0);
+            window->SendMsg(nullptr, UM_COMMAND, ID_NOTICE, MENUICON_MAIL, 0, 0);
           }
           store = g_rodexMailStore;
         }
@@ -2723,7 +2725,7 @@ void CGameMode::ReceiveAchievementUpdate(
     this->achievementBalloon->Move(0, 50);
     g_effectMgr->Spawn(g_session.m_aid, EF_ACH_COMPLETE, vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
     if (UIWindow* window = g_windowMgr.LookupWindow(WID_MENUICONWND)) {
-      window->SendMsg(nullptr, UM_COMMAND, ID_NOTICE, 0x1D9, 1, 0);
+      window->SendMsg(nullptr, UM_COMMAND, ID_NOTICE, MENUICON_ACHIEVEMENT, 1, 0);
     }
   }
 
@@ -3535,7 +3537,7 @@ void CGameMode::ReceiveClanChat(const unsigned char* packet) {
   }
 
   if (!g_serviceOptions.Get(TT_NOTALKMSG2_ON_OFF)) {
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xB4B4FF, 21, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xB4B4FF, CHAT_MESSAGE_CLAN, 0, 0);
   }
 }
 

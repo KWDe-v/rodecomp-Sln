@@ -12,6 +12,7 @@
 #include "UI/GameSettings/TalkType.h"
 #include "Client/Mode/ModeMessage.h"
 #include "Contents/Actors/ActorEnums.h"
+#include "UI/Menu/UIMenuIconWnd.h"
 #include "UI/Window/UIEnums.h"
 #include "UI/Window/WindowId.h"
 #include "Client/Application/Launcher.h"
@@ -42,6 +43,7 @@
 #include "Contents/Items/ItemDescription.h"
 #include "Contents/Items/ItemInfo.h"
 #include "Contents/Items/ItemNaming.h"
+#include "Contents/Items/ItemType.h"
 #include "Contents/Jobs/JobId.h"
 #include "Contents/Jobs/JobInheritance.h"
 #include "Contents/Map/MapPropertyMgr.h"
@@ -606,7 +608,7 @@ void CGameMode::ReceiveRodexMailDeleted(const unsigned char* packet) {
         if (g_rodexMailStore->unreadCount == 0) {
           UIWindow* window = g_windowMgr.LookupWindow(WID_MENUICONWND);
           if (window) {
-            window->SendMsg(nullptr, UM_COMMAND, ID_NOTICE, 476, 0, 0);
+            window->SendMsg(nullptr, UM_COMMAND, ID_NOTICE, MENUICON_MAIL, 0, 0);
           }
         }
       }
@@ -622,7 +624,7 @@ void CGameMode::ReceiveRodexMailDeleted(const unsigned char* packet) {
         if (g_rodexMailStore->unreadCount == 0) {
           UIWindow* window = g_windowMgr.LookupWindow(WID_MENUICONWND);
           if (window) {
-            window->SendMsg(nullptr, UM_COMMAND, ID_NOTICE, 476, 0, 0);
+            window->SendMsg(nullptr, UM_COMMAND, ID_NOTICE, MENUICON_MAIL, 0, 0);
           }
         }
       }
@@ -638,7 +640,7 @@ void CGameMode::ReceiveRodexMailDeleted(const unsigned char* packet) {
         if (g_rodexMailStore->unreadCount == 0) {
           UIWindow* window = g_windowMgr.LookupWindow(WID_MENUICONWND);
           if (window) {
-            window->SendMsg(nullptr, UM_COMMAND, ID_NOTICE, 476, 0, 0);
+            window->SendMsg(nullptr, UM_COMMAND, ID_NOTICE, MENUICON_MAIL, 0, 0);
           }
         }
       }
@@ -1201,7 +1203,7 @@ void CGameMode::ReceivePartyItemPickup(const unsigned char* data) {
     item.refiningLevel = packet->refine;
     item.grade = packet->grade;
 
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(FormatOwnedString(LookupMessage(MSI_ITEM_PICKUP_PARTY), member.name.c_str(), item.DisplayName(0).c_str()).c_str()), 0xFFFF00, 9, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(FormatOwnedString(LookupMessage(MSI_ITEM_PICKUP_PARTY), member.name.c_str(), item.DisplayName(0).c_str()).c_str()), 0xFFFF00, CHAT_MESSAGE_PARTY_ITEM_PICKUP, 0, 0);
   }
 }
 
@@ -1693,31 +1695,31 @@ void CGameMode::ReceiveGuildJoinAck(const unsigned char* data) {
   case REQJOINGUILD_ALREADY_OTHERGUILDM:
     {
       const char* text = LookupMessage(MSI_CHARACTER_IS_ALREADY_IN_GUILD);
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, 4, 0, 0);
+      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, CHAT_MESSAGE_GUILD, 0, 0);
     }
     break;
   case REQJOINGUILD_REJECT:
     {
       const char* text = LookupMessage(MSI_CHARACTER_REJECT_JOIN_GUILD);
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, 4, 0, 0);
+      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, CHAT_MESSAGE_GUILD, 0, 0);
     }
     break;
   case REQJOINGUILD_ACCEPT:
     {
       const char* text = LookupMessage(MSI_CHARACTER_ACCEPT_JOIN_GUILD);
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF00, 4, 0, 0);
+      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF00, CHAT_MESSAGE_GUILD, 0, 0);
     }
     break;
   case REQJOINGUILD_OVERSIZE:
     {
       const char* text = LookupMessage(MSI_TOO_MANY_PEOPLE_IN_GUILD);
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, 4, 0, 0);
+      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, CHAT_MESSAGE_GUILD, 0, 0);
     }
     break;
   case REQJOINGUILD_NOTEXIST_USER:
     {
       const char* text = LookupMessage(MSI_JOINGUILD_NOTEXIST_USER);
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, 4, 0, 0);
+      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, CHAT_MESSAGE_GUILD, 0, 0);
     }
     break;
   }
@@ -2883,7 +2885,7 @@ void CGameMode::ShowFormattedNotice(unsigned short messageId, std::uint32_t colo
   std::string text = FormatOwnedString(LookupMessage(messageId), argument);
   if (!text.empty()) {
     if (2962 == messageId) {
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text.c_str()), color, 22, 0, 0);
+      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text.c_str()), color, CHAT_MESSAGE_CALL_NOTIFY, 0, 0);
     } else {
       g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text.c_str()), color, 0, 0, 0);
     }
@@ -3061,7 +3063,7 @@ void CGameMode::ReceiveExpGainNotice(const unsigned char* data) {
   } else {
     text += LookupMessage(MSI_LOSS);
   }
-  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text.c_str()), color, 18, 0, 0);
+  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text.c_str()), color, CHAT_MESSAGE_EXP_GAIN, 0, 0);
 }
 
 #include "UI/Items/UIItemStoreWnd.h"
@@ -4323,7 +4325,7 @@ void CGameMode::ReceiveTypedItemList(const unsigned char* data) {
     item.itemIndex = -1;
     item.price = entry.price;
     item.realPrice = entry.price;
-    item.itemType = 4;
+    item.itemType = TYPE_ARMOR;
     item.identified = 1;
     item.damaged = 0;
     item.refiningLevel = 0;
@@ -5977,7 +5979,7 @@ mailIt = g_rodexMailStore->m_mails2.find(mailId); if (mailIt != g_rodexMailStore
         --g_rodexMailStore->unreadCount;
         if (g_rodexMailStore->unreadCount == 0) {
           if (UIWindow* window = g_windowMgr.LookupWindow(WID_MENUICONWND)) {
-            window->SendMsg(nullptr, UM_COMMAND, ID_NOTICE, 476, 0, 0);
+            window->SendMsg(nullptr, UM_COMMAND, ID_NOTICE, MENUICON_MAIL, 0, 0);
           }
         }
       }
@@ -6312,10 +6314,9 @@ void CGameMode::ReceiveQuestHuntUpdate(const unsigned char* data) {
   const auto* packet = reinterpret_cast<const QuestHuntUpdatePacket*>(data);
   const int count = (packet->length - offsetof(QuestHuntUpdatePacket, entries)) / sizeof(QuestHuntUpdateEntry);
   std::vector<std::string> notices;
-  CRenewQuestMgr* manager;
   for (int i = 0; i < count; ++i) {
     const QuestHuntUpdateEntry& entry = packet->entries[i];
-    manager = g_renewQuestMgr;
+    CRenewQuestMgr* manager = g_renewQuestMgr;
     const RenewQuestOngoingInfo& quest = manager->GetOngoingQuest(entry.questId);
     if (quest.m_title.empty()) {
       continue;
@@ -6334,7 +6335,7 @@ void CGameMode::ReceiveQuestHuntUpdate(const unsigned char* data) {
       if (info.m_huntMobId[index] == QUEST_HUNT_CONDITIONAL_MONSTER) {
         const int maxLevel = info.m_huntMaxLevel[index];
         const int minLevel = info.m_huntMinLevel[index];
-        manager = g_renewQuestMgr;
+        CRenewQuestMgr* manager = g_renewQuestMgr;
         name = static_cast<const std::string&>(manager->GetMonsterConditionText(info.m_huntConditionFlags[index], minLevel, maxLevel));
       } else {
         name.assign(info.m_huntName[index]);
@@ -6361,10 +6362,9 @@ void CGameMode::ReceiveQuestHuntUpdate2(const unsigned char* data) {
   const auto* packet = reinterpret_cast<const QuestHuntUpdatePacket2*>(data);
   const int count = (packet->length - offsetof(QuestHuntUpdatePacket2, entries)) / sizeof(QuestHuntUpdateEntry2);
   std::vector<std::string> notices;
-  CRenewQuestMgr* manager;
   for (int i = 0; i < count; ++i) {
     const QuestHuntUpdateEntry2& entry = packet->entries[i];
-    manager = g_renewQuestMgr;
+    CRenewQuestMgr* manager = g_renewQuestMgr;
     const RenewQuestOngoingInfo& quest = manager->GetOngoingQuest(entry.questId);
     if (quest.m_title.empty()) {
       continue;
@@ -6383,7 +6383,7 @@ void CGameMode::ReceiveQuestHuntUpdate2(const unsigned char* data) {
       if (info.m_huntMobId[index] == QUEST_HUNT_CONDITIONAL_MONSTER) {
         const int maxLevel = info.m_huntMaxLevel[index];
         const int minLevel = info.m_huntMinLevel[index];
-        manager = g_renewQuestMgr;
+        CRenewQuestMgr* manager = g_renewQuestMgr;
         name = static_cast<const std::string&>(manager->GetMonsterConditionText(info.m_huntConditionFlags[index], minLevel, maxLevel));
       } else {
         name.assign(info.m_huntName[index]);
@@ -7959,9 +7959,9 @@ void CGameMode::ReceiveStatusChangeNotice(const unsigned char* data) {
     std::sprintf(text, "%s%s", name, message);
     g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
     if (std::strlen(name) > 1) {
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), color, 10, 0, 0);
+      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), color, CHAT_MESSAGE_PARTY_STATUS_CHANGE, 0, 0);
     } else {
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), color, 8, 0, 0);
+      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), color, CHAT_MESSAGE_STATUS_CHANGE, 0, 0);
     }
   }
 
@@ -7994,7 +7994,7 @@ void CGameMode::ReceiveGuildMemberExpelled(const unsigned char* data) {
     g_guildInfo.m_guildId = 0;
     g_windowMgr.CloseWindow(WID_GUILDWND);
     const char* text = LookupMessage(MSI_BAN_FROM_GUILD);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, 4, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, CHAT_MESSAGE_GUILD, 0, 0);
     this->SendMsg(MM_DELETEGUILDPOSALL, 0, 0, 0, 0);
     return;
   }
@@ -8006,14 +8006,14 @@ void CGameMode::ReceiveGuildMemberExpelled(const unsigned char* data) {
   char message[1024];
   std::memset(message, 0, sizeof(message));
   std::sprintf(message, LookupMessage(MSI_BAN_GUILD), name);
-  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xFFFF, 4, 0, 0);
+  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xFFFF, CHAT_MESSAGE_GUILD, 0, 0);
   std::memset(message, 0, sizeof(message));
   sprintf_s(message, sizeof(message), LookupMessage(MSI_REASON_BAN_GUILD), reason);
   if (g_forbiddenWords.Contains(message) == true) {
     std::string masked("");
     g_forbiddenWords.Mask(message, &masked);
   }
-  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xFFFF, 4, 0, 0);
+  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xFFFF, CHAT_MESSAGE_GUILD, 0, 0);
   GuildInfo::Unknown00ECEntry entry;
   entry.name = name;
   entry.reason = reason;
@@ -8105,7 +8105,7 @@ void CGameMode::ReceiveGuildMemberLeft(const unsigned char* data) {
     guildInfo->Init();
     g_windowMgr.CloseWindow(WID_GUILDWND);
     const char* text = LookupMessage(MSI_LEFT_GUILD);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, 4, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, CHAT_MESSAGE_GUILD, 0, 0);
     this->scene->player->SetGuildInfo(0, 0);
     this->SendMsg(MM_DELETEGUILDPOSALL, 0, 0, 0, 0);
     return;
@@ -8117,13 +8117,13 @@ void CGameMode::ReceiveGuildMemberLeft(const unsigned char* data) {
 
   char message[1024];
   std::sprintf(message, LookupMessage(MSI_USER_LEFT_GUILD), name);
-  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xFFFF, 4, 0, 0);
+  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xFFFF, CHAT_MESSAGE_GUILD, 0, 0);
   sprintf_s(message, sizeof(message), LookupMessage(MSI_REASON_LEAVE_GUILD), reason);
   if (g_forbiddenWords.Contains(message) == true) {
     std::string masked("");
     g_forbiddenWords.Mask(message, &masked);
   }
-  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xFFFF, 4, 0, 0);
+  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xFFFF, CHAT_MESSAGE_GUILD, 0, 0);
 }
 
 #pragma pack(push, 1)
@@ -8165,7 +8165,7 @@ void CGameMode::ReceiveGuildExpulsion2(const unsigned char* data) {
     g_guildInfo.m_guildId = 0;
     g_windowMgr.CloseWindow(WID_GUILDWND);
     const char* text = LookupMessage(MSI_BAN_FROM_GUILD);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, 4, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, CHAT_MESSAGE_GUILD, 0, 0);
     this->SendMsg(MM_DELETEGUILDPOSALL, 0, 0, 0, 0);
     if (this->scene != nullptr && this->scene->player != nullptr) {
       this->scene->player->SetGdid(0);
@@ -8186,14 +8186,14 @@ void CGameMode::ReceiveGuildExpulsion2(const unsigned char* data) {
   char message[1024];
   std::memset(message, 0, sizeof(message));
   std::sprintf(message, LookupMessage(MSI_BAN_GUILD), name.c_str());
-  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xFFFF, 4, 0, 0);
+  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xFFFF, CHAT_MESSAGE_GUILD, 0, 0);
   std::memset(message, 0, sizeof(message));
   sprintf_s(message, sizeof(message), LookupMessage(MSI_REASON_BAN_GUILD), reason);
   if (g_forbiddenWords.Contains(message) == true) {
     std::string masked("");
     g_forbiddenWords.Mask(message, &masked);
   }
-  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xFFFF, 4, 0, 0);
+  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xFFFF, CHAT_MESSAGE_GUILD, 0, 0);
   GuildInfo::Unknown00ECEntry entry;
   entry.name = name.c_str();
   entry.reason = reason;
@@ -8214,7 +8214,7 @@ void CGameMode::ReceiveGuildLeave2(const unsigned char* data) {
     guildInfo->Init();
     g_windowMgr.CloseWindow(WID_GUILDWND);
     const char* text = LookupMessage(MSI_LEFT_GUILD);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, 4, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, CHAT_MESSAGE_GUILD, 0, 0);
     this->scene->player->SetGuildInfo(0, 0);
     this->SendMsg(MM_DELETEGUILDPOSALL, 0, 0, 0, 0);
     return;
@@ -8236,13 +8236,13 @@ void CGameMode::ReceiveGuildLeave2(const unsigned char* data) {
 
   char message[1024];
   std::sprintf(message, LookupMessage(MSI_USER_LEFT_GUILD), name.c_str());
-  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xFFFF, 4, 0, 0);
+  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xFFFF, CHAT_MESSAGE_GUILD, 0, 0);
   sprintf_s(message, sizeof(message), LookupMessage(MSI_REASON_LEAVE_GUILD), reason);
   if (g_forbiddenWords.Contains(message) == true) {
     std::string masked("");
     g_forbiddenWords.Mask(message, &masked);
   }
-  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xFFFF, 4, 0, 0);
+  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xFFFF, CHAT_MESSAGE_GUILD, 0, 0);
   if (CRenderObject* actor = this->scene->GetGameActorByAID(packet->characterId)) {
     static_cast<CGameActor*>(actor)->SetGuildInfo(0, 0);
   }
@@ -8827,9 +8827,9 @@ void CGameMode::ProcessWhisper(int shortcutId, std::string name, std::string tex
   if (std::strcmp(name.c_str(), g_session.DecodePlayerName()) != 0) {
     g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
     if (flag) {
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(prefix.c_str()), 0xFFFF, 25, reinterpret_cast<std::intptr_t>(sender.c_str()), 0);
+      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(prefix.c_str()), 0xFFFF, CHAT_MESSAGE_ALL_TABS, reinterpret_cast<std::intptr_t>(sender.c_str()), 0);
     } else {
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(prefix.c_str()), 0xFFFF, 2, reinterpret_cast<std::intptr_t>(sender.c_str()), 0);
+      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(prefix.c_str()), 0xFFFF, CHAT_MESSAGE_WHISPER, reinterpret_cast<std::intptr_t>(sender.c_str()), 0);
     }
     g_windowMgr.AddWhisperName(name.c_str());
     if (flag) {
@@ -8983,32 +8983,32 @@ void CGameMode::ReceiveGuildAllyAck(const unsigned char* data) {
   switch (packet->answer) {
   case REQALLYGUILD_ALREADY_ALLIED: {
     const char* text = LookupMessage(MSI_REQALLYGUILD_ALREADY_ALLIED);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF, 4, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF, CHAT_MESSAGE_GUILD, 0, 0);
     break;
   }
   case REQALLYGUILD_REJECT: {
     const char* text = LookupMessage(MSI_REQALLYGUILD_REJECT);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF, 4, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF, CHAT_MESSAGE_GUILD, 0, 0);
     break;
   }
   case REQALLYGUILD_ACCEPT: {
     const char* text = LookupMessage(MSI_REQALLYGUILD_ACCEPT);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF00, 4, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF00, CHAT_MESSAGE_GUILD, 0, 0);
     break;
   }
   case REQALLYGUILD_OVERSIZE: {
     const char* text = LookupMessage(MSI_REQALLYGUILD_OVERSIZE);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF, 4, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF, CHAT_MESSAGE_GUILD, 0, 0);
     break;
   }
   case REQMYGUILD_OVERSIZE: {
     const char* text = LookupMessage(MSI_REQALLYMYGUILD_OVERSIZE);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF, 4, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF, CHAT_MESSAGE_GUILD, 0, 0);
     break;
   }
   case REQALLYGUILD_DISABLE: {
     const char* text = LookupMessage(MSI_GUILD_ALLY_REQUEST_DISABLE);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF, 4, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF, CHAT_MESSAGE_GUILD, 0, 0);
     break;
   }
   }
@@ -9054,22 +9054,22 @@ void CGameMode::ReceiveGuildHostileAck(const unsigned char* data) {
   switch (packet->result) {
   case RESULT_HOSTILE_SUCCESS: {
     const char* text = LookupMessage(MSI_HOSTILE_GUILD_SUCCEESS);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF00, 4, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF00, CHAT_MESSAGE_GUILD, 0, 0);
     break;
   }
   case RESULT_HOSTILE_OVERSIZE: {
     const char* text = LookupMessage(MSI_TOO_MANY_HOSTILE_GUILD);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, 4, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, CHAT_MESSAGE_GUILD, 0, 0);
     break;
   }
   case RESULT_HOSTILE_ALREADY_HOSTILE: {
     const char* text = LookupMessage(MSI_ALREADY_REGISTERED_HOSTILE_GUILD);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, 4, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, CHAT_MESSAGE_GUILD, 0, 0);
     break;
   }
   case RESULT_HOSTILE_DISABLE: {
     const char* text = LookupMessage(MSI_GUILD_HOSTILE_REQUEST_DISABLE);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, 4, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, CHAT_MESSAGE_GUILD, 0, 0);
     break;
   }
   }
@@ -9153,7 +9153,7 @@ void CGameMode::ReceiveColorBroadcast(const unsigned char* data) {
     balloonMessage.lines.emplace_back(message, color);
     balloon->AddMessage(0, balloonMessage);
     g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message.c_str()), color, 0x19, 0, 0);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY2, reinterpret_cast<std::intptr_t>(message.c_str()), color, 0x19, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message.c_str()), color, CHAT_MESSAGE_ALL_TABS, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY2, reinterpret_cast<std::intptr_t>(message.c_str()), color, CHAT_MESSAGE_ALL_TABS, 0, 0);
   }
 }

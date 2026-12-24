@@ -24,6 +24,7 @@
 #include "UI/Buttons/UICheckBox.h"
 #include "UI/Buttons/UIRadioBtn.h"
 #include "UI/Buttons/UITextButton.h"
+#include "UI/Buttons/ButtonState.h"
 #include "UI/Edit/UIEditCtrl.h"
 #include "UI/Layout/SnapMgr.h"
 #include "Contents/UserData/NormalItemSlots.h"
@@ -51,7 +52,7 @@ MacroReporterEntry::MacroReporterEntry(std::string name, int id, short reportVal
 // FUNCTION: fn_09832
 UIMacroReporterWnd::UIMacroReporterWnd()
     : UIFrameWnd(0), m_scrollBar(nullptr), m_scrollable(false), scrollBarWidth(13), m_firstRow(0), m_visibleRows(10), activeCheckBox(nullptr),
-      m_reportButton(nullptr), m_mode(MACRO_REPORT_MODE_CHARACTER), m_edit(nullptr), reportCount(1), maxReportCount(5), m_state(nullptr), activeOnly(false) {
+      m_reportButton(nullptr), m_mode(MACRO_REPORT_MODE_CHARACTER), m_edit(nullptr), radius(1), maxRadius(5), m_state(nullptr), activeOnly(false) {
   this->m_tabs[MACRO_REPORT_MODE_CHARACTER] = nullptr;
   this->m_tabs[MACRO_REPORT_MODE_CELL] = nullptr;
   this->m_tabs[MACRO_REPORT_MODE_MAP] = nullptr;
@@ -130,9 +131,9 @@ void UIMacroReporterWnd::AddActorRow(int aid, std::string name) {
   }
 
   auto* btn1 = new UIBitmapButton();
-  btn1->SetBitmap("유저인터페이스\\basic_interface\\que_close_on.bmp", 0, 0);
-  btn1->SetBitmap("유저인터페이스\\basic_interface\\que_close_off.bmp", 1, 0);
-  btn1->SetBitmap("유저인터페이스\\basic_interface\\que_close_off.bmp", 2, 0);
+  btn1->SetBitmap("유저인터페이스\\basic_interface\\que_close_on.bmp", BUTTON_STATE_NORMAL, 0);
+  btn1->SetBitmap("유저인터페이스\\basic_interface\\que_close_off.bmp", BUTTON_STATE_HOVER, 0);
+  btn1->SetBitmap("유저인터페이스\\basic_interface\\que_close_off.bmp", BUTTON_STATE_PRESSED, 0);
   btn1->SetSize(btn1->BitmapWidth(), btn1->BitmapHeight());
   btn1->SetId(ID_DELETE);
   btn1->m_argument = aid;
@@ -477,13 +478,13 @@ void UIMacroReporterWnd::StoreInfo() {
 
 // OFFSET: 0x007F13C0
 // FUNCTION: fn_09855
-void UIMacroReporterWnd::SendMacroUserInfoPacket(std::uint16_t first, std::uint16_t second, std::uint8_t third) {
+void UIMacroReporterWnd::SendMacroUserInfoPacket(std::uint16_t x, std::uint16_t y, std::uint8_t radius) {
   struct Packet {
     std::int16_t id;
-    std::uint16_t first;
-    std::uint16_t second;
-    std::uint8_t third;
-  } packet{ID_CZ_REQ_PLAYER_AID_IN_RANGE, first, second, third};
+    std::uint16_t x;
+    std::uint16_t y;
+    std::uint8_t radius;
+  } packet{ID_CZ_REQ_PLAYER_AID_IN_RANGE, x, y, radius};
 
   CRagConnection* connection = &GetRagConnection();
   const int length = GetRagConnection().GetPacketSize(packet.id);
@@ -569,7 +570,7 @@ void UIMacroReporterWnd::OnCreate(int, int) {
   this->m_edit->maximum = 1;
   this->m_edit->preserveInput = 1;
   this->m_edit->invalidatesParent = 1;
-  this->m_edit->SetText(IntToString(this->reportCount, 0).c_str());
+  this->m_edit->SetText(IntToString(this->radius, 0).c_str());
   this->m_edit->SetTooltip(LookupMessage(MSI_MACRO_REPORTER_TOOLTIP_RANGE));
   this->AddChild(this->m_edit);
   if (this->m_mode != MACRO_REPORT_MODE_CELL) {
@@ -831,17 +832,17 @@ int UIMacroReporterWnd::SendMsg(
     } else if (sender == this->m_edit) {
       std::string text = this->m_edit->Text();
       if (text.size() > 1) {
-        this->m_edit->SetText(IntToString(this->reportCount, 0).c_str());
+        this->m_edit->SetText(IntToString(this->radius, 0).c_str());
         break;
       }
 
       if (text.c_str()[0] < '0' || text.c_str()[0] > '9') {
-        this->m_edit->SetText(IntToString(this->reportCount, 0).c_str());
+        this->m_edit->SetText(IntToString(this->radius, 0).c_str());
       } else {
-        this->reportCount = std::atoi(text.c_str());
-        if (this->reportCount > this->maxReportCount) {
-          this->reportCount = this->maxReportCount;
-          this->m_edit->SetText(IntToString(this->maxReportCount, 0).c_str());
+        this->radius = std::atoi(text.c_str());
+        if (this->radius > this->maxRadius) {
+          this->radius = this->maxRadius;
+          this->m_edit->SetText(IntToString(this->maxRadius, 0).c_str());
         }
       }
     }
