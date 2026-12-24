@@ -465,14 +465,14 @@ NavigationTarget CNavigationManager::ReadTarget(const char* data, int size) {
   std::memcpy(&target.type, data, sizeof(target.type));
   std::vector<char> buffer(size - 3, '\0');
   if (target.type == NAVIGATION_TARGET_MAP || target.type == NAVIGATION_TARGET_CELL) {
-    std::memcpy(buffer.data(), data + 4, size - 4);
+    std::memcpy(buffer.data(), data + sizeof(NaviTargetRecord), size - sizeof(NaviTargetRecord));
     void* object = this->FindObject(buffer.data());
     if (object == nullptr) {
       return NavigationTarget(NAVIGATION_TARGET_CELL, nullptr);
     }
     target.object = object;
   } else {
-    target.object = this->ReadTargetObject(data + 4);
+    target.object = this->ReadTargetObject(data + sizeof(NaviTargetRecord));
   }
 
   return target;
@@ -569,8 +569,8 @@ __declspec(noinline) std::vector<char> CNavigationManager::WriteObject(CNavi_Obj
 
     std::int16_t length = static_cast<std::int16_t>(name.size());
     reinterpret_cast<NaviObjectRecord*>(buffer.data())->nameLength = length;
-    std::memcpy(buffer.data() + 0x12, name.c_str(), length);
-    std::size_t offset = length + 18;
+    std::memcpy(reinterpret_cast<NaviObjectRecord*>(buffer.data())->name, name.c_str(), length);
+    std::size_t offset = length + offsetof(NaviObjectRecord, name);
     length = static_cast<std::int16_t>(title.size());
     reinterpret_cast<NaviStringRecord*>(buffer.data() + offset)->length = length;
     offset += 2;

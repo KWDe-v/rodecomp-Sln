@@ -426,12 +426,12 @@ void CGrannyPc::SetState(int state, bool resetPosition) {
   switch (state) {
   case ST_BEGIN_SKILL:
     this->RegisterPos();
-    this->SetAction(SPRITE_ACTION_SKILL, 6, 1);
+    this->SetAction(SPRITE_ACTION_SKILL, 6, MT_ONETIME);
     this->render.isMotionFinished = true;
     break;
   case ST_SIT:
     this->RegisterPos();
-    this->SetAction(SPRITE_ACTION_SIT, 4, 1);
+    this->SetAction(SPRITE_ACTION_SIT, 4, MT_ONETIME);
     this->render.isMotionFinished = true;
     this->render.curMotion = this->headDir;
     break;
@@ -447,7 +447,7 @@ void CGrannyPc::SetState(int state, bool resetPosition) {
     CGameActor::SetState(ST_STAND, resetPosition);
     this->render.curMotion = this->headDir;
     if (current == ST_DAMAGE || current == ST_ATTACK || this->healthState != 0 || current == ST_BEGIN_SKILL) {
-      this->SetAction(SPRITE_ACTION_ATTACKWAIT, 4, 0);
+      this->SetAction(SPRITE_ACTION_ATTACKWAIT, 4, MT_LOOP);
     }
     g_modeMgr.GetGameMode()->waitingUseItemAck = 0;
     break;
@@ -460,20 +460,20 @@ void CGrannyPc::SetState(int state, bool resetPosition) {
         this->GetEffectiveJob(-1) == JT_BARD_B || this->GetEffectiveJob(-1) == JT_DANCER_B || this->GetEffectiveJob(-1) == JT_CRUSADER_B ||
         this->GetEffectiveJob(-1) == JT_MINSTREL || this->GetEffectiveJob(-1) == JT_MINSTREL_H || this->GetEffectiveJob(-1) == JT_WANDERER ||
         this->GetEffectiveJob(-1) == JT_WANDERER_H || this->GetEffectiveJob(-1) == JT_ROYAL_GUARD_H || this->GetEffectiveJob(-1) == JT_ROYAL_GUARD) {
-      this->SetAction(SPRITE_ACTION_ATTACKWAIT, 6, 1);
+      this->SetAction(SPRITE_ACTION_ATTACKWAIT, 6, MT_ONETIME);
     } else if (this->GetEffectiveJob(-1) == JT_MONK || this->GetEffectiveJob(-1) == JT_MONK_H || this->GetEffectiveJob(-1) == JT_MONK_B ||
                this->GetEffectiveJob(-1) == JT_SURA || this->GetEffectiveJob(-1) == JT_SURA_H || this->GetEffectiveJob(-1) == JT_SURA_B) {
-      this->SetAction(SPRITE_ACTION_SKILL, 6, 1);
+      this->SetAction(SPRITE_ACTION_SKILL, 6, MT_ONETIME);
       this->SetSequenceInterval(4);
       this->SetFrameSequence(0x60, 0, 0, 0x60, 0, 1, 400, 0);
     } else if (this->GetEffectiveJob(-1) == JT_INQUISITOR) {
-      this->SetAction(SPRITE_ACTION_SKILL, 6, 1);
+      this->SetAction(SPRITE_ACTION_SKILL, 6, MT_ONETIME);
       this->SetSequenceInterval(4);
       this->SetFrameSequence(0x60, 0, 0, 0x60, 0, 1, 400, 0);
     } else if (this->GetEffectiveJob(-1) == JT_TROUBADOUR || this->GetEffectiveJob(-1) == JT_TROUVERE) {
-      this->SetAction(SPRITE_ACTION_ATTACKWAIT, 6, 1);
+      this->SetAction(SPRITE_ACTION_ATTACKWAIT, 6, MT_ONETIME);
     } else {
-      this->SetAction(SPRITE_ACTION_SKILL, 6, 1);
+      this->SetAction(SPRITE_ACTION_SKILL, 6, MT_ONETIME);
     }
     this->attackMotion = 6.0f;
     break;
@@ -868,19 +868,19 @@ void CPc::SetSprRobe(int first, int second) {
 
   if (this->isHelmRobe == true) {
     this->LoadEquipAction(
-      8,
+      SPRITE_LAYER_ROBE,
       g_session.GetAccessoryActName(this->GetEffectiveJob(-1), this->sex, this->head, this->robe).c_str()
     );
     this->LoadEquipSprite(
-      8,
+      SPRITE_LAYER_ROBE,
       g_session.GetAccessorySprName(this->GetEffectiveJob(-1), this->sex, this->head, this->robe).c_str()
     );
   } else {
     this->LoadEquipAction(
-      8, g_session.GetAccessoryActName(this->GetEffectiveJob(-1), this->sex, this->head, 0).c_str()
+      SPRITE_LAYER_ROBE, g_session.GetAccessoryActName(this->GetEffectiveJob(-1), this->sex, this->head, 0).c_str()
     );
     this->LoadEquipSprite(
-      8, g_session.GetAccessorySprName(this->GetEffectiveJob(-1), this->sex, this->head, 0).c_str()
+      SPRITE_LAYER_ROBE, g_session.GetAccessorySprName(this->GetEffectiveJob(-1), this->sex, this->head, 0).c_str()
     );
   }
 }
@@ -962,8 +962,7 @@ void CPc::DrawRobe(bool drawOnTop, int, int* order, const float* position, float
         continue;
       }
 
-      reinterpret_cast<unsigned char*>(&const_cast<SpriteFrameCell&>(cell).color)[3] =
-        static_cast<unsigned char>(g_session.GetRobeAlpha(this->robe));
+      const_cast<SpriteFrameCell&>(cell).colorChannels.alpha = static_cast<std::uint8_t>(g_session.GetRobeAlpha(this->robe));
       const SpriteRleImage* image = sprite->images[cell.imageType][cell.image];
 
       float bottomRhw;
@@ -1729,10 +1728,10 @@ void CPc::SetSprWeapon2(std::int64_t weapon) {
     return;
   }
 
-  this->LoadEquipAction(5, "");
-  this->LoadEquipSprite(5, "");
-  this->LoadEquipAction(6, "");
-  this->LoadEquipSprite(6, "");
+  this->LoadEquipAction(SPRITE_LAYER_WEAPON, "");
+  this->LoadEquipSprite(SPRITE_LAYER_WEAPON, "");
+  this->LoadEquipAction(SPRITE_LAYER_WEAPON_EFFECT, "");
+  this->LoadEquipSprite(SPRITE_LAYER_WEAPON_EFFECT, "");
 
   switch (this->GetEffectiveJob(-1)) {
     case JT_WOLF_RANGER:
@@ -1741,8 +1740,8 @@ void CPc::SetSprWeapon2(std::int64_t weapon) {
     case JT_WOLF_WINDHAWK: {
       const std::string actName = g_session.GetWeaponEffectActName(viewJob, this->sex, 0, -1, 0, this->bodyCostume);
       const std::string sprName = g_session.GetWeaponEffectSprName(viewJob, this->sex, 0, -1, 0, this->bodyCostume);
-      this->LoadEquipAction(6, actName.c_str());
-      this->LoadEquipSprite(6, sprName.c_str());
+      this->LoadEquipAction(SPRITE_LAYER_WEAPON_EFFECT, actName.c_str());
+      this->LoadEquipSprite(SPRITE_LAYER_WEAPON_EFFECT, sprName.c_str());
       return;
     }
     case JT_MADOGEAR:
@@ -1760,8 +1759,8 @@ void CPc::SetSprWeapon2(std::int64_t weapon) {
           sprName.replace(pos, 9, "마도아머_", 9);
         }
       }
-      this->LoadEquipAction(6, actName.c_str());
-      this->LoadEquipSprite(6, sprName.c_str());
+      this->LoadEquipAction(SPRITE_LAYER_WEAPON_EFFECT, actName.c_str());
+      this->LoadEquipSprite(SPRITE_LAYER_WEAPON_EFFECT, sprName.c_str());
       return;
     }
     case JT_MEISTER_MADOGEAR: {
@@ -1777,8 +1776,8 @@ void CPc::SetSprWeapon2(std::int64_t weapon) {
           sprName.replace(pos, 17, "MEISTER_MADOGEAR2", 17);
         }
       }
-      this->LoadEquipAction(6, actName.c_str());
-      this->LoadEquipSprite(6, sprName.c_str());
+      this->LoadEquipAction(SPRITE_LAYER_WEAPON_EFFECT, actName.c_str());
+      this->LoadEquipSprite(SPRITE_LAYER_WEAPON_EFFECT, sprName.c_str());
       return;
     }
     case JT_TAEKWON:
@@ -1800,8 +1799,8 @@ void CPc::SetSprWeapon2(std::int64_t weapon) {
 
       const std::string actName = g_session.GetWeaponEffectActName(viewJob, this->sex, 0, -1, 1, this->bodyCostume);
       const std::string sprName = g_session.GetWeaponEffectSprName(viewJob, this->sex, 0, -1, 1, this->bodyCostume);
-      this->LoadEquipAction(6, actName.c_str());
-      this->LoadEquipSprite(6, sprName.c_str());
+      this->LoadEquipAction(SPRITE_LAYER_WEAPON_EFFECT, actName.c_str());
+      this->LoadEquipSprite(SPRITE_LAYER_WEAPON_EFFECT, sprName.c_str());
       return;
     }
   }
@@ -1835,8 +1834,8 @@ void CPc::SetSprWeapon2(std::int64_t weapon) {
 
     const std::string actName = g_session.GetWeaponActName(viewJob, this->sex, weaponType, -1, this->bodyCostume);
     const std::string sprName = g_session.GetWeaponSprName(viewJob, this->sex, weaponType, -1, this->bodyCostume);
-    this->LoadEquipAction(5, actName.c_str());
-    this->LoadEquipSprite(5, sprName.c_str());
+    this->LoadEquipAction(SPRITE_LAYER_WEAPON, actName.c_str());
+    this->LoadEquipSprite(SPRITE_LAYER_WEAPON, sprName.c_str());
 
     switch (weaponType) {
       case W_DAGGER:
@@ -1859,8 +1858,8 @@ void CPc::SetSprWeapon2(std::int64_t weapon) {
           g_session.GetWeaponEffectActName(viewJob, this->sex, weaponType, -1, 0, this->bodyCostume);
         const std::string effectSprName =
           g_session.GetWeaponEffectSprName(viewJob, this->sex, weaponType, -1, 0, this->bodyCostume);
-        this->LoadEquipAction(6, effectActName.c_str());
-        this->LoadEquipSprite(6, effectSprName.c_str());
+        this->LoadEquipAction(SPRITE_LAYER_WEAPON_EFFECT, effectActName.c_str());
+        this->LoadEquipSprite(SPRITE_LAYER_WEAPON_EFFECT, effectSprName.c_str());
         break;
       }
     }
@@ -1868,9 +1867,9 @@ void CPc::SetSprWeapon2(std::int64_t weapon) {
     int viewType = g_session.GetWeaponViewValue(this->weapon);
     const std::string actName = g_session.GetWeaponActName(viewJob, this->sex, viewType, weaponItem, this->bodyCostume);
     if (ResourceMgr::Instance().Exists(actName.c_str())) {
-      this->LoadEquipAction(5, actName.c_str());
+      this->LoadEquipAction(SPRITE_LAYER_WEAPON, actName.c_str());
       const std::string sprName = g_session.GetWeaponSprName(viewJob, this->sex, viewType, weaponItem, this->bodyCostume);
-      this->LoadEquipSprite(5, sprName.c_str());
+      this->LoadEquipSprite(SPRITE_LAYER_WEAPON, sprName.c_str());
       viewType = this->MapMotion(viewType);
     } else {
       viewType = g_session.GetWeaponViewValue(weaponItem);
@@ -1897,9 +1896,9 @@ void CPc::SetSprWeapon2(std::int64_t weapon) {
       viewType = this->MapMotion(viewType);
       const std::string fallbackActName = g_session.GetWeaponActName(viewJob, this->sex, viewType, -1, this->bodyCostume);
       if (ResourceMgr::Instance().Exists(fallbackActName.c_str())) {
-        this->LoadEquipAction(5, fallbackActName.c_str());
+        this->LoadEquipAction(SPRITE_LAYER_WEAPON, fallbackActName.c_str());
         const std::string fallbackSprName = g_session.GetWeaponSprName(viewJob, this->sex, viewType, -1, this->bodyCostume);
-        this->LoadEquipSprite(5, fallbackSprName.c_str());
+        this->LoadEquipSprite(SPRITE_LAYER_WEAPON, fallbackSprName.c_str());
       }
     }
 
@@ -1913,8 +1912,8 @@ void CPc::SetSprWeapon2(std::int64_t weapon) {
       }
     }
 
-    this->LoadEquipAction(6, effectActName.c_str());
-    this->LoadEquipSprite(6, effectSprName.c_str());
+    this->LoadEquipAction(SPRITE_LAYER_WEAPON_EFFECT, effectActName.c_str());
+    this->LoadEquipSprite(SPRITE_LAYER_WEAPON_EFFECT, effectSprName.c_str());
   }
 }
 
@@ -1925,17 +1924,17 @@ void CPc::SetSprWeapon(std::int64_t weapon) {
 
   const int job = this->GetEffectiveJob(-1);
   if (!g_session.IsJobWeaponTypeAllowed(job, weapon)) {
-    this->LoadEquipAction(5, "");
-    this->LoadEquipSprite(5, "");
-    this->LoadEquipAction(6, "");
-    this->LoadEquipSprite(6, "");
+    this->LoadEquipAction(SPRITE_LAYER_WEAPON, "");
+    this->LoadEquipSprite(SPRITE_LAYER_WEAPON, "");
+    this->LoadEquipAction(SPRITE_LAYER_WEAPON_EFFECT, "");
+    this->LoadEquipSprite(SPRITE_LAYER_WEAPON_EFFECT, "");
     return;
   }
 
   const std::string actName = g_session.GetWeaponActName(this->GetEffectiveJob(-1), this->sex, this->weapon, -1, this->bodyCostume);
   const std::string sprName = g_session.GetWeaponSprName(this->GetEffectiveJob(-1), this->sex, this->weapon, -1, this->bodyCostume);
-  this->LoadEquipAction(5, actName.c_str());
-  this->LoadEquipSprite(5, sprName.c_str());
+  this->LoadEquipAction(SPRITE_LAYER_WEAPON, actName.c_str());
+  this->LoadEquipSprite(SPRITE_LAYER_WEAPON, sprName.c_str());
 
   switch (this->weaponPair) {
     case W_DAGGER:
@@ -1958,13 +1957,13 @@ void CPc::SetSprWeapon(std::int64_t weapon) {
         g_session.GetWeaponEffectActName(this->GetEffectiveJob(-1), this->sex, this->weapon, -1, 0, this->bodyCostume);
       const std::string effectSprName =
         g_session.GetWeaponEffectSprName(this->GetEffectiveJob(-1), this->sex, this->weapon, -1, 0, this->bodyCostume);
-      this->LoadEquipAction(6, effectActName.c_str());
-      this->LoadEquipSprite(6, effectSprName.c_str());
+      this->LoadEquipAction(SPRITE_LAYER_WEAPON_EFFECT, effectActName.c_str());
+      this->LoadEquipSprite(SPRITE_LAYER_WEAPON_EFFECT, effectSprName.c_str());
       break;
     }
     default:
-      this->LoadEquipAction(6, "");
-      this->LoadEquipSprite(6, "");
+      this->LoadEquipAction(SPRITE_LAYER_WEAPON_EFFECT, "");
+      this->LoadEquipSprite(SPRITE_LAYER_WEAPON_EFFECT, "");
       break;
   }
 }
@@ -1978,9 +1977,9 @@ void CPlayer::RegisterPos() {
 // FUNCTION: fn_22627
 void CPc::SetSprAccessory2(int value) {
   this->accessory2 = value;
-  this->LoadEquipAction(3, g_session.GetAccessoryActName(this->GetEffectiveJob(-1), this->sex, this->head, value).c_str());
+  this->LoadEquipAction(SPRITE_LAYER_HEAD_TOP, g_session.GetAccessoryActName(this->GetEffectiveJob(-1), this->sex, this->head, value).c_str());
   this->LoadEquipSprite(
-    3, g_session.GetAccessorySprName(this->GetEffectiveJob(-1), this->sex, this->head, this->accessory2).c_str()
+    SPRITE_LAYER_HEAD_TOP, g_session.GetAccessorySprName(this->GetEffectiveJob(-1), this->sex, this->head, this->accessory2).c_str()
   );
 
   if (this->HasId(EF_GREEN99_3)) {
@@ -1994,9 +1993,9 @@ void CPc::SetSprAccessory2(int value) {
 // FUNCTION: fn_22629
 void CPc::SetSprAccessory3(int value) {
   this->accessory3 = value;
-  this->LoadEquipAction(4, g_session.GetAccessoryActName(this->GetEffectiveJob(-1), this->sex, this->head, value).c_str());
+  this->LoadEquipAction(SPRITE_LAYER_HEAD_MID, g_session.GetAccessoryActName(this->GetEffectiveJob(-1), this->sex, this->head, value).c_str());
   this->LoadEquipSprite(
-    4, g_session.GetAccessorySprName(this->GetEffectiveJob(-1), this->sex, this->head, this->accessory3).c_str()
+    SPRITE_LAYER_HEAD_MID, g_session.GetAccessorySprName(this->GetEffectiveJob(-1), this->sex, this->head, this->accessory3).c_str()
   );
 }
 
@@ -2004,9 +2003,9 @@ void CPc::SetSprAccessory3(int value) {
 // FUNCTION: fn_22631
 void CPc::SetSprAccessory(int value) {
   this->accessory = value;
-  this->LoadEquipAction(2, g_session.GetAccessoryActName(this->GetEffectiveJob(-1), this->sex, this->head, value).c_str());
+  this->LoadEquipAction(SPRITE_LAYER_HEAD_LOW, g_session.GetAccessoryActName(this->GetEffectiveJob(-1), this->sex, this->head, value).c_str());
   this->LoadEquipSprite(
-    2, g_session.GetAccessorySprName(this->GetEffectiveJob(-1), this->sex, this->head, this->accessory).c_str()
+    SPRITE_LAYER_HEAD_LOW, g_session.GetAccessorySprName(this->GetEffectiveJob(-1), this->sex, this->head, this->accessory).c_str()
   );
 }
 
@@ -2014,8 +2013,8 @@ void CPc::SetSprAccessory(int value) {
 // FUNCTION: fn_22638
 void CPc::SetSprHead(int value) {
   this->head = value;
-  this->LoadEquipAction(1, g_session.GetHeadActName(this->appearanceJob, this->sex, &this->head).c_str());
-  this->LoadEquipSprite(1, g_session.GetHeadSprName(this->appearanceJob, this->sex, &this->head).c_str());
+  this->LoadEquipAction(SPRITE_LAYER_HEAD, g_session.GetHeadActName(this->appearanceJob, this->sex, &this->head).c_str());
+  this->LoadEquipSprite(SPRITE_LAYER_HEAD, g_session.GetHeadSprName(this->appearanceJob, this->sex, &this->head).c_str());
 }
 
 // OFFSET: 0x00DB4C70
@@ -3233,31 +3232,31 @@ void CPc::SetSprJob(int job) {
   this->render.shadowScale = g_session.GetNpcLocationRadius(job, this->isRiding == 1);
 
   if (this->GetMonsterTransformJob() > 0) {
-    this->LoadEquipAction(0, g_session.GetMonsterActName(this->GetMonsterTransformJob()).c_str());
-    this->LoadEquipSprite(0, g_session.GetMonsterSprName(this->GetMonsterTransformJob()).c_str());
+    this->LoadEquipAction(SPRITE_LAYER_BODY, g_session.GetMonsterActName(this->GetMonsterTransformJob()).c_str());
+    this->LoadEquipSprite(SPRITE_LAYER_BODY, g_session.GetMonsterSprName(this->GetMonsterTransformJob()).c_str());
   } else if (IsWeddingDress(this->stateFlags) == true || job == JT_MARRIED) {
-    this->LoadEquipAction(0, g_session.GetRaceBodyResourceName(0, this->appearanceJob, JT_MARRIED, this->sex, 0).c_str());
-    this->LoadEquipSprite(0, g_session.GetRaceBodyResourceName(1, this->appearanceJob, JT_MARRIED, this->sex, 0).c_str());
+    this->LoadEquipAction(SPRITE_LAYER_BODY, g_session.GetRaceBodyResourceName(0, this->appearanceJob, JT_MARRIED, this->sex, 0).c_str());
+    this->LoadEquipSprite(SPRITE_LAYER_BODY, g_session.GetRaceBodyResourceName(1, this->appearanceJob, JT_MARRIED, this->sex, 0).c_str());
   } else if (IsXmasDress(this->stateFlags) && !IsStarUnion(this->stateFlags)) {
-    this->LoadEquipAction(0, g_session.GetBodyActionResourceName(JT_SANTA, this->sex, 0, 0).c_str());
-    this->LoadEquipSprite(0, g_session.GetBodySprName(JT_SANTA, this->sex, 0, 0).c_str());
+    this->LoadEquipAction(SPRITE_LAYER_BODY, g_session.GetBodyActionResourceName(JT_SANTA, this->sex, 0, 0).c_str());
+    this->LoadEquipSprite(SPRITE_LAYER_BODY, g_session.GetBodySprName(JT_SANTA, this->sex, 0, 0).c_str());
   } else if (IsSummerDress(this->stateFlags) && !IsStarUnion(this->stateFlags)) {
-    this->LoadEquipAction(0, g_session.GetBodyActionResourceName(JT_SUMMER, this->sex, 0, 0).c_str());
-    this->LoadEquipSprite(0, g_session.GetBodySprName(JT_SUMMER, this->sex, 0, 0).c_str());
+    this->LoadEquipAction(SPRITE_LAYER_BODY, g_session.GetBodyActionResourceName(JT_SUMMER, this->sex, 0, 0).c_str());
+    this->LoadEquipSprite(SPRITE_LAYER_BODY, g_session.GetBodySprName(JT_SUMMER, this->sex, 0, 0).c_str());
   } else if (IsHanbokDress(this->stateFlags) && !IsStarUnion(this->stateFlags)) {
-    this->LoadEquipAction(0, g_session.GetBodyActionResourceName(JT_HANBOK, this->sex, 0, 0).c_str());
-    this->LoadEquipSprite(0, g_session.GetBodySprName(JT_HANBOK, this->sex, 0, 0).c_str());
+    this->LoadEquipAction(SPRITE_LAYER_BODY, g_session.GetBodyActionResourceName(JT_HANBOK, this->sex, 0, 0).c_str());
+    this->LoadEquipSprite(SPRITE_LAYER_BODY, g_session.GetBodySprName(JT_HANBOK, this->sex, 0, 0).c_str());
   } else if (IsOktoberfestDress(this->stateFlags) && !IsStarUnion(this->stateFlags)) {
-    this->LoadEquipAction(0, g_session.GetBodyActionResourceName(JT_OKTOBERFEST, this->sex, 0, 0).c_str());
-    this->LoadEquipSprite(0, g_session.GetBodySprName(JT_OKTOBERFEST, this->sex, 0, 0).c_str());
+    this->LoadEquipAction(SPRITE_LAYER_BODY, g_session.GetBodyActionResourceName(JT_OKTOBERFEST, this->sex, 0, 0).c_str());
+    this->LoadEquipSprite(SPRITE_LAYER_BODY, g_session.GetBodySprName(JT_OKTOBERFEST, this->sex, 0, 0).c_str());
   } else if (this->mountedState == 1 && !IsStarUnion(this->stateFlags)) {
-    this->LoadEquipAction(0, g_session.GetBodyActionResourceName(JT_SUMMER2, this->sex, 0, 0).c_str());
-    this->LoadEquipSprite(0, g_session.GetBodySprName(JT_SUMMER2, this->sex, 0, 0).c_str());
+    this->LoadEquipAction(SPRITE_LAYER_BODY, g_session.GetBodyActionResourceName(JT_SUMMER2, this->sex, 0, 0).c_str());
+    this->LoadEquipSprite(SPRITE_LAYER_BODY, g_session.GetBodySprName(JT_SUMMER2, this->sex, 0, 0).c_str());
   } else if (this->isRiding != 0) {
     this->LoadEquipAction(
-      0, g_session.GetBodyActionResourceName(g_session.GetRidingJob(job), this->sex, this->bodyCostume, 0).c_str()
+      SPRITE_LAYER_BODY, g_session.GetBodyActionResourceName(g_session.GetRidingJob(job), this->sex, this->bodyCostume, 0).c_str()
     );
-    this->LoadEquipSprite(0, g_session.GetBodySprName(g_session.GetRidingJob(job), this->sex, this->bodyCostume, 0).c_str());
+    this->LoadEquipSprite(SPRITE_LAYER_BODY, g_session.GetBodySprName(g_session.GetRidingJob(job), this->sex, this->bodyCostume, 0).c_str());
   } else {
     job = this->GetEffectiveJob(g_session.BaseJob(job));
     switch (job) {
@@ -3276,9 +3275,9 @@ void CPc::SetSprJob(int job) {
     }
 
     this->LoadEquipAction(
-      0, g_session.GetBodyActionResourceName(job, this->sex, this->bodyCostume, this->GetMadogearType()).c_str()
+      SPRITE_LAYER_BODY, g_session.GetBodyActionResourceName(job, this->sex, this->bodyCostume, this->GetMadogearType()).c_str()
     );
-    this->LoadEquipSprite(0, g_session.GetBodySprName(job, this->sex, this->bodyCostume, this->GetMadogearType()).c_str());
+    this->LoadEquipSprite(SPRITE_LAYER_BODY, g_session.GetBodySprName(job, this->sex, this->bodyCostume, this->GetMadogearType()).c_str());
   }
 
   this->SetActionName(this->equipActions[0] ? this->equipActions[0]->GetName() : "");
@@ -3444,14 +3443,14 @@ void CPc::SetSprShield(int value) {
   this->shield = value;
 
   if (this->isRiding != 0) {
-    this->LoadEquipAction(7, "");
-    this->LoadEquipSprite(7, "");
+    this->LoadEquipAction(SPRITE_LAYER_SHIELD, "");
+    this->LoadEquipSprite(SPRITE_LAYER_SHIELD, "");
     return;
   }
 
   const int job = this->GetEffectiveJob(-1);
-  this->LoadEquipAction(7, g_session.GetShieldActName(job, this->sex, this->shield, this->bodyCostume).c_str());
-  this->LoadEquipSprite(7, g_session.GetShieldSprName(job, this->sex, this->shield, this->bodyCostume).c_str());
+  this->LoadEquipAction(SPRITE_LAYER_SHIELD, g_session.GetShieldActName(job, this->sex, this->shield, this->bodyCostume).c_str());
+  this->LoadEquipSprite(SPRITE_LAYER_SHIELD, g_session.GetShieldSprName(job, this->sex, this->shield, this->bodyCostume).c_str());
 }
 
 // OFFSET: 0x00DB6670
@@ -4544,6 +4543,13 @@ struct PlayerSkillRequest {
   int level;
 };
 
+struct PlayerTargetSkill {
+  /* 0000 */ int useType;
+  /* 0004 */ int skillId;
+  /* 0008 */ int attackRange;
+  /* 000C */ int level;
+};
+
 struct RouteClearProxy {
   /* 0000 */ MovementRouteInterpolation route;
   __declspec(noinline) void Clear();
@@ -4707,11 +4713,11 @@ void CPlayer::SendMsg(
     break;
   case AM_MOVE: {
     this->preMoveOn = 0;
-    const int* route = reinterpret_cast<const int*>(static_cast<std::intptr_t>(b));
-    this->routeStartTick = route[0];
-    if (this->FindRoute(route[1], route[2], route[3], route[4], route[5], route[6], g_session.m_moveSpeed)) {
-      this->movementState[5] = route[5];
-      this->destCellY = route[6];
+    const auto* route = reinterpret_cast<const PlayerMoveRequest*>(static_cast<std::intptr_t>(b));
+    this->routeStartTick = route->serverTime;
+    if (this->FindRoute(route->column, route->row, route->subColumn, route->subRow, route->destinationX, route->destinationY, g_session.m_moveSpeed)) {
+      this->movementState[5] = route->destinationX;
+      this->destCellY = route->destinationY;
       this->SetState(ST_MOVE, 1);
       this->pathStartCell = 0;
     } else {
@@ -4720,9 +4726,9 @@ void CPlayer::SendMsg(
       int subColumn;
       int subRow;
       mode->WorldSubcell(this->placement.position.x, this->placement.position.z, column, row, subColumn, subRow);
-      if (this->FindRoute(column, row, subColumn, subRow, route[5], route[6], g_session.m_moveSpeed)) {
-        this->movementState[5] = route[5];
-        this->destCellY = route[6];
+      if (this->FindRoute(column, row, subColumn, subRow, route->destinationX, route->destinationY, g_session.m_moveSpeed)) {
+        this->movementState[5] = route->destinationX;
+        this->destCellY = route->destinationY;
         this->SetState(ST_MOVE, 1);
       }
     }
@@ -4819,10 +4825,10 @@ void CPlayer::SendMsg(
     break;
   case AM_PROCEEDTOUCHSKILL:
     if (this->render.state != ST_SIT && !IsHiding(this->stateFlags)) {
-      const int* skill = reinterpret_cast<const int*>(static_cast<std::intptr_t>(c));
+      const auto* skill = reinterpret_cast<const PlayerTargetSkill*>(static_cast<std::intptr_t>(c));
       this->proceedType = PT_TOUCH_SKILL;
-      this->skillId = skill[1];
-      this->skillUseLevel = skill[3];
+      this->skillId = skill->skillId;
+      this->skillUseLevel = skill->level;
       this->proceedTargetGid = bLow;
       this->attackMode = static_cast<int>(d);
       this->isAttackRequest = 0;
@@ -5117,12 +5123,12 @@ void CPc::SetState(int state, bool resetPosition) {
   switch (state) {
   case ST_BEGIN_SKILL:
     this->RegisterPos();
-    this->SetAction(action, 6, 1);
+    this->SetAction(action, 6, MT_ONETIME);
     this->render.isMotionFinished = true;
     break;
   case ST_SIT:
     this->RegisterPos();
-    this->SetAction(action, 4, 1);
+    this->SetAction(action, 4, MT_ONETIME);
     this->render.isMotionFinished = true;
     this->render.curMotion = this->headDir;
     break;
@@ -5178,11 +5184,11 @@ void CPc::SetState(int state, bool resetPosition) {
     case ST_UNKNOWN_78:
     case ST_UNKNOWN_79:
     case ST_UNKNOWN_80:
-      this->SetAction(action, 4, 0);
+      this->SetAction(action, 4, MT_LOOP);
       break;
     default:
       if (this->healthState != 0) {
-        this->SetAction(action, 4, 0);
+        this->SetAction(action, 4, MT_LOOP);
       }
       break;
     }
@@ -5192,7 +5198,7 @@ void CPc::SetState(int state, bool resetPosition) {
     if (this->render.specialMotionLocked == 1 || this->render.state == ST_SIT) {
       return;
     }
-    this->SetAction(action, 6, 1);
+    this->SetAction(action, 6, MT_ONETIME);
     if (this->GetEffectiveJob(-1) == JT_BARD_H || this->GetEffectiveJob(-1) == JT_DANCER_H || this->GetEffectiveJob(-1) == JT_CRUSADER_H ||
         this->GetEffectiveJob(-1) == JT_ROYAL_GUARD || this->GetEffectiveJob(-1) == JT_ROYAL_GUARD_H || this->GetEffectiveJob(-1) == JT_MONK ||
         this->GetEffectiveJob(-1) == JT_MONK_H || this->GetEffectiveJob(-1) == JT_MONK_B || this->GetEffectiveJob(-1) == JT_SURA ||

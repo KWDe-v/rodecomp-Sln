@@ -14,6 +14,7 @@ __declspec(noinline) RenderSystemHolder* GetRenderSystemHolder();
 #include "Client/Application/Registry.h"
 #include "Client/Replay/Replay.h"
 #include "Client/Session/Session.h"
+#include "Client/Session/SessionOptionId.h"
 #include "Contents/Actors/MercenaryAI.h"
 #include "Contents/Actors/Pc.h"
 #include "Contents/Configuration/ServiceConfiguration.h"
@@ -432,13 +433,13 @@ void UIWindowMgr::LoadUIRectInfo() {
       } else {
         for (int index = 0; index < 8; ++index) {
           std::sprintf(name, "ITEMSTOREWNDINFO_%d.X", index);
-          RegQueryValueExA(key, name, nullptr, &type, reinterpret_cast<BYTE*>(&this->itemStoreFindSlots[0].x) + index * 0x10, &size);
+          RegQueryValueExA(key, name, nullptr, &type, reinterpret_cast<BYTE*>(&this->itemStoreFindSlots[index].x), &size);
           std::sprintf(name, "ITEMSTOREWNDINFO_%d.Y", index);
-          RegQueryValueExA(key, name, nullptr, &type, reinterpret_cast<BYTE*>(&this->itemStoreFindSlots[0].y) + index * 0x10, &size);
+          RegQueryValueExA(key, name, nullptr, &type, reinterpret_cast<BYTE*>(&this->itemStoreFindSlots[index].y), &size);
           std::sprintf(name, "ITEMSTOREWNDINFO_%d.W", index);
-          RegQueryValueExA(key, name, nullptr, &type, reinterpret_cast<BYTE*>(&this->itemStoreFindSlots[0].width) + index * 0x10, &size);
+          RegQueryValueExA(key, name, nullptr, &type, reinterpret_cast<BYTE*>(&this->itemStoreFindSlots[index].width), &size);
           std::sprintf(name, "ITEMSTOREWNDINFO_%d.H", index);
-          RegQueryValueExA(key, name, nullptr, &type, reinterpret_cast<BYTE*>(&this->itemStoreFindSlots[0].height) + index * 0x10, &size);
+          RegQueryValueExA(key, name, nullptr, &type, reinterpret_cast<BYTE*>(&this->itemStoreFindSlots[index].height), &size);
         }
       }
       RegQueryValueExA(key, "ITEMSTOREWNDINFO.findWnd", nullptr, &type, reinterpret_cast<BYTE*>(&this->itemStoreFindWndCount), &size);
@@ -875,13 +876,13 @@ void UIWindowMgr::SaveUIRectInfo() {
     RegSetValueExA(key, "ITEMSTOREWNDNUM", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemStoreWindowCount), 4);
     for (int index = 0; index < 8; ++index) {
       std::sprintf(name, "ITEMSTOREWNDINFO_%d.X", index);
-      RegSetValueExA(key, name, 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemStoreFindSlots[0].x) + index * 0x10, 4);
+      RegSetValueExA(key, name, 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemStoreFindSlots[index].x), 4);
       std::sprintf(name, "ITEMSTOREWNDINFO_%d.Y", index);
-      RegSetValueExA(key, name, 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemStoreFindSlots[0].y) + index * 0x10, 4);
+      RegSetValueExA(key, name, 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemStoreFindSlots[index].y), 4);
       std::sprintf(name, "ITEMSTOREWNDINFO_%d.W", index);
-      RegSetValueExA(key, name, 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemStoreFindSlots[0].width) + index * 0x10, 4);
+      RegSetValueExA(key, name, 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemStoreFindSlots[index].width), 4);
       std::sprintf(name, "ITEMSTOREWNDINFO_%d.H", index);
-      RegSetValueExA(key, name, 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemStoreFindSlots[0].height) + index * 0x10, 4);
+      RegSetValueExA(key, name, 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemStoreFindSlots[index].height), 4);
     }
     RegSetValueExA(key, "ITEMSTOREWNDINFO.findWnd", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemStoreFindWndCount), 4);
     RegSetValueExA(key, "ITEMSTOREFINDWNDINFO.X", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemStoreFindWndInfo.x), 4);
@@ -1348,7 +1349,7 @@ int UIWindowMgr::RunEmailAddress() {
       g_modeMgr.currentMode->Update();
     }
 
-    if (static_cast<int>(g_session.m_options.Get(20)) > 0) {
+    if (static_cast<int>(g_session.m_options.Get(SESSION_OPTION_ZONE_SERVER_CHANGE)) > 0) {
       this->activeWindowId = 0;
       this->modalResponse = 0;
 

@@ -4067,6 +4067,9 @@
     <ClInclude Include="Source\Client\Replay\Replay.h">
       <Filter>Source\Client\Replay</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Client\Replay\ReplayEvent.h">
+      <Filter>Source\Client\Replay</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Client\Replay\ReplayRecordOption.h">
       <Filter>Source\Client\Replay</Filter>
     </ClInclude>
@@ -4074,6 +4077,9 @@
       <Filter>Source\Client\Session</Filter>
     </ClInclude>
     <ClInclude Include="Source\Client\Session\Session.h">
+      <Filter>Source\Client\Session</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Client\Session\SessionOptionId.h">
       <Filter>Source\Client\Session</Filter>
     </ClInclude>
     <ClInclude Include="Source\Client\Stove\StoveMgr.h">
@@ -5682,6 +5688,9 @@
       <Filter>Source\Linkage\Source\Network</Filter>
     </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Network\Packets\ActorNamePacket.cpp.h">
+      <Filter>Source\Linkage\Source\Network\Packets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Linkage\Source\Network\Packets\ClientKeepalive.cpp.h">
       <Filter>Source\Linkage\Source\Network\Packets</Filter>
     </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Network\Packets\PacketLengths.cpp.h">

@@ -33,6 +33,10 @@ void UIBroadcastBalloon::AddMessage(int category, const BroadcastBalloonMessage&
 // OFFSET: 0x007C3090
 // FUNCTION: fn_51035
 void UIBroadcastBalloon::UpdateLayout(BroadcastBalloonMessage& message) {
+  constexpr int horizontalPadding = 12;
+  constexpr int lineSpacing = 4;
+  constexpr int messageSpacing = 10;
+  constexpr int categorySpacing = 17;
   int width = 0;
   int height = 0;
   for (const BroadcastBalloonLine& line : message.lines) {
@@ -42,8 +46,8 @@ void UIBroadcastBalloon::UpdateLayout(BroadcastBalloonMessage& message) {
     }
     height += size.cy;
   }
-  message.width = width + 12;
-  message.height = height + (static_cast<int>(message.lines.size()) + 1) * 4;
+  message.width = width + horizontalPadding;
+  message.height = height + (static_cast<int>(message.lines.size()) + 1) * lineSpacing;
 
   const std::size_t count = this->m_messages.size();
   if (count != 0) {
@@ -55,11 +59,11 @@ void UIBroadcastBalloon::UpdateLayout(BroadcastBalloonMessage& message) {
       }
       total += sum;
       if (entry.second.size() > 1) {
-        total += static_cast<int>(entry.second.size()) * 10 - 10;
+        total += static_cast<int>(entry.second.size()) * messageSpacing - messageSpacing;
       }
     }
     if (count > 1) {
-      total = static_cast<int>(count) * 17 - 17 + total;
+      total = static_cast<int>(count) * categorySpacing - categorySpacing + total;
     }
     this->Resize(this->geometry.width, total);
   }
@@ -68,15 +72,19 @@ void UIBroadcastBalloon::UpdateLayout(BroadcastBalloonMessage& message) {
 // OFFSET: 0x007C31C0
 // FUNCTION: fn_09334
 void UIBroadcastBalloon::DrawTransBox() {
+  constexpr int backgroundInset = 1;
+  constexpr int backgroundExtentReduction = 2;
+  constexpr int messageSpacing = 10;
+  constexpr int categoryGap = 7;
   int y = 0;
   for (const auto& entry : this->m_messages) {
     for (const BroadcastBalloonMessage& message : entry.second) {
       if (message.lines.size() != 0) {
-        DrawAlphaRectangle(this->geometry.x + 1 + (this->geometry.width - message.width) / 2, this->geometry.y + 1 + y, message.width - 2, message.height - 2, message.backgroundColor);
-        y += message.height + 10;
+        DrawAlphaRectangle(this->geometry.x + backgroundInset + (this->geometry.width - message.width) / 2, this->geometry.y + backgroundInset + y, message.width - backgroundExtentReduction, message.height - backgroundExtentReduction, message.backgroundColor);
+        y += message.height + messageSpacing;
       }
     }
-    y += 7;
+    y += categoryGap;
   }
 }
 

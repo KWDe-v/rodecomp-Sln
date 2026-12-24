@@ -6,6 +6,7 @@
 #include "Client/Mode/ModeDragState.h"
 #include "Client/Mode/ModeEvents.h"
 #include "Client/Session/Session.h"
+#include "Client/Session/SessionOptionId.h"
 #include "Contents/Skills/ClientSkills.h"
 #include "UI/Shortcuts/ShortcutDropPredicates.h"
 #include "UI/Shortcuts/UIQuickSlotWnd.h"
@@ -65,7 +66,7 @@ void UIShortCutWnd::DragAndDrop(int x, int y, std::intptr_t argument) {
   UIWindow& window = *this;
   ShortcutGrid& grid = this->m_grid;
   const ModeDragState& value = *reinterpret_cast<const ModeDragState*>(argument);
-  const std::int64_t bank = g_session.m_options.Get(10);
+  const std::int64_t bank = g_session.m_options.Get(SESSION_OPTION_SHORTCUT_BANK);
 
   if (value.skill != 0) {
     const std::string copiedName = value.skillName;
@@ -253,8 +254,8 @@ namespace {
 
 // OFFSET: 0x00917100
 // FUNCTION: fn_12588
-void UIQuickSlotWnd::DragAndDrop(int x, int y, std::intptr_t argument) {
-  const ModeDragState& value = *reinterpret_cast<const ModeDragState*>(argument);
+void UIQuickSlotWnd::DragAndDrop(int x, int y, std::intptr_t dragState) {
+  const ModeDragState& value = *reinterpret_cast<const ModeDragState*>(dragState);
   std::list<ShortcutCooldownRecord>& records = g_session.m_requestTimers;
 
   if (value.skill != 0) {
@@ -331,8 +332,8 @@ void UIQuickSlotWnd::DragAndDrop(int x, int y, std::intptr_t argument) {
       case TYPE_CANNONBALL: {
         const int slot = this->SlotAt(x, y);
         if (slot != -1) {
-          argument = item.GetItemId();
-          g_session.SetHotkeyEntry(0, argument, 0, slot);
+          dragState = item.GetItemId();
+          g_session.SetHotkeyEntry(0, dragState, 0, slot);
           RemoveAlternate(g_session.m_requestTimers, value, slot);
           this->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
           this->Invalidate();

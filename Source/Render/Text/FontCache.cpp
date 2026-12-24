@@ -9,7 +9,8 @@
 
 namespace {
   // STATIC: 0x01311F00
-  const char* const primary[] = {
+  // GLOBAL: gl_21911
+  const char* primary[] = {
     "\xB1\xBC\xB8\xB2",
     "Arial",
     "\x82l\x82r \x82o\x83S\x83V\x83"
@@ -25,7 +26,8 @@ namespace {
     "Tahoma"
   };
   // STATIC: 0x01311ED0
-  const char* const fallback[] = {"Gulim", "Arial", "MS Gothic", "SimSun", "MingLiU", "Tahoma", "Arial", "Verdana", "Verdana", "Arial", "Arial", "Tahoma"};
+  // GLOBAL: gl_21910
+  const char* fallback[] = {"Gulim", "Arial", "MS Gothic", "SimSun", "MingLiU", "Tahoma", "Arial", "Verdana", "Verdana", "Arial", "Arial", "Tahoma"};
 
   // OFFSET: 0x0054F2C0
   // FUNCTION: fn_01956
@@ -117,6 +119,9 @@ __declspec(noinline) void FontEntry::CreateSystemFont() {
 // OFFSET: 0x0054DD70
 // FUNCTION: fn_01948
 HFONT __stdcall CreateEmbeddedFont(int height, std::int16_t family) {
+  constexpr int embeddedPointSize = 13;
+  constexpr int embeddedLogicalDpi = 72;
+  constexpr int pointsPerInch = 72;
   LOGFONTA description;
   ZeroMemory(&description, sizeof(description));
   description.lfWidth = 0;
@@ -132,34 +137,34 @@ HFONT __stdcall CreateEmbeddedFont(int height, std::int16_t family) {
 
   if (family == TEXT_FONT_FAMILY_RIX_SQUIRREL) {
     std::strcpy(description.lfFaceName, "RixSquirrel_10.eot");
-    description.lfHeight = -MulDiv(13, 72, 72);
+    description.lfHeight = -MulDiv(embeddedPointSize, embeddedLogicalDpi, pointsPerInch);
   } else if (family == TEXT_FONT_FAMILY_RIX_LOVEANGEL) {
     std::strcpy(description.lfFaceName, "RixLoveangel_10.eot");
-    description.lfHeight = -MulDiv(13, 72, 72);
+    description.lfHeight = -MulDiv(embeddedPointSize, embeddedLogicalDpi, pointsPerInch);
   } else if (family == TEXT_FONT_FAMILY_RIX_NHCGOGO) {
     std::strcpy(description.lfFaceName, "RixNHCgogo_10.eot");
-    description.lfHeight = -MulDiv(13, 72, 72);
+    description.lfHeight = -MulDiv(embeddedPointSize, embeddedLogicalDpi, pointsPerInch);
   } else if (family == TEXT_FONT_FAMILY_RIX_DIARY) {
     std::strcpy(description.lfFaceName, "RixDiary_10.eot");
-    description.lfHeight = -MulDiv(13, 72, 72);
+    description.lfHeight = -MulDiv(embeddedPointSize, embeddedLogicalDpi, pointsPerInch);
   } else if (family == TEXT_FONT_FAMILY_RIX_MINI_HEART) {
     std::strcpy(description.lfFaceName, "RixMiniHeart_10.eot");
-    description.lfHeight = -MulDiv(13, 72, 72);
+    description.lfHeight = -MulDiv(embeddedPointSize, embeddedLogicalDpi, pointsPerInch);
   } else if (family == TEXT_FONT_FAMILY_RIX_FRESHMAN) {
     std::strcpy(description.lfFaceName, "RixFreshman_10.eot");
-    description.lfHeight = -MulDiv(13, 72, 72);
+    description.lfHeight = -MulDiv(embeddedPointSize, embeddedLogicalDpi, pointsPerInch);
   } else if (family == TEXT_FONT_FAMILY_RIX_KID) {
     std::strcpy(description.lfFaceName, "RixKid_10.eot");
-    description.lfHeight = -MulDiv(13, 72, 72);
+    description.lfHeight = -MulDiv(embeddedPointSize, embeddedLogicalDpi, pointsPerInch);
   } else if (family == TEXT_FONT_FAMILY_RIX_MAGIC) {
     std::strcpy(description.lfFaceName, "RixMagic_10.eot");
-    description.lfHeight = -MulDiv(13, 72, 72);
+    description.lfHeight = -MulDiv(embeddedPointSize, embeddedLogicalDpi, pointsPerInch);
   } else if (family == TEXT_FONT_FAMILY_RIX_JJANGU) {
     std::strcpy(description.lfFaceName, "RixJJangu_10.eot");
-    description.lfHeight = -MulDiv(13, 72, 72);
+    description.lfHeight = -MulDiv(embeddedPointSize, embeddedLogicalDpi, pointsPerInch);
   } else {
     std::strcpy(description.lfFaceName, "RixNHCgogo_10.eot");
-    description.lfHeight = -MulDiv(13, 72, 72);
+    description.lfHeight = -MulDiv(embeddedPointSize, embeddedLogicalDpi, pointsPerInch);
   }
 
   return CreateFontIndirectA(&description);
@@ -222,24 +227,24 @@ HFONT FontCache::Get(int family, int height, unsigned charset, unsigned char bol
     return found->font;
   }
 
-  if (family == 20) {
-    entry.LoadEmbeddedFont(20);
-  } else if (family == 21) {
-    entry.LoadEmbeddedFont(21);
-  } else if (family == 22) {
-    entry.LoadEmbeddedFont(22);
-  } else if (family == 23) {
-    entry.LoadEmbeddedFont(23);
-  } else if (family == 24) {
-    entry.LoadEmbeddedFont(24);
-  } else if (family == 25) {
-    entry.LoadEmbeddedFont(25);
-  } else if (family == 26) {
-    entry.LoadEmbeddedFont(26);
-  } else if (family == 27) {
-    entry.LoadEmbeddedFont(27);
-  } else if (family == 28) {
-    entry.LoadEmbeddedFont(28);
+  if (family == TEXT_FONT_FAMILY_RIX_SQUIRREL) {
+    entry.LoadEmbeddedFont(TEXT_FONT_FAMILY_RIX_SQUIRREL);
+  } else if (family == TEXT_FONT_FAMILY_RIX_LOVEANGEL) {
+    entry.LoadEmbeddedFont(TEXT_FONT_FAMILY_RIX_LOVEANGEL);
+  } else if (family == TEXT_FONT_FAMILY_RIX_NHCGOGO) {
+    entry.LoadEmbeddedFont(TEXT_FONT_FAMILY_RIX_NHCGOGO);
+  } else if (family == TEXT_FONT_FAMILY_RIX_DIARY) {
+    entry.LoadEmbeddedFont(TEXT_FONT_FAMILY_RIX_DIARY);
+  } else if (family == TEXT_FONT_FAMILY_RIX_MINI_HEART) {
+    entry.LoadEmbeddedFont(TEXT_FONT_FAMILY_RIX_MINI_HEART);
+  } else if (family == TEXT_FONT_FAMILY_RIX_FRESHMAN) {
+    entry.LoadEmbeddedFont(TEXT_FONT_FAMILY_RIX_FRESHMAN);
+  } else if (family == TEXT_FONT_FAMILY_RIX_KID) {
+    entry.LoadEmbeddedFont(TEXT_FONT_FAMILY_RIX_KID);
+  } else if (family == TEXT_FONT_FAMILY_RIX_MAGIC) {
+    entry.LoadEmbeddedFont(TEXT_FONT_FAMILY_RIX_MAGIC);
+  } else if (family == TEXT_FONT_FAMILY_RIX_JJANGU) {
+    entry.LoadEmbeddedFont(TEXT_FONT_FAMILY_RIX_JJANGU);
   } else if (family == 29) {
     if (!entry.CreatePrivateFont()) {
       entry.CreateSystemFont();
