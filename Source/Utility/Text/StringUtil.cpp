@@ -90,19 +90,25 @@ bool CGPak::Extract(const myGPack::PakEntry* entry, void* buffer) {
 // OFFSET: 0x0058A4D0
 // FUNCTION: fn_02757
 unsigned int CountCharacters(WORD codePage, const char* text, const char* end) {
+  constexpr DWORD reservedFlags = 0;
   if (text == nullptr) {
     return 0;
   }
 
   unsigned int count = 0;
   while (*text != '\0' && (end == nullptr || text < end)) {
-    text = CharNextExA(codePage, text, 0);
+    text = CharNextExA(codePage, text, reservedFlags);
     if (end != nullptr && end < text) {
       break;
     }
     ++count;
   }
   return count;
+}
+
+namespace {
+constexpr int utf8ContinuationMask = 0xC0;
+constexpr int utf8ContinuationPrefix = 0x80;
 }
 
 // OFFSET: 0x0058A520
@@ -114,7 +120,7 @@ unsigned int CountUtf8Characters(const char* text, const char* end) {
 
   unsigned int count = 0;
   while (*text != '\0' && (end == nullptr || text < end)) {
-    if ((*text & 0xC0) != 0x80) {
+    if ((*text & utf8ContinuationMask) != utf8ContinuationPrefix) {
       ++count;
     }
     ++text;
@@ -125,13 +131,14 @@ unsigned int CountUtf8Characters(const char* text, const char* end) {
 // OFFSET: 0x0058A570
 // FUNCTION: fn_51534
 unsigned int GetWholeCharacterLength(WORD codePage, const char* text, const char* end) {
+  constexpr DWORD reservedFlags = 0;
   if (text == nullptr) {
     return 0;
   }
 
   const char* current = text;
   while (*current != '\0' && (end == nullptr || current < end)) {
-    const char* next = CharNextExA(codePage, current, 0);
+    const char* next = CharNextExA(codePage, current, reservedFlags);
     if (end != nullptr && end < next) {
       break;
     }
@@ -152,7 +159,7 @@ const char* NextUtf8Character(const char* text) {
       break;
     }
     ++text;
-  } while ((*text & 0xC0) == 0x80);
+  } while ((*text & utf8ContinuationMask) == utf8ContinuationPrefix);
   return text;
 }
 
@@ -168,7 +175,7 @@ const char* PreviousUtf8Character(const char* begin, const char* text) {
       break;
     }
     --text;
-  } while ((*text & 0xC0) == 0x80);
+  } while ((*text & utf8ContinuationMask) == utf8ContinuationPrefix);
   return text;
 }
 
