@@ -43,7 +43,7 @@ void CUIListBoxEx<EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine, std::s
     }
   }
   item->SetSelected(1);
-  if (item->index == static_cast<int>(this->selected) && this->selectionFlag) {
+  if (item->index == this->selected && this->selectionFlag) {
     return;
   }
   EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine* selectedItem = dynamic_cast<EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine*>(item);
@@ -51,9 +51,9 @@ void CUIListBoxEx<EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine, std::s
     return;
   }
   this->selected = selectedItem->index;
-  if (this->onSelect && static_cast<int>(this->selected) >= 0 && this->selected < this->data.size()) {
+  if (this->onSelect && this->selected >= 0 && this->selected < this->data.size()) {
     auto node = this->data.begin();
-    for (int count = static_cast<int>(this->selected); count > 0; --count) {
+    for (int count = this->selected; count > 0; --count) {
       ++node;
     }
     this->onSelect(selectedItem, *node);
@@ -105,7 +105,7 @@ template <>
 CUIListBoxEx<EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine, std::string>::CUIListBoxEx()
     : CUIControl(), hoverImage(), pressedImage(), disabledImage(), imageNames(), disabledName(), scrollBar(nullptr),
       itemWidth(0), rowHeight(0), itemX(0), itemY(0), layoutFlag(0), items(), data(),
-      selected(static_cast<unsigned int>(-1)), selectionFlag(1), rebind(0), onSelect(), binder() {
+      selected(-1), selectionFlag(1), rebind(0), onSelect(), binder() {
 }
 
 // OFFSET: 0x00A08E70
@@ -126,7 +126,7 @@ void CUIEquipmentPropertiesWnd::Initialize() {
 // FUNCTION: fn_51764
 template <>
 std::optional<std::string*> CUIListBoxEx<EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine, std::string>::SelectedData() {
-  const int index = static_cast<int>(this->selected);
+  const int index = this->selected;
   if (index >= 0 && index < this->data.size()) {
     auto node = this->data.begin();
     std::advance(node, index);
@@ -168,7 +168,7 @@ void CUIEquipmentPropertiesWnd::OnCreate(int width, int height) {
   title->Move(18, 0);
   title->SetText(LookupMessage(MSI_EQUIPMENT_PROPERTIES));
   title->SetFitText(0);
-  title->SetAlign(0, 6);
+  title->SetAlign(TA_LEFT, TA_CENTER);
   {
     // GLOBAL: gl_25324
     title->SetFont(std::string(OBFUSCATE_ARRAY_TEXT("Gulim", 0x13E33FA1A591AB67ULL, char)));
@@ -283,7 +283,7 @@ void CUIEquipmentPropertiesWnd::OnCreate(int width, int height) {
     allButton->SetText(label);
   }
   allButton->SetFitText(0);
-  allButton->SetAlign(6, 6);
+  allButton->SetAlign(TA_CENTER, TA_CENTER);
   {
     // GLOBAL: gl_25343
     const std::string font(OBFUSCATE_ARRAY_TEXT("Gulim", 0x4941FD9F21BBB9FDULL, char));
@@ -311,7 +311,7 @@ void CUIEquipmentPropertiesWnd::OnCreate(int width, int height) {
     statButton->SetText(label);
   }
   statButton->SetFitText(0);
-  statButton->SetAlign(6, 6);
+  statButton->SetAlign(TA_CENTER, TA_CENTER);
   {
     // GLOBAL: gl_25345
     const std::string font(OBFUSCATE_ARRAY_TEXT("Gulim", 0xB7FD8F670FC7B96BULL, char));
@@ -339,7 +339,7 @@ void CUIEquipmentPropertiesWnd::OnCreate(int width, int height) {
     abilityButton->SetText(label);
   }
   abilityButton->SetFitText(0);
-  abilityButton->SetAlign(6, 6);
+  abilityButton->SetAlign(TA_CENTER, TA_CENTER);
   {
     // GLOBAL: gl_25347
     const std::string font(OBFUSCATE_ARRAY_TEXT("Gulim", 0x7115D9F973F913C9ULL, char));
@@ -367,7 +367,7 @@ void CUIEquipmentPropertiesWnd::OnCreate(int width, int height) {
     battleButton->SetText(label);
   }
   battleButton->SetFitText(0);
-  battleButton->SetAlign(6, 6);
+  battleButton->SetAlign(TA_CENTER, TA_CENTER);
   {
     // GLOBAL: gl_25349
     const std::string font(OBFUSCATE_ARRAY_TEXT("Gulim", 0x793F370985ED674FULL, char));
@@ -395,7 +395,7 @@ void CUIEquipmentPropertiesWnd::OnCreate(int width, int height) {
     elementButton->SetText(label);
   }
   elementButton->SetFitText(0);
-  elementButton->SetAlign(6, 6);
+  elementButton->SetAlign(TA_CENTER, TA_CENTER);
   {
     // GLOBAL: gl_25351
     const std::string font(OBFUSCATE_ARRAY_TEXT("Gulim", 0x7DE349D717D7F123ULL, char));
@@ -423,7 +423,7 @@ void CUIEquipmentPropertiesWnd::OnCreate(int width, int height) {
     raceButton->SetText(label);
   }
   raceButton->SetFitText(0);
-  raceButton->SetAlign(6, 6);
+  raceButton->SetAlign(TA_CENTER, TA_CENTER);
   {
     // GLOBAL: gl_25353
     const std::string font(OBFUSCATE_ARRAY_TEXT("Gulim", 0x7941D76335CFA14FULL, char));
@@ -451,7 +451,7 @@ void CUIEquipmentPropertiesWnd::OnCreate(int width, int height) {
     skillButton->SetText(label);
   }
   skillButton->SetFitText(0);
-  skillButton->SetAlign(6, 6);
+  skillButton->SetAlign(TA_CENTER, TA_CENTER);
   {
     // GLOBAL: gl_25355
     const std::string font(OBFUSCATE_ARRAY_TEXT("Gulim", 0x839B27DF8F5967B3ULL, char));
@@ -479,7 +479,7 @@ void CUIEquipmentPropertiesWnd::OnCreate(int width, int height) {
     specialButton->SetText(label);
   }
   specialButton->SetFitText(0);
-  specialButton->SetAlign(6, 6);
+  specialButton->SetAlign(TA_CENTER, TA_CENTER);
   {
     // GLOBAL: gl_25357
     const std::string font(OBFUSCATE_ARRAY_TEXT("Gulim", 0x452FEF0D7FC95565ULL, char));
@@ -531,7 +531,7 @@ void EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine::OnCreate(int width,
   this->labelText->Move(0, 4);
   this->labelText->SetText("");
   this->labelText->SetFitText(0);
-  this->labelText->SetAlign(6, 0);
+  this->labelText->SetAlign(TA_CENTER, TA_TOP);
   // GLOBAL: gl_25121
   this->labelText->SetFont(std::string(OBFUSCATE_TEXT("Gulim", 0x2BAD156DE3E1F9D9ULL)));
   this->labelText->SetFontHeight(12);
@@ -546,7 +546,7 @@ void EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine::OnCreate(int width,
   this->valueText->Move(49, 4);
   this->valueText->SetText("");
   this->valueText->SetFitText(1);
-  this->valueText->SetAlign(0, 0);
+  this->valueText->SetAlign(TA_LEFT, TA_TOP);
   // GLOBAL: gl_25122
   this->valueText->SetFont(std::string(OBFUSCATE_TEXT("Gulim", 0x23BBD58F8B5FF5C9ULL)));
   this->valueText->SetFontHeight(12);

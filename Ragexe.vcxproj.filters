@@ -4655,6 +4655,9 @@
     <ClInclude Include="Source\Contents\Items\ItemInfo.h">
       <Filter>Source\Contents\Items</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Contents\Items\ItemInfoInline.h">
+      <Filter>Source\Contents\Items</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Contents\Items\ItemInfoMgr.h">
       <Filter>Source\Contents\Items</Filter>
     </ClInclude>
@@ -7651,6 +7654,9 @@
     </ClInclude>
     <ClInclude Include="Source\UI\StylingShop\UIStylingShopWnd.h">
       <Filter>Source\UI\StylingShop</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\UI\Text\BalloonRectangle.h">
+      <Filter>Source\UI\Text</Filter>
     </ClInclude>
     <ClInclude Include="Source\UI\Text\ColoredText.h">
       <Filter>Source\UI\Text</Filter>

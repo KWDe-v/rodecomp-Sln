@@ -112,9 +112,9 @@ bool CStarEffect::IsAlive() {
 void CStarEffect::OnProcess() {
   for (auto it = this->particles.begin(); it != this->particles.end(); ++it) {
     CParticle* particle = *it;
-    particle->position.x = this->position[0];
-    particle->position.y = this->position[1];
-    particle->position.z = this->position[2];
+    particle->position.x = this->positionVector.x;
+    particle->position.y = this->positionVector.y;
+    particle->position.z = this->positionVector.z;
     this->UpdateParticle(particle);
     ++particle->elapsedFrames;
   }
@@ -183,7 +183,7 @@ __forceinline void CStarEffect::UpdatePosition(CParticle* particle) {
   offset.x = g_sinTable[static_cast<int>(state.angles[0])] * 0.05f + offset.x;
   offset.z = g_sinTable[static_cast<int>(state.angles[2])] * 0.05f + offset.z;
   particle->offset = offset;
-  particle->position = vector3d{offset.x + this->position[0], offset.y, offset.z + this->position[2]};
+  particle->position = vector3d{offset.x + this->positionVector.x, offset.y, offset.z + this->positionVector.z};
 }
 
 // OFFSET: 0x00B7A760
@@ -203,11 +203,11 @@ __forceinline void CStarEffect::UpdateScale(CParticle* particle) {
 // FUNCTION: fn_46032
 __forceinline void CStarEffect::UpdateTransform(CParticle* particle) {
   matrix rotation;
-  std::memcpy(rotation.values, g_identityMatrix, sizeof(rotation.values));
+  rotation.Identity();
   rotation.MakeXRotation(g_modeMgr.GetGameMode()->camera->camera.pitch / 180.0f * 3.141592f);
   const float particleScale = particle->scale;
   matrix scale;
-  std::memcpy(scale.values, g_identityMatrix, sizeof(scale.values));
+  scale.Identity();
   scale.SetScale(particleScale, particleScale, 1.0f);
   matrix transform;
   transform.Compose(scale, rotation);

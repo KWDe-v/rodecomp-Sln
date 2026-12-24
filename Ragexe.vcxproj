@@ -4311,6 +4311,7 @@
     <ClInclude Include="Source\Contents\Items\ItemDescriptionCopy.h" />
     <ClInclude Include="Source\Contents\Items\ItemId.h" />
     <ClInclude Include="Source\Contents\Items\ItemInfo.h" />
+    <ClInclude Include="Source\Contents\Items\ItemInfoInline.h" />
     <ClInclude Include="Source\Contents\Items\ItemInfoMgr.h" />
     <ClInclude Include="Source\Contents\Items\ItemLink.h" />
     <ClInclude Include="Source\Contents\Items\ItemNaming.h" />
@@ -5310,6 +5311,7 @@
     <ClInclude Include="Source\UI\Status\UIRebirthWnd.h" />
     <ClInclude Include="Source\UI\Status\UIStatusWnd.h" />
     <ClInclude Include="Source\UI\StylingShop\UIStylingShopWnd.h" />
+    <ClInclude Include="Source\UI\Text\BalloonRectangle.h" />
     <ClInclude Include="Source\UI\Text\ColoredText.h" />
     <ClInclude Include="Source\UI\Text\CreateLineInfo.h" />
     <ClInclude Include="Source\UI\Text\PixelTextWrapping.h" />

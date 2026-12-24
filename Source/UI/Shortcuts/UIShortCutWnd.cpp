@@ -49,6 +49,7 @@
 #include "Network/Packets/PacketLengths.h"
 #include "Client/Application/Launcher.h"
 #include "Client/Replay/Replay.h"
+#include "Client/Session/SessionOptionId.h"
 #include "Contents/Navigation/NavigationManager.h"
 #include "UI/Navigation/UINavigationWnd.h"
 #include "Utility/Text/FormatString.h"
@@ -63,6 +64,7 @@
 #include "UI/Window/UIResizer.h"
 #include "UI/Edit/UIEditCtrl.h"
 #include "UI/CashEmotion/UICashEmotionMiniWnd.h"
+#include "UI/Dialogs/MessageBoxType.h"
 
 #include <direct.h>
 #include <io.h>
@@ -392,7 +394,7 @@ __forceinline void UIShortCutWnd::RestoreLayout(NormalItemSlotWindow* value) {
 int UIShortCutWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intptr_t b, std::intptr_t c, std::intptr_t d) {
   switch (message) {
   case UM_USE_SHORTEN_ITEM: {
-    if (g_session.GetOption(5) > 0) {
+    if (g_session.GetOption(SESSION_OPTION_ACTORINIT_PENDING) > 0) {
       return 0;
     }
 
@@ -427,7 +429,7 @@ int UIShortCutWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::
     case TYPE_HEAL:
     case TYPE_SCHANGE:
     case TYPE_SPECIAL:
-      if (item.GetItemId() != ITEMID_TIME_GUARDIAN_BOX || g_windowMgr.Confirm(LookupMessage(MSI_CONFIRM_TO_OPEN_EVENT_ITEM), 2, false, false, 0, "메시지", 280, 120, 0) != ID_NO) {
+      if (item.GetItemId() != ITEMID_TIME_GUARDIAN_BOX || g_windowMgr.Confirm(LookupMessage(MSI_CONFIRM_TO_OPEN_EVENT_ITEM), MESSAGE_BOX_YES_NO, false, false, 0, "메시지", 280, 120, 0) != ID_NO) {
         mode->SendMsg(MM_USEITEM, item.itemIndex, 0, 0, 0);
       }
 
@@ -436,7 +438,7 @@ int UIShortCutWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::
     case TYPE_CASH_POINT_ITEM:
       if (g_session.m_manner >= 0) {
         const int result =
-          g_windowMgr.Confirm(FormatOwnedString(LookupMessage(MSI_CONFIRM_TO_OPEN_CASH_ITEM), item.DisplayName(0).c_str()).c_str(), 2, false, false, 0, "메시지", 280, 120, 0);
+          g_windowMgr.Confirm(FormatOwnedString(LookupMessage(MSI_CONFIRM_TO_OPEN_CASH_ITEM), item.DisplayName(0).c_str()).c_str(), MESSAGE_BOX_YES_NO, false, false, 0, "메시지", 280, 120, 0);
         if (result == ID_YES) {
           mode->SendMsg(MM_USEITEM, item.itemIndex, 0, 0, 0);
         }
@@ -465,7 +467,7 @@ int UIShortCutWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::
   }
 
   case UM_REFRESHITEM: {
-    const int bank = g_session.GetOption(10);
+    const int bank = g_session.GetOption(SESSION_OPTION_SHORTCUT_BANK);
     std::list<ShortcutCooldownRecord>& cooldowns = g_session.m_requestTimers;
     for (int index = 0; index < 36; ++index) {
       NormalItemSlot*& slot = this->m_slots[index];
@@ -548,7 +550,7 @@ int UIShortCutWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::
 // OFFSET: 0x0091C9B0
 // FUNCTION: fn_12618
 bool UINewChatWnd::GetCustomTransBoxInfo(void* output) {
-  std::memcpy(output, &this->m_inputX, 28);
+  std::memcpy(output, &this->m_transBox, sizeof(this->m_transBox));
   return true;
 }
 
@@ -559,8 +561,8 @@ void UINewChatWnd::Move(int x, int y) {
   int screenX = 0;
   int screenY = 0;
   this->ToScreen(screenX, screenY);
-  this->m_inputX = screenX + 3;
-  this->m_inputY = this->m_inputOffsetY + screenY;
+  this->m_transBox.x = screenX + 3;
+  this->m_transBox.y = this->m_inputOffsetY + screenY;
 
   if (UIWindow* window = g_windowMgr.subChatMiniWnd) {
     window->SendMsg(this, UM_COMMAND, ID_DIALOG, this->geometry.width + x, this->geometry.height + y, 0);
@@ -590,8 +592,8 @@ void UINewChatWnd::Show(int visible) {
 // FUNCTION: fn_12737
 void UINewChatWnd::Resize(int width, int height) {
   this->UIFrameWnd::Resize(width, height);
-  this->m_listWidth = this->geometry.width - 6;
-  this->m_listHeight = this->geometry.height - this->m_inputOffsetY;
+  this->m_transBox.width = this->geometry.width - 6;
+  this->m_transBox.height = this->geometry.height - this->m_inputOffsetY;
 }
 
 // OFFSET: 0x00933E40
@@ -782,7 +784,7 @@ void UIRoMapWnd::OnLBtnUp(int x, int y) {
     }
 
     g_navigationManager.expandedMap = false;
-    g_navigationManager.SearchNavigation(name, 0, false);
+    g_navigationManager.SearchNavigation(name, NAVIGATION_SEARCH_ALL, false);
     if (g_windowMgr.navigationWnd) {
       g_windowMgr.navigationWnd->SelectRoute(0);
       g_windowMgr.navigationWnd->SelectRouteNode(0);
@@ -1272,8 +1274,8 @@ void UISubChatHisWnd::Resize(int width, int height) {
   this->m_chatBox->Resize(this->geometry.width - 8, this->geometry.height - this->headerHeight - this->m_inputHeight - 4, true);
   this->m_resizer->Move(this->geometry.width - 15, this->geometry.height - 15);
   this->m_miniButton->Move(this->m_inputWidth + 26, 5);
-  this->m_state.width = this->geometry.width;
-  this->m_state.height = this->geometry.height - this->m_inputHeight;
+  this->m_transBox.width = this->geometry.width;
+  this->m_transBox.height = this->geometry.height - this->m_inputHeight;
   g_session.m_subChatWnds[this->m_index].width = this->geometry.width;
   g_session.m_subChatWnds[this->m_index].height = this->geometry.height;
 }
@@ -1302,7 +1304,7 @@ int UISubChatHisWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argume
         }
       }
       if (this->TextWidth(local.c_str(), 0, 0, 12, 0, 0) + 10 >= this->geometry.width - 50) {
-        g_windowMgr.Confirm(LookupMessage(MSI_FAILED_CHANGE_TABNAME), 0, true, false, 0, "메시지", 280, 120, 0);
+        g_windowMgr.Confirm(LookupMessage(MSI_FAILED_CHANGE_TABNAME), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
       }
       this->m_edit->Move(-100, -100);
       this->m_edit->SetText("");
@@ -1566,7 +1568,7 @@ void UINewChatWnd::OnCreate(int width, int height) {
   this->m_inputResizer = new UIResizer();
   this->m_inputResizer->SetBitmapName("유저인터페이스\\basic_interface\\dialog_mid.bmp");
   this->m_inputResizer->SetSize(this->m_inputResizer->geometry.width, this->m_inputResizer->geometry.height);
-  this->m_inputResizer->SetDirection(0);
+  this->m_inputResizer->SetDirection(RESIZE_LEFT);
   this->m_inputResizer->Move(2, this->geometry.height - this->m_inputResizer->geometry.height);
   this->AddChild(this->m_inputResizer);
 
@@ -1595,7 +1597,7 @@ void UINewChatWnd::OnCreate(int width, int height) {
 
   UIResizer* splitter = new UIResizer();
   splitter->SetSize(this->geometry.width - 26, 6);
-  splitter->SetDirection(2);
+  splitter->SetDirection(RESIZE_TOP);
   splitter->Move(3, this->m_inputOffsetY);
   splitter->SetColors(0xFFFF00FF, 0xFFFF00FF);
   this->AddChild(splitter);
@@ -1603,13 +1605,13 @@ void UINewChatWnd::OnCreate(int width, int height) {
   int screenX = 0;
   int screenY = 0;
   this->ToScreen(screenX, screenY);
-  this->m_inputX = screenX + 3;
-  this->m_listColor = 0x66000000;
-  this->m_inputY = screenY + this->m_inputOffsetY;
-  this->m_listFlags = 0;
-  this->m_listWidth = this->geometry.width - 6;
-  this->m_listBorderStyle = 0;
-  this->m_listHeight = this->geometry.height - this->m_inputOffsetY - this->m_inputAreaHeight;
+  this->m_transBox.x = screenX + 3;
+  this->m_transBox.color = 0x66000000;
+  this->m_transBox.y = screenY + this->m_inputOffsetY;
+  this->m_transBox.flags = 0;
+  this->m_transBox.width = this->geometry.width - 6;
+  this->m_transBox.borderStyle = 0;
+  this->m_transBox.height = this->geometry.height - this->m_inputOffsetY - this->m_inputAreaHeight;
   g_windowMgr.OnChatWndCreated();
 
   if (!g_windowMgr.chatModeChanged) {
@@ -1653,7 +1655,7 @@ int UIQuickSlotWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argumen
           break;
         case UM_UPPUSH:
           if (g_session.m_manner >= 0) {
-            if (g_windowMgr.Confirm(FormatOwnedString(LookupMessage(MSI_CONFIRM_TO_OPEN_CASH_ITEM), item.DisplayName(0).c_str()).c_str(), 2, false, false, 0, "메시지", 280, 120, 0) == ID_YES) {
+            if (g_windowMgr.Confirm(FormatOwnedString(LookupMessage(MSI_CONFIRM_TO_OPEN_CASH_ITEM), item.DisplayName(0).c_str()).c_str(), MESSAGE_BOX_YES_NO, false, false, 0, "메시지", 280, 120, 0) == ID_YES) {
               mode->SendMsg(MM_USEITEM, item.itemIndex, 0, 0, 0);
             }
           }

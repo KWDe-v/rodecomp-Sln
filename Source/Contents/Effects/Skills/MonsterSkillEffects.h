@@ -620,8 +620,6 @@ public:
   void RenderLightningParticle(CParticle* particle);
   void RenderMistParticle(CParticle* particle);
   // INLINED
-  void UpdateCloudParticleForProcess(CParticle* particle);
-  // INLINED
   void UpdateLightningParticleForProcess(CParticle* particle);
 
   /* 00CC */ std::list<CParticle*> circleEmitters;
@@ -629,8 +627,8 @@ public:
   /* 00DC */ std::list<CParticle*> smokeEmitters;
   /* 00E4 */ std::list<CParticle*> lightningEmitters;
   /* 00EC */ std::list<CParticle*> mistEmitters;
-  /* 00F4 */ int circleResetTime;
-  /* 00F8 */ int cloudResetTime;
+  /* 00F4 */ std::uint32_t circleResetTime;
+  /* 00F8 */ std::uint32_t cloudResetTime;
 };
 
 // VTABLE: vt_01909
