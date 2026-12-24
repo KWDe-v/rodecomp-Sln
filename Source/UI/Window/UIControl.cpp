@@ -917,9 +917,9 @@ void CUITextButton::OnMouseHover(int, int) {
 // OFFSET: 0x009ED360
 // FUNCTION: fn_14571
 void CUITextButton::SetTextColors(std::uint32_t normal, std::uint32_t hover, std::uint32_t pressed, std::uint32_t disabled) {
-  this->textColors[0] = normal;
-  this->textColors[1] = hover;
-  this->textColors[2] = pressed;
+  this->textColors[BUTTON_STATE_NORMAL] = normal;
+  this->textColors[BUTTON_STATE_HOVER] = hover;
+  this->textColors[BUTTON_STATE_PRESSED] = pressed;
   this->disabledTextColor = disabled;
   this->Invalidate();
 }
@@ -1253,8 +1253,6 @@ void CUITitleBar::Resize(int width, int height) {
   }
 }
 
-// OFFSET: 0x009F1980
-
 // OFFSET: 0x009F19E0
 // FUNCTION: fn_14698
 void CUITitleBar::Paint() {
@@ -1439,9 +1437,9 @@ void CUIImageButton::LoadSkin(bool resolveSkin) {
 // OFFSET: 0x009EFB00
 // FUNCTION: fn_14651
 void CUIImageButton::SetImages(const std::string& normal, const std::string& hover, const std::string& pressed, const std::string& inactive) {
-  this->imageNames[0] = normal;
-  this->imageNames[1] = hover;
-  this->imageNames[2] = pressed;
+  this->imageNames[BUTTON_STATE_NORMAL] = normal;
+  this->imageNames[BUTTON_STATE_HOVER] = hover;
+  this->imageNames[BUTTON_STATE_PRESSED] = pressed;
   this->disabledName = inactive;
   this->LoadSkin(0);
   this->Invalidate();
@@ -1516,9 +1514,9 @@ void CUIImageTextButton::LoadSkin(bool resolveSkin) {
 // OFFSET: 0x009E8350
 // FUNCTION: fn_14491
 void CUIImageTextButton::SetImages(const std::string& normal, const std::string& hover, const std::string& pressed, const std::string& inactive) {
-  this->imageNames[0] = normal;
-  this->imageNames[1] = hover;
-  this->imageNames[2] = pressed;
+  this->imageNames[BUTTON_STATE_NORMAL] = normal;
+  this->imageNames[BUTTON_STATE_HOVER] = hover;
+  this->imageNames[BUTTON_STATE_PRESSED] = pressed;
   this->disabledName = inactive;
   this->LoadSkin(0);
   this->Invalidate();
@@ -1788,6 +1786,7 @@ bool CUIPadding::CanHitTest() {
 // OFFSET: 0x009EAB80
 // FUNCTION: fn_52348
 void CUIProgressBar::Paint() {
+  constexpr int fullPercent = 100;
   if (this->background) {
     this->DrawBitmap(0, 0, this->background, false);
   } else {
@@ -1801,14 +1800,14 @@ void CUIProgressBar::Paint() {
 
   switch (this->direction) {
   case PROGRESS_HORIZONTAL: {
-    const int filled = this->percent * bar->image.width / 100;
+    const int filled = this->percent * bar->image.width / fullPercent;
     const int x = this->background ? (this->background->image.width - bar->image.width) / 2 : 0;
     const int y = this->background ? (this->background->image.height - bar->image.height) / 2 : 0;
     this->DrawBitmapRegion(x, y, bar, false, false, 0, 0, filled, bar->image.height);
     break;
   }
   case PROGRESS_VERTICAL: {
-    const int empty = (100 - this->percent) * bar->image.height / 100;
+    const int empty = (fullPercent - this->percent) * bar->image.height / fullPercent;
     const int x = this->background ? (this->background->image.width - bar->image.width) / 2 : 0;
     const int y = this->background ? (this->background->image.height - bar->image.height) / 2 : 0;
     this->DrawBitmapRegion(x, y + empty, bar, false, false, 0, empty, bar->image.width, bar->image.height);

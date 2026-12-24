@@ -14,6 +14,7 @@
 
 #include <algorithm>
 #include <array>
+#include <climits>
 #include <cstring>
 #include <vector>
 
@@ -75,7 +76,7 @@ __declspec(noinline) HGDIOBJ CDCBitmap::Create(int width, int height) {
   info.bmiHeader.biWidth = this->m_bitmap.width;
   info.bmiHeader.biHeight = -static_cast<int>(this->m_bitmap.height);
   info.bmiHeader.biPlanes = 1;
-  info.bmiHeader.biBitCount = 32;
+  info.bmiHeader.biBitCount = static_cast<WORD>(sizeof(*this->m_bitmap.pixels) * CHAR_BIT);
   info.bmiHeader.biCompression = BI_RGB;
   info.bmiHeader.biSizeImage = 0;
   info.bmiHeader.biXPelsPerMeter = 100;
@@ -688,6 +689,9 @@ void CDCBitmap::DrawScaledSurface(
 // OFFSET: 0x00545E20
 // FUNCTION: fn_01838
 void CDCBitmap::DrawRleSprite(int x, int y, const CSprRes& sprite, const ActionFrame& frame, const std::uint32_t* palette) {
+  constexpr std::uint32_t blueMask = 0x001F;
+  constexpr std::uint32_t greenMask = 0x03E0;
+  constexpr std::uint32_t redMask = 0x7C00;
   for (int cellIndex = 0; cellIndex < frame.cellCount; ++cellIndex) {
     const SpriteFrameCell& cell = frame.Cell(cellIndex);
     if (cell.image == -1) {
@@ -731,7 +735,7 @@ void CDCBitmap::DrawRleSprite(int x, int y, const CSprRes& sprite, const ActionF
               keyCount = *++source - 1;
             } else {
               const std::uint32_t color = palette[*source];
-              destination[j] = ((color & 0x1F) << 3) + ((color & 0x3E0) << 6) + ((color & 0x7C00) << 9) - 0x01000000;
+              destination[j] = ((color & blueMask) << 3) + ((color & greenMask) << 6) + ((color & redMask) << 9) - 0x01000000;
             }
             ++source;
           }
@@ -760,7 +764,7 @@ void CDCBitmap::DrawRleSprite(int x, int y, const CSprRes& sprite, const ActionF
               keyCount = *++source - 1;
             } else {
               const std::uint32_t color = palette[*source];
-              destination[copyWidth - 1 - j] = ((color & 0x1F) << 3) + ((color & 0x3E0) << 6) + ((color & 0x7C00) << 9) - 0x01000000;
+              destination[copyWidth - 1 - j] = ((color & blueMask) << 3) + ((color & greenMask) << 6) + ((color & redMask) << 9) - 0x01000000;
             }
             ++source;
           }

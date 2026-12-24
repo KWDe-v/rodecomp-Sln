@@ -7,7 +7,6 @@
 #include "Render/Textures/Texture.h"
 #include "Render/Textures/TextureCache.h"
 #include "Resource/World/TerrainResource.h"
-#include "Utility/Math/ScalarConversion.h"
 
 // STATIC: 0x01347EB0
 // GLOBAL: gl_25477
@@ -129,7 +128,7 @@ namespace {
       primitive->vertices[corner].diffuse = color;
     }
 
-    g_renderer->Submit(primitive, 1);
+    g_renderer->Submit(primitive, RSF_ALPHA);
   }
 }
 

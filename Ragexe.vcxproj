@@ -4186,7 +4186,6 @@
     <ClInclude Include="Source\Contents\Effects\EffectResourceSwitcher.h" />
     <ClInclude Include="Source\Contents\Effects\Particles\AnimatedEmitterEffect.h" />
     <ClInclude Include="Source\Contents\Effects\Particles\CharacterParticleBundle.h" />
-    <ClInclude Include="Source\Contents\Effects\Particles\EffectEmitter.h" />
     <ClInclude Include="Source\Contents\Effects\Particles\EmitterEffect.h" />
     <ClInclude Include="Source\Contents\Effects\Particles\EZ2STREffect.h" />
     <ClInclude Include="Source\Contents\Effects\Particles\EZ2STREffectEx.h" />
@@ -4245,7 +4244,6 @@
     <ClInclude Include="Source\Contents\Effects\Skills\MappillarEffect.h" />
     <ClInclude Include="Source\Contents\Effects\Skills\MonsterSkillEffects.h" />
     <ClInclude Include="Source\Contents\Effects\Skills\NyanggrassEffect.h" />
-    <ClInclude Include="Source\Contents\Effects\Skills\PartyMemberEffects.h" />
     <ClInclude Include="Source\Contents\Effects\Skills\PokJukEffect.h" />
     <ClInclude Include="Source\Contents\Effects\Skills\PowderingEffect.h" />
     <ClInclude Include="Source\Contents\Effects\Skills\RainbowEffect.h" />
@@ -4291,7 +4289,6 @@
     <ClInclude Include="Source\Contents\Ground\GroundGeometry.h" />
     <ClInclude Include="Source\Contents\Ground\GroundRendering.h" />
     <ClInclude Include="Source\Contents\Ground\GroundSpatial.h" />
-    <ClInclude Include="Source\Contents\Ground\GroundWaterState.h" />
     <ClInclude Include="Source\Contents\Ground\TerrainHeight.h" />
     <ClInclude Include="Source\Contents\Guild\GuildInfo.h" />
     <ClInclude Include="Source\Contents\Guild\GuildMgr.h" />
@@ -4414,11 +4411,8 @@
     <ClInclude Include="Source\Contents\UserData\NormalItemSlots.h" />
     <ClInclude Include="Source\Contents\World\SkyBox.h" />
     <ClInclude Include="Source\Contents\World\World.h" />
-    <ClInclude Include="Source\Contents\World\WorldEnvironment.h" />
-    <ClInclude Include="Source\Contents\World\WorldGroundImport.h" />
     <ClInclude Include="Source\Contents\World\WorldModelLoading.h" />
     <ClInclude Include="Source\Contents\World\WorldModelView.h" />
-    <ClInclude Include="Source\Contents\World\WorldOcclusion.h" />
     <ClInclude Include="Source\Contents\World\WorldProximity.h" />
     <ClInclude Include="Source\Contents\World\WorldRayQuery.h" />
     <ClInclude Include="Source\Contents\World\WorldSpatialInitialization.h" />
@@ -4890,7 +4884,6 @@
     <ClInclude Include="Source\Network\NIPAddr.h" />
     <ClInclude Include="Source\Network\Packets\ActorEntryPacket.h" />
     <ClInclude Include="Source\Network\Packets\ActorNamePacket.h" />
-    <ClInclude Include="Source\Network\Packets\ClientKeepalive.h" />
     <ClInclude Include="Source\Network\Packets\ClientOptionPacket.h" />
     <ClInclude Include="Source\Network\Packets\ExecutableDigestPacket.h" />
     <ClInclude Include="Source\Network\Packets\GameTickPacket.h" />
@@ -4900,7 +4893,6 @@
     <ClInclude Include="Source\Network\Packets\PacketLengths.h" />
     <ClInclude Include="Source\Network\Packets\PacketRegistrations.inc" />
     <ClInclude Include="Source\Network\Packets\PartyJoinPacket.h" />
-    <ClInclude Include="Source\Network\Packets\ShortcutPacket.h" />
     <ClInclude Include="Source\Network\Packets\UiOpenPacket.h" />
     <ClInclude Include="Source\Network\Packets\UseSkillPacket.h" />
     <ClInclude Include="Source\Network\TextEncoding.h" />
@@ -4912,11 +4904,9 @@
     <ClInclude Include="Source\Render\DeviceContext\DCBitmap.h" />
     <ClInclude Include="Source\Render\DeviceContext\DCSurface.h" />
     <ClInclude Include="Source\Render\DeviceContext\DeviceContext.h" />
-    <ClInclude Include="Source\Render\Drawing\ActionSpriteDrawing.h" />
     <ClInclude Include="Source\Render\Drawing\BitmapDrawing.h" />
     <ClInclude Include="Source\Render\Drawing\BlendColor.h" />
     <ClInclude Include="Source\Render\Drawing\SpriteGeometry.h" />
-    <ClInclude Include="Source\Render\Drawing\TextureStageModes.h" />
     <ClInclude Include="Source\Render\DX7\DeviceOwnerDX7.h" />
     <ClInclude Include="Source\Render\DX7\DirectDrawEnumeration.h" />
     <ClInclude Include="Source\Render\DX7\QueuedDrawingDX7.h" />
@@ -4958,7 +4948,6 @@
     <ClInclude Include="Source\Render\Text\FontCache.h" />
     <ClInclude Include="Source\Render\Text\TextContext.h" />
     <ClInclude Include="Source\Render\Textures\BitmapPixels.h" />
-    <ClInclude Include="Source\Render\Textures\BitmapTextureCache.h" />
     <ClInclude Include="Source\Render\Textures\SpriteAtlas.h" />
     <ClInclude Include="Source\Render\Textures\SpritePixels.h" />
     <ClInclude Include="Source\Render\Textures\Surface.h" />
@@ -4970,7 +4959,6 @@
     <ClInclude Include="Source\Resource\Bitmap\BitmapImage.h" />
     <ClInclude Include="Source\Resource\Bitmap\BitmapResource.h" />
     <ClInclude Include="Source\Resource\Bitmap\EmblemResource.h" />
-    <ClInclude Include="Source\Resource\Bitmap\GifLzw.h" />
     <ClInclude Include="Source\Resource\Bitmap\GifResource.h" />
     <ClInclude Include="Source\Resource\Bitmap\IJL15Runtime.h" />
     <ClInclude Include="Source\Resource\Bitmap\PaletteResource.h" />
@@ -5352,7 +5340,6 @@
     <ClInclude Include="Source\UI\Window\WindowBorder.h" />
     <ClInclude Include="Source\UI\Window\WindowId.h" />
     <ClInclude Include="Source\UI\Window\WindowManagerWindows.h" />
-    <ClInclude Include="Source\UI\Window\WindowNotifications.h" />
     <ClInclude Include="Source\UI\Window\WindowPolicy.h" />
     <ClInclude Include="Source\Utility\AES.h" />
     <ClInclude Include="Source\Utility\Async\AsyncDiagnostic.h" />
@@ -5393,7 +5380,6 @@
     <ClInclude Include="Source\Utility\Math\Int64Math.h" />
     <ClInclude Include="Source\Utility\Math\RadialGrid.h" />
     <ClInclude Include="Source\Utility\Math\RayTriangle.h" />
-    <ClInclude Include="Source\Utility\Math\ScalarConversion.h" />
     <ClInclude Include="Source\Utility\Math\Vector3d.h" />
     <ClInclude Include="Source\Utility\Random\RandomBytes.h" />
     <ClInclude Include="Source\Utility\Random\SequenceRandomGenerator.h" />

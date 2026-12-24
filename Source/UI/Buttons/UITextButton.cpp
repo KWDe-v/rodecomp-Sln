@@ -694,9 +694,9 @@ void UITabControl::RecalculateWidths() {
       int width;
 
       if (this->layout != 0 && this->layout != 2) {
-        width = this->TextWidth(this->labels[index].c_str(), 0, 0, this->fontSize, 0, 0) + this->tabPadding;
+        width = this->TextWidth(this->labels[index].c_str(), 0, TEXT_FONT_FAMILY_DEFAULT, this->fontSize, 0, 0) + this->tabPadding;
       } else {
-        width = this->VerticalTextHeight(this->labels[index].c_str(), 0, 0, this->fontSize, 0) + this->tabPadding;
+        width = this->VerticalTextHeight(this->labels[index].c_str(), 0, TEXT_FONT_FAMILY_DEFAULT, this->fontSize, 0) + this->tabPadding;
       }
 
       if (width > widest) {
@@ -1305,11 +1305,13 @@ void UIListBoxID::Clear() {
 // OFFSET: 0x008977C0
 // FUNCTION: fn_11534
 void UIListBoxID::Resize(int width, int height) {
+  constexpr int scrollbarThickness = 12;
+  constexpr int scrollbarInset = scrollbarThickness + 1;
   UIWindow::Resize(width, height);
-  this->verticalBar->Resize(12, height);
-  this->verticalBar->Move(width - 13, 0);
-  this->horizontalBar->Resize(width - 13, 12);
-  this->horizontalBar->Move(0, height - 13);
+  this->verticalBar->Resize(scrollbarThickness, height);
+  this->verticalBar->Move(width - scrollbarInset, 0);
+  this->horizontalBar->Resize(width - scrollbarInset, scrollbarThickness);
+  this->horizontalBar->Move(0, height - scrollbarInset);
   this->Refresh();
 }
 

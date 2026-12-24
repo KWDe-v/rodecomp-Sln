@@ -4280,9 +4280,6 @@
     <ClInclude Include="Source\Contents\Effects\Particles\CharacterParticleBundle.h">
       <Filter>Source\Contents\Effects\Particles</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Contents\Effects\Particles\EffectEmitter.h">
-      <Filter>Source\Contents\Effects\Particles</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Contents\Effects\Particles\EmitterEffect.h">
       <Filter>Source\Contents\Effects\Particles</Filter>
     </ClInclude>
@@ -4457,9 +4454,6 @@
     <ClInclude Include="Source\Contents\Effects\Skills\NyanggrassEffect.h">
       <Filter>Source\Contents\Effects\Skills</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Contents\Effects\Skills\PartyMemberEffects.h">
-      <Filter>Source\Contents\Effects\Skills</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Contents\Effects\Skills\PokJukEffect.h">
       <Filter>Source\Contents\Effects\Skills</Filter>
     </ClInclude>
@@ -4593,9 +4587,6 @@
       <Filter>Source\Contents\Ground</Filter>
     </ClInclude>
     <ClInclude Include="Source\Contents\Ground\GroundSpatial.h">
-      <Filter>Source\Contents\Ground</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Contents\Ground\GroundWaterState.h">
       <Filter>Source\Contents\Ground</Filter>
     </ClInclude>
     <ClInclude Include="Source\Contents\Ground\TerrainHeight.h">
@@ -4964,19 +4955,10 @@
     <ClInclude Include="Source\Contents\World\World.h">
       <Filter>Source\Contents\World</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Contents\World\WorldEnvironment.h">
-      <Filter>Source\Contents\World</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Contents\World\WorldGroundImport.h">
-      <Filter>Source\Contents\World</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Contents\World\WorldModelLoading.h">
       <Filter>Source\Contents\World</Filter>
     </ClInclude>
     <ClInclude Include="Source\Contents\World\WorldModelView.h">
-      <Filter>Source\Contents\World</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Contents\World\WorldOcclusion.h">
       <Filter>Source\Contents\World</Filter>
     </ClInclude>
     <ClInclude Include="Source\Contents\World\WorldProximity.h">
@@ -6392,9 +6374,6 @@
     <ClInclude Include="Source\Network\Packets\ActorNamePacket.h">
       <Filter>Source\Network\Packets</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Network\Packets\ClientKeepalive.h">
-      <Filter>Source\Network\Packets</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Network\Packets\ClientOptionPacket.h">
       <Filter>Source\Network\Packets</Filter>
     </ClInclude>
@@ -6420,9 +6399,6 @@
       <Filter>Source\Network\Packets</Filter>
     </ClInclude>
     <ClInclude Include="Source\Network\Packets\PartyJoinPacket.h">
-      <Filter>Source\Network\Packets</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Network\Packets\ShortcutPacket.h">
       <Filter>Source\Network\Packets</Filter>
     </ClInclude>
     <ClInclude Include="Source\Network\Packets\UiOpenPacket.h">
@@ -6458,9 +6434,6 @@
     <ClInclude Include="Source\Render\DeviceContext\DeviceContext.h">
       <Filter>Source\Render\DeviceContext</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Render\Drawing\ActionSpriteDrawing.h">
-      <Filter>Source\Render\Drawing</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Render\Drawing\BitmapDrawing.h">
       <Filter>Source\Render\Drawing</Filter>
     </ClInclude>
@@ -6468,9 +6441,6 @@
       <Filter>Source\Render\Drawing</Filter>
     </ClInclude>
     <ClInclude Include="Source\Render\Drawing\SpriteGeometry.h">
-      <Filter>Source\Render\Drawing</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Render\Drawing\TextureStageModes.h">
       <Filter>Source\Render\Drawing</Filter>
     </ClInclude>
     <ClInclude Include="Source\Render\DX7\DeviceOwnerDX7.h">
@@ -6596,9 +6566,6 @@
     <ClInclude Include="Source\Render\Textures\BitmapPixels.h">
       <Filter>Source\Render\Textures</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Render\Textures\BitmapTextureCache.h">
-      <Filter>Source\Render\Textures</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Render\Textures\SpriteAtlas.h">
       <Filter>Source\Render\Textures</Filter>
     </ClInclude>
@@ -6630,9 +6597,6 @@
       <Filter>Source\Resource\Bitmap</Filter>
     </ClInclude>
     <ClInclude Include="Source\Resource\Bitmap\EmblemResource.h">
-      <Filter>Source\Resource\Bitmap</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Resource\Bitmap\GifLzw.h">
       <Filter>Source\Resource\Bitmap</Filter>
     </ClInclude>
     <ClInclude Include="Source\Resource\Bitmap\GifResource.h">
@@ -7778,9 +7742,6 @@
     <ClInclude Include="Source\UI\Window\WindowManagerWindows.h">
       <Filter>Source\UI\Window</Filter>
     </ClInclude>
-    <ClInclude Include="Source\UI\Window\WindowNotifications.h">
-      <Filter>Source\UI\Window</Filter>
-    </ClInclude>
     <ClInclude Include="Source\UI\Window\WindowPolicy.h">
       <Filter>Source\UI\Window</Filter>
     </ClInclude>
@@ -7899,9 +7860,6 @@
       <Filter>Source\Utility\Math</Filter>
     </ClInclude>
     <ClInclude Include="Source\Utility\Math\RayTriangle.h">
-      <Filter>Source\Utility\Math</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Utility\Math\ScalarConversion.h">
       <Filter>Source\Utility\Math</Filter>
     </ClInclude>
     <ClInclude Include="Source\Utility\Math\Vector3d.h">
