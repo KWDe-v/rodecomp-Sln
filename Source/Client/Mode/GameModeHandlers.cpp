@@ -257,8 +257,8 @@ struct ItemRewardPacket {
   /* 000E */ unsigned char refine;
   /* 000F */ std::uint32_t cards[4];
   /* 001F */ ItemRewardOption options[5];
-  /* 0038 */ std::uint16_t value;
-  /* 003A */ unsigned char bound;
+  /* 0038 */ std::uint16_t weight;
+  /* 003A */ unsigned char placeEtcTab;
   /* 003B */ int location;
 };
 
@@ -273,8 +273,8 @@ struct ItemRewardPacket2 {
   /* 000D */ unsigned char damaged;
   /* 000E */ std::uint32_t cards[4];
   /* 001E */ ItemRewardOption options[5];
-  /* 0037 */ std::uint16_t value;
-  /* 0039 */ unsigned char bound;
+  /* 0037 */ std::uint16_t weight;
+  /* 0039 */ unsigned char placeEtcTab;
   /* 003A */ int location;
   /* 003E */ unsigned char refine;
   /* 003F */ unsigned char grade;
@@ -286,19 +286,19 @@ struct MinimapMarkerPacket {
   /* 0006 */ std::int16_t x;
   /* 0008 */ std::int16_t y;
   /* 000A */ std::int16_t type;
-  /* 000C */ std::int16_t color;
+  /* 000C */ std::int16_t questIconId;
 };
 
 struct ActorSkillResultPacket {
   /* 0000 */ std::int16_t id;
   /* 0002 */ std::uint32_t source;
   /* 0006 */ std::uint32_t target;
-  /* 000A */ std::uint16_t skill;
-  /* 000C */ std::uint16_t x;
-  /* 000E */ std::uint16_t y;
-  /* 0010 */ int tick;
-  /* 0014 */ int level;
-  /* 0018 */ unsigned char flag;
+  /* 000A */ std::uint16_t x;
+  /* 000C */ std::uint16_t y;
+  /* 000E */ std::uint16_t skillId;
+  /* 0010 */ int property;
+  /* 0014 */ int delay;
+  /* 0018 */ unsigned char disposable;
   /* 0019 */ int result;
 };
 
@@ -328,7 +328,7 @@ struct GroundSkillPacket8 {
   /* 000C */ std::int16_t x;
   /* 000E */ std::int16_t y;
   /* 0010 */ unsigned char type;
-  /* 0011 */ signed char level;
+  /* 0011 */ signed char range;
   /* 0012 */ unsigned char visible;
   /* 0013 */ char text[1];
 };
@@ -341,7 +341,7 @@ struct GroundSkillPacket32 {
   /* 000C */ std::int16_t x;
   /* 000E */ std::int16_t y;
   /* 0010 */ int type;
-  /* 0014 */ signed char level;
+  /* 0014 */ signed char range;
   /* 0015 */ unsigned char visible;
   /* 0016 */ char text[1];
 };
@@ -354,9 +354,9 @@ struct GroundSkillPacketExtended {
   /* 000C */ std::int16_t x;
   /* 000E */ std::int16_t y;
   /* 0010 */ int type;
-  /* 0014 */ signed char level;
+  /* 0014 */ signed char range;
   /* 0015 */ unsigned char visible;
-  /* 0016 */ unsigned char flags;
+  /* 0016 */ unsigned char level;
   /* 0017 */ char text[1];
 };
 
@@ -637,29 +637,6 @@ static_assert(sizeof(PACKET_ZC_REFUSE_ENTER_ROOM) == 0x3);
 static_assert(sizeof(PACKET_ZC_SEARCH_STORE_INFO_FAILED) == 0x3);
 static_assert(sizeof(PACKET_ZC_SETTING_WHISPER_PC) == 0x4);
 static_assert(sizeof(PACKET_ZC_SETTING_WHISPER_PC2) == 0x1C);
-struct GroundSkillSpawnData {
-  /* 0000 */ std::uint32_t aid;
-  /* 0004 */ std::uint32_t owner;
-  /* 0008 */ int type;
-  /* 000C */ int x;
-  /* 0010 */ int y;
-  /* 0014 */ unsigned char visible;
-  /* 0018 */ int level;
-};
-
-static_assert(sizeof(GroundSkillSpawnData) == 0x1C);
-struct GroundSkillExtendedData {
-  /* 0000 */ GroundSkillSpawnData skill;
-  /* 001C */ unsigned flags;
-};
-
-struct GroundSkillArgumentData {
-  /* 0000 */ GroundSkillExtendedData extended;
-  /* 0020 */ int value;
-};
-
-static_assert(sizeof(GroundSkillExtendedData) == 0x20);
-static_assert(sizeof(GroundSkillArgumentData) == 0x24);
 
 // OFFSET: 0x00D40E40
 // FUNCTION: fn_21822
@@ -686,25 +663,23 @@ void CGameMode::ReceiveGroundSkillExtended(const unsigned char* record) {
     return;
   }
 
-  GroundSkillArgumentData arguments;
-  GroundSkillExtendedData& data = arguments.extended;
-  data.skill.x = packet.x;
-  data.skill.y = packet.y;
-  const unsigned char visible = packet.visible;
-  data.skill.visible = visible;
-  data.skill.type = skillType;
-  data.skill.level = packet.level;
-  data.skill.aid = packet.aid;
-  data.skill.owner = packet.owner;
-  data.flags = packet.flags;
-  if (data.skill.owner != g_session.m_aid && !visible) {
-    const auto found = std::find_if(this->m_skillUnitIds.begin(), this->m_skillUnitIds.end(), [&data](std::uint32_t id) { return data.skill.aid == id; });
+  SkillUnitMessage data;
+  data.x = packet.x;
+  data.y = packet.y;
+  data.visible = packet.visible;
+  data.type = skillType;
+  data.range = packet.range;
+  data.aid = packet.aid;
+  data.owner = packet.owner;
+  data.level = packet.level;
+  if (data.owner != g_session.m_aid && !data.visible) {
+    const auto found = std::find_if(this->m_skillUnitIds.begin(), this->m_skillUnitIds.end(), [&data](std::uint32_t id) { return data.aid == id; });
     if (found != this->m_skillUnitIds.end()) {
       this->m_skillUnitIds.erase(found);
-      data.skill.visible = 0;
+      data.visible = 0;
     }
   }
-  if (data.skill.visible) {
+  if (data.visible) {
     this->m_skillUnitIds.push_back(packet.aid);
   }
 
@@ -729,23 +704,23 @@ void CGameMode::ReceiveGroundSkillExtended(const unsigned char* record) {
 
 // OFFSET: 0x00D413F0
 // FUNCTION: fn_21824
-void CGameMode::SpawnGroundSkill(std::uint32_t aid, std::uint32_t owner, int value, std::int16_t x, std::int16_t y, int type, signed char level, unsigned char visible, unsigned char flags) {
+void CGameMode::SpawnGroundSkill(std::uint32_t aid, std::uint32_t owner, int characterId, std::int16_t x, std::int16_t y, int type, signed char range, unsigned char visible, unsigned char level) {
   if (type != UNT_SHINKIROU) {
-    GroundSkillArgumentData data;
-    data.extended.skill.aid = aid;
-    data.extended.skill.type = type;
-    data.extended.skill.x = x;
-    data.extended.skill.y = y;
-    data.extended.skill.visible = visible;
-    data.extended.skill.owner = owner;
-    data.value = value;
-    data.extended.skill.level = level;
-    data.extended.flags = flags;
+    SkillUnitMessage data;
+    data.aid = aid;
+    data.type = type;
+    data.x = x;
+    data.y = y;
+    data.visible = visible;
+    data.owner = owner;
+    data.characterId = characterId;
+    data.range = range;
+    data.level = level;
     if (g_session.m_aid != owner && !visible) {
       const auto found = std::find_if(this->m_skillUnitIds.begin(), this->m_skillUnitIds.end(), [aid](std::uint32_t id) { return aid == id; });
       if (this->m_skillUnitIds.end() != found) {
         this->m_skillUnitIds.erase(found);
-        data.extended.skill.visible = 0;
+        data.visible = 0;
       }
     } else if (visible) {
       this->m_skillUnitIds.push_back(aid);
@@ -1390,7 +1365,7 @@ void CGameMode::ReceiveMinimapMarker(const unsigned char* data) {
   this->minimapMarkers[packet->key].x = x;
   this->minimapMarkers[packet->key].y = y;
   this->minimapMarkers[packet->key].effectType = packet->type;
-  this->minimapMarkers[packet->key].questIconId = packet->color;
+  this->minimapMarkers[packet->key].questIconId = packet->questIconId;
   if (g_windowMgr.miniMapWnd) {
     for (auto it = this->minimapMarkers.begin(); it != this->minimapMarkers.end(); ++it) {
       if (0 != it->second.questIconId) {
@@ -2464,8 +2439,8 @@ void CGameMode::ReceiveRodexMailDeleteResult(int mailId, int result) {
     }
 
     RodexMailStore* store = g_rodexMailStore;
-    RodexMailMap::iterator mail = store->m_mails0.find(mailId);
-    if (mail != store->m_mails0.end()) {
+    RodexMailMap::iterator mail = store->m_normalMails.find(mailId);
+    if (mail != store->m_normalMails.end()) {
       if (!mail->second.isRead) {
         --store->unreadCount;
         store = g_rodexMailStore;
@@ -2477,7 +2452,7 @@ void CGameMode::ReceiveRodexMailDeleteResult(int mailId, int result) {
         }
       }
 
-      store->m_mails0.erase(mail);
+      store->m_normalMails.erase(mail);
       if (g_windowMgr.rodexInboxWnd) {
         g_windowMgr.rodexInboxWnd->RemoveInboxMail(mailId);
       }
@@ -2772,12 +2747,12 @@ void CGameMode::ReceiveAchievementResult(unsigned char result, int id) {
 
 // OFFSET: 0x00D5A380
 // FUNCTION: fn_49143
-void CGameMode::ApplyItemReward(ITEM_INFO reward, unsigned char result, std::uint16_t value) {
+void CGameMode::ApplyItemReward(ITEM_INFO reward, unsigned char result, std::uint16_t weight) {
   switch (result) {
   case MAIL_ATTACH_SUCCESS:
     g_session.AddStackedItem(reward);
     g_session.RemoveInventoryItem(reward.itemIndex, reward.quantity);
-    g_session.rodexAttachedWeight = value;
+    g_session.rodexAttachedWeight = weight;
     g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_SET_ITEMS_TO_MAIL_SUCCEED)), 0x64FFFF, 0, 0, 0);
     break;
   case MAIL_ATTACH_OVERWEIGHT:
@@ -2823,11 +2798,11 @@ void CGameMode::ReceiveItemReward2(const unsigned char* data) {
     for (std::int64_t index = 0; index < item.optionCount; ++index) {
       item.options[index] = packet->options[index];
     }
-    item.placeEtcTab = packet->bound;
+    item.placeEtcTab = packet->placeEtcTab;
     item.grade = packet->grade;
   }
 
-  this->ApplyItemReward(item, packet->result, packet->value);
+  this->ApplyItemReward(item, packet->result, packet->weight);
 }
 
 // OFFSET: 0x00D684C0
@@ -2854,10 +2829,10 @@ void CGameMode::ReceiveItemReward(const unsigned char* data) {
     for (int index = 0; index < item.optionCount; ++index) {
       item.options[index] = packet->options[index];
     }
-    item.placeEtcTab = packet->bound;
+    item.placeEtcTab = packet->placeEtcTab;
     g_session.AddStackedItem(item);
     g_session.RemoveInventoryItem(packet->index, packet->quantity);
-    g_session.rodexAttachedWeight = packet->value;
+    g_session.rodexAttachedWeight = packet->weight;
     g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_SET_ITEMS_TO_MAIL_SUCCEED)), 0x64FFFF, 0, 0, 0);
     break;
   }
@@ -3101,7 +3076,7 @@ void CGameMode::ReceiveWindow95Data(const unsigned char* packet) {
 // FUNCTION: fn_22036
 void CGameMode::ReceiveActorSkillResult(const unsigned char* packet) {
   const ActorSkillResultPacket& value = *reinterpret_cast<const ActorSkillResultPacket*>(packet);
-  this->NotifySkillCasting(value.source, value.target, value.skill, value.x, value.y, value.tick, value.level, value.flag, value.result);
+  this->NotifySkillCasting(value.source, value.target, value.x, value.y, value.skillId, value.property, value.delay, value.disposable, value.result);
 }
 
 // OFFSET: 0x00D66400
@@ -3165,15 +3140,14 @@ void CGameMode::UpdateSkillCooldown(std::uint16_t skill, std::uint32_t remaining
 // FUNCTION: fn_21823
 void CGameMode::Zc_Skill_Entry(unsigned char* record) {
   GroundSkillPacket& packet = *reinterpret_cast<GroundSkillPacket*>(record);
-  GroundSkillArgumentData arguments;
-  GroundSkillSpawnData& data = arguments.extended.skill;
+  SkillUnitMessage data;
   data.aid = packet.aid;
   data.type = packet.type;
   data.x = packet.x;
   data.y = packet.y;
   data.owner = packet.owner;
   data.visible = true;
-  data.level = 0;
+  data.range = 0;
   packet.visible = 1;
 
   CSkill* skill = this->scene->GetSkillByAID(data.aid);
@@ -3217,8 +3191,7 @@ static bool FindSkillUnit(std::list<std::uint32_t>& ids, const GroundSkillPacket
 // FUNCTION: fn_21819
 void CGameMode::Zc_Skill_Entry2(unsigned char* record) {
   GroundSkillPacket& packet = *reinterpret_cast<GroundSkillPacket*>(record);
-  GroundSkillArgumentData arguments;
-  GroundSkillSpawnData& data = arguments.extended.skill;
+  SkillUnitMessage data;
   data.type = packet.type;
   data.x = packet.x;
   data.y = packet.y;
@@ -3226,7 +3199,7 @@ void CGameMode::Zc_Skill_Entry2(unsigned char* record) {
   packet.visible = 1;
   data.owner = packet.owner;
   data.visible = true;
-  data.level = 0;
+  data.range = 0;
 
   if (packet.graffiti == 1) {
     CGraffiSkill* skill = new CGraffiSkill;
@@ -3284,15 +3257,14 @@ void CGameMode::ReceiveGroundSkill8(const unsigned char* record) {
     return;
   }
 
-  GroundSkillArgumentData arguments;
-  GroundSkillSpawnData& data = arguments.extended.skill;
+  SkillUnitMessage data;
   data.aid = packet.aid;
   data.owner = packet.owner;
   data.type = packet.type;
   data.x = packet.x;
   data.y = packet.y;
   data.visible = packet.visible;
-  data.level = packet.level;
+  data.range = packet.range;
   if (data.owner != g_session.m_aid && !data.visible) {
     for (auto it = this->m_skillUnitIds.begin(); it != this->m_skillUnitIds.end(); ++it) {
       if (packet.aid == *it) {
@@ -3342,15 +3314,14 @@ void CGameMode::ReceiveGroundSkill32(const unsigned char* record) {
     return;
   }
 
-  GroundSkillArgumentData arguments;
-  GroundSkillSpawnData& data = arguments.extended.skill;
+  SkillUnitMessage data;
   data.aid = packet.aid;
   data.owner = packet.owner;
   data.type = packet.type;
   data.x = packet.x;
   data.y = packet.y;
   data.visible = packet.visible;
-  data.level = packet.level;
+  data.range = packet.range;
   if (data.owner != g_session.m_aid && !data.visible) {
     for (auto it = this->m_skillUnitIds.begin(); it != this->m_skillUnitIds.end(); ++it) {
       if (packet.aid == *it) {

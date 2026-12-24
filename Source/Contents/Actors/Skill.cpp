@@ -39,37 +39,6 @@
 #include <windows.h>
 #include <timeapi.h>
 
-struct SkillHitMessage {
-  /* 0000 */ int skillId;
-  /* 0004 */ int damage;
-  /* 0008 */ int action;
-  /* 000C */ std::uint32_t targetAid;
-  /* 0010 */ int startTime;
-  /* 0014 */ int monsterValue;
-  /* 0018 */ int hitCount;
-  /* 001C */ int cellX;
-  /* 0020 */ int cellY;
-  /* 0024 */ int attackMotionTime;
-  /* 0028 */ int motionSpeed;
-};
-
-struct SkillUnitMessage {
-  /* 0000 */ std::uint32_t aid;
-  /* 0004 */ std::uint32_t owner;
-  /* 0008 */ int type;
-  /* 000C */ int x;
-  /* 0010 */ int y;
-  /* 0014 */ unsigned char visible;
-  /* 0018 */ int range;
-  /* 001C */ int level;
-  /* 0020 */ std::uint32_t characterId;
-};
-
-#if defined(_WIN32) && !defined(_WIN64)
-static_assert(sizeof(SkillHitMessage) == 0x2C);
-static_assert(sizeof(SkillUnitMessage) == 0x24);
-#endif
-
 // OFFSET: 0x00E4A8F0
 // FUNCTION: fn_49285
 // OFFSET: 0x00E4ABF0
@@ -286,7 +255,7 @@ void CSkill::SetRenderInfo(const float* box, float x, float y) {
     info->corners[1].z = box[4] + 350.0f;
     info->accountId = this->skillAid;
     info->job = this->GetEffectiveJob(-1);
-    info->healthState = 0;
+    info->pkMode = 0;
     info->kind = ACTOR_PICK_GROUND_SKILL;
 
     const int width = static_cast<int>(info->corners[1].x - info->corners[0].x);
@@ -351,9 +320,9 @@ void CSkill::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t b, 
 
   switch (message) {
   case AM_SKILL: {
-    const SkillHitMessage* hit = reinterpret_cast<const SkillHitMessage*>(static_cast<std::intptr_t>(b));
+    const ActorSkillInfo* hit = reinterpret_cast<const ActorSkillInfo*>(b);
     const int skillId = hit->skillId;
-    const int monsterValue = hit->monsterValue;
+    const int level = hit->level;
     const int cellX = hit->cellX;
     const int cellY = hit->cellY;
     const int motionSpeed = hit->motionSpeed;
@@ -457,7 +426,7 @@ void CSkill::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t b, 
       damageMessage.cellY = cellY;
       damageMessage.hitEffect = effectId;
       damageMessage.effectId = -1;
-      damageMessage.monsterValue = monsterValue;
+      damageMessage.monsterValue = level;
       damageMessage.motionSpeed = static_cast<float>(motionSpeed) / 288.0f;
       damageMessage.blueDamage = 0;
       damageMessage.skillId = skillId;
@@ -508,7 +477,7 @@ void CSkill::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t b, 
     }
     break;
   case AM_SKILLSTANDENTRY: {
-    const SkillUnitMessage* unit = reinterpret_cast<const SkillUnitMessage*>(static_cast<std::intptr_t>(b));
+    const SkillUnitMessage* unit = reinterpret_cast<const SkillUnitMessage*>(b);
     this->range = unit->range;
     this->skillAid = unit->aid;
     this->render.accountId = unit->aid;
@@ -941,7 +910,7 @@ void CSkill::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t b, 
     }
     break;
   case AM_CHAT: {
-    const char* text = reinterpret_cast<const char*>(static_cast<std::intptr_t>(b));
+    const char* text = reinterpret_cast<const char*>(b);
     if (std::strlen(text) == 0) {
       break;
     }

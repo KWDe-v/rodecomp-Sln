@@ -24,9 +24,11 @@
 #include "Client/Mode/CLoginMode.h"
 #include "Client/Mode/ModeMgr.h"
 #include "Client/Replay/Replay.h"
+#include "Client/Replay/ReplayEvent.h"
 #include "Client/Input/InputCharset.h"
 #include "Client/Session/MemorialDungeonState.h"
 #include "Client/Session/Session.h"
+#include "Client/Session/SessionOptionId.h"
 #include "Contents/Actors/GameActor.h"
 #include "Contents/Actors/Npc.h"
 #include "Contents/Actors/Pc.h"
@@ -1641,7 +1643,7 @@ void CGameMode::RecordChatRoomSettings() {
 
   std::memcpy(record.buffer, this->chatRoom.title.data(), header.firstLength);
   std::memcpy(record.buffer + header.firstLength, this->chatRoom.password.data(), header.secondLength);
-  Replay::Instance().Record(header.length, &record, 0x2A, 0);
+  Replay::Instance().Record(header.length, &record, REPLAY_PACKET_TIME_CURRENT, 0);
 }
 
 // INLINED
@@ -5999,7 +6001,7 @@ void CGameMode::RecordWhisper(const void* info, const unsigned char* data) {
   packet.length = 0xFE;
   std::memcpy(&packet.info, info, sizeof(packet.info));
   std::memcpy(packet.data, data, sizeof(packet.data));
-  Replay::Instance().Record(packet.length, &packet, 0x2A, 0);
+  Replay::Instance().Record(packet.length, &packet, REPLAY_PACKET_TIME_CURRENT, 0);
 }
 
 // OFFSET: 0x00CDFAF0
@@ -6045,7 +6047,7 @@ bool CGameMode::RecordReplayMessage(int message, int value, int first, int secon
   record.first = first;
   record.second = second;
 
-  Replay::Instance().Record(record.length, &record, 0x2A, 0);
+  Replay::Instance().Record(record.length, &record, REPLAY_PACKET_TIME_CURRENT, 0);
   return true;
 }
 
@@ -6923,9 +6925,9 @@ struct GameModeStoredRecord0191 {
   /* 0000 */ std::int16_t packetType;
   /* 0002 */ std::uint32_t aid;
   /* 0006 */ std::uint16_t statusType;
-  /* 0008 */ int total;
-  /* 000C */ int remaining;
-  /* 0010 */ int count;
+  /* 0008 */ int duration;
+  /* 000C */ int remainingTime;
+  /* 0010 */ int value1;
   /* 0014 */ int value2;
   /* 0018 */ int value3;
 };
@@ -7009,16 +7011,16 @@ std::vector<unsigned char> CGameMode::SaveActorStates() {
       data.insert(data.end(), chunk.begin(), chunk.end());
     }
 
-    const int count = (*it)->GetMadogearType();
-    if (count > MADOGEAR_TYPE_NONE) {
+    const int madogearType = (*it)->GetMadogearType();
+    if (madogearType > MADOGEAR_TYPE_NONE) {
       GameModeStoredRecord0191 record;
       record.packetType = 0;
       record.aid = (*it)->render.accountId;
       record.statusType = EFST_MADOGEAR_TYPE;
-      record.remaining = 9999;
-      record.count = count;
+      record.remainingTime = 9999;
+      record.value1 = madogearType;
       record.value2 = 0;
-      record.total = 9999;
+      record.duration = 9999;
       record.value3 = 0;
 
       const std::vector<unsigned char> chunk = MakeFilledRecordChunk(REPLAY_CHUNK_ACTORS_STATUS_CHANGE, record);
@@ -8847,8 +8849,8 @@ void CGameMode::Initialize(const char* name) {
     }
   }
 
-  if (g_session.GetOption(6) > 0) {
-    g_session.SetOption(6, 0);
+  if (g_session.GetOption(SESSION_OPTION_MERCHANT_SHOP_NOTICE) > 0) {
+    g_session.SetOption(SESSION_OPTION_MERCHANT_SHOP_NOTICE, 0);
     char message[256];
     std::memset(message, 0, sizeof(message));
     StringFormat(message, sizeof(message), static_cast<std::size_t>(-1), LookupMessage(MSI_SYSTEM_MSG_MERCHANTSHOP), g_serviceOptions.Get(TT_SHOW_MERCHANT_SHOP_ON_OFF) ? "ON" : "OFF");
@@ -8859,13 +8861,13 @@ void CGameMode::Initialize(const char* name) {
     g_equipmentPropertiesMgr = new (std::nothrow) EquipmentProperties::CEquipmentPropertiesMgr;
   }
   g_equipmentPropertiesMgr->RefreshShop();
-  if (g_session.GetOption(0xB) == 1) {
+  if (g_session.GetOption(SESSION_OPTION_WHISPER_BLOCK_SYNC) == 1) {
     const std::set<std::string>& names = g_whisperBlockMgr->Names();
     std::for_each(names.begin(), names.end(), [this](std::string name) { this->ExecuteTalkType(TT_REQ_WHISPER_PC_EX, &name); });
-    g_session.SetOption(0xB, 0);
+    g_session.SetOption(SESSION_OPTION_WHISPER_BLOCK_SYNC, 0);
   }
 
-  g_session.SetOption(0x14, 0);
+  g_session.SetOption(SESSION_OPTION_ZONE_SERVER_CHANGE, 0);
   this->isInitializing = 0;
 }
 
@@ -9062,7 +9064,7 @@ void CGameMode::SendActorInit() {
     packet.packetType = ID_CZ_NOTIFY_ACTORINIT;
     GetRagConnection().Send(2, &packet);
     GetRagConnection().ResetDeferred();
-    g_session.SetOption(5, 1);
+    g_session.SetOption(SESSION_OPTION_ACTORINIT_PENDING, 1);
   }
 }
 
@@ -9200,7 +9202,7 @@ int CGameMode::ProcessGroundClick(int result) {
         }
       }
 
-      if (g_mouse.buttons[1] == 1) {
+      if (g_mouse.buttons[1] == MOUSE_BUTTON_PRESSED) {
         reporter->SendMacroUserInfoPacket(static_cast<std::uint16_t>(column), static_cast<std::uint16_t>(row), static_cast<std::uint8_t>(radius));
         return -1;
       }
@@ -9221,7 +9223,7 @@ int CGameMode::ProcessGroundClick(int result) {
       this->PickScreenTerrain(column, row);
       const int pickedRow = row;
       this->scene->ground->DrawGrid(this->camera->frame.view.values, column, pickedRow, 0x66FF0000);
-      if (g_mouse.buttons[0] == 1) {
+      if (g_mouse.buttons[0] == MOUSE_BUTTON_PRESSED) {
         shop->SetSuspended(0);
         shop->SetSelection(static_cast<short>(column), static_cast<short>(pickedRow));
         if (g_windowMgr.Confirm(LookupMessage(MSI_ASSISTANT_VENDING_POS), 2, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
@@ -9242,7 +9244,7 @@ int CGameMode::ProcessGroundClick(int result) {
     if (this->PickScreenTerrain(column, row)) {
       const std::uint32_t& homunAid = g_session.m_homunAid;
       const std::uint32_t& mercenaryAid = g_session.m_mercenaryAid;
-      if (g_session.homunAlive != 0 && HIBYTE(GetAsyncKeyState(VK_MENU)) && g_mouse.buttons[1] == 1) {
+      if (g_session.homunAlive != 0 && HIBYTE(GetAsyncKeyState(VK_MENU)) && g_mouse.buttons[1] == MOUSE_BUTTON_PRESSED) {
         if (g_session.selectHomunEnemy == 0) {
           CGameActor* homun = this->scene->GetGameActorByAID(homunAid);
           if (HIBYTE(GetAsyncKeyState(VK_SHIFT))) {
@@ -9273,11 +9275,11 @@ int CGameMode::ProcessGroundClick(int result) {
           g_session.selectHomunEnemy = 0;
         }
       } else {
-        if (g_session.homunAlive != 0 && g_mouse.buttons[1] == 1) {
+        if (g_session.homunAlive != 0 && g_mouse.buttons[1] == MOUSE_BUTTON_PRESSED) {
           g_session.ClearHomunStatus();
         }
 
-        if (g_session.mercenaryAlive != 0 && HIBYTE(GetAsyncKeyState(VK_MENU)) && g_mouse.buttons[0] == 1) {
+        if (g_session.mercenaryAlive != 0 && HIBYTE(GetAsyncKeyState(VK_MENU)) && g_mouse.buttons[0] == MOUSE_BUTTON_PRESSED) {
           if (g_session.selectMercenaryEnemy == 0) {
             CGameActor* mercenary = this->scene->GetGameActorByAID(mercenaryAid);
             if (HIBYTE(GetAsyncKeyState(VK_SHIFT))) {
@@ -9308,7 +9310,7 @@ int CGameMode::ProcessGroundClick(int result) {
             g_session.selectMercenaryEnemy = 0;
           }
         } else {
-          if (g_session.mercenaryAlive != 0 && g_mouse.buttons[0] == 1) {
+          if (g_session.mercenaryAlive != 0 && g_mouse.buttons[0] == MOUSE_BUTTON_PRESSED) {
             g_session.ResetMercenaryStats();
             if (this->skillUseType == SUT_TO_GROUND && g_session.IsMercenarySkill(this->skillId)) {
               CGameActor* mercenary = this->scene->GetGameActorByAID(mercenaryAid);
@@ -9330,7 +9332,8 @@ int CGameMode::ProcessGroundClick(int result) {
           }
 
           int pickedColumn = column;
-          if (this->skillUseType == SUT_TO_GROUND && g_mouse.buttons[0] == 1 && (result == MOUSE_INPUT_UNHANDLED || result == MOUSE_INPUT_PASS_THROUGH)) {
+          if (this->skillUseType == SUT_TO_GROUND && g_mouse.buttons[0] == MOUSE_BUTTON_PRESSED &&
+              (result == MOUSE_INPUT_UNHANDLED || result == MOUSE_INPUT_PASS_THROUGH)) {
             result = MOUSE_INPUT_HANDLED;
             if (g_session.IsHomunculusSkill(this->skillId) == 1 && g_session.homunAlive == 1) {
               CGameActor* homun = this->scene->GetGameActorByAID(homunAid);
@@ -9397,8 +9400,9 @@ int CGameMode::ProcessGroundClick(int result) {
 
           std::uint32_t& clickTick = this->leftBtnClickTick;
           const bool clickExpired = timeGetTime() > clickTick + 600;
-          if (this->scene->player->proceedType == PT_NONE && g_mouse.buttons[0] == 2 ? !clickExpired || this->isAutoMoveClickOn == 0
-                                                                                     : g_mouse.buttons[0] != 1 || g_mouse.buttons[1] == 2) {
+          if (this->scene->player->proceedType == PT_NONE && g_mouse.buttons[0] == MOUSE_BUTTON_HELD
+                  ? !clickExpired || this->isAutoMoveClickOn == 0
+                  : g_mouse.buttons[0] != MOUSE_BUTTON_PRESSED || g_mouse.buttons[1] == MOUSE_BUTTON_HELD) {
             return result;
           }
 
@@ -11229,12 +11233,10 @@ void CGameMode::LaunchNumberEffect(const vector3d& position, int value, std::uin
   }
 
   int digits[4];
-  digits[0] = value % 10;
-  value /= 10;
-  digits[1] = value % 10;
-  value /= 10;
-  digits[2] = value % 10;
-  value /= 10;
+  for (int i = 0; i < 3; ++i) {
+    digits[i] = value % 10;
+    value /= 10;
+  }
   digits[3] = value;
 
   for (int i = 0; i < digitCount; ++i) {

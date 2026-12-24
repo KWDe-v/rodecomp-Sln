@@ -541,7 +541,7 @@ int CGameMode::HandleActorPick(ActorPickInfo* pick, int result) {
                   }
                 }
               }
-            } else if (pick->healthState != 0 || this->scene->isPKZone != 0 || this->scene->isEventPVPMode != 0 || g_session.m_isSiegeZone != 0) {
+            } else if (pick->pkMode != 0 || this->scene->isPKZone != 0 || this->scene->isEventPVPMode != 0 || g_session.m_isSiegeZone != 0) {
               if (!g_session.IsPartyMember(aid, true)) {
                 attack = 1;
               }
@@ -916,7 +916,7 @@ int CGameMode::HandleActorPick(ActorPickInfo* pick, int result) {
     if (support) {
       attack = shift == 0;
     }
-    if (pick->healthState != 0 || this->scene->isPKZone != 0 || g_session.m_isSiegeZone != 0) {
+    if (pick->pkMode != 0 || this->scene->isPKZone != 0 || g_session.m_isSiegeZone != 0) {
       attack = 1;
     }
     if (selfTargetOption != 0) {
@@ -993,7 +993,7 @@ int CGameMode::HandleActorPick(ActorPickInfo* pick, int result) {
     }
     default:
       if (this->skillUseType == SUT_TO_SKILL) {
-        const long long skillUse = static_cast<long long>(reinterpret_cast<int>(this)) + offsetof(CGameMode, skillUseType);
+        const long long skillUse = reinterpret_cast<std::intptr_t>(&this->skillUseType);
         this->scene->player->SendMsg(nullptr, AM_PROCEEDTOUCHSKILL, aid, skillUse, 0, 0, 0, 0);
       }
       return result;
@@ -1032,7 +1032,7 @@ int CGameMode::HandleActorPick(ActorPickInfo* pick, int result) {
     if (support) {
       attack = shift == 0;
     }
-    if (pick->healthState != 0 || this->scene->isPKZone != 0 || this->scene->isSiegeMode != 0 || g_session.m_isSiegeZone != 0) {
+    if (pick->pkMode != 0 || this->scene->isPKZone != 0 || this->scene->isSiegeMode != 0 || g_session.m_isSiegeZone != 0) {
       attack = 1;
     }
 
@@ -1139,7 +1139,7 @@ void CGameMode::ProcessActorPick(int& handled, ActorPickInfo* pick, CGameActor* 
             break;
           }
         }
-      } else if (pick->healthState != 0 || scene->isPKZone != 0 || scene->isEventPVPMode != 0 || g_session.m_isSiegeZone != 0) {
+      } else if (pick->pkMode != 0 || scene->isPKZone != 0 || scene->isEventPVPMode != 0 || g_session.m_isSiegeZone != 0) {
         if (!g_session.IsPartyMember(actor->render.accountId, true)) {
           attack = 1;
         }

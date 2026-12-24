@@ -27,6 +27,7 @@
 #include "Contents/Pet/PetEvolutionMgr.h"
 #include "Contents/Quest/RenewQuestMgr.h"
 #include "Contents/World/World.h"
+#include "UI/Chat/UINewChatWnd.h"
 #include "UI/Items/UIEquipWnd.h"
 #include "UI/Items/UIItemStoreWnd.h"
 #include "UI/Window/UIWindow.h"
@@ -103,17 +104,6 @@ namespace {
     /* 0039 */ unsigned char grade;
   };
 
-  struct ItemSlotPacket {
-    /* 0000 */ std::int16_t id;
-    /* 0002 */ int slot;
-    /* 0006 */ unsigned char type;
-    /* 0007 */ int itemId;
-    /* 000B */ unsigned char identified;
-    /* 000C */ unsigned char damaged;
-    /* 000D */ unsigned char refine;
-    /* 000E */ std::uint32_t cards[4];
-  };
-
   struct ItemSlotOptionsPacket {
     /* 0000 */ std::int16_t id;
     /* 0002 */ int slot;
@@ -139,7 +129,7 @@ namespace {
     /* 0002 */ int itemId;
     /* 0006 */ unsigned char type;
     /* 0007 */ std::int16_t amount;
-    /* 0009 */ int location;
+    /* 0009 */ int wearState;
     /* 000D */ std::uint32_t cards[4];
     /* 001D */ int expireTime;
     /* 0021 */ unsigned char identified : 1;
@@ -281,7 +271,7 @@ void CGameMode::ReceiveItem1738Add(const unsigned char* data) {
     /* 0000 */ std::int16_t id;
     /* 0002 */ int itemId;
     /* 0006 */ unsigned char type;
-    /* 0007 */ int slot;
+    /* 0007 */ int amount;
     /* 000B */ unsigned char identified;
     /* 000C */ unsigned char damaged;
     /* 000D */ unsigned char refine;
@@ -292,7 +282,7 @@ void CGameMode::ReceiveItem1738Add(const unsigned char* data) {
     /* 0000 */ std::int16_t id;
     /* 0002 */ int itemId;
     /* 0006 */ unsigned char type;
-    /* 0007 */ int slot;
+    /* 0007 */ int amount;
     /* 000B */ unsigned char identified;
     /* 000C */ unsigned char damaged;
     /* 000D */ unsigned char refine;
@@ -302,16 +292,16 @@ void CGameMode::ReceiveItem1738Add(const unsigned char* data) {
 #pragma pack(pop)
 
 // INLINED
-static __forceinline void AddExchangePacketItem(int itemId, unsigned char type, int slot, unsigned char identified,
+static __forceinline void AddExchangePacketItem(int itemId, unsigned char type, int amount, unsigned char identified,
                                                 unsigned char damaged, unsigned char refine, std::uint32_t card1,
                                                 std::uint32_t card2, std::uint32_t card3, std::uint32_t card4,
                                                 ItemRandomOptions options) {
-  if (slot < 0) {
+  if (amount < 0) {
     g_modeMgr.currentMode->SendMsg(MM_CANCEL_EXCHANGE_ITEM, 0, 0, 0, 0);
   }
 
   if (itemId == ITEMID_NONE) {
-    g_session.SetOtherExchangeMoney(slot);
+    g_session.SetOtherExchangeMoney(amount);
     return;
   }
 
@@ -327,7 +317,7 @@ static __forceinline void AddExchangePacketItem(int itemId, unsigned char type, 
   cards[2] = card3;
   cards[3] = card4;
   item.itemIndex = 0xFFFFFFFF;
-  item.quantity = slot;
+  item.quantity = amount;
   item.optionCount = CountItemOptions(options.values);
   for (int index = 0; index < item.optionCount; ++index) {
     item.options[index] = options.values[index];
@@ -340,7 +330,7 @@ static __forceinline void AddExchangePacketItem(int itemId, unsigned char type, 
 void CGameMode::ReceiveItemSlot(const unsigned char* data) {
   const auto* packet = reinterpret_cast<const ItemAddSlotPacket*>(data);
   ItemRandomOptions options = {0};
-  AddExchangePacketItem(packet->itemId, packet->type, packet->slot, packet->identified, packet->damaged,
+  AddExchangePacketItem(packet->itemId, packet->type, packet->amount, packet->identified, packet->damaged,
                         packet->refine, packet->cards[0], packet->cards[1], packet->cards[2], packet->cards[3],
                         options);
 }
@@ -349,7 +339,7 @@ void CGameMode::ReceiveItemSlot(const unsigned char* data) {
 // FUNCTION: fn_21642
 void CGameMode::ReceiveItemSlotOptions(const unsigned char* data) {
   const auto* packet = reinterpret_cast<const ItemAddSlotOptionsPacket*>(data);
-  AddExchangePacketItem(packet->itemId, packet->type, packet->slot, packet->identified, packet->damaged,
+  AddExchangePacketItem(packet->itemId, packet->type, packet->amount, packet->identified, packet->damaged,
                         packet->refine, packet->cards[0], packet->cards[1], packet->cards[2], packet->cards[3],
                         packet->options);
 }
@@ -732,7 +722,7 @@ void CGameMode::ReceiveItemListPart(unsigned char listType, int count, const uns
     ITEM_INFO item;
     item.itemType = record->type;
     item.itemIndex = record->index;
-    item.wearLocation = record->location;
+    item.wearLocation = record->wearState;
     item.location = 0;
     item.quantity = record->amount;
     std::memcpy(item.cards, record->cards, sizeof(record->cards));
@@ -1151,7 +1141,7 @@ void CSession::AddSellItem(const ITEM_INFO& item) {
 // OFFSET: 0x00DFC9B0
 // FUNCTION: fn_23599
 bool CSession::OnItemEquipped(ITEM_INFO& item) {
-  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(FormatOwnedString("%s%s", item.DisplayName(0).c_str(), LookupMessage(MSI_ITEM_IS_EQUIPED)).c_str()), 0xC8FF00, 7, 0, 0);
+  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(FormatOwnedString("%s%s", item.DisplayName(0).c_str(), LookupMessage(MSI_ITEM_IS_EQUIPED)).c_str()), 0xC8FF00, CHAT_MESSAGE_EQUIP, 0, 0);
   if (item.bindOnEquip == 1) {
     item.bindOnEquip = 2;
   }
@@ -1192,7 +1182,7 @@ bool CSession::UnequipItem(int location, std::uint32_t identity) {
     const std::uint32_t id = identity;
     const ITEM_INFO item = g_session.LookupClientItemByIdentity(id);
     if (item.itemIndex > 0) {
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(FormatOwnedString("%s%s", item.DisplayName(0).c_str(), LookupMessage(MSI_ITEM_IS_REMOVED)).c_str()), 0xFF, 7, 0, 0);
+      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(FormatOwnedString("%s%s", item.DisplayName(0).c_str(), LookupMessage(MSI_ITEM_IS_REMOVED)).c_str()), 0xFF, CHAT_MESSAGE_EQUIP, 0, 0);
     }
     this->equippedArrowIndex = 0;
     g_windowMgr.InvalidateFrames();
@@ -1216,7 +1206,7 @@ bool CSession::UnequipItem(int location, std::uint32_t identity) {
       if (slot != -1) {
         const char* message = LookupMessage(MSI_ITEM_IS_REMOVED);
         const ITEM_INFO& removed = items[slot];
-        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(FormatOwnedString("%s%s", removed.DisplayName(0).c_str(), message).c_str()), 0xFF, 7, 0, 0);
+        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(FormatOwnedString("%s%s", removed.DisplayName(0).c_str(), message).c_str()), 0xFF, CHAT_MESSAGE_EQUIP, 0, 0);
         ITEM_INFO& item = this->equippedItems[slot];
         item.wearLocation = 0;
 

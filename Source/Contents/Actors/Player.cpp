@@ -446,7 +446,7 @@ void CGrannyPc::SetState(int state, bool resetPosition) {
   case ST_STAND:
     CGameActor::SetState(ST_STAND, resetPosition);
     this->render.curMotion = this->headDir;
-    if (current == ST_DAMAGE || current == ST_ATTACK || this->healthState != 0 || current == ST_BEGIN_SKILL) {
+    if (current == ST_DAMAGE || current == ST_ATTACK || this->pkMode != 0 || current == ST_BEGIN_SKILL) {
       this->SetAction(SPRITE_ACTION_ATTACKWAIT, 4, MT_LOOP);
     }
     g_modeMgr.GetGameMode()->waitingUseItemAck = 0;
@@ -4713,7 +4713,7 @@ void CPlayer::SendMsg(
     break;
   case AM_MOVE: {
     this->preMoveOn = 0;
-    const auto* route = reinterpret_cast<const PlayerMoveRequest*>(static_cast<std::intptr_t>(b));
+    const auto* route = reinterpret_cast<const PlayerMoveRequest*>(b);
     this->routeStartTick = route->serverTime;
     if (this->FindRoute(route->column, route->row, route->subColumn, route->subRow, route->destinationX, route->destinationY, g_session.m_moveSpeed)) {
       this->movementState[5] = route->destinationX;
@@ -4825,7 +4825,7 @@ void CPlayer::SendMsg(
     break;
   case AM_PROCEEDTOUCHSKILL:
     if (this->render.state != ST_SIT && !IsHiding(this->stateFlags)) {
-      const auto* skill = reinterpret_cast<const PlayerTargetSkill*>(static_cast<std::intptr_t>(c));
+      const auto* skill = reinterpret_cast<const PlayerTargetSkill*>(c);
       this->proceedType = PT_TOUCH_SKILL;
       this->skillId = skill->skillId;
       this->skillUseLevel = skill->level;
@@ -5187,7 +5187,7 @@ void CPc::SetState(int state, bool resetPosition) {
       this->SetAction(action, 4, MT_LOOP);
       break;
     default:
-      if (this->healthState != 0) {
+      if (this->pkMode != 0) {
         this->SetAction(action, 4, MT_LOOP);
       }
       break;
@@ -5468,7 +5468,7 @@ struct PcStandEntry {
   /* 0038 */ int bodyState;
   /* 003C */ int effectState;
   /* 0040 */ std::uint32_t stateFlags;
-  /* 0044 */ int healthState;
+  /* 0044 */ int pkMode;
   /* 0048 */ int shield;
   /* 004C */ int accessory2;
   /* 0050 */ int accessory3;
@@ -5508,7 +5508,7 @@ struct PcMoveEntry {
   /* 003C */ int bodyState;
   /* 0040 */ int effectState;
   /* 0044 */ std::uint32_t stateFlags;
-  /* 0048 */ int healthState;
+  /* 0048 */ int pkMode;
   /* 004C */ int shield;
   /* 0050 */ int accessory2;
   /* 0054 */ int accessory3;
@@ -5555,7 +5555,7 @@ void CPc::SendMsg(
     break;
   }
   case AM_STANDENTRY: {
-    PcStandEntry* entry = reinterpret_cast<PcStandEntry*>(static_cast<std::intptr_t>(b));
+    PcStandEntry* entry = reinterpret_cast<PcStandEntry*>(b);
     mode->CellCenter(entry->cellX, entry->cellY, this->placement.position.x, this->placement.position.z);
     this->placement.position.y =
       mode->scene->terrain->Height(this->placement.position.x, this->placement.position.z);
@@ -5572,7 +5572,7 @@ void CPc::SendMsg(
       entry->accessory3, entry->shield, entry->headPalette, entry->bodyPalette
     );
     this->SetStatusStates(entry->bodyState, entry->stateFlags, entry->effectState, false);
-    this->SetHealthState(entry->healthState);
+    this->SetHealthState(entry->pkMode);
     this->SetGuildInfo(entry->guildId, entry->guildVersion);
     this->SetPropensityInfo(entry->honor, entry->virtue);
     switch (entry->state) {
@@ -5592,7 +5592,7 @@ void CPc::SendMsg(
     break;
   }
   case AM_STANDENTRY2: {
-    PcStandEntry* entry = reinterpret_cast<PcStandEntry*>(static_cast<std::intptr_t>(b));
+    PcStandEntry* entry = reinterpret_cast<PcStandEntry*>(b);
     this->bodyCostume = entry->bodyCostume;
     mode->CellCenter(entry->cellX, entry->cellY, this->placement.position.x, this->placement.position.z);
     this->placement.position.y =
@@ -5611,7 +5611,7 @@ void CPc::SendMsg(
     );
     this->SetSprRobe(entry->robe, 0);
     this->SetStatusStates(entry->bodyState, entry->stateFlags, entry->effectState, false);
-    this->SetHealthState(entry->healthState);
+    this->SetHealthState(entry->pkMode);
     this->SetGuildInfo(entry->guildId, entry->guildVersion);
     this->SetPropensityInfo(entry->honor, entry->virtue);
     this->gid = entry->gid;
@@ -5648,7 +5648,7 @@ void CPc::SendMsg(
     break;
   }
   case AM_INITSTANDENTRY: {
-    PcStandEntry* entry = reinterpret_cast<PcStandEntry*>(static_cast<std::intptr_t>(b));
+    PcStandEntry* entry = reinterpret_cast<PcStandEntry*>(b);
     this->render.accountId = entry->aid;
     CGameMode* gameMode = g_modeMgr.GetGameMode();
     gameMode->CellCenter(entry->cellX, entry->cellY, this->placement.position.x, this->placement.position.z);
@@ -5668,7 +5668,7 @@ void CPc::SendMsg(
       entry->accessory3, entry->shield, entry->headPalette, entry->bodyPalette
     );
     this->SetStatusStates(entry->bodyState, entry->stateFlags, entry->effectState, false);
-    this->SetHealthState(entry->healthState);
+    this->SetHealthState(entry->pkMode);
     this->SetGuildInfo(entry->guildId, entry->guildVersion);
     this->SetPropensityInfo(entry->honor, entry->virtue);
     switch (entry->state) {
@@ -5692,7 +5692,7 @@ void CPc::SendMsg(
     break;
   }
   case AM_INITSTANDENTRY2: {
-    PcStandEntry* entry = reinterpret_cast<PcStandEntry*>(static_cast<std::intptr_t>(b));
+    PcStandEntry* entry = reinterpret_cast<PcStandEntry*>(b);
     this->bodyCostume = entry->bodyCostume;
     this->render.accountId = entry->aid;
     CGameMode* gameMode = g_modeMgr.GetGameMode();
@@ -5714,7 +5714,7 @@ void CPc::SendMsg(
     );
     this->SetSprRobe(entry->robe, 0);
     this->SetStatusStates(entry->bodyState, entry->stateFlags, entry->effectState, false);
-    this->SetHealthState(entry->healthState);
+    this->SetHealthState(entry->pkMode);
     this->SetGuildInfo(entry->guildId, entry->guildVersion);
     this->SetPropensityInfo(entry->honor, entry->virtue);
     switch (entry->state) {
@@ -5739,7 +5739,7 @@ void CPc::SendMsg(
     break;
   }
   case AM_INITMOVEENTRY: {
-    PcMoveEntry* entry = reinterpret_cast<PcMoveEntry*>(static_cast<std::intptr_t>(b));
+    PcMoveEntry* entry = reinterpret_cast<PcMoveEntry*>(b);
     this->render.accountId = entry->aid;
     this->moveSpeed = entry->speed;
     this->routeStartTick = entry->moveStartTick;
@@ -5750,7 +5750,7 @@ void CPc::SendMsg(
       entry->accessory3, entry->shield, entry->headPalette, entry->bodyPalette
     );
     this->SetStatusStates(entry->bodyState, entry->stateFlags, entry->effectState, false);
-    this->SetHealthState(entry->healthState);
+    this->SetHealthState(entry->pkMode);
     this->SetGuildInfo(entry->guildId, entry->guildVersion);
     this->SetPropensityInfo(entry->honor, entry->virtue);
     mode->CellCenter(entry->startX, entry->startY, this->placement.position.x, this->placement.position.z);
@@ -5770,7 +5770,7 @@ void CPc::SendMsg(
     break;
   }
   case AM_INITMOVEENTRY2: {
-    PcMoveEntry* entry = reinterpret_cast<PcMoveEntry*>(static_cast<std::intptr_t>(b));
+    PcMoveEntry* entry = reinterpret_cast<PcMoveEntry*>(b);
     this->bodyCostume = entry->bodyCostume;
     this->render.accountId = entry->aid;
     this->moveSpeed = entry->speed;
@@ -5783,7 +5783,7 @@ void CPc::SendMsg(
     );
     this->SetSprRobe(entry->robe, 0);
     this->SetStatusStates(entry->bodyState, entry->stateFlags, entry->effectState, false);
-    this->SetHealthState(entry->healthState);
+    this->SetHealthState(entry->pkMode);
     this->SetGuildInfo(entry->guildId, entry->guildVersion);
     this->SetPropensityInfo(entry->honor, entry->virtue);
     mode->CellCenter(entry->startX, entry->startY, this->placement.position.x, this->placement.position.z);
@@ -5804,7 +5804,7 @@ void CPc::SendMsg(
     break;
   }
   case AM_MOVEENTRY: {
-    PcMoveEntry* entry = reinterpret_cast<PcMoveEntry*>(static_cast<std::intptr_t>(b));
+    PcMoveEntry* entry = reinterpret_cast<PcMoveEntry*>(b);
     this->bodyCostume = entry->bodyCostume;
     this->render.accountId = entry->aid;
     this->moveSpeed = entry->speed;
@@ -5816,7 +5816,7 @@ void CPc::SendMsg(
       entry->accessory3, entry->shield, entry->headPalette, entry->bodyPalette
     );
     this->SetStatusStates(entry->bodyState, entry->stateFlags, entry->effectState, false);
-    this->SetHealthState(entry->healthState);
+    this->SetHealthState(entry->pkMode);
     this->SetGuildInfo(entry->guildId, entry->guildVersion);
     this->SetPropensityInfo(entry->honor, entry->virtue);
     if (this->FindRoute(entry->startX, entry->startY, entry->startSubX, entry->startSubY, entry->destX, entry->destY, entry->speed)) {
@@ -5830,7 +5830,7 @@ void CPc::SendMsg(
     break;
   }
   case AM_MOVEENTRY2: {
-    PcMoveEntry* entry = reinterpret_cast<PcMoveEntry*>(static_cast<std::intptr_t>(b));
+    PcMoveEntry* entry = reinterpret_cast<PcMoveEntry*>(b);
     this->bodyCostume = entry->bodyCostume;
     this->render.accountId = entry->aid;
     this->moveSpeed = entry->speed;
@@ -5843,7 +5843,7 @@ void CPc::SendMsg(
     );
     this->SetSprRobe(entry->robe, 0);
     this->SetStatusStates(entry->bodyState, entry->stateFlags, entry->effectState, false);
-    this->SetHealthState(entry->healthState);
+    this->SetHealthState(entry->pkMode);
     this->SetGuildInfo(entry->guildId, entry->guildVersion);
     this->SetPropensityInfo(entry->honor, entry->virtue);
     if (this->FindRoute(entry->startX, entry->startY, entry->startSubX, entry->startSubY, entry->destX, entry->destY, entry->speed)) {
@@ -5980,7 +5980,7 @@ void CGrannyPc::SendMsg(
     break;
   }
   case AM_STANDENTRY: {
-    PcStandEntry* entry = reinterpret_cast<PcStandEntry*>(static_cast<std::intptr_t>(b));
+    PcStandEntry* entry = reinterpret_cast<PcStandEntry*>(b);
     mode->CellCenter(entry->cellX, entry->cellY, this->placement.position.x, this->placement.position.z);
     this->placement.position.y =
       mode->scene->terrain->Height(this->placement.position.x, this->placement.position.z);
@@ -5997,7 +5997,7 @@ void CGrannyPc::SendMsg(
       entry->accessory3, entry->shield, entry->headPalette, entry->bodyPalette
     );
     this->SetStatusStates(entry->bodyState, entry->stateFlags, entry->effectState, false);
-    this->SetHealthState(entry->healthState);
+    this->SetHealthState(entry->pkMode);
     this->SetGuildInfo(entry->guildId, entry->guildVersion);
     this->SetPropensityInfo(entry->honor, entry->virtue);
     switch (entry->state) {
@@ -6017,7 +6017,7 @@ void CGrannyPc::SendMsg(
     break;
   }
   case AM_STANDENTRY2: {
-    PcStandEntry* entry = reinterpret_cast<PcStandEntry*>(static_cast<std::intptr_t>(b));
+    PcStandEntry* entry = reinterpret_cast<PcStandEntry*>(b);
     mode->CellCenter(entry->cellX, entry->cellY, this->placement.position.x, this->placement.position.z);
     this->placement.position.y =
       mode->scene->terrain->Height(this->placement.position.x, this->placement.position.z);
@@ -6034,7 +6034,7 @@ void CGrannyPc::SendMsg(
       entry->accessory3, entry->shield, entry->headPalette, entry->bodyPalette
     );
     this->SetStatusStates(entry->bodyState, entry->stateFlags, entry->effectState, false);
-    this->SetHealthState(entry->healthState);
+    this->SetHealthState(entry->pkMode);
     this->SetGuildInfo(entry->guildId, entry->guildVersion);
     this->SetPropensityInfo(entry->honor, entry->virtue);
     switch (entry->state) {
@@ -6064,7 +6064,7 @@ void CGrannyPc::SendMsg(
     break;
   }
   case AM_INITSTANDENTRY: {
-    PcStandEntry* entry = reinterpret_cast<PcStandEntry*>(static_cast<std::intptr_t>(b));
+    PcStandEntry* entry = reinterpret_cast<PcStandEntry*>(b);
     this->render.accountId = entry->aid;
     CGameMode* gameMode = g_modeMgr.GetGameMode();
     gameMode->CellCenter(entry->cellX, entry->cellY, this->placement.position.x, this->placement.position.z);
@@ -6084,7 +6084,7 @@ void CGrannyPc::SendMsg(
       entry->accessory3, entry->shield, entry->headPalette, entry->bodyPalette
     );
     this->SetStatusStates(entry->bodyState, entry->stateFlags, entry->effectState, false);
-    this->SetHealthState(entry->healthState);
+    this->SetHealthState(entry->pkMode);
     this->SetGuildInfo(entry->guildId, entry->guildVersion);
     this->SetPropensityInfo(entry->honor, entry->virtue);
     switch (entry->state) {
@@ -6108,7 +6108,7 @@ void CGrannyPc::SendMsg(
     break;
   }
   case AM_INITSTANDENTRY2: {
-    PcStandEntry* entry = reinterpret_cast<PcStandEntry*>(static_cast<std::intptr_t>(b));
+    PcStandEntry* entry = reinterpret_cast<PcStandEntry*>(b);
     this->render.accountId = entry->aid;
     CGameMode* gameMode = g_modeMgr.GetGameMode();
     gameMode->CellCenter(entry->cellX, entry->cellY, this->placement.position.x, this->placement.position.z);
@@ -6128,7 +6128,7 @@ void CGrannyPc::SendMsg(
       entry->accessory3, entry->shield, entry->headPalette, entry->bodyPalette
     );
     this->SetStatusStates(entry->bodyState, entry->stateFlags, entry->effectState, false);
-    this->SetHealthState(entry->healthState);
+    this->SetHealthState(entry->pkMode);
     this->SetGuildInfo(entry->guildId, entry->guildVersion);
     this->SetPropensityInfo(entry->honor, entry->virtue);
     switch (entry->state) {
@@ -6152,7 +6152,7 @@ void CGrannyPc::SendMsg(
     break;
   }
   case AM_INITMOVEENTRY: {
-    PcMoveEntry* entry = reinterpret_cast<PcMoveEntry*>(static_cast<std::intptr_t>(b));
+    PcMoveEntry* entry = reinterpret_cast<PcMoveEntry*>(b);
     this->render.accountId = entry->aid;
     this->moveSpeed = entry->speed;
     this->routeStartTick = entry->moveStartTick;
@@ -6163,7 +6163,7 @@ void CGrannyPc::SendMsg(
       entry->accessory3, entry->shield, entry->headPalette, entry->bodyPalette
     );
     this->SetStatusStates(entry->bodyState, entry->stateFlags, entry->effectState, false);
-    this->SetHealthState(entry->healthState);
+    this->SetHealthState(entry->pkMode);
     this->SetGuildInfo(entry->guildId, entry->guildVersion);
     this->SetPropensityInfo(entry->honor, entry->virtue);
     mode->CellCenter(entry->startX, entry->startY, this->placement.position.x, this->placement.position.z);
@@ -6183,7 +6183,7 @@ void CGrannyPc::SendMsg(
     break;
   }
   case AM_INITMOVEENTRY2: {
-    PcMoveEntry* entry = reinterpret_cast<PcMoveEntry*>(static_cast<std::intptr_t>(b));
+    PcMoveEntry* entry = reinterpret_cast<PcMoveEntry*>(b);
     this->render.accountId = entry->aid;
     this->moveSpeed = entry->speed;
     this->routeStartTick = entry->moveStartTick;
@@ -6197,7 +6197,7 @@ void CGrannyPc::SendMsg(
       entry->accessory3, entry->shield, entry->headPalette, entry->bodyPalette
     );
     this->SetStatusStates(entry->bodyState, entry->stateFlags, entry->effectState, false);
-    this->SetHealthState(entry->healthState);
+    this->SetHealthState(entry->pkMode);
     this->SetGuildInfo(entry->guildId, entry->guildVersion);
     this->SetPropensityInfo(entry->honor, entry->virtue);
     mode->CellCenter(entry->startX, entry->startY, this->placement.position.x, this->placement.position.z);
@@ -6217,7 +6217,7 @@ void CGrannyPc::SendMsg(
     break;
   }
   case AM_MOVEENTRY: {
-    PcMoveEntry* entry = reinterpret_cast<PcMoveEntry*>(static_cast<std::intptr_t>(b));
+    PcMoveEntry* entry = reinterpret_cast<PcMoveEntry*>(b);
     this->render.accountId = entry->aid;
     this->moveSpeed = entry->speed;
     this->routeStartTick = entry->moveStartTick;
@@ -6228,7 +6228,7 @@ void CGrannyPc::SendMsg(
       entry->accessory3, entry->shield, entry->headPalette, entry->bodyPalette
     );
     this->SetStatusStates(entry->bodyState, entry->stateFlags, entry->effectState, false);
-    this->SetHealthState(entry->healthState);
+    this->SetHealthState(entry->pkMode);
     this->SetGuildInfo(entry->guildId, entry->guildVersion);
     this->SetPropensityInfo(entry->honor, entry->virtue);
     if (this->FindRoute(entry->startX, entry->startY, entry->startSubX, entry->startSubY, entry->destX, entry->destY, entry->speed)) {
@@ -6241,7 +6241,7 @@ void CGrannyPc::SendMsg(
     break;
   }
   case AM_MOVEENTRY2: {
-    PcMoveEntry* entry = reinterpret_cast<PcMoveEntry*>(static_cast<std::intptr_t>(b));
+    PcMoveEntry* entry = reinterpret_cast<PcMoveEntry*>(b);
     this->render.accountId = entry->aid;
     this->moveSpeed = entry->speed;
     this->routeStartTick = entry->moveStartTick;
@@ -6252,7 +6252,7 @@ void CGrannyPc::SendMsg(
       entry->accessory3, entry->shield, entry->headPalette, entry->bodyPalette
     );
     this->SetStatusStates(entry->bodyState, entry->stateFlags, entry->effectState, false);
-    this->SetHealthState(entry->healthState);
+    this->SetHealthState(entry->pkMode);
     this->SetGuildInfo(entry->guildId, entry->guildVersion);
     this->SetPropensityInfo(entry->honor, entry->virtue);
     if (this->FindRoute(entry->startX, entry->startY, entry->startSubX, entry->startSubY, entry->destX, entry->destY, entry->speed)) {

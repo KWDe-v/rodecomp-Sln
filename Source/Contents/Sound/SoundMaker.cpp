@@ -695,7 +695,7 @@ void CBlowEffect::SendMsg(
     return;
   }
 
-  const float* position = reinterpret_cast<const float*>(static_cast<std::intptr_t>(b));
+  const float* position = reinterpret_cast<const float*>(b);
   this->placement.position.x = position[0];
   this->placement.position.y = position[1];
   this->placement.position.z = position[2];
@@ -746,7 +746,7 @@ void CGndRiser::SendMsg(
   CGameObject* sender, std::int64_t message, std::int64_t b, std::int64_t c, std::int64_t d, std::int64_t e, std::int64_t f, std::int64_t g
 ) {
   if (message == AM_SETPOS) {
-    const float* position = reinterpret_cast<const float*>(static_cast<std::intptr_t>(b));
+    const float* position = reinterpret_cast<const float*>(b);
     this->placement.position.x = position[0];
     this->placement.position.y = position[1];
     this->placement.position.z = position[2];
@@ -888,7 +888,7 @@ void CNpc::SendMsg(
 ) {
   if (message == 4) {
     CGameActor::SendMsg(sender, message, b, c, d, e, 0, 0);
-    const NpcAppearInfo* info = reinterpret_cast<const NpcAppearInfo*>(static_cast<std::intptr_t>(b));
+    const NpcAppearInfo* info = reinterpret_cast<const NpcAppearInfo*>(b);
     switch (this->objectType) {
       case NPC_HO_TYPE:
       case NPC_MERSOL_TYPE:
@@ -1015,7 +1015,7 @@ void CNumEffect::SendMsg(
   CGameObject* sender, std::int64_t message, std::int64_t b, std::int64_t c, std::int64_t d, std::int64_t e, std::int64_t f, std::int64_t g
 ) {
   if (message == AM_SETPOS) {
-    const float* position = reinterpret_cast<const float*>(static_cast<std::intptr_t>(b));
+    const float* position = reinterpret_cast<const float*>(b);
     float* target = &this->placement.position.x;
     target[0] = position[0];
     target[1] = position[1];
@@ -1054,7 +1054,7 @@ void CSoundMaker::SendMsg(
     return;
   }
 
-  const WorldSoundRecord& sound = *reinterpret_cast<const WorldSoundRecord*>(static_cast<std::intptr_t>(b));
+  const WorldSoundRecord& sound = *reinterpret_cast<const WorldSoundRecord*>(b);
   this->file = sound.file;
   this->volume = sound.volume;
   this->width = sound.width;
@@ -1819,10 +1819,10 @@ void CNpc::SetState(int state, bool) {
           this->render.isLieOnGround = false;
           this->render.trackBounds = 1;
           this->SetAction(MONSTER_SPRITE_ACTION_STAND, 4, MT_LOOP);
-          if (this->healthState != PET_PERFORMANCE_NONE) {
+          if (this->pkMode != PET_PERFORMANCE_NONE) {
             int emotion;
             int hungerLevel = g_session.GetPetHungryState(g_session.petHunger);
-            switch (this->healthState) {
+            switch (this->pkMode) {
               case PET_PERFORMANCE1:
                 emotion = g_session.GetPetEmotionNumber(this->GetEffectiveJob(-1), 7, hungerLevel);
                 this->SetAction(PET_SPRITE_ACTION_PERFORMANCE1, 4, MT_ONETIME);
@@ -1846,7 +1846,7 @@ void CNpc::SetState(int state, bool) {
             if (this->render.accountId == g_session.petGid) {
               g_modeMgr.GetGameMode()->SendMsg(MM_PET_ACT, emotion, 0, 0, 0);
             }
-            this->healthState = PET_PERFORMANCE_NONE;
+            this->pkMode = PET_PERFORMANCE_NONE;
             this->render.isMotionFinished = false;
           } else {
             if (this->render.state != ST_STAND) {

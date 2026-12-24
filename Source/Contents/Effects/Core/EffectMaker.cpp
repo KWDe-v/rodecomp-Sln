@@ -36,10 +36,9 @@ CEffectMaker::CEffectMaker() {
   this->effectId = EF_NONE;
   this->spawnInterval = 360;
   this->elapsedFrames = 360;
-  this->parameter1 = 0;
-  this->parameter2 = 0;
-  this->parameter3 = 0;
-  this->parameter4 = 0;
+  for (int i = 0; i < 4; ++i) {
+    this->parameters[i] = 0;
+  }
 }
 
 // OFFSET: 0x00E4BA80
@@ -48,10 +47,9 @@ void CEffectMaker::Reset() {
   this->effectId = EF_NONE;
   this->spawnInterval = 360;
   this->elapsedFrames = 360;
-  this->parameter1 = 0;
-  this->parameter2 = 0;
-  this->parameter3 = 0;
-  this->parameter4 = 0;
+  for (int i = 0; i < 4; ++i) {
+    this->parameters[i] = 0;
+  }
 }
 
 // OFFSET: 0x00E4C210
@@ -63,7 +61,7 @@ bool CEffectMaker::OnProcess() {
     this->elapsedFrames = 0;
     CRagEffect* effect = this->LaunchEffect(this->effectId, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
     if (effect != nullptr) {
-      effect->SendMsg(nullptr, AM_SETPARAM, reinterpret_cast<int>(&this->parameter1), 0, 0);
+      effect->SendMsg(nullptr, AM_SETPARAM, reinterpret_cast<int>(this->parameters), 0, 0);
     }
   }
 
@@ -84,7 +82,7 @@ void CEffectMaker::SendMsg(CGameObject* sender, std::int64_t message, std::int64
     return;
   }
 
-  const WorldEffectRecord* record = reinterpret_cast<const WorldEffectRecord*>(static_cast<std::intptr_t>(b));
+  const WorldEffectRecord* record = reinterpret_cast<const WorldEffectRecord*>(b);
   this->effectId = record->id;
   if (this->effectId != EF_FIREFLY) {
     this->spawnInterval = static_cast<unsigned>(record->delay);
@@ -98,8 +96,7 @@ void CEffectMaker::SendMsg(CGameObject* sender, std::int64_t message, std::int64
   this->placement.position.x = record->position.x;
   this->placement.position.y = record->position.y;
   this->placement.position.z = record->position.z;
-  this->parameter1 = record->parameters[0];
-  this->parameter2 = record->parameters[1];
-  this->parameter3 = record->parameters[2];
-  this->parameter4 = record->parameters[3];
+  for (int i = 0; i < 4; ++i) {
+    this->parameters[i] = record->parameters[i];
+  }
 }

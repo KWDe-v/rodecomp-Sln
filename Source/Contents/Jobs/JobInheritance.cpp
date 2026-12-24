@@ -32,6 +32,7 @@
 #include "Contents/World/World.h"
 #include "File/MapName.h"
 #include "Script/LuaScript.h"
+#include "UI/Chat/UINewChatWnd.h"
 #include "UI/Window/UIWindow.h"
 #include "UI/Window/UIWindowMgr.h"
 #include "Utility/Text/FormatString.h"
@@ -1422,14 +1423,10 @@ void CSession::InsertPair(int key, int value) {
 // FUNCTION: fn_23792
 int CSession::GetPairValue() const {
   int value = -1;
-  if (this->m_pairValues[0] != -1) {
-    value = this->m_pairValues[0];
-  }
-  if (this->m_pairValues[1] != -1) {
-    value = this->m_pairValues[1];
-  }
-  if (this->m_pairValues[2] != -1) {
-    value = this->m_pairValues[2];
+  for (int i = 0; i < 3; ++i) {
+    if (this->m_pairValues[i] != -1) {
+      value = this->m_pairValues[i];
+    }
   }
   return value;
 }
@@ -1919,7 +1916,7 @@ bool CSession::UnequipCostumeItem(int location) {
       if (slot != -1) {
         const char* message = LookupMessage(MSI_ITEM_IS_REMOVED);
         g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(FormatOwnedString("%s%s", items[slot].DisplayName(0).c_str(), message).c_str()),
-          0xFF, 7, 0, 0);
+          0xFF, CHAT_MESSAGE_EQUIP, 0, 0);
         ITEM_INFO& item = this->costumeItems[slot];
         item.wearLocation = 0;
         this->AddInventoryItem(item, 1);
