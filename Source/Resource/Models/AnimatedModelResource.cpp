@@ -16,7 +16,8 @@
 // GLOBAL: gl_24742
 GrannyAnimationLibrary g_grannyAnimationLibrary;
 
-// INLINED
+// OFFSET: 0x00755310
+// FUNCTION: fn_07980
 AnimatedModelFrame::AnimatedModelFrame() : vertices(nullptr), textureVertices(nullptr) {
 }
 
@@ -35,7 +36,7 @@ AnimatedModelFrame::~AnimatedModelFrame() {
 // OFFSET: 0x00759270
 // FUNCTION: fn_45852
 void AnimatedModelFrame::AllocateVertices(int count) {
-  this->vertices = new AnimatedModelVertex[count];
+  this->vertices = new vector3d[count];
 }
 
 // OFFSET: 0x00759200
@@ -101,9 +102,7 @@ C3dAnimModelRes::C3dAnimModelRes() {
   this->animationLength = 0;
   this->speed = 1.0f;
   this->shade = ANIMATED_MODEL_SHADE_SMOOTH;
-  this->origin.x = 0.0f;
-  this->origin.y = 0.0f;
-  this->origin.z = 0.0f;
+  this->origin.Set(0.0f, 0.0f, 0.0f);
   this->unknown_0150 = 0;
   this->alpha = 255;
 }
@@ -161,7 +160,7 @@ bool C3dAnimModelRes::Load(const char* name) {
 
   if (major == 1 && minor >= 2) {
     file.Read(&this->speed, 4);
-    file.Read(&this->origin, 12);
+    file.Read(&this->origin, sizeof(this->origin));
   }
 
   if (major == 1 && minor == 3) {
@@ -319,9 +318,6 @@ GrannyAnimationLibrary::GrannyAnimationLibrary() : instance(nullptr) {
 // OFFSET: 0x00755340
 // FUNCTION: fn_07981
 C3dGrannyModelRes::C3dGrannyModelRes() {
-  for (int i = 0; i < 3; ++i) {
-    this->position[i] = 0.0f;
-  }
   this->instance = nullptr;
   this->model = nullptr;
   this->job = 0;
@@ -448,16 +444,14 @@ bool C3dGrannyModelRes::Load(const char* name) {
     }
   }
 
-  for (int i = 0; i < 3; ++i) {
-    this->position[i] = 0.0f;
-  }
+  this->position.Set(0.0f, 0.0f, 0.0f);
   this->baseHeight = 10.0f;
   this->topHeight = 10.0f;
   return result;
 }
 
 // INLINED
-C3dAnimModelRes::C3dAnimModelRes(const char* extension, const char* prefix) : origin{0.0f, 0.0f, 0.0f} {
+C3dAnimModelRes::C3dAnimModelRes(const char* extension, const char* prefix) {
   ResourceMgr::Instance().Register(extension, prefix, this);
 }
 
@@ -468,9 +462,6 @@ C3dAnimModelRes g_rsxPrototype("rsx", "model\\");
 
 // INLINED
 C3dGrannyModelRes::C3dGrannyModelRes(const char* extension, const char* prefix) {
-  for (int i = 0; i < 3; ++i) {
-    this->position[i] = 0.0f;
-  }
   ResourceMgr::Instance().Register(extension, prefix, this);
 }
 

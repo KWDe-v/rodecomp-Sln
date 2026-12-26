@@ -67,21 +67,6 @@ namespace {
   }
 }
 
-struct PakFileDeleter {
-  CPakFile* Destroy(unsigned int flags);
-};
-
-// OFFSET: 0x005EF660
-// FUNCTION: fn_04009
-CPakFile* PakFileDeleter::Destroy(unsigned int flags) {
-  CPakFile* self = reinterpret_cast<CPakFile*>(this);
-  self->CPakFile::~CPakFile();
-  if (flags & 1) {
-    operator delete(self, sizeof(CPakFile));
-  }
-  return self;
-}
-
 namespace myGPack {
   // OFFSET: 0x005F7790
   // FUNCTION: fn_04046
@@ -705,11 +690,11 @@ namespace myGPack {
     std::vector<std::uint8_t> auxiliary;
     this->CollectAuxiliary(auxiliary);
 
-    const std::uint32_t auxiliarySize = static_cast<std::uint32_t>(auxiliary.size());
+    const std::uint32_t auxiliarySize = auxiliary.size();
     PakTableHeader header;
     header.auxiliarySize = auxiliarySize;
     header.compressedSize = compressedLength;
-    header.originalSize = static_cast<std::uint32_t>(table.size());
+    header.originalSize = table.size();
 
     const std::uint64_t offset = this->Allocate(auxiliarySize + compressedLength + sizeof(header));
 
@@ -717,7 +702,7 @@ namespace myGPack {
     if (this->m_output.Write(offset, &header, sizeof(header)) && this->m_output.Write(offset + sizeof(header), compressed.data(), compressedLength) &&
         this->m_output.Write(offset + compressedLength + sizeof(header), auxiliary.data(), auxiliarySize) && this->m_output.Write(0, "Event Horizon", 14)) {
       information.tableOffset = offset - kPakHeaderSize;
-      information.entryCount = static_cast<std::uint32_t>(this->m_entries.size());
+      information.entryCount = this->m_entries.size();
       information.version = kPakVersion;
 
       if (this->m_output.Write(kPakHeaderTablePosition, &information, sizeof(information))) {
@@ -818,17 +803,17 @@ namespace myGPack {
     std::vector<std::uint8_t> auxiliary;
     this->CollectAuxiliary(auxiliary);
 
-    const std::uint32_t auxiliarySize = static_cast<std::uint32_t>(auxiliary.size());
+    const std::uint32_t auxiliarySize = auxiliary.size();
     PakTableHeader header;
     header.auxiliarySize = auxiliarySize;
     header.compressedSize = compressedLength;
-    header.originalSize = static_cast<std::uint32_t>(table.size());
+    header.originalSize = table.size();
 
     PakHeaderTable information;
     if (output.Write(offset, &header, sizeof(header)) && output.Write(offset + sizeof(header), compressed.data(), compressedLength) &&
         this->m_output.Write(offset + compressedLength + sizeof(header), auxiliary.data(), auxiliarySize)) {
       information.tableOffset = offset - kPakHeaderSize;
-      information.entryCount = static_cast<std::uint32_t>(names.size());
+      information.entryCount = names.size();
       information.version = kPakVersion;
 
       if (output.Write(kPakHeaderTablePosition, &information, sizeof(information))) {

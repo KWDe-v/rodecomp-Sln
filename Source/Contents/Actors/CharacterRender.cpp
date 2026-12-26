@@ -43,19 +43,13 @@ static int g_headAnchorOffsetX;
 // GLOBAL: gl_25257
 static int g_headAnchorOffsetY;
 
-struct CharacterRenderDrawItem {
-  int flags;
-  RenderCommand* command;
-};
-
 // OFFSET: 0x0080D2A0
 // FUNCTION: fn_10099
 CCharacterRender::CCharacterRender(int width, int renderHeight)
-    : position{0.0f, 0.0f}, headJob(0), lowerHeadgear(0), upperHeadgear(0), middleHeadgear(0), lowerHeadgearLocation(0),
-      upperHeadgearLocation(0), middleHeadgearLocation(0), madogearType(0), riding(0), bodyCostume(0), viewportOffsetX(0), viewportOffsetY(80.0f), bodyBlend(-1),
-      bodyCellX(-1), bodyCellY(-1), viewportWidth(width), viewportHeight(renderHeight), cameraDistance(400.0f), cameraPitch(-45.0f),
-      cameraYaw(0.0f), unknown_007C(0.0f), unknown_0080(0.0f), unknown_0084(0.0f), cameraUp{0.0f, 1.0f, 0.0f},
-      screenX(0.0f), screenY(0.0f), robe(0), isHelmRobe(0) {
+    : headJob(0), lowerHeadgear(0), upperHeadgear(0), middleHeadgear(0), lowerHeadgearLocation(0), upperHeadgearLocation(0), middleHeadgearLocation(0),
+      madogearType(0), riding(0), bodyCostume(0), viewportOffsetX(0), viewportOffsetY(80.0f), bodyBlend(-1), bodyCellX(-1), bodyCellY(-1), viewportWidth(width),
+      viewportHeight(renderHeight), cameraDistance(400.0f), cameraPitch(-45.0f), cameraYaw(0.0f), unknown_007C(0.0f), unknown_0080(0.0f), unknown_0084(0.0f),
+      cameraUp{0.0f, 1.0f, 0.0f}, screenX(0.0f), screenY(0.0f), robe(0), isHelmRobe(0) {
   this->position.x = 0.0f;
   this->position.y = 0.0f;
   this->position.z = 0.0f;
@@ -454,10 +448,10 @@ std::list<CharacterRenderDrawItem> CCharacterRender::BuildDrawList(unsigned char
   std::vector<CActRes*> actions(9, nullptr);
   std::vector<CSprRes*> sprites(9, nullptr);
   actions[0] = static_cast<CActRes*>(ResourceMgr::Instance().Load(g_session.GetBodyActionResourceName(
-    this->riding == 1 ? g_session.GetRidingJob(this->job) : this->job, this->appearance[0], this->bodyCostume, 0
+    this->riding == true ? g_session.GetRidingJob(this->job) : this->job, this->appearance[0], this->bodyCostume, 0
   )));
   sprites[0] = static_cast<CSprRes*>(ResourceMgr::Instance().Load(g_session.GetBodySprName(
-    this->riding == 1 ? g_session.GetRidingJob(this->job) : this->job, this->appearance[0], this->bodyCostume, 0
+    this->riding == true ? g_session.GetRidingJob(this->job) : this->job, this->appearance[0], this->bodyCostume, 0
   )));
   actions[1] = static_cast<CActRes*>(
     ResourceMgr::Instance().Load(g_session.GetHeadActName(this->job, this->appearance[0], &this->appearance[1]))
@@ -521,7 +515,9 @@ std::list<CharacterRenderDrawItem> CCharacterRender::BuildDrawList(unsigned char
       type = SPRITE_LAYER_HEAD_LOW;
     }
 
-    if (actions[type] == nullptr || sprites[type] == nullptr || type == SPRITE_LAYER_WEAPON || type == SPRITE_LAYER_WEAPON_EFFECT || type == SPRITE_LAYER_SHIELD) {
+    if (
+      actions[type] == nullptr || sprites[type] == nullptr || type == SPRITE_LAYER_WEAPON || type == SPRITE_LAYER_WEAPON_EFFECT || type == SPRITE_LAYER_SHIELD
+    ) {
       continue;
     }
 
@@ -532,7 +528,7 @@ std::list<CharacterRenderDrawItem> CCharacterRender::BuildDrawList(unsigned char
       cellIndex = GetSlotLayer(type);
     }
     const int frameIndex = this->frameIndex;
-    if (frameIndex >= static_cast<int>(actions[type]->FrameCount(this->actionIndex))) {
+    if (frameIndex >= actions[type]->FrameCount(this->actionIndex)) {
       continue;
     }
 
@@ -573,7 +569,7 @@ std::list<CharacterRenderDrawItem> CCharacterRender::BuildDrawList(unsigned char
     switch (type) {
       case SPRITE_LAYER_HEAD: {
         CActRes* bodyAction = static_cast<CActRes*>(ResourceMgr::Instance().Load(g_session.GetBodyActionResourceName(
-          this->riding == 1 ? g_session.GetRidingJob(this->job) : this->job, this->appearance[0], this->bodyCostume, 0
+          this->riding == true ? g_session.GetRidingJob(this->job) : this->job, this->appearance[0], this->bodyCostume, 0
         )));
         const ActionFrame& bodyFrame = bodyAction->Frame(this->actionIndex, this->frameIndex);
         if (frame->anchorCount > 0 && bodyFrame.anchorCount > 0) {
@@ -618,7 +614,7 @@ std::list<CharacterRenderDrawItem> CCharacterRender::BuildDrawList(unsigned char
 
         offsetX += g_headAnchorOffsetX;
         if (IsIgnoredRidingState(
-              this->layerViews[type], this->job, this->actionIndex - this->actionIndex % 8, reinterpret_cast<const bool&>(this->riding)
+              this->layerViews[type], this->job, this->actionIndex - this->actionIndex % 8, this->riding
             ) == true) {
           offsetY += SpriteRidingOffset(&bodyFrame, this->actionIndex, this->frameIndex, this->job, this->appearance[0], this->bodyCostume);
         } else {

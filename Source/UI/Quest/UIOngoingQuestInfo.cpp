@@ -1,4 +1,5 @@
 #include "UI/Window/WindowId.h"
+#include "UI/Dialogs/MessageBoxType.h"
 #include "UI/Quest/UIOngoingQuestInfo.h"
 
 #include "Client/Input/InputCharset.h"
@@ -135,7 +136,7 @@ CUIListBoxEx<OngoingQuestInfo::CUIRewardItem, OngoingQuestInfo::CRewardItemData>
 
 // OFFSET: 0x00A4FD60
 // FUNCTION: fn_16222
-CUIOngoingQuestInfo* CreateOngoingQuestInfo() {
+CUIFrameWnd* CreateOngoingQuestInfo() {
   return new CUIOngoingQuestInfo();
 }
 
@@ -343,7 +344,7 @@ void CUIRewards::OnInit() {
 
 // OFFSET: 0x00A55CC0
 // FUNCTION: fn_46603
-void OngoingQuestInfo::CUIScrollWindow::UpdateHuntInfo(unsigned int questId) {
+void OngoingQuestInfo::CUIScrollWindow::UpdateHuntInfo(unsigned long questId) {
   this->secondContents->textViewer->Clear();
   auto& quests = g_renewQuestMgr->m_ongoingQuests;
   const auto found = quests.find(questId);
@@ -371,7 +372,7 @@ void CUIOngoingQuestInfo::UpdateHuntInfo() {
 
 // OFFSET: 0x00A56050
 // FUNCTION: fn_16317
-void CUIOngoingQuestInfo::SetQuest(unsigned int id) {
+void CUIOngoingQuestInfo::SetQuest(unsigned long id) {
   const auto found = g_renewQuestMgr->m_ongoingQuests.find(id);
   if (found != g_renewQuestMgr->m_ongoingQuests.end()) {
     const RenewQuestOngoingInfo& quest = found->second;
@@ -402,7 +403,7 @@ inline void CUIRewards::SetRewardNpc(const std::string& sprite, const std::strin
 
 // OFFSET: 0x00A56150
 // FUNCTION: fn_16318
-void CUIScrollWindow::SetQuest(unsigned int id) {
+void CUIScrollWindow::SetQuest(unsigned long id) {
   this->firstContents->textViewer->Clear();
   this->secondContents->textViewer->Clear();
   this->rewards->rewardList->ClearData();
@@ -426,7 +427,7 @@ void CUIScrollWindow::SetQuest(unsigned int id) {
 
     this->rewards->SetRewardNpc(quest.npcSprite, quest.destinationMap, quest.destinationX, quest.destinationY);
   } else {
-    g_windowMgr.Confirm(std::format("Not found Quest Info = %lu", id).c_str(), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(std::format("Not found Quest Info = %lu", id).c_str(), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
   }
 
   this->firstContents->UpdateHeight();
@@ -528,7 +529,7 @@ void CUIOngoingQuestInfo::OnCreate(int width, int height) {
   closeButton->Invalidate();
   this->closeButton->SetImages(
     "유저인터페이스\\basic_interface\\btn_close.bmp", "유저인터페이스\\basic_interface\\btn_close_b.bmp",
-    "유저인터페이스\\basic_interface\\btn_close_a.bmp","유저인터페이스\\basic_interface\\btn_close.bmp"
+    "유저인터페이스\\basic_interface\\btn_close_a.bmp", "유저인터페이스\\basic_interface\\btn_close.bmp"
   );
   this->AddChild(this->closeButton);
 }
@@ -832,7 +833,7 @@ void CUIRewards::OnCreate(int width, int height) {
     "유저인터페이스\\Renew_QuestUI\\bt_scrollBar_up.bmp", "유저인터페이스\\Renew_QuestUI\\bt_scrollBar_mid.bmp",
     "유저인터페이스\\Renew_QuestUI\\bt_scrollBar_down.bmp"
   );
-  this->rewardList->AddNewItem();
+  this->rewardList->RebuildItems();
   this->AddChild(this->rewardList);
 }
 }

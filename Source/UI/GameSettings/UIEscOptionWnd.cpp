@@ -10,6 +10,7 @@
 #include "UI/Buttons/UIBitmapButton.h"
 #include "UI/Buttons/UIButton.h"
 #include "UI/Buttons/ButtonState.h"
+#include "UI/Dialogs/MessageBoxType.h"
 #include "Utility/Text/FormatString.h"
 
 #include <string>
@@ -48,7 +49,8 @@ void UIEscOptionWnd::OnCreate(int, int) {
 // OFFSET: 0x0092BDE0
 // FUNCTION: fn_12662
 void UIEscOptionWnd::Paint() {
-  this->m_titleHeight = this->DrawTitleBar(true, FormatOwnedString("%s (%s)", LookupMessage(MSI_ESC_OPTIONWND), g_session.ShortcutFilename(g_session.m_gid).c_str()).c_str(), 0);
+  this->m_titleHeight =
+    this->DrawTitleBar(true, FormatOwnedString("%s (%s)", LookupMessage(MSI_ESC_OPTIONWND), g_session.ShortcutFilename(g_session.m_gid).c_str()).c_str(), 0);
 
   this->DrawPanelBackground(this->m_titleHeight, 0, "");
 }
@@ -135,7 +137,7 @@ int UIEscOptionWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argumen
     }
     break;
   case ID_RETURN_TO_LOGIN:
-    if (g_windowMgr.Confirm(LookupMessage(MSI_MOVETO_SAVEPOINT), 2, false, false, 0, "메시지", 280, 120, 0) == ID_YES) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_MOVETO_SAVEPOINT), MESSAGE_BOX_YES_NO, false, false, 0, "메시지", 280, 120, 0) == ID_YES) {
       mode->SendMsg(MM_RESTART, 0, 0, 0, 0);
       g_windowMgr.CloseWindow(WID_ESCOPTIONWND);
     }
@@ -150,4 +152,3 @@ int UIEscOptionWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argumen
 // OFFSET: 0x00914050
 // FUNCTION: fn_51258
 UIEscOptionWnd::~UIEscOptionWnd() = default;
-

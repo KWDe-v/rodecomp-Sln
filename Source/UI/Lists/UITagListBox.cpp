@@ -582,7 +582,7 @@ void UITagListBox::OnTagClick(std::intptr_t type, UIWindow* sender) {
         g_navigationManager.StartNavigation(name.c_str(), mode, group, flag == 0, x, y, id);
       }
     } else {
-      g_navigationManager.StartNavigation(name.c_str(), 2, 5, false, x, y, 1002);
+      g_navigationManager.StartNavigation(name.c_str(), NAVIGATION_TARGET_NPC, 5, false, x, y, 1002);
     }
     break;
   }
@@ -599,7 +599,7 @@ namespace {
 struct TagPositionLess {
   // INLINED
   bool operator()(const STagString& left, const STagString& right) const {
-    return static_cast<int>(right.position) > static_cast<int>(left.position);
+    return right.position > left.position;
   }
 };
 }

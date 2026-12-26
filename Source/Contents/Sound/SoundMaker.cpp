@@ -424,7 +424,7 @@ int CPc::GetMadogearType() {
 
 // OFFSET: 0x00DA2B60
 // FUNCTION: fn_22382
-int CPc::GetPkState() {
+int CPc::GetGid() {
   return this->gid;
 }
 
@@ -762,7 +762,7 @@ void CGndRiser::SendMsg(
     return;
   }
 
-  EffectActor::SendMsg(sender, message, b, c, d, e, 0, 0);
+  CAbleToMakeEffect::SendMsg(sender, message, b, c, d, e, 0, 0);
 }
 
 // OFFSET: 0x00DA4BF0
@@ -894,7 +894,7 @@ void CNpc::SendMsg(
       case NPC_ELEMENTAL_TYPE:
       case NPC_ABR_TYPE:
       case NPC_BIONIC_TYPE:
-        this->emblemVersion = info->ownerId;
+        this->ownerAid = info->ownerId;
         break;
     }
     this->render.visible = g_session.IsVisibleJob(info->job);
@@ -1059,9 +1059,7 @@ void CSoundMaker::SendMsg(
   this->width = sound.width;
   this->height = sound.height;
   this->range = sound.range;
-  this->placement.position.x = sound.position[0];
-  this->placement.position.y = sound.position[1];
-  this->placement.position.z = sound.position[2];
+  this->placement.position = sound.position;
   this->radius = SquareRoot(static_cast<float>(this->width * this->width + this->height * this->height));
   this->cycle = static_cast<std::int64_t>(sound.cycle * 1000.0f);
   this->lastTick = timeGetTime() - this->cycle;
@@ -1260,7 +1258,7 @@ void CNpc::Render(int argument) {
               const int job = this->GetEffectiveJob(-1);
               bool monster;
               if ((job > JT_MON_BEGIN && job < JT_MONSTER_LAST) ||
-                  static_cast<unsigned int>(job - JT_EXTENDED_JOB_NAME_START) <= JT_EXTENDED_JOB_NAME_END - JT_EXTENDED_JOB_NAME_START - 1u) {
+                  (job >= JT_EXTENDED_JOB_NAME_START && job < JT_EXTENDED_JOB_NAME_END)) {
                 monster = true;
               } else {
                 monster = false;
@@ -1306,7 +1304,7 @@ void CNpc::Render(int argument) {
 bool CBlowEffect::OnProcess() {
   const float frame = this->GetElapsedFrames();
   this->render.previousAnimation = this->render.animation;
-  const int frameCount = static_cast<int>(this->GetActRes()->FrameCount(this->render.previousAnimation));
+  const int frameCount = this->GetActRes()->FrameCount(this->render.previousAnimation);
   this->render.curMotion = static_cast<int>(frame / this->render.speed) % frameCount;
   this->PlayFrameSounds();
   if (frame / this->render.speed / static_cast<float>(frameCount) >= 1.0f) {
@@ -1521,7 +1519,7 @@ void CNpc::LaunchPeriodicEffect() {
   const int interval = this->xSize * 1000;
   if (timeGetTime() > this->effectTick + interval) {
     this->effectTick = timeGetTime();
-    this->LaunchEffect(this->moveSpeed, ZeroVector3d(), 0.0f);
+    this->LaunchEffect(this->moveSpeed, vector3d(), 0.0f);
   }
 }
 
@@ -1758,8 +1756,6 @@ void CHalluPC::Render(int argument) {
     this->UpdateTlvertex(matrix);
   }
 }
-
-
 
 // OFFSET: 0x00DA59B0
 // FUNCTION: fn_22433

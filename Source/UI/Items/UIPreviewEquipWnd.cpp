@@ -69,12 +69,14 @@ void UIPreviewEquipWnd::DrawCharacter() {
   );
 
   FuncDrawWNDChar(
-    this, static_cast<int>(screenX), static_cast<int>(screenY), static_cast<unsigned char>(this->m_render->GetSex()), static_cast<short>(this->m_render->GetJob()),
-    this->m_render->GetHeadJob(), static_cast<short>(this->m_render->GetBodyCostume()), static_cast<short>(this->m_render->GetHead()),
-    static_cast<short>(this->m_render->GetLowerHeadgear()), static_cast<short>(this->m_render->GetUpperHeadgear()), static_cast<short>(this->m_render->GetMiddleHeadgear()),
-    this->m_render->GetRobe(), this->m_render->GetRiding(), this->m_render->GetMadogearType(), this->m_render->GetBodyStyle(), this->m_render->GetHeadPalette(),
+    this, static_cast<int>(screenX), static_cast<int>(screenY), static_cast<unsigned char>(this->m_render->GetSex()),
+    static_cast<short>(this->m_render->GetJob()), this->m_render->GetHeadJob(), static_cast<short>(this->m_render->GetBodyCostume()),
+    static_cast<short>(this->m_render->GetHead()), static_cast<short>(this->m_render->GetLowerHeadgear()),
+    static_cast<short>(this->m_render->GetUpperHeadgear()), static_cast<short>(this->m_render->GetMiddleHeadgear()), this->m_render->GetRobe(),
+    this->m_render->GetRiding(), this->m_render->GetMadogearType(), this->m_render->GetBodyStyle(), this->m_render->GetHeadPalette(),
     this->m_render->GetActionIndex(), this->m_render->GetFrameIndex(), 0
-  ).Draw(1);
+  )
+    .Draw(1);
 }
 
 // OFFSET: 0x007F3110
@@ -231,7 +233,7 @@ void UIPreviewEquipWnd::SyncFromPlayer() {
   this->m_render->headJob = player->appearanceJob;
   this->m_render->appearance[0] = player->sex;
   this->m_render->appearance[1] = player->head;
-  this->m_render->appearance[2] = static_cast<int>(player->render.bodyPalette);
+  this->m_render->appearance[2] = player->render.bodyPalette;
   this->m_render->appearance[3] = player->headPalette;
   this->m_render->lowerHeadgear = player->accessory;
   this->m_render->upperHeadgear = player->accessory2;

@@ -2,6 +2,7 @@
 #define RAGNAROK_SOURCE_CONTENTS_ACTORS_PC_H
 
 #include "Contents/Actors/GameActor.h"
+#include "Contents/Actors/GrannyGameActor.h"
 #include "Resource/Models/GrannyModelResource.h"
 #include "Utility/Math/AffineMatrix.h"
 
@@ -67,10 +68,10 @@ public:
   void SetModifyFactorOfmotionSpeed(int value) override;
   void SetHonor(int value) override;
   void SetPropensityInfo(int first, int second) override;
-  int GetPkState() override;
+  int GetGid() override;
   void SetBodyCostume(int first, int second) override;
   int GetBodyCostume() override;
-  void SetRiding(unsigned char value) override;
+  void SetRiding(bool value) override;
   int GetMonsterTransformJob() override;
   int GetMadogearType() override;
   void SetMadogearType(int value) override;
@@ -171,7 +172,7 @@ public:
   /* 04E8 */ float extentTop;
   /* 04EC */ float extentRight;
   /* 04F0 */ float extentBottom;
-  /* 04F4 */ int outlineColor;
+  /* 04F4 */ std::uint32_t outlineColor;
 };
 
 class CBlurPC : public CPc {
@@ -282,15 +283,6 @@ static_assert(offsetof(CPlayer, proceedTargetGid) == 0x51C);
 static_assert(offsetof(CPlayer, skillEffect) == 0x544);
 #endif
 
-
-struct GrannyPcLight {
-  /* 0000 */ vector3d direction;
-  /* 000C */ int intensity;
-  /* 0010 */ int red;
-  /* 0014 */ int green;
-  /* 0018 */ int blue;
-};
-
 class CGrannyPc : public CGameActor {
 public:
   CGrannyPc();
@@ -300,7 +292,7 @@ public:
     CGameObject* sender, std::int64_t message, std::int64_t b, std::int64_t c, std::int64_t d, std::int64_t e, std::int64_t f, std::int64_t g
   ) override;
   void Render(int argument) override;
-  void SetAction(unsigned animation, int motion, int repeat) override;
+  void SetAction(int animation, int motion, int repeat) override;
   void ProcessMotion() override;
   bool ProcessState() override;
   void SetState(int first, bool second) override;
@@ -327,7 +319,7 @@ public:
   void ReleaseGaugeAndShadow();
   void UpdateGaugeWindow();
   granny_world_pose* UpdateAnimation(C3dGrannyModelRes* model);
-  void RenderModel(const matrix& view, const GrannyPcLight& light, C3dGrannyModelRes* model, int layer, C3dGrannyModelRes* animation);
+  void RenderModel(const matrix& view, const GrannyActorLight& light, C3dGrannyModelRes* model, int layer, C3dGrannyModelRes* animation);
   void RenderCached(const matrix& view, int layer, C3dGrannyModelRes* model);
   void RenderShadow(int argument, vector3d lightDirection, bool cached);
 
@@ -387,7 +379,7 @@ public:
   /* 2458 */ unsigned char padding_2458[0xF8];
   /* 2550 */ granny_world_pose* worldPose;
   /* 2554 */ CTexture* shadowTexture;
-  /* 2558 */ std::vector<vector3d> attachmentPositions;
+  /* 2558 */ std::vector<ZeroVector3d> attachmentPositions;
   /* 2564 */ GrannyHairPivot hairPivot;
 };
 

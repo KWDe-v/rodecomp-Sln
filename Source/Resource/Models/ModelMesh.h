@@ -1,21 +1,11 @@
 #ifndef RAGNAROK_SOURCE_RESOURCE_MODELS_MODELMESH_H
 #define RAGNAROK_SOURCE_RESOURCE_MODELS_MODELMESH_H
 
-#include <array>
+#include "Utility/Math/Vector3d.h"
+
 #include <cstddef>
 #include <cstdint>
 #include <vector>
-
-struct ShadeVector {
-  ShadeVector() : x(0.0f), y(0.0f), z(0.0f) {
-  }
-
-  /* 0000 */ float x;
-  /* 0004 */ float y;
-  /* 0008 */ float z;
-};
-
-static_assert(sizeof(ShadeVector) == 12);
 
 struct ModelFace {
   ModelFace() noexcept;
@@ -50,13 +40,13 @@ struct ModelMesh {
   ModelMesh& operator=(const ModelMesh&) = delete;
 
   /* 0000 */ int vertexCount;
-  /* 0004 */ std::array<float, 3>* vertices;
+  /* 0004 */ vector3d* vertices;
   /* 0008 */ int faceCount;
   /* 000C */ ModelFace* faces;
   /* 0010 */ int textureVertexCount;
   /* 0014 */ ModelTextureVertex* textureVertices;
-  /* 0018 */ ShadeVector* faceNormals;
-  /* 001C */ ShadeVector* vertexNormals;
+  /* 0018 */ vector3d* faceNormals;
+  /* 001C */ vector3d* vertexNormals;
   /* 0020 */ unsigned char parentMesh[4];
   /* 0024 */ std::vector<int> indices[32];
   /* 01A4 */ unsigned char padding_01A4[48];

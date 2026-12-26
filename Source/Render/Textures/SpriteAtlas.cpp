@@ -99,26 +99,23 @@ void SpriteAtlas::ReleaseTexture(CTexture* texture) {
 // OFFSET: 0x0056FCE0
 // FUNCTION: fn_02410
 void DecodeSprite(const SpriteRleImage& image, const std::uint32_t* palette, void* pixels, int pitch) {
+  constexpr std::uint16_t transparentPixel = 0;
   const auto* input = image.runs;
   auto* output = static_cast<unsigned char*>(pixels);
   int remaining = 0;
 
   for (int y = 0; y < image.height; ++y) {
-    auto* row = output;
-
     for (int x = 0; x < image.width; ++x) {
       if (remaining) {
-        const std::uint16_t value = 0;
-        std::memcpy(row + x * sizeof(value), &value, sizeof(value));
+        std::memcpy(output + x * sizeof(transparentPixel), &transparentPixel, sizeof(transparentPixel));
         --remaining;
       } else {
         if (*input) {
           const std::uint16_t value = palette[*input];
-          std::memcpy(row + x * sizeof(value), &value, sizeof(value));
+          std::memcpy(output + x * sizeof(value), &value, sizeof(value));
         } else {
           ++input;
-          const std::uint16_t value = 0;
-          std::memcpy(row + x * sizeof(value), &value, sizeof(value));
+          std::memcpy(output + x * sizeof(transparentPixel), &transparentPixel, sizeof(transparentPixel));
           remaining = static_cast<unsigned>(*input) - 1;
         }
 

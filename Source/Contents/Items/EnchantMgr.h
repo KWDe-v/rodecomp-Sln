@@ -13,7 +13,7 @@
 
 struct EnchantPerfectInfo {
   /* 0000 */ uint64_t cost;
-  /* 0008 */ std::map<int, int> materials;
+  /* 0008 */ std::map<int, unsigned long> materials;
 };
 
 struct EnchantRandomUpgradeInfo {
@@ -58,7 +58,7 @@ struct EnchantInfo {
   /* 000C */ uint32_t condition1;
   /* 0010 */ uint32_t condition2;
   /* 0014 */ bool approveRandomOption;
-  /* 0018 */ std::vector<int> slots;
+  /* 0018 */ std::vector<uint32_t> slots;
   /* 0028 */ EnchantResetInfo reset;
   /* 0048 */ std::string caution;
   /* 0060 */ std::map<uint32_t, EnchantOptionInfo> options;
@@ -83,7 +83,8 @@ public:
   CEnchantMgr();
   virtual ~CEnchantMgr();
 
-  __declspec(noinline) void AddPerfectEnchant(uint64_t group, uint32_t optionKey, const std::string& itemName, uint64_t cost, const std::map<std::string, int>& materials);
+  __declspec(noinline) void
+  AddPerfectEnchant(uint64_t group, uint32_t optionKey, const std::string& itemName, uint64_t cost, const std::map<std::string, int>& materials);
   void AddPerfectUpgradeEnchant(uint64_t group, uint32_t optionKey, const std::string& baseItemName, const std::string& itemName, uint64_t cost,
                                 const std::map<std::string, int>& materials);
   void AddRandomUpgradeEnchant(uint64_t group, uint32_t optionKey, const std::string& baseItemName, const std::string& itemName, uint64_t rate);
@@ -95,7 +96,7 @@ public:
   bool IsOverweight() const;
   bool CheckOverweight();
   EnchantInfo* GetEnchantInfo(uint64_t group);
-  std::map<int, int> ConvertMaterials(std::map<std::string, int> materials);
+  std::map<int, unsigned long> ConvertMaterials(std::map<std::string, int> materials);
   bool Init();
   void SetCaution(uint64_t group, const std::string& caution);
   void SetCondition(uint64_t group, uint32_t condition1, uint32_t condition2);
@@ -104,7 +105,7 @@ public:
                                const std::map<std::string, int>& materials);
   void SetRequire(uint64_t group, uint32_t optionKey, uint64_t cost, const std::map<std::string, int>& materials);
   void SetReset(uint64_t group, bool enabled, uint64_t rate, uint64_t cost, const std::map<std::string, int>& materials);
-  void SetSlotOrder(uint64_t group, const std::vector<int>& slots);
+  void SetSlotOrder(uint64_t group, const std::vector<uint32_t>& slots);
   void SetSuccessRate(uint64_t group, uint32_t optionKey, uint64_t rate);
   void SetEnchant(uint64_t group, uint32_t optionKey, uint32_t slot, const std::map<std::string, uint64_t>& enchants);
   void SetRequest(int16_t packetType, uint64_t group, int16_t index, int16_t slot);

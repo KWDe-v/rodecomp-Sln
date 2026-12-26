@@ -1,16 +1,68 @@
 #include "Client/Application/ErrorDialog.h"
 #include "File/ResourcePath.h"
-#include "Resource/ResourceFailures.h"
 #include "Resource/ResourceMgr.h"
+#include "UI/Window/UIEnums.h"
+#include "UI/Window/UIWindowMgr.h"
 #include "Utility/Text/FormatString.h"
 #include "Utility/Text/GroupedInteger.h"
 #include "Utility/Threading/CSyncObject.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <set>
+#include <string>
 #include <windows.h>
 #include <timeapi.h>
+
+namespace {
+
+// VTABLE: vt_01619
+class myResouceGetErrorMessageOutput {
+public:
+  /* 0004 */ CRITICAL_SECTION m_lock;
+  /* 001C */ std::set<std::string> m_reported;
+
+  // INLINED
+  myResouceGetErrorMessageOutput() {
+    InitializeCriticalSection(&this->m_lock);
+  }
+  // INLINED
+  virtual ~myResouceGetErrorMessageOutput() {
+  }
+
+  myResouceGetErrorMessageOutput(const myResouceGetErrorMessageOutput&) = delete;
+  myResouceGetErrorMessageOutput& operator=(const myResouceGetErrorMessageOutput&) = delete;
+
+  // OFFSET: 0x00AEE310
+  // FUNCTION: fn_18171
+  void operator()(std::string requested, std::string resolved) {
+    const char* extension = ReverseFindChar(resolved.c_str(), '.');
+    if (extension && _stricmp(".ebm", extension) == 0) {
+      return;
+    }
+
+    {
+      CSyncObject lock(&this->m_lock);
+      const auto entry = this->m_reported.find(resolved);
+      if (entry != this->m_reported.end()) {
+        return;
+      }
+      this->m_reported.insert(resolved);
+    }
+
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>("Resource File Loading fail"), 255, 0, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(requested.c_str()), 255, 0, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(resolved.c_str()), 255, 0, 0, 0);
+  }
+};
+
+#if defined(_WIN32) && !defined(_WIN64)
+static_assert(sizeof(myResouceGetErrorMessageOutput) == 0x24);
+#endif
+
+}
 
 template <>
 // OFFSET: 0x00518FF0
@@ -21,6 +73,9 @@ inline std::map<std::string, std::string>::_Mybase::~_Tree() noexcept {
 
 // GLOBAL: gl_24581
 unsigned g_resourceReuseDelay = 15000;
+
+// GLOBAL: gl_24582
+myResouceGetErrorMessageOutput g_resourceFailures;
 
 // GLOBAL: gl_24718
 unsigned char g_lowercaseTable[256] = {
@@ -39,10 +94,10 @@ unsigned char g_lowercaseTable[256] = {
 // OFFSET: 0x00AF0750
 // FUNCTION: fn_52013
 char* ResourceMgr::ToLower(char* text) const {
-  unsigned char* temp = reinterpret_cast<unsigned char*>(text);
-  while (*temp) {
-    *temp = g_lowercaseTable[*temp];
-    ++temp;
+  unsigned char* cursor = reinterpret_cast<unsigned char*>(text);
+  while (*cursor) {
+    *cursor = g_lowercaseTable[*cursor];
+    ++cursor;
   }
   return text;
 }
@@ -136,7 +191,7 @@ int ResourceMgr::FindType(const char* extension) const {
 // OFFSET: 0x00AEE6B0
 // FUNCTION: fn_18174
 CRes* ResourceMgr::Find(int type, const char* name) const {
-  ResourceName key(name);
+  myGPack::PakName key(name);
   const auto entry = this->m_resources[type].find(&key);
   if (entry != this->m_resources[type].end()) {
     return entry->second;
@@ -217,7 +272,7 @@ __forceinline CRes* ResourceMgr::LoadNamed(const char* name) {
     return nullptr;
   }
 
-  g_resourceFailures.Report(name, resolved);
+  g_resourceFailures(name, resolved);
   return nullptr;
 }
 
@@ -267,7 +322,7 @@ CRes* ResourceMgr::Load(const char* name) {
   }
 
   if (resolved.find("\\map\\", 0, sizeof("\\map\\") - 1) == std::string::npos) {
-    g_resourceFailures.Report(name, resolved);
+    g_resourceFailures(name, resolved);
   }
 
   return nullptr;
@@ -375,7 +430,7 @@ void ResourceMgr::WriteNames(const char* path) const {
 
   for (auto resources = this->m_resources.begin(); resources != this->m_resources.end(); ++resources) {
     for (auto entry = resources->begin(); entry != resources->end(); ++entry) {
-      std::fprintf(file, "%s\n", entry->second->name.text);
+      std::fprintf(file, "%s\n", entry->second->name.m_name);
     }
   }
 

@@ -11,7 +11,7 @@
 #include <vector>
 
 struct CRagEffect;
-struct EffectActor;
+class CAbleToMakeEffect;
 
 enum WeatherEffectKind : char {
   WEATHER_EFFECT_CLOUD = 0,
@@ -26,14 +26,6 @@ enum WeatherEffectKind : char {
   WEATHER_EFFECT_CLOUD10 = 10,
   WEATHER_EFFECT_CN_METEOR = 11,
   WEATHER_EFFECT_HAMMER_OF_GOD = 15,
-};
-
-struct WeatherColor {
-  float r = 0.0f;
-  float g;
-  float b;
-
-  operator float*() { return &this->r; }
 };
 
 class CWeatherEffect {
@@ -66,11 +58,11 @@ public:
   /* 0001 */ unsigned char enabled;
   /* 0002 */ unsigned char lightning;
   /* 0004 */ std::vector<std::pair<std::string, std::string>> mapWeathers;
-  /* 0010 */ EffectActor* actor;
-  /* 0014 */ WeatherColor color;
-  /* 0020 */ float targetColor[3] = {0.0f, 0.0f, 0.0f};
-  /* 002C */ WeatherColor fog;
-  /* 0038 */ WeatherColor lightColor;
+  /* 0010 */ CAbleToMakeEffect* actor;
+  /* 0014 */ vector3d color;
+  /* 0020 */ vector3d targetColor;
+  /* 002C */ vector3d fog;
+  /* 0038 */ vector3d lightColor;
   /* 0044 */ CRagEffect* effect;
   /* 0048 */ unsigned char padding_0048[0x10];
   /* 0058 */ int counter;
@@ -78,7 +70,7 @@ public:
 
 class CMapSkyMgr : public Singleton<CMapSkyMgr> {
 public:
-  __declspec(noinline) CMapSkyMgr();
+  CMapSkyMgr();
   virtual ~CMapSkyMgr();
 
   bool LoadData();
@@ -96,17 +88,9 @@ private:
 
 extern CWeatherEffect g_weatherEffect;
 extern float g_depthAverageHalf;
-extern CMapSkyMgr* g_mapSkyMgr;
 
-// OFFSET: 0x00E5CFB0
-// FUNCTION: fn_24375
-inline CMapSkyMgr* GetMapSkyMgr() {
-  if (!g_mapSkyMgr) {
-    g_mapSkyMgr = new (std::nothrow) CMapSkyMgr;
-  }
-
-  return g_mapSkyMgr;
-}
+template <>
+CMapSkyMgr* Singleton<CMapSkyMgr>::s_instance;
 
 void IgnoreNull();
 

@@ -4,7 +4,6 @@
 #include "UI/Window/UIEnums.h"
 #include "UI/Edit/ItemDropCountMode.h"
 #include "UI/Window/WindowId.h"
-#include "UI/Window/UIEnums.h"
 
 #include "Client/Mode/CGameMode.h"
 #include "Client/Mode/CMode.h"
@@ -477,17 +476,17 @@ int UIExpandedBarterItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std:
       return 0;
     }
 
-    const int factor = static_cast<int>(g_expandedBarterMarketItemMgr->GetItemFactorById(mode->drag.barterId));
-    if (factor < 0) {
+    const int weight = static_cast<int>(g_expandedBarterMarketItemMgr->GetItemWeightById(mode->drag.barterId));
+    if (weight < 0) {
       g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_EXCHANGED_FAILED)), 255, 0, 0, 0);
       mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
       break;
     }
 
-    if (factor > 0) {
+    if (weight > 0) {
       const int available = g_session.m_maxWeight - g_session.m_weight;
-      const float remaining = static_cast<float>(available) - g_expandedBarterMarketItemMgr->GetWeightedTotal();
-      if (static_cast<int>(remaining) / factor < mode->drag.quantity) {
+      const float remaining = static_cast<float>(available) - g_expandedBarterMarketItemMgr->GetTotalWeight();
+      if (static_cast<int>(remaining) / weight < mode->drag.quantity) {
         g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_OVER_WEIGHT)), 255, 0, 0, 0);
         mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
         break;
@@ -915,7 +914,6 @@ void UIExpandedBarterPurchaseButton::OnMouseHover(int x, int y) {
   }
 }
 
-
 // OFFSET: 0x00846DB0
 // FUNCTION: fn_50865
 int UIExpandedBarterItemPurchaseWnd::GetInventoryItemCount(int itemId) {
@@ -947,7 +945,7 @@ int UIExpandedBarterItemPurchaseWnd::GetInventoryItemCount(int itemId, int refin
 void UIExpandedBarterItemPurchaseWnd::OnCreate(int width, int height) {
   this->resizer = new UIResizer();
   this->resizer->SetSize(16, 16);
-  this->resizer->SetDirection(3);
+  this->resizer->SetDirection(RESIZE_BOTTOM);
   this->resizer->SetBitmapName("유저인터페이스\\btn_resize.bmp");
   this->resizer->Move(this->geometry.width - 15, this->geometry.height - 15);
   this->resizer->SetColors(0xFFFF00FF, 0xFFFF00FF);
@@ -1036,7 +1034,7 @@ bool UIExpandedBarterItemPurchaseWnd::Purchase() {
 void UIExpandedBartermarketWnd::OnCreate(int width, int height) {
   this->resizer = new UIResizer();
   this->resizer->SetSize(16, 16);
-  this->resizer->SetDirection(7);
+  this->resizer->SetDirection(RESIZE_BOTTOM_RIGHT);
   this->resizer->SetBitmapName("유저인터페이스\\btn_resize.bmp");
   this->resizer->Move(this->geometry.width - 15, this->geometry.height - 15);
   this->resizer->SetColors(0xFFFF00FF, 0xFFFF00FF);

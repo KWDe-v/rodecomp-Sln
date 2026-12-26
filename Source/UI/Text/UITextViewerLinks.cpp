@@ -51,7 +51,7 @@ std::string UINewChatWnd::ConvertChat(const std::string& text) {
 
 // OFFSET: 0x0089C900
 // FUNCTION: fn_11589
-std::pair<int, int> UITextViewer::LinkPosition(unsigned position, unsigned addedLines) {
+std::pair<int, int> UITextViewer::LinkPosition(int position, unsigned addedLines) {
   std::pair<int, int> result;
   result.second = 0;
   result.first = 0;
@@ -61,7 +61,7 @@ std::pair<int, int> UITextViewer::LinkPosition(unsigned position, unsigned added
     const std::string plain = RemoveTextColors(this->lines[index].c_str());
     accumulated += plain.size();
 
-    if (accumulated > static_cast<int>(position)) {
+    if (accumulated > position) {
       result.first = index;
       result.second = this->TextWidth(plain.substr(0, plain.size() - accumulated + position).c_str(), 0, 0, 12, 0, 0) + 2;
       break;
@@ -153,7 +153,7 @@ void UITextViewer::AddNaviLinks(std::string text, unsigned addedLines) {
 
 // OFFSET: 0x00876D50
 // FUNCTION: fn_11207
-void UIChatHisBox::AddLinkRecord(const char* name, std::uint32_t value, const char* detail) {
+void UIChatHisBox::AddLinkRecord(const char* name, unsigned long value, const char* detail) {
   if (this->historyTexts.size() >= static_cast<unsigned int>(this->maxLines)) {
     this->DropOldestRecords();
   }

@@ -10,7 +10,7 @@
 #include <map>
 
 class CActRes;
-struct CharacterRenderDrawItem;
+struct RenderCommand;
 struct RenderPrimitive;
 struct SpriteQuad;
 struct SpriteColor;
@@ -28,13 +28,18 @@ struct SpriteCellBounds {
   /* 000C */ int bottom;
 };
 
+struct CharacterRenderDrawItem {
+  /* 0000 */ int flags;
+  /* 0004 */ RenderCommand* command;
+};
+
 class CCharacterRender {
 public:
   CCharacterRender(int width, int renderHeight);
   virtual ~CCharacterRender();
 
   void RenderRobe(
-    std::list<RenderPrimitive*>& primitives, bool drawOnTop, const void*, int& layer, const float* position, float x, float y, float scale,
+    std::list<RenderCommand*>& primitives, bool drawOnTop, const void*, int& layer, const float* position, float x, float y, float scale,
     float shift, float, CActRes* baseAct
   );
   void RenderRobeCommands(
@@ -99,7 +104,7 @@ public:
   }
 
   // INLINED
-  unsigned char GetRiding() const {
+  bool GetRiding() const {
     return this->riding;
   }
 
@@ -141,7 +146,7 @@ public:
   /* 0040 */ int actionIndex;
   /* 0044 */ int frameIndex;
   /* 0048 */ int madogearType;
-  /* 004C */ unsigned char riding;
+  /* 004C */ bool riding;
   /* 0050 */ int bodyCostume;
   /* 0054 */ float viewportOffsetX;
   /* 0058 */ float viewportOffsetY;

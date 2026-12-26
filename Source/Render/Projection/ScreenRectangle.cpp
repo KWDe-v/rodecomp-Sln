@@ -10,12 +10,15 @@
 // OFFSET: 0x0054E590
 // FUNCTION: fn_01953
 void DrawBlendedRectangle(int x, int y, int width, int height, std::uint32_t color) {
-  if ((color & 0xFF000000u) == 0) {
+  constexpr std::uint32_t alphaChannelMask = 0xFF000000u;
+  if ((color & alphaChannelMask) == 0) {
     return;
   }
 
   RenderPrimitive* primitive = g_renderer->AcquirePrimitive();
   primitive->texture = g_texMgr.Default();
+  const int right = x + width;
+  const int bottom = y + height;
   primitive->quad[0].x = static_cast<float>(x);
   primitive->quad[0].y = static_cast<float>(y);
   primitive->quad[0].z = 0.000001f;
@@ -23,7 +26,7 @@ void DrawBlendedRectangle(int x, int y, int width, int height, std::uint32_t col
   primitive->quad[0].u = 0.0f;
   primitive->quad[0].v = 0.0f;
   primitive->quad[0].diffuse = color;
-  primitive->quad[1].x = static_cast<float>(x + width);
+  primitive->quad[1].x = static_cast<float>(right);
   primitive->quad[1].y = static_cast<float>(y);
   primitive->quad[1].z = 0.000001f;
   primitive->quad[1].rhw = 0.000001f;
@@ -31,14 +34,14 @@ void DrawBlendedRectangle(int x, int y, int width, int height, std::uint32_t col
   primitive->quad[1].v = 0.0f;
   primitive->quad[1].diffuse = color;
   primitive->quad[2].x = static_cast<float>(x);
-  primitive->quad[2].y = static_cast<float>(y + height);
+  primitive->quad[2].y = static_cast<float>(bottom);
   primitive->quad[2].z = 0.000001f;
   primitive->quad[2].rhw = 0.000001f;
   primitive->quad[2].u = 0.0f;
   primitive->quad[2].v = 0.0f;
   primitive->quad[2].diffuse = color;
-  primitive->quad[3].x = static_cast<float>(x + width);
-  primitive->quad[3].y = static_cast<float>(y + height);
+  primitive->quad[3].x = static_cast<float>(right);
+  primitive->quad[3].y = static_cast<float>(bottom);
   primitive->quad[3].z = 0.000001f;
   primitive->quad[3].rhw = 0.000001f;
   primitive->quad[3].u = 0.0f;
@@ -52,7 +55,8 @@ void DrawBlendedRectangle(int x, int y, int width, int height, std::uint32_t col
 // OFFSET: 0x0054ED40
 // FUNCTION: fn_01954
 void DrawTexturedRectangle(int x, int y, int width, int height, std::uint32_t color, CTexture* texture) {
-  if ((color & 0xFF000000u) == 0) {
+  constexpr std::uint32_t alphaChannelMask = 0xFF000000u;
+  if ((color & alphaChannelMask) == 0) {
     return;
   }
 
@@ -63,6 +67,8 @@ void DrawTexturedRectangle(int x, int y, int width, int height, std::uint32_t co
     primitive->texture = g_texMgr.Default();
   }
 
+  const int right = x + width;
+  const int bottom = y + height;
   primitive->quad[0].x = static_cast<float>(x);
   primitive->quad[0].y = static_cast<float>(y);
   primitive->quad[0].z = 0.000001f;
@@ -70,7 +76,7 @@ void DrawTexturedRectangle(int x, int y, int width, int height, std::uint32_t co
   primitive->quad[0].u = 0.0f;
   primitive->quad[0].v = 0.0f;
   primitive->quad[0].diffuse = color;
-  primitive->quad[1].x = static_cast<float>(x + width);
+  primitive->quad[1].x = static_cast<float>(right);
   primitive->quad[1].y = static_cast<float>(y);
   primitive->quad[1].z = 0.000001f;
   primitive->quad[1].rhw = 0.999999f;
@@ -78,14 +84,14 @@ void DrawTexturedRectangle(int x, int y, int width, int height, std::uint32_t co
   primitive->quad[1].v = 0.0f;
   primitive->quad[1].diffuse = color;
   primitive->quad[2].x = static_cast<float>(x);
-  primitive->quad[2].y = static_cast<float>(y + height);
+  primitive->quad[2].y = static_cast<float>(bottom);
   primitive->quad[2].z = 0.000001f;
   primitive->quad[2].rhw = 0.999999f;
   primitive->quad[2].u = 0.0f;
   primitive->quad[2].v = 1.0f;
   primitive->quad[2].diffuse = color;
-  primitive->quad[3].x = static_cast<float>(x + width);
-  primitive->quad[3].y = static_cast<float>(y + height);
+  primitive->quad[3].x = static_cast<float>(right);
+  primitive->quad[3].y = static_cast<float>(bottom);
   primitive->quad[3].z = 0.000001f;
   primitive->quad[3].rhw = 0.999999f;
   primitive->quad[3].u = 1.0f;
@@ -97,7 +103,8 @@ void DrawTexturedRectangle(int x, int y, int width, int height, std::uint32_t co
 // OFFSET: 0x0054EE80
 // FUNCTION: fn_51711
 void DrawAtlasRectangle(int x, int y, int width, int height, std::uint32_t color, SpriteAtlasRecord record, CTexture* texture) {
-  if ((color & 0xFF000000u) == 0) {
+  constexpr std::uint32_t alphaChannelMask = 0xFF000000u;
+  if ((color & alphaChannelMask) == 0) {
     return;
   }
 
@@ -108,6 +115,8 @@ void DrawAtlasRectangle(int x, int y, int width, int height, std::uint32_t color
     primitive->texture = g_texMgr.Default();
   }
 
+  const int right = x + width;
+  const int bottom = y + height;
   primitive->quad[0].x = static_cast<float>(x);
   primitive->quad[0].y = static_cast<float>(y);
   primitive->quad[0].z = 0.000001f;
@@ -115,7 +124,7 @@ void DrawAtlasRectangle(int x, int y, int width, int height, std::uint32_t color
   primitive->quad[0].u = record.u0;
   primitive->quad[0].v = record.v0;
   primitive->quad[0].diffuse = color;
-  primitive->quad[1].x = static_cast<float>(x + width);
+  primitive->quad[1].x = static_cast<float>(right);
   primitive->quad[1].y = static_cast<float>(y);
   primitive->quad[1].z = 0.000001f;
   primitive->quad[1].rhw = 0.999999f;
@@ -123,14 +132,14 @@ void DrawAtlasRectangle(int x, int y, int width, int height, std::uint32_t color
   primitive->quad[1].v = record.v0;
   primitive->quad[1].diffuse = color;
   primitive->quad[2].x = static_cast<float>(x);
-  primitive->quad[2].y = static_cast<float>(y + height);
+  primitive->quad[2].y = static_cast<float>(bottom);
   primitive->quad[2].z = 0.000001f;
   primitive->quad[2].rhw = 0.999999f;
   primitive->quad[2].u = record.u0;
   primitive->quad[2].v = record.v1;
   primitive->quad[2].diffuse = color;
-  primitive->quad[3].x = static_cast<float>(x + width);
-  primitive->quad[3].y = static_cast<float>(y + height);
+  primitive->quad[3].x = static_cast<float>(right);
+  primitive->quad[3].y = static_cast<float>(bottom);
   primitive->quad[3].z = 0.000001f;
   primitive->quad[3].rhw = 0.999999f;
   primitive->quad[3].u = record.u1;

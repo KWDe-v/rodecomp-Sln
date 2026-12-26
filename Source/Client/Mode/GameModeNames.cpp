@@ -21,7 +21,7 @@ inline void WriteSelectionTrace(SelectionTraceText trace) {
 
 // OFFSET: 0x00AD1C50
 // FUNCTION: fn_17815
-__declspec(noinline) void TraceSelectionRange(int first, int last) {
+void TraceSelectionRange(int first, int last) {
   SelectionTraceText trace;
   trace.text[0] = 0;
   WriteSelectionTrace(trace);
@@ -29,7 +29,7 @@ __declspec(noinline) void TraceSelectionRange(int first, int last) {
 
 // OFFSET: 0x00AD1C70
 // FUNCTION: fn_17816
-__declspec(noinline) void TraceSelection(int selection) {
+void TraceSelection(int selection) {
   SelectionTraceText trace;
   trace.text[0] = 0;
   WriteSelectionTrace(trace);
@@ -68,7 +68,7 @@ std::uint32_t CGameMode::ActorNameColor(int job, std::uint32_t aid) {
   }
 
   if ((job > JT_MON_BEGIN && job < JT_MONSTER_LAST) ||
-      static_cast<unsigned int>(job - JT_EXTENDED_JOB_NAME_START) <= JT_EXTENDED_JOB_NAME_END - JT_EXTENDED_JOB_NAME_START - 1u) {
+      (job >= JT_EXTENDED_JOB_NAME_START && job < JT_EXTENDED_JOB_NAME_END)) {
     return 0xC3C3FF;
   }
 

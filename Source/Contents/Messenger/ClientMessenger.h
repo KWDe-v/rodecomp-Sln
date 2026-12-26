@@ -6,7 +6,6 @@
 #include <list>
 #include <string>
 
-
 enum EquipmentLocationIndex : unsigned int {
   EQUIP_LOCATION_HEAD_LOW = 1,
   EQUIP_LOCATION_ARMOR = 2,
@@ -52,12 +51,6 @@ enum EquipmentStatVariable : int {
   EQUIPMENT_STAT_VAR_MAGIC_ATTACK_POWER = 200,
 };
 
-namespace EquipmentProperties {
-class CEquipmentPropertiesMgr;
-}
-
-extern EquipmentProperties::CEquipmentPropertiesMgr* g_equipmentPropertiesMgr;
 int GetEquipLocationIndex(const int& mask);
-
 
 #endif

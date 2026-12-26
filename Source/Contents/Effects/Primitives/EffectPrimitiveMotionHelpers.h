@@ -12,8 +12,13 @@
 
 namespace {
   // INLINED
-  inline vector3d operator+(const vector3d& a, const vector3d& b) {
-    return vector3d{a.x + b.x, a.y + b.y, a.z + b.z};
+  inline float Longitude(const CView* view) {
+    return view->camera.yaw;
+  }
+
+  // INLINED
+  inline float Latitude(const CView* view) {
+    return view->camera.pitch;
   }
 
   // INLINED
@@ -33,10 +38,10 @@ namespace {
   // INLINED
   __forceinline void FaceCamera(EffectPrimitiveSlot* slots) {
     const CView* view = g_modeMgr.GetGameMode()->camera;
-    slots[0].alphaT = static_cast<std::int16_t>(view->camera.yaw);
+    slots[0].alphaT = static_cast<std::int16_t>(Longitude(view));
     slots[0].alphaT = 360 - slots[0].alphaT;
 
-    slots[1].alphaT = static_cast<std::int16_t>(view->camera.pitch);
+    slots[1].alphaT = static_cast<std::int16_t>(Latitude(view));
     slots[1].alphaT = 360 - slots[1].alphaT + 90;
 
     if (slots[1].alphaT >= 360) {
@@ -46,7 +51,7 @@ namespace {
 
   // INLINED
   __forceinline void FollowMaster(CEffectPrim& particle) {
-    const CRagEffect* master = particle.state.master;
+    const CRagEffect* master = particle.master;
     particle.placement.position = master->placement.position;
   }
 
@@ -56,7 +61,12 @@ namespace {
       return 0;
     }
 
-    return ClampedRandom(range);
+    int value = rand() % range;
+    if (value < 0) {
+      value = 0;
+    }
+
+    return value;
   }
 
   // INLINED

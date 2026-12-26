@@ -11,6 +11,7 @@
 #include "Resource/Models/ModelResource.h"
 #include "Resource/ResourceMgr.h"
 #include "Utility/Math/AffineMatrix.h"
+#include "Utility/Math/Plane3d.h"
 
 #include <cmath>
 #include <cstdio>
@@ -27,40 +28,6 @@ struct SkyLightVector : vector3d {
   // INLINED
   operator const float*() const {
     return &this->x;
-  }
-};
-
-struct PrimitivePoolAccess : RenderPrimitivePool {
-  // INLINED
-  inline RenderPrimitive* AcquireLocal() {
-    if (this->m_commands.end() == this->m_current) {
-      this->m_commands.emplace_back();
-      this->m_current = this->m_commands.end();
-      return &this->m_commands.back();
-    }
-
-    RenderPrimitive* command = &*this->m_current;
-    ++this->m_current;
-    new (command) RenderPrimitive;
-
-    return command;
-  }
-};
-
-struct plane3d {
-  /* 0000 */ float x;
-  /* 0004 */ float y;
-  /* 0008 */ float z;
-  /* 000C */ float w;
-
-  // INLINED
-  plane3d() {}
-  // INLINED
-  void Set(float nx, float ny, float nz, float nw) {
-    x = nx;
-    y = ny;
-    z = nz;
-    w = nw;
   }
 };
 
@@ -203,7 +170,7 @@ static __forceinline void DrawSkyFace(const char* textureName, const SkyCubeVert
   primitive->vertices[1].diffuse = projected[second].diffuse;
   primitive->vertices[2].diffuse = projected[third].diffuse;
   primitive->vertices[3].diffuse = projected[fourth].diffuse;
-  g_renderer->Submit(primitive, 3);
+  g_renderer->Submit(primitive, RSF_ALPHA | RSF_ADDITIVE);
 }
 
 // OFFSET: 0x0075FA20
@@ -273,7 +240,7 @@ void CSkyBox::Render(const matrix& camera, const vector3d& position, float rotat
   primitive->vertices[1].diffuse = 0x00FFFFFF;
   primitive->vertices[2].diffuse = 0xFFFFFFFF;
   primitive->vertices[3].diffuse = 0xFFFFFFFF;
-  g_renderer->Submit(primitive, 5);
+  g_renderer->Submit(primitive, RSF_ALPHA | RSF_CUSTOM_BLEND);
 
   this->m_flare.Update(0.0f, eye, target);
   this->m_flare.Render(camera.values, eye, target);
@@ -370,7 +337,7 @@ void CSkyCube::Render(const matrix& camera, const vector3d& position, float rota
   primitive->vertices[1].diffuse = 0x00FFFFFF;
   primitive->vertices[2].diffuse = 0xFFFFFFFF;
   primitive->vertices[3].diffuse = 0xFFFFFFFF;
-  g_renderer->Submit(primitive, 3);
+  g_renderer->Submit(primitive, RSF_ALPHA | RSF_ADDITIVE);
 
   this->m_flare.Update(0.0f, eye, target);
   this->m_flare.Render(camera.values, eye, target);
@@ -411,7 +378,7 @@ bool CSkyCube::IsVertexVisible(float horizontal, float vertical, vector3d positi
     out[2] = plane.x * matrix[6] + plane.y * matrix[7] + plane.z * matrix[8];
     out[3] = plane.x * matrix[9] + plane.y * matrix[10] + plane.z * matrix[11] + plane.w;
 
-    PlaneNormal& normal = view.normals[i];
+    vector3d& normal = view.normals[i];
     const float ny = view.planes[i][1];
     const float nz = view.planes[i][2];
     normal.x = view.planes[i][0];
@@ -516,7 +483,7 @@ void CLensFlare::Render(const float* matrix, vector3d eye, vector3d target) {
     const float dot = inverseView * view.y * (position.y * inversePosition) + inverseView * view.x * (position.x * inversePosition) +
                       inverseView * view.z * (position.z * inversePosition);
     if (dot < 0.0f) {
-      RenderPrimitive* primitive = static_cast<PrimitivePoolAccess&>(g_renderer->primitives).AcquireLocal();
+      RenderPrimitive* primitive = g_renderer->primitives.Acquire();
       RenderVertex* vertices = primitive->vertices;
       g_renderer->Project(&element.position.x, matrix, vertices[0]);
       vertices[3] = vertices[0];
@@ -545,7 +512,7 @@ void CLensFlare::Render(const float* matrix, vector3d eye, vector3d target) {
       for (int index = 0; index < 4; ++index) {
         primitive->vertices[index].diffuse = this->m_colors[i];
       }
-      g_renderer->Submit(primitive, 5);
+      g_renderer->Submit(primitive, RSF_ALPHA | RSF_CUSTOM_BLEND);
     }
   }
 }

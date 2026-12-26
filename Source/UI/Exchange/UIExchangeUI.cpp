@@ -20,6 +20,7 @@
 #include "Resource/ResourceMgr.h"
 #include "Resource/Bitmap/SkinPalette.h"
 #include "UI/Buttons/UIRadioButton.h"
+#include "UI/Dialogs/MessageBoxType.h"
 #include "UI/Lists/UIVScrollBar.h"
 #include "UI/Shop/PriceColor.h"
 #include "UI/Text/UIStaticTextControl.h"
@@ -167,12 +168,12 @@ void CUIListBoxEx<ExchangeUI::CUIItem, ExchangeUI::CItemData>::OnScroll(int posi
   unsigned int row = position / this->rowHeight;
   if (first != -1) {
     if (first < static_cast<int>(row)) {
-      if (row - first < static_cast<unsigned int>(this->items.size())) {
+      if (row - first < this->items.size()) {
         std::rotate(this->items.begin(), this->items.begin() + (row - first), this->items.end());
       }
     } else if (first > static_cast<int>(row)) {
       const unsigned int shift = first - row;
-      if (shift < static_cast<unsigned int>(this->items.size())) {
+      if (shift < this->items.size()) {
         std::rotate(this->items.begin(), this->items.end() - shift, this->items.end());
       }
     }
@@ -273,7 +274,7 @@ void CUIExchangeUI::SubmitZeny() {
     button->disabled = 1;
     button->Invalidate();
   } else {
-    g_windowMgr.Confirm(LookupMessage(MSI_CAN_INPUT_NUMBER_ONLY), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_CAN_INPUT_NUMBER_ONLY), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
   }
 }
 
@@ -403,7 +404,7 @@ void CUIExchangeUI::OnProcess() {
     amount = amount < 0 ? 0 : amount;
 
     if (amount > 1000000000) {
-      g_windowMgr.Confirm(LookupMessage(MSI_OVERPRICE_MAX), 2, true, false, 0, "메시지", 280, 120, 0);
+      g_windowMgr.Confirm(LookupMessage(MSI_OVERPRICE_MAX), MESSAGE_BOX_YES_NO, true, false, 0, "메시지", 280, 120, 0);
       FormatGroupedInteger(1000000000, text, sizeof(text));
       this->zenyEdit->SetText(text);
       this->SetZeny(1000000000);
@@ -416,7 +417,7 @@ void CUIExchangeUI::OnProcess() {
 
     this->zenyEdit->SetCursor(this->zenyEdit->Length());
   } else {
-    g_windowMgr.Confirm(LookupMessage(MSI_CAN_INPUT_NUMBER_ONLY), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(LookupMessage(MSI_CAN_INPUT_NUMBER_ONLY), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     this->zenyEdit->SetText(this->zenyText);
   }
 }
@@ -449,11 +450,11 @@ int CUIExchangeUI::SendMsg(UIWindow* sender, int message, std::intptr_t argument
     this->partnerName = reinterpret_cast<const char*>(argument1);
     if (argument2 > 0) {
       if (g_serviceType == ServiceIndonesia) {
-        this->partnerText->SetText(std::format("{} Lv{}", this->partnerName, static_cast<int>(argument3)));
+        this->partnerText->SetText(std::format("{} Lv{}", this->partnerName, argument3));
       } else {
-        const int jobId = static_cast<int>(argument2);
+        const int jobId = argument2;
         std::string job = g_session.ShortcutFilename(jobId);
-        this->partnerText->SetText(std::format("{} Lv{} ({})", this->partnerName, static_cast<int>(argument3), job));
+        this->partnerText->SetText(std::format("{} Lv{} ({})", this->partnerName, argument3, job));
       }
     } else {
       this->partnerText->SetText(this->partnerName);
@@ -558,35 +559,64 @@ void CUIExchangeUI::SetZeny(int amount) {
   }
 }
 
+struct ZenyTexts {
+  CUIStaticText* colored[2];
+  CUIStaticText* shadow;
+};
+
+// INLINED
+static ZenyTexts OwnZenyTexts(const CUIExchangeUI& window) {
+  ZenyTexts texts;
+  texts.colored[0] = window.ownZenyHighlight;
+  texts.colored[1] = window.ownZenyText;
+  texts.shadow = window.ownZenyShadow;
+  return texts;
+}
+
+// INLINED
+static ZenyTexts PartnerZenyTexts(const CUIExchangeUI& window) {
+  ZenyTexts texts;
+  texts.colored[0] = window.partnerZenyHighlight;
+  texts.colored[1] = window.partnerZenyText;
+  texts.shadow = window.partnerZenyShadow;
+  return texts;
+}
+
+// INLINED
+static void SelectZenyTexts(const CUIExchangeUI& window, bool mine, ZenyTexts& texts) {
+  if (mine) {
+    texts = OwnZenyTexts(window);
+  } else {
+    texts = PartnerZenyTexts(window);
+  }
+}
+
+// INLINED
+static void SetZenyText(const ZenyTexts& texts, const char* amount) {
+  texts.colored[0]->SetText(amount);
+  texts.colored[1]->SetText(amount);
+  texts.shadow->SetText(amount);
+}
+
 // OFFSET: 0x00A18990
 // FUNCTION: fn_15307
 void CUIExchangeUI::UpdateZeny(bool mine) {
-  CUIStaticText* highlight;
-  CUIStaticText* label;
-  CUIStaticText* shadow;
+  ZenyTexts texts;
+  SelectZenyTexts(*this, mine, texts);
   int zeny;
   if (mine) {
-    label = this->ownZenyText;
-    highlight = this->ownZenyHighlight;
-    shadow = this->ownZenyShadow;
     zeny = g_session.exchangeMoney;
   } else {
-    highlight = this->partnerZenyHighlight;
-    label = this->partnerZenyText;
-    shadow = this->partnerZenyShadow;
     zeny = g_session.otherExchangeMoney;
   }
-  const std::int64_t amount = zeny;
 
-  char text[24];
-  FormatGroupedInteger(zeny, text, sizeof(text));
-  highlight->SetText(text);
-  label->SetText(text);
-  shadow->SetText(text);
+  char amount[24];
+  FormatGroupedInteger(zeny, amount, sizeof(amount));
+  SetZenyText(texts, amount);
 
-  const std::uint32_t color = PriceColor(amount).primary;
-  highlight->SetColor(color);
-  label->SetColor(color);
+  const std::uint32_t color = PriceColor(zeny).primary;
+  texts.colored[0]->SetColor(color);
+  texts.colored[1]->SetColor(color);
 }
 
 // OFFSET: 0x00A18AA0
@@ -645,11 +675,6 @@ void ExchangeUI::CUIItem::OnCreate(int width, int height) {
   this->itemNameText->SetShadow(0, 0xFFFFFF);
   this->itemNameText->SetOutline(0, 0xFFFFFF);
   this->AddChild(this->itemNameText);
-}
-
-// INLINED
-static void SetSubmitHandler(CUIEditBoxEx* edit, std::function<void()> handler) {
-  edit->onSubmit = handler;
 }
 
 // OFFSET: 0x00A103F0
@@ -762,7 +787,7 @@ void CUIExchangeUI::OnCreate(int width, int height) {
     const std::string thumbTop(OBFUSCATE_TEXT("유저인터페이스\\scroll0bar_up.bmp", 0xF14F79170939C7F1ULL));
     list->scrollBar->SetThumbImages(thumbTop, thumbMiddle, thumbBottom);
   }
-  this->firstList->AddNewItem();
+  this->firstList->RebuildItems();
   this->AddChild(this->firstList);
 
   this->ownZenyHighlight = new CUIStaticText();
@@ -845,7 +870,7 @@ void CUIExchangeUI::OnCreate(int width, int height) {
   zenyEditRef->SetEditBounds(0, 0, 0, 0);
   zenyEditRef->SetMask(0);
   zenyEditRef->SetAlignment(0);
-  SetSubmitHandler(this->zenyEdit, [this]() { this->OnEditSubmit(); });
+  this->zenyEdit->SetOnSubmit([this]() { this->OnEditSubmit(); });
   this->AddChild(this->zenyEdit);
 
   ExchangeUI::CItemListBox* secondList = new ExchangeUI::CItemListBox();
@@ -889,7 +914,7 @@ void CUIExchangeUI::OnCreate(int width, int height) {
     const std::string thumbTop(OBFUSCATE_TEXT("유저인터페이스\\scroll0bar_up.bmp", 0xB7FD8F670FC7B96BULL));
     list->scrollBar->SetThumbImages(thumbTop, thumbMiddle, thumbBottom);
   }
-  this->secondList->AddNewItem();
+  this->secondList->RebuildItems();
   this->AddChild(this->secondList);
 
   this->partnerZenyHighlight = new CUIStaticText();
@@ -1081,9 +1106,9 @@ void CUIExchangeUI::OnCreate(int width, int height) {
 // OFFSET: 0x00A16C50
 // FUNCTION: fn_15282
 CUIExchangeUI::CUIExchangeUI()
-    : titleBar(nullptr), partnerText(nullptr), backgroundImage(nullptr), firstList(nullptr), ownZenyHighlight(nullptr), ownZenyText(nullptr), ownZenyShadow(nullptr),
-      zenyEdit(nullptr), secondList(nullptr), partnerZenyHighlight(nullptr), partnerZenyText(nullptr), partnerZenyShadow(nullptr), logCheckBox(nullptr), screenshotLabel(nullptr),
-      lockButton(nullptr), tradeButton(nullptr), cancelButton(nullptr) {
+    : titleBar(nullptr), partnerText(nullptr), backgroundImage(nullptr), firstList(nullptr), ownZenyHighlight(nullptr), ownZenyText(nullptr),
+      ownZenyShadow(nullptr), zenyEdit(nullptr), secondList(nullptr), partnerZenyHighlight(nullptr), partnerZenyText(nullptr), partnerZenyShadow(nullptr),
+      logCheckBox(nullptr), screenshotLabel(nullptr), lockButton(nullptr), tradeButton(nullptr), cancelButton(nullptr) {
 }
 
 // OFFSET: 0x00A16FE0
@@ -1117,7 +1142,7 @@ static UIRegistration s_exchangeUIRegistered(10011, CreateExchangeUI);
 // OFFSET: 0x00A0FEC0
 // FUNCTION: fn_49603
 template <>
-ExchangeUI::CUIItem* CUIListBoxEx<ExchangeUI::CUIItem, ExchangeUI::CItemData>::CreateItem() {
+ExchangeUI::CUIItem* CUIListBoxEx<ExchangeUI::CUIItem, ExchangeUI::CItemData>::AddNewItem() {
   ExchangeUI::CUIItem* item = new ExchangeUI::CUIItem();
   item->SetSize(this->itemWidth, this->rowHeight);
   item->Show(WINDOW_HIDDEN);
@@ -1158,7 +1183,7 @@ ExchangeUI::CUIItem* CUIListBoxEx<ExchangeUI::CUIItem, ExchangeUI::CItemData>::C
 // OFFSET: 0x00A151F0
 // FUNCTION: fn_15195
 template <>
-void CUIListBoxEx<ExchangeUI::CUIItem, ExchangeUI::CItemData>::AddNewItem() {
+void CUIListBoxEx<ExchangeUI::CUIItem, ExchangeUI::CItemData>::RebuildItems() {
   if (this->itemWidth <= 0 || this->rowHeight <= 0) {
     return;
   }
@@ -1177,7 +1202,7 @@ void CUIListBoxEx<ExchangeUI::CUIItem, ExchangeUI::CItemData>::AddNewItem() {
     }
     this->items.resize(count);
     for (ExchangeUI::CUIItem*& slot : this->items) {
-      slot = this->CreateItem();
+      slot = this->AddNewItem();
     }
   }
 
@@ -1203,7 +1228,7 @@ void CUIListBoxEx<ExchangeUI::CUIItem, ExchangeUI::CItemData>::LoadSkin(bool res
 template <>
 void CUIListBoxEx<ExchangeUI::CUIItem, ExchangeUI::CItemData>::Resize(int width, int height) {
   UIWindow::Resize(width, height);
-  this->AddNewItem();
+  this->RebuildItems();
   this->scrollBar->Resize(this->scrollBar->geometry.width, height);
   this->scrollBar->SetTotal(this->data.size() * this->rowHeight + this->itemY);
   this->scrollBar->SetVisible(this->geometry.height);

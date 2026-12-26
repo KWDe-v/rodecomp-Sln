@@ -5,7 +5,6 @@
 #include "UI/Edit/ItemDropCountMode.h"
 #include "UI/Window/WindowId.h"
 #include "Contents/Items/ItemType.h"
-#include "UI/Window/UIEnums.h"
 #include "Render/Text/TextContext.h"
 #include "UI/Items/UIParaItemShopWnd.h"
 
@@ -180,7 +179,7 @@ void UIParaResultWnd::OnLBtnDown(int x, int y) {
 }
 
 // INLINED
-static void SetPriceChange(std::string& text, const std::string& name, const std::uint32_t& price, const char* amount) {
+static void SetPriceChange(std::string& text, const std::string& name, const int& price, const char* amount) {
   text = static_cast<const std::string&>(FormatOwnedString("%s %d -> %s Zeny", name.c_str(), price, amount));
 }
 
@@ -250,7 +249,7 @@ void UIParaResultWnd::OnCreate(int width, int height) {
 
   this->resizer = new UIResizer();
   this->resizer->SetSize(16, 16);
-  this->resizer->SetDirection(7);
+  this->resizer->SetDirection(RESIZE_BOTTOM_RIGHT);
   this->resizer->SetBitmapName("유저인터페이스\\btn_resize.bmp");
   this->resizer->Move(this->geometry.width - 15, this->geometry.height - 15);
   this->resizer->SetColors(0xFFFF00FF, 0xFFFF00FF);
@@ -799,13 +798,19 @@ void UIParaItemShopWnd::Paint() {
   if (this->showFooter == 1) {
     std::string text;
     if (g_serviceType == ServiceKorea && g_session.m_channelCopId == CHANNEL_COP_HANGAME) {
-      text = static_cast<const std::string&>(FormatOwnedString(LookupMessage(MSI_POINT_SHOP_NHN), this->ClipTextToWidth(g_session.DecodePlayerName(), 100, 0, 12, 0), g_session.m_cashPoints));
+      text = static_cast<const std::string&>(
+        FormatOwnedString(LookupMessage(MSI_POINT_SHOP_NHN), this->ClipTextToWidth(g_session.DecodePlayerName(), 100, 0, 12, 0), g_session.m_cashPoints)
+      );
     } else {
-      text = static_cast<const std::string&>(FormatOwnedString(LookupMessage(MSI_POINT_SHOP), this->ClipTextToWidth(g_session.DecodePlayerName(), 100, 0, 12, 0), g_session.m_cashPoints));
+      text = static_cast<const std::string&>(
+        FormatOwnedString(LookupMessage(MSI_POINT_SHOP), this->ClipTextToWidth(g_session.DecodePlayerName(), 100, 0, 12, 0), g_session.m_cashPoints)
+      );
     }
     this->DrawTextAt(12, this->geometry.height - 21, text.c_str(), text.size(), 0, 12, 0, 0, 0);
 
-    text = static_cast<const std::string&>(FormatOwnedString(LookupMessage(MSI_POINT_SHOP2), this->ClipTextToWidth(g_session.DecodePlayerName(), 100, 0, 12, 0), g_session.m_kafraPoints));
+    text = static_cast<const std::string&>(
+      FormatOwnedString(LookupMessage(MSI_POINT_SHOP2), this->ClipTextToWidth(g_session.DecodePlayerName(), 100, 0, 12, 0), g_session.m_kafraPoints)
+    );
     this->DrawTextAt(12, this->geometry.height - barHeight - 21, text.c_str(), text.size(), 0, 12, 0, 0, 0);
   }
 }
@@ -895,7 +900,7 @@ void UIParaResultWnd::Paint() {
     if (it->price != it->realPrice) {
       length = sprintf(text, " %d -> %s Z", it->price, FormatGroupedInteger(it->realPrice, price, 64));
     } else {
-      length = sprintf(text, " %s Z", FormatGroupedInteger(static_cast<int>(it->price), price, 64));
+      length = sprintf(text, " %s Z", FormatGroupedInteger(it->price, price, 64));
     }
     this->DrawRightAlignedText(this->geometry.width - 18, top + 29, text, length, 0, 12, 0, 0);
 

@@ -26,9 +26,10 @@ BitmapPixels::BitmapPixels(int newWidth, int newHeight) : dc(CreateCompatibleDC(
 // OFFSET: 0x00547C90
 // FUNCTION: fn_01847
 void CDCBitmap::UploadTexture(CTexture*& texture) {
-  const std::int32_t count = static_cast<std::int32_t>(this->m_bitmap.width * this->m_bitmap.height * 4);
-  unsigned char* image = reinterpret_cast<unsigned char*>(this->m_bitmap.pixels) + 3;
-  for (std::int32_t i = 0; i < count; i += 4) {
+  constexpr std::int32_t pixelBytes = static_cast<std::int32_t>(sizeof(*this->m_bitmap.pixels));
+  const std::int32_t count = static_cast<std::int32_t>(this->m_bitmap.width * this->m_bitmap.height * pixelBytes);
+  unsigned char* image = reinterpret_cast<unsigned char*>(this->m_bitmap.pixels) + (pixelBytes - 1);
+  for (std::int32_t i = 0; i < count; i += pixelBytes) {
     image[i] = 255;
   }
 
@@ -123,7 +124,8 @@ void CDCBitmap::Fill(const RECT* rectangle, std::uint32_t color) {
   }
 
   this->m_bitmap.dirty = true;
-  const std::uint32_t converted = ((color >> 16) & 0xFF) + ((color & 0xFF) << 16) + (color & 0xFF000000) + (color & 0xFF00);
+  const std::uint32_t converted =
+    static_cast<std::uint32_t>(GetBValue(color)) + (static_cast<std::uint32_t>(GetRValue(color)) << 16) + (color & 0xFF000000) + (color & 0xFF00);
   if (rectangle) {
     for (int y = rectangle->top; y < rectangle->bottom; ++y) {
       for (int x = rectangle->left; x < rectangle->right; ++x) {
@@ -261,7 +263,9 @@ static int BrightenChannel(int value, int amount) {
 // FUNCTION: fn_01857
 void CDCBitmap::Brighten(int x, int y, int copyWidth, int copyHeight, int amount) {
   constexpr std::uint32_t transparentMagenta = 0xFFFF00FFu;
-  if (x < 0 || y < 0 || this->m_bitmap.width < static_cast<unsigned>(x) || this->m_bitmap.height < static_cast<unsigned>(y) || copyWidth < 1 || copyHeight < 1) {
+  if (
+    x < 0 || y < 0 || this->m_bitmap.width < static_cast<unsigned>(x) || this->m_bitmap.height < static_cast<unsigned>(y) || copyWidth < 1 || copyHeight < 1
+  ) {
     return;
   }
 
@@ -284,7 +288,9 @@ void CDCBitmap::Brighten(int x, int y, int copyWidth, int copyHeight, int amount
 // OFFSET: 0x00548650
 // FUNCTION: fn_01855
 void CDCBitmap::Dim(int x, int y, int copyWidth, int copyHeight, int percent) {
-  if (x < 0 || y < 0 || this->m_bitmap.width < static_cast<unsigned>(x) || this->m_bitmap.height < static_cast<unsigned>(y) || copyWidth < 1 || copyHeight < 1) {
+  if (
+    x < 0 || y < 0 || this->m_bitmap.width < static_cast<unsigned>(x) || this->m_bitmap.height < static_cast<unsigned>(y) || copyWidth < 1 || copyHeight < 1
+  ) {
     return;
   }
 
@@ -852,7 +858,7 @@ void CDCBitmap::ScaleCopy(int x, int y, int sourceWidth, int sourceHeight, int d
   this->m_bitmap.dirty = true;
   const float scaleX = static_cast<float>(drawWidth) / static_cast<float>(sourceWidth);
   const float scaleY = static_cast<float>(drawHeight) / static_cast<float>(sourceHeight);
-  std::vector<std::uint32_t> scratch;
+  std::vector<unsigned long> scratch;
   if (scaleX >= 1) {
     if (scaleY >= 1) {
       scratch.resize(drawWidth * drawHeight);

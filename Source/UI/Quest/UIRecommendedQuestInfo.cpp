@@ -1,4 +1,5 @@
 #include "UI/Quest/UIRecommendedQuestInfo.h"
+#include "UI/Dialogs/MessageBoxType.h"
 #include "UI/Window/WindowId.h"
 
 #include "Contents/Tables/MessageTable.h"
@@ -298,7 +299,7 @@ static void SetCaption(CUIRecommendedQuestInfo* window, const RenewQuestRecommen
 
 // OFFSET: 0x00A58E00
 // FUNCTION: fn_16351
-void CUIRecommendedQuestInfo::SetQuest(unsigned int questId) {
+void CUIRecommendedQuestInfo::SetQuest(unsigned long questId) {
   const auto& quests = g_renewQuestMgr->m_recommendedQuests;
   const auto found = quests.find(questId);
   const unsigned int selectedQuestId = questId;
@@ -328,7 +329,7 @@ inline void CUIScrollWindow::SetQuestNpc(const std::string& sprite, const std::s
 
 // OFFSET: 0x00A58E80
 // FUNCTION: fn_16352
-void CUIScrollWindow::SetQuest(unsigned int questId) {
+void CUIScrollWindow::SetQuest(unsigned long questId) {
   for (CUIQuestInfo* info : this->questInfos) {
     info->textViewer->Clear();
   }
@@ -348,7 +349,7 @@ void CUIScrollWindow::SetQuest(unsigned int questId) {
     this->SetQuestNpc(quest.npcSprite, quest.destinationMap, quest.destinationX, quest.destinationY);
   } else {
     std::string text = std::format("Not found Quest Info = %lu", static_cast<unsigned long>(questId));
-    g_windowMgr.Confirm(text.c_str(), 0, true, false, 0, "메시지", 280, 120, 0);
+    g_windowMgr.Confirm(text.c_str(), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
   }
 }
 

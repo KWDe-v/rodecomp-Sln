@@ -291,7 +291,7 @@ struct MinimapMarkerPacket {
   /* 000C */ std::int16_t questIconId;
 };
 
-struct ActorSkillResultPacket {
+struct PACKET_ZC_USESKILL_ACK3 {
   /* 0000 */ std::int16_t id;
   /* 0002 */ std::uint32_t source;
   /* 0006 */ std::uint32_t target;
@@ -603,7 +603,7 @@ static_assert(sizeof(HomunculusInfoPacket2) == 0x49);
 static_assert(sizeof(HomunculusInfoPacket3) == 0x55);
 static_assert(sizeof(ItemRewardPacket) == 0x3F);
 static_assert(sizeof(ItemRewardPacket2) == 0x40);
-static_assert(sizeof(ActorSkillResultPacket) == 0x1D);
+static_assert(sizeof(PACKET_ZC_USESKILL_ACK3) == 0x1D);
 #endif
 
 static_assert(sizeof(PACKET_ZC_PARTY_BOOKING_ACK_DELETE) == 4);
@@ -852,16 +852,16 @@ void CGameMode::ReceivePartyBookingUpdate(const unsigned char* packet) {
 
 // OFFSET: 0x00D3B9A0
 // FUNCTION: fn_21787
-void CGameMode::ReceiveToggleNotice(const unsigned char* data) {
+void CGameMode::ReceivePartyConfig(const unsigned char* data) {
   const auto* packet = reinterpret_cast<const PACKET_ZC_PARTY_CONFIG*>(data);
-  g_session.replaySessionFlag = packet->refuseInvite;
-  const char* message = LookupMessage(g_session.replaySessionFlag == 0 ? MSI_INVITE_PARTY_ACCEPT : MSI_INVITE_PARTY_REFUSE);
+  g_session.refusePartyInvite = packet->refuseInvite;
+  const char* message = LookupMessage(g_session.refusePartyInvite == 0 ? MSI_INVITE_PARTY_ACCEPT : MSI_INVITE_PARTY_REFUSE);
   g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0x64FFFF, 0, 0, 0);
 }
 
 // OFFSET: 0x00D3BF00
 // FUNCTION: fn_21791
-void CGameMode::ReceivePendingResult(const unsigned char* packet) {
+void CGameMode::ReceiveCashPointUpdate(const unsigned char* packet) {
   const auto* value = reinterpret_cast<const PACKET_ZC_PC_CASH_POINT_UPDATE*>(packet);
   std::string text;
   std::uint32_t color = 0xFF;
@@ -1466,18 +1466,9 @@ void CGameMode::ReceiveBillingInfo(const unsigned char* packet) {
   g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFFFF, 0, 0, 0);
 }
 
-struct ActorMessage32 {
-  /* 0000 */ std::string text;
-  /* 0018 */ std::string extra;
-  /* 0030 */ int flags;
-  /* 0034 */ int userCount;
-  /* 0038 */ int maxUsers;
-  /* 003C */ int chatId;
-};
-
 // OFFSET: 0x00D3E8B0
 // FUNCTION: fn_21810
-void CGameMode::ReceiveServerRateNotice(const unsigned char* packet) {
+void CGameMode::ReceivePartySetting(const unsigned char* packet) {
   const auto* value = reinterpret_cast<const PACKET_ZC_REQ_GROUPINFO_CHANGE_V2*>(packet);
   g_session.partyExpShare = value->expOption;
   g_session.partyItemCollect = value->itemPickupRule;
@@ -1497,7 +1488,9 @@ void CGameMode::ReceiveServerRateNotice(const unsigned char* packet) {
     std::sprintf(text, "%s - %s : %s", LookupMessage(MSI_PARTYSETTING), LookupMessage(MSI_HOWEXPDIV), LookupMessage(MSI_EXPDIV2));
     break;
   case EXP_CHANGE_IMPOSSIBLE:
-    std::sprintf(text, "%s - %s : %s(%s)", LookupMessage(MSI_PARTYSETTING), LookupMessage(MSI_HOWEXPDIV), LookupMessage(MSI_EXPDIV1), LookupMessage(MSI_FAILED_CHANGE));
+    std::sprintf(
+      text, "%s - %s : %s(%s)", LookupMessage(MSI_PARTYSETTING), LookupMessage(MSI_HOWEXPDIV), LookupMessage(MSI_EXPDIV1), LookupMessage(MSI_FAILED_CHANGE)
+    );
     break;
   }
   if (std::strlen(text) != 0) {
@@ -1539,14 +1532,14 @@ void CGameMode::ReceiveActorMessage32(const unsigned char* packet) {
     return;
   }
 
-  ActorMessage32 message;
-  message.text.assign(value->title, value->packetLength - 17);
-  message.flags = value->type;
-  message.userCount = value->users;
-  message.maxUsers = value->limit;
-  message.chatId = value->id;
-  if (60 < message.text.size()) {
-    message.text.resize(60);
+  ChatRoomTitleInfo message;
+  message.title.assign(value->title, value->packetLength - 17);
+  message.type = value->type;
+  message.memberCount = value->users;
+  message.memberLimit = value->limit;
+  message.id = value->id;
+  if (60 < message.title.size()) {
+    message.title.resize(60);
   }
 
   actor->SendMsg(nullptr, AM_MAKE_CHAT_TITLE, reinterpret_cast<int>(&message), 0, 0, 0, 0, 0);
@@ -1676,10 +1669,14 @@ void CGameMode::ReceiveNamedResultNotice(const unsigned char* data) {
       g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>((name + LookupMessage(MSI_TO_BLOCK_WHISPER)).c_str()), 0xFFFF, 0, 0, 0);
       break;
     case WHIPSER_SETTING_FAILED:
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>((name + LookupMessage(MSI_TO_BLOCK_WHISPER_FAILED1)).c_str()), 0xFFFF, 0, 0, 0);
+      g_windowMgr.SendNotice(
+        UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>((name + LookupMessage(MSI_TO_BLOCK_WHISPER_FAILED1)).c_str()), 0xFFFF, 0, 0, 0
+      );
       break;
     case WHISPER_SETTING_FAILED_OVERCOUNT:
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>((name + LookupMessage(MSI_TO_BLOCK_WHISPER_FAILED2)).c_str()), 0xFFFF, 0, 0, 0);
+      g_windowMgr.SendNotice(
+        UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>((name + LookupMessage(MSI_TO_BLOCK_WHISPER_FAILED2)).c_str()), 0xFFFF, 0, 0, 0
+      );
       break;
     }
     break;
@@ -1689,10 +1686,14 @@ void CGameMode::ReceiveNamedResultNotice(const unsigned char* data) {
       g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>((name + LookupMessage(MSI_TO_UNBLOCK_WHISPER)).c_str()), 0xFFFF, 0, 0, 0);
       break;
     case WHIPSER_SETTING_FAILED:
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>((name + LookupMessage(MSI_TO_UNBLOCK_WHISPER_FAILED1)).c_str()), 0xFFFF, 0, 0, 0);
+      g_windowMgr.SendNotice(
+        UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>((name + LookupMessage(MSI_TO_UNBLOCK_WHISPER_FAILED1)).c_str()), 0xFFFF, 0, 0, 0
+      );
       break;
     case WHISPER_SETTING_FAILED_OVERCOUNT:
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>((name + LookupMessage(MSI_TO_UNBLOCK_WHISPER_FAILED2)).c_str()), 0xFFFF, 0, 0, 0);
+      g_windowMgr.SendNotice(
+        UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>((name + LookupMessage(MSI_TO_UNBLOCK_WHISPER_FAILED2)).c_str()), 0xFFFF, 0, 0, 0
+      );
       break;
     }
     break;
@@ -1708,23 +1709,33 @@ void CGameMode::ReceiveWhisperFilterResult(const unsigned char* data) {
   case WT_EXCLUDE_WHISPER:
     switch (packet->result) {
     case WHIPSER_SETTING_FAILED:
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>((this->refuseWhisperName + LookupMessage(MSI_WHISPERIGNOREFAILED1)).c_str()), 0xFFFF, 0, 0, 0);
+      g_windowMgr.SendNotice(
+        UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>((this->refuseWhisperName + LookupMessage(MSI_WHISPERIGNOREFAILED1)).c_str()), 0xFFFF, 0, 0, 0
+      );
       break;
     case WHISPER_SETTING_FAILED_OVERCOUNT:
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>((this->refuseWhisperName + LookupMessage(MSI_WHISPERIGNOREFAILED2)).c_str()), 0xFFFF, 0, 0, 0);
+      g_windowMgr.SendNotice(
+        UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>((this->refuseWhisperName + LookupMessage(MSI_WHISPERIGNOREFAILED2)).c_str()), 0xFFFF, 0, 0, 0
+      );
       break;
     }
     break;
   case WT_INCLUDE_WHISPER:
     switch (packet->result) {
     case WHISPER_SETTING_SUCCEED:
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>((this->refuseWhisperName + LookupMessage(MSI_WHISPERNOIGNORESUCCESS)).c_str()), 0xFFFF, 0, 0, 0);
+      g_windowMgr.SendNotice(
+        UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>((this->refuseWhisperName + LookupMessage(MSI_WHISPERNOIGNORESUCCESS)).c_str()), 0xFFFF, 0, 0, 0
+      );
       break;
     case WHIPSER_SETTING_FAILED:
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>((this->refuseWhisperName + LookupMessage(MSI_WHISPERNOIGNOREFAILED1)).c_str()), 0xFFFF, 0, 0, 0);
+      g_windowMgr.SendNotice(
+        UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>((this->refuseWhisperName + LookupMessage(MSI_WHISPERNOIGNOREFAILED1)).c_str()), 0xFFFF, 0, 0, 0
+      );
       break;
     case WHISPER_SETTING_FAILED_OVERCOUNT:
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>((this->refuseWhisperName + LookupMessage(MSI_WHISPERNOIGNOREFAILED2)).c_str()), 0xFFFF, 0, 0, 0);
+      g_windowMgr.SendNotice(
+        UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>((this->refuseWhisperName + LookupMessage(MSI_WHISPERNOIGNOREFAILED2)).c_str()), 0xFFFF, 0, 0, 0
+      );
       break;
     }
     break;
@@ -1843,7 +1854,7 @@ void CGameMode::ReceiveClanLeave(const unsigned char* packet) {
   g_clanInfo->Clear();
   this->nameCard.SetValue3(g_session.m_aid, g_clanInfo->m_clanName);
   if (this->scene->player) {
-    this->scene->player->SetSpGauge(0, 0);
+    this->scene->player->SetClanInfo(0, 0);
   }
 
   g_windowMgr.RefreshClanWnd();
@@ -1918,8 +1929,8 @@ void CGameMode::SpawnSkillWarningPlanes(std::uint32_t aid, std::uint16_t skillId
     return;
   }
 
-  EffectLists* effects = g_effectMgr;
-  CWarningPlaneEffect* effect = static_cast<CWarningPlaneEffect*>(effects->Spawn(actor->render.accountId, EF_WARNING_PLANE, ZeroVector3d(), 0, -1, 0, 0));
+  CEffectMgr* effects = g_effectMgr;
+  CWarningPlaneEffect* effect = static_cast<CWarningPlaneEffect*>(effects->Spawn(actor->render.accountId, EF_WARNING_PLANE, vector3d(), 0, -1, 0, 0));
   if (!effect) {
     return;
   }
@@ -2128,7 +2139,9 @@ void CGameMode::ReceiveRuneRewardResult(int result, int tagId, std::int64_t id, 
     g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_RUNESYSTEM_REWARD_OVER_ITEM_COUNT)), 0x64FFFF, 0, 0, 0);
     break;
   case RUNE_REWARD_WINDOW_NOT_OPEN:
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_RUNESYSTEM_REWARD_RUNE_UI_NOT_OPENED)), 0x64FFFF, 0, 0, 0);
+    g_windowMgr.SendNotice(
+      UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_RUNESYSTEM_REWARD_RUNE_UI_NOT_OPENED)), 0x64FFFF, 0, 0, 0
+    );
     break;
   case RUNE_REWARD_TABLE_NOT_FOUND:
     g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_RUNESYSTEM_REWARD_TABLE_NOT_EXIT)), 0x64FFFF, 0, 0, 0);
@@ -2164,7 +2177,7 @@ void CGameMode::ReceiveRodexMailDeleteResult(int mailId, int result) {
       static_cast<UIWindow*>(g_windowMgr.rodexContentsWnd)->SendMsg(nullptr, UM_COMMAND, ID_CLOSE, 0, 0, 0);
     }
 
-    RodexMailStore* store = g_rodexMailStore;
+    CRodexSystemMgr* store = g_rodexMailStore;
     RodexMailMap::iterator mail = store->m_normalMails.find(mailId);
     if (mail != store->m_normalMails.end()) {
       if (!mail->second.isRead) {
@@ -2199,10 +2212,10 @@ void CGameMode::ReceiveRuneGradeResult(int result, int tagId, int type, std::int
     const int state = CRuneSystemMgr::GetInstance()->SetRuneGrade(tagId, type, id, grade, gradeLevel);
     if (state == RUNE_GRADE_UPDATE_GRADE_INCREASED) {
       CEffect* effect = g_effectMgr->Spawn(g_session.m_aid, EF_RUNESET_UPGRADE_SUCCESS, 0.0f, 0.0f, 0.0f, 0, -1, 0, 0);
-      effect->SetWindowOffset(ZeroVector3d(vector3d{784.0f, 161.0f, 0.0f}), 1, WID_RUNESYSTEMWND);
+      effect->SetWindowOffset(vector3d(vector3d{784.0f, 161.0f, 0.0f}), 1, WID_RUNESYSTEMWND);
     } else if (state == RUNE_GRADE_UPDATE_LEVEL_INCREASED) {
       CEffect* effect = g_effectMgr->Spawn(g_session.m_aid, EF_RUNESET_UPGRADE_FAIL, 0.0f, 0.0f, 0.0f, 0, -1, 0, 0);
-      effect->SetWindowOffset(ZeroVector3d(vector3d{784.0f, 161.0f, 0.0f}), 1, WID_RUNESYSTEMWND);
+      effect->SetWindowOffset(vector3d(vector3d{784.0f, 161.0f, 0.0f}), 1, WID_RUNESYSTEMWND);
     } else {
       CEffect* effect = g_effectMgr->Spawn(g_session.m_aid, type != 0 ? EF_RUNE_ACTIVE_FINISH : EF_RUNESET_ACTIVE, 0.0f, 0.0f, 0.0f, 0, -1, 0, 0);
       effect->SetWindowOffset(type == 0 ? vector3d{473.0f, 286.0f, 0.0f} : vector3d{598.0f, 271.0f, 0.0f}, 1, WID_RUNESYSTEMWND);
@@ -2473,7 +2486,7 @@ void CGameMode::ReceiveAchievementResult(unsigned char result, int id) {
 
 // OFFSET: 0x00D5A380
 // FUNCTION: fn_49143
-void CGameMode::ApplyItemReward(ITEM_INFO reward, unsigned char result, std::uint16_t weight) {
+void CGameMode::ApplyMailAttachResult(ITEM_INFO reward, unsigned char result, std::uint16_t weight) {
   switch (result) {
   case MAIL_ATTACH_SUCCESS:
     g_session.AddStackedItem(reward);
@@ -2528,12 +2541,12 @@ void CGameMode::ReceiveItemReward2(const unsigned char* data) {
     item.grade = packet->grade;
   }
 
-  this->ApplyItemReward(item, packet->result, packet->weight);
+  this->ApplyMailAttachResult(item, packet->result, packet->weight);
 }
 
 // OFFSET: 0x00D684C0
 // FUNCTION: fn_22041
-void CGameMode::ReceiveItemReward(const unsigned char* data) {
+void CGameMode::ReceiveMailAttachResult(const unsigned char* data) {
   const ItemRewardPacket* packet = reinterpret_cast<const ItemRewardPacket*>(data);
   switch (packet->result) {
   case MAIL_ATTACH_SUCCESS: {
@@ -2800,8 +2813,8 @@ void CGameMode::ReceiveWindow95Data(const unsigned char* packet) {
 
 // OFFSET: 0x00D679A0
 // FUNCTION: fn_22036
-void CGameMode::ReceiveActorSkillResult(const unsigned char* packet) {
-  const ActorSkillResultPacket& value = *reinterpret_cast<const ActorSkillResultPacket*>(packet);
+void CGameMode::ReceiveSkillUseAck3(const unsigned char* packet) {
+  const PACKET_ZC_USESKILL_ACK3& value = *reinterpret_cast<const PACKET_ZC_USESKILL_ACK3*>(packet);
   this->NotifySkillCasting(value.source, value.target, value.x, value.y, value.skillId, value.property, value.delay, value.disposable, value.result);
 }
 

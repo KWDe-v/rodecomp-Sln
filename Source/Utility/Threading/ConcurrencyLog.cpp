@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <mbstring.h>
 #include <new>
 
 // GLOBAL: gl_26237
@@ -18,9 +19,17 @@ unsigned int g_logTextSlotCount;
 // GLOBAL: gl_26234
 DWORD g_logTextThreadIds[20];
 
+struct WindowSlot {
+  /* 0000 */ int active;
+  /* 0004 */ unsigned char padding_0004[796];
+};
+
+// GLOBAL: gl_31272
+WindowSlot* g_windowSlots;
+
 // OFFSET: 0x00E916F0
 // FUNCTION: fn_25523
-bool sub_E916F0(LogWriter* writer, const char* format, ...) {
+bool WriteLogLine(LogWriter* writer, const char* format, ...) {
   char message[4096];
 
   if (writer->file == INVALID_HANDLE_VALUE) {
@@ -42,7 +51,9 @@ bool sub_E916F0(LogWriter* writer, const char* format, ...) {
   va_end(arguments);
 
   GetLocalTime(&writer->time);
-  sprintf(writer->buffer, sub_E93D70(g_logLineFormat), writer->time.wHour, writer->time.wMinute, writer->time.wSecond, writer->time.wMilliseconds, message);
+  sprintf(
+    writer->buffer, DecodeNarrowText(g_logLineFormat), writer->time.wHour, writer->time.wMinute, writer->time.wSecond, writer->time.wMilliseconds, message
+  );
   DWORD length = static_cast<DWORD>(strlen(writer->buffer));
 
   if (writer->xorKey != 0) {
@@ -52,7 +63,7 @@ bool sub_E916F0(LogWriter* writer, const char* format, ...) {
       writer->buffer[index] ^= static_cast<char>(key + 0x43);
     }
   } else {
-    sub_E97C60(&writer->cipher, length, reinterpret_cast<unsigned char*>(writer->buffer), reinterpret_cast<unsigned char*>(writer->buffer));
+    Rc4Crypt(&writer->cipher, length, reinterpret_cast<unsigned char*>(writer->buffer), reinterpret_cast<unsigned char*>(writer->buffer));
   }
 
   DWORD written;
@@ -80,13 +91,20 @@ static __forceinline void DecodeText(char* text) {
 }
 
 // INLINED
-static __forceinline int FindTextSlot(DWORD threadId) {
+static __forceinline int FindTextSlot() {
+  int slot = 0;
+  const DWORD threadId = GetCurrentThreadId();
   for (int index = 1; index < 20; ++index) {
     if (g_logTextThreadIds[index] == threadId) {
-      return index;
+      slot = index;
+      break;
     }
   }
-  return 0;
+  if (slot == 0 && g_logTextSlotCount < 19) {
+    g_logTextThreadIds[++g_logTextSlotCount] = threadId;
+    slot = g_logTextSlotCount;
+  }
+  return slot;
 }
 
 // INLINED
@@ -95,19 +113,17 @@ static __forceinline void EncodeText(char* output) {
   lstrcpynA(plain, output, sizeof(plain));
   const int length = lstrlenA(plain);
   if (length != 0) {
-    int index = 0;
     int out = 4;
-    const int seed = static_cast<unsigned char>(reinterpret_cast<std::uintptr_t>(plain));
     output[0] = 1;
-    output[1] = static_cast<char>(seed);
-    int key = seed;
+    int key = reinterpret_cast<std::uintptr_t>(plain) & 0xFF;
+    output[1] = static_cast<char>(key);
     key *= 3;
     const int lengthKey = key + 0x65;
     ++key;
     key *= 3;
     const int lowKey = key + 0x65;
     ++key;
-    for (; index < length; ++index) {
+    for (int index = 0; index < length; ++index) {
       key *= 3;
       output[out] = static_cast<char>((key + 0x65) ^ plain[index]);
       ++key;
@@ -120,26 +136,46 @@ static __forceinline void EncodeText(char* output) {
   }
 }
 
+// OFFSET: 0x00E939A0
+// FUNCTION: fn_52938
+int IsWindowSlotActive(unsigned int slot) {
+  if (slot < 50 && g_windowSlots[slot].active != 0) {
+    return 1;
+  }
+  return 0;
+}
+
 // OFFSET: 0x00E939D0
 // FUNCTION: fn_25555
-char* sub_E939D0(char* text) {
-  TimerLock* lock = sub_E94520();
+char* DecodeThreadText(char* text) {
+  ScopedTimerLock guard(GetTextLock());
+  if (text == nullptr) {
+    return nullptr;
+  }
+  if (*text != 1) {
+    return text;
+  }
+
+  DecodeText(text);
+
+  const int slot = FindTextSlot();
+  char* previous = g_logTextSlots[slot];
+  g_logTextSlots[slot] = text;
+  if (previous != nullptr && previous != text && *text != 1 && *previous != 1) {
+    EncodeText(previous);
+  }
+  return text;
+}
+
+// OFFSET: 0x00E93D70
+// FUNCTION: fn_25557
+__declspec(noinline) char* DecodeNarrowText(char* text) {
+  TimerLock* lock = GetTextLock();
   if (lock->initialized != 0) {
     EnterCriticalSection(lock);
   }
   if (text != nullptr && *text == 1) {
     DecodeText(text);
-    const DWORD threadId = GetCurrentThreadId();
-    int slot = FindTextSlot(threadId);
-    if (slot == 0 && g_logTextSlotCount < 19) {
-      slot = ++g_logTextSlotCount;
-      g_logTextThreadIds[slot] = threadId;
-    }
-    char* previous = g_logTextSlots[slot];
-    g_logTextSlots[slot] = text;
-    if (previous != nullptr && previous != text && *text != 1 && *previous != 1) {
-      EncodeText(previous);
-    }
   }
   if (lock->initialized != 0) {
     LeaveCriticalSection(lock);
@@ -147,18 +183,71 @@ char* sub_E939D0(char* text) {
   return text;
 }
 
-// OFFSET: 0x00E93D70
-// FUNCTION: fn_25557
-__declspec(noinline) char* sub_E93D70(char* text) {
-  TimerLock* lock = sub_E94520();
-  if (lock->initialized != 0) {
-    EnterCriticalSection(lock);
+// OFFSET: 0x00E93EF0
+// FUNCTION: fn_52944
+char* DecodeHexText(char* text) {
+  ScopedTimerLock guard(GetTextLock());
+  char digits[3] = {};
+  const int count = lstrlenA(text) / 2;
+  for (int index = 0; index < count; ++index) {
+    _mbsnbcpy(reinterpret_cast<unsigned char*>(digits), reinterpret_cast<unsigned char*>(text + index * 2), 2);
+    text[index] = static_cast<char>(strtol(digits, nullptr, 16));
   }
-  if (text != nullptr && *text == 1) {
-    DecodeText(text);
+  if (text != nullptr && *text == 2) {
+    int key = text[1];
+    key *= 7;
+    text[2] = static_cast<char>((key + 0x46) ^ text[2]);
+    ++key;
+    key *= 7;
+    text[3] = static_cast<char>((key + 0x46) ^ text[3]);
+    ++key;
+    const int length = (static_cast<unsigned char>(text[2]) << 8) | static_cast<unsigned char>(text[3]);
+
+    for (int index = 0; index < length; ++index) {
+      key *= 7;
+      text[index] = static_cast<char>((key + 0x46) ^ text[index + 4]);
+      ++key;
+    }
+    text[length] = '\0';
   }
-  if (lock->initialized != 0) {
-    LeaveCriticalSection(lock);
+  return text;
+}
+
+// OFFSET: 0x00E93FE0
+// FUNCTION: fn_52939
+char* EncodeHexText(char* text, int seed) {
+  char encoded[2048];
+  char digits[3];
+
+  ScopedTimerLock guard(GetTextLock());
+  const int length = lstrlenA(text);
+  if (length != 0) {
+    encoded[0] = 2;
+    int out = 4;
+    int key = seed & 0xFF;
+    encoded[1] = static_cast<char>(key);
+    key *= 7;
+    const int lengthKey = key + 0x46;
+    ++key;
+    key *= 7;
+    const int lowKey = key + 0x46;
+    ++key;
+
+    for (int index = 0; index < length; ++index) {
+      key *= 7;
+      encoded[out] = static_cast<char>((key + 0x46) ^ text[index]);
+      ++key;
+      ++out;
+    }
+    encoded[out] = '\0';
+    const int written = out - 4;
+    encoded[2] = static_cast<char>(written >> 8 ^ lengthKey);
+    encoded[3] = static_cast<char>(written ^ lowKey);
+    memset(text, 0, written);
+    for (int index = 0; index < out; ++index) {
+      sprintf(digits, "%02X", static_cast<unsigned char>(encoded[index]));
+      _mbsnbcat(reinterpret_cast<unsigned char*>(text), reinterpret_cast<unsigned char*>(digits), 2);
+    }
   }
   return text;
 }
@@ -166,7 +255,7 @@ __declspec(noinline) char* sub_E93D70(char* text) {
 // OFFSET: 0x00E94390
 // FUNCTION: fn_52113
 wchar_t* DecodeWideText(wchar_t* text) {
-  TimerLock* lock = sub_E94520();
+  TimerLock* lock = GetTextLock();
   if (lock->initialized != 0) {
     EnterCriticalSection(lock);
   }
@@ -199,7 +288,7 @@ wchar_t* EncodeWideText(const wchar_t* text) {
   // GLOBAL: gl_30460
   static wchar_t s_encodedText[2048];
 
-  TimerLock* lock = sub_E94520();
+  TimerLock* lock = GetTextLock();
   if (lock->initialized != 0) {
     EnterCriticalSection(lock);
   }
@@ -236,9 +325,9 @@ wchar_t* EncodeWideText(const wchar_t* text) {
 
 // OFFSET: 0x00E94520
 // FUNCTION: fn_25561
-TimerLock* sub_E94520() {
+TimerLock* GetTextLock() {
   // GLOBAL: gl_26235
-  static TimerLock s_textLock(true);
+  static TimerLock s_textLock;
   return &s_textLock;
 }
 
@@ -255,7 +344,7 @@ static unsigned int Rc4Next(unsigned int* data, unsigned int& x, unsigned int& y
 
 // OFFSET: 0x00E97C60
 // FUNCTION: fn_25600
-void sub_E97C60(Rc4State* key, unsigned int length, const unsigned char* input, unsigned char* output) {
+void Rc4Crypt(Rc4State* key, unsigned int length, const unsigned char* input, unsigned char* output) {
   unsigned int x = key->x;
   unsigned int y = key->y;
   unsigned int* data = key->data;

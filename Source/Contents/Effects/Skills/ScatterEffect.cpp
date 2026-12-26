@@ -87,8 +87,9 @@ __forceinline void CScatterEffect::UpdateParticle(CSpriteParticle* particle) {
     const float rise = particle->frameDelay;
     const float driftX = g_cosTable[angle] * 0.2f;
     const float driftZ = g_sinTable[angle] * 0.2f;
-    vector3d velocity{driftX, rise, driftZ};
-    velocity += particle->velocity;
+    vector3d velocity;
+    velocity = particle->velocity;
+    velocity += vector3d(driftX, rise, driftZ);
     particle->velocity = velocity;
 
     matrix translate;
@@ -104,9 +105,7 @@ void CScatterEffect::OnProcess() {
   for (auto it = this->particles.begin(); it != this->particles.end(); ++it) {
     CSpriteParticle* particle = *it;
     vector3d& position = (*it)->position;
-    position.x = this->positionVector.x;
-    position.y = this->positionVector.y;
-    position.z = this->positionVector.z;
+    position = this->positionVector;
     this->UpdateParticle(particle);
     ++particle->elapsedFrames;
   }

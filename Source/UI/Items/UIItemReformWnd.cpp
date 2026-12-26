@@ -3,7 +3,6 @@
 #include "Contents/Items/ItemId.h"
 #include "UI/Window/UIEnums.h"
 #include "UI/Items/UIItemReformWnd.h"
-#include "UI/Window/UIEnums.h"
 
 #include "Client/Input/InputCharset.h"
 #include "Client/Input/Mouse.h"
@@ -153,7 +152,7 @@ void UIItemReformWnd::OnCreate(int width, int height) {
   this->resultIcon->Move(54, 50);
   this->AddChild(this->resultIcon);
 
-  for (unsigned int index = 0; index < CItemReformMgr::Instance()->m_maxMaterials; ++index) {
+  for (unsigned int index = 0; index < CItemReformMgr::GetInstance()->m_maxMaterials; ++index) {
     UIItemReformWnd_Item* icon = new UIItemReformWnd_Item();
     icon->SetSize(24, 24);
     icon->Move(index % 3 * 69 + 30, index / 3 * 50 + 140);
@@ -224,10 +223,12 @@ void UIItemReformWnd_DetailBtn::Paint() {
 // OFFSET: 0x005FD770
 // FUNCTION: fn_04112
 void UIItemReformWnd_DetailMsg::Paint() {
+  constexpr int outlineInset = 2;
+  constexpr int contentInset = 8;
   this->ClearSurface(0xFFFF00FF);
   this->DrawFilledRoundedOutline(0, 0, this->geometry.width, this->geometry.height, 0xFFFFFF);
-  this->DrawRoundedOutline(2, 2, this->geometry.width - 4, this->geometry.height - 4, 0xC8C8C8);
-  this->FillRegion(8, 8, this->geometry.width - 16, this->geometry.height - 16, 0xF7F7F7);
+  this->DrawRoundedOutline(outlineInset, outlineInset, this->geometry.width - 2 * outlineInset, this->geometry.height - 2 * outlineInset, 0xC8C8C8);
+  this->FillRegion(contentInset, contentInset, this->geometry.width - 2 * contentInset, this->geometry.height - 2 * contentInset, 0xF7F7F7);
 }
 
 // OFFSET: 0x005FD7E0
@@ -235,7 +236,11 @@ void UIItemReformWnd_DetailMsg::Paint() {
 void UIItemReformWnd_Item::Paint() {
   this->ClearSurface(0xFFFF00FF);
   if (this->item) {
-    this->DrawBitmap(0, 0, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(FormatOwnedString("유저인터페이스\\item\\%s.bmp", this->item->ResourcePath()).c_str()))), true);
+    this->DrawBitmap(
+      0, 0,
+      static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(FormatOwnedString("유저인터페이스\\item\\%s.bmp", this->item->ResourcePath()).c_str()))),
+      true
+    );
   }
 }
 
@@ -427,7 +432,7 @@ void UIItemReformWnd::SelectItem(ITEM_INFO* item) {
     return;
   }
 
-  ItemReformInfo* info = CItemReformMgr::Instance()->FindReform(std::atoi(this->reformItem.itemId.c_str()), std::atoi(this->selectedItem->itemId.c_str()));
+  ItemReformInfo* info = CItemReformMgr::GetInstance()->FindReform(std::atoi(this->reformItem.itemId.c_str()), std::atoi(this->selectedItem->itemId.c_str()));
   if (!info) {
     return;
   }
@@ -583,9 +588,9 @@ int UIItemReformWnd_List::SendMsg(
   case UM_REFRESHITEM: {
     this->items.clear();
     const int reformItemId = argument1;
-    std::vector<int> baseItems = CItemReformMgr::Instance()->GetReformBaseItems(reformItemId);
+    std::vector<int> baseItems = CItemReformMgr::GetInstance()->GetReformBaseItems(reformItemId);
     for (std::vector<int>::iterator base = baseItems.begin(); base != baseItems.end(); ++base) {
-      ItemReformInfo* info = CItemReformMgr::Instance()->FindReform(reformItemId, *base);
+      ItemReformInfo* info = CItemReformMgr::GetInstance()->FindReform(reformItemId, *base);
       if (!info) {
         continue;
       }
@@ -606,7 +611,7 @@ int UIItemReformWnd_List::SendMsg(
         bool emptySocket = true;
         if (info->isEmptySocket == 1) {
           for (unsigned int slot = std::min(item.SlotCount(), 4); slot < 4; ++slot) {
-            if (static_cast<int>(slot) < 4 && static_cast<int>(item.cards[slot]) > 0) {
+            if (static_cast<int>(slot) < 4 && item.cards[slot] > 0) {
               emptySocket = false;
               break;
             }
@@ -627,13 +632,4 @@ int UIItemReformWnd_List::SendMsg(
   }
   }
   return UIWindow::SendMsg(sender, message, argument1, argument2, argument3, argument4);
-}
-
-// OFFSET: 0x005FECD0
-// FUNCTION: fn_04137
-CItemReformMgr* CItemReformMgr::Instance() {
-  if (!g_itemReformMgr) {
-    g_itemReformMgr = new (std::nothrow) CItemReformMgr;
-  }
-  return g_itemReformMgr;
 }

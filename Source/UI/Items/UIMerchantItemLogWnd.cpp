@@ -62,7 +62,7 @@ void UIMerchantItemLogWnd::OnCreate(int width, int height) {
 
   this->resizer = new UIResizer();
   this->resizer->SetSize(16, 16);
-  this->resizer->SetDirection(3);
+  this->resizer->SetDirection(RESIZE_BOTTOM);
   this->resizer->SetBitmapName("유저인터페이스\\btn_resize.bmp");
   this->resizer->Move(this->geometry.width - 15, this->geometry.height - 15);
   this->resizer->SetColors(0xFFFF00FF, 0xFFFF00FF);
@@ -158,13 +158,16 @@ void UIMerchantItemLogWnd::Paint() {
           char grouped[64];
           std::memset(price, 0, sizeof(price));
           std::memset(grouped, 0, sizeof(grouped));
-          const int length = std::sprintf(price, " %10s Zeny", FormatGroupedInteger(static_cast<int>(item.price), grouped, sizeof(grouped)));
+          const int length = std::sprintf(price, " %10s Zeny", FormatGroupedInteger(item.price, grouped, sizeof(grouped)));
           this->DrawTextAt(textX, textY, price, length, 0, 12, 0, 0, 0);
           textX += 110;
 
           char date[20] = {};
           Timestamp stamp(log->time);
-          StringFormat(date, sizeof(date), static_cast<std::size_t>(-1), "%02d/%02d - %02d:%02d:%02d", stamp.Month(), stamp.Day(), stamp.Hour(), stamp.Minute(), stamp.Second());
+          StringFormat(
+            date, sizeof(date), static_cast<std::size_t>(-1), "%02d/%02d - %02d:%02d:%02d", stamp.Month(), stamp.Day(), stamp.Hour(), stamp.Minute(),
+            stamp.Second()
+          );
           this->DrawTextAt(textX, textY, date, static_cast<int>(std::strlen(date)), 0, 12, 0, 0, 0);
           ++visible;
         }
@@ -191,17 +194,11 @@ void UIMerchantItemLogWnd::OnMouseHover(int x, int y) {
 
     CMode* gameMode = g_modeMgr.currentMode;
     if (item.identified == 1 && item.optionCount != 0) {
-      std::uint32_t color = g_session.GetItemNameColor(item);
-      int screenY = tooltipY;
-      int screenX = tooltipX;
-      gameMode->ShowTooltip(FormatOwnedString(LookupMessage(MSI_EA5), item.DisplayName(0).c_str(), item.optionCount, item.quantity).c_str(), screenX, screenY,
-                 color, 0, 1);
+      gameMode->ShowTooltip(FormatOwnedString(LookupMessage(MSI_EA5), item.DisplayName(0).c_str(), item.optionCount, item.quantity).c_str(), tooltipX, tooltipY,
+                            g_session.GetItemNameColor(item), 0, 1);
     } else {
-      std::uint32_t color = g_session.GetItemNameColor(item);
-      int screenY = tooltipY;
-      int screenX = tooltipX;
-      gameMode->ShowTooltip(FormatOwnedString(LookupMessage(MSI_EA2), item.DisplayName(0).c_str(), item.quantity).c_str(), screenX, screenY,
-                 color, 0, 1);
+      gameMode->ShowTooltip(FormatOwnedString(LookupMessage(MSI_EA2), item.DisplayName(0).c_str(), item.quantity).c_str(), tooltipX, tooltipY,
+                            g_session.GetItemNameColor(item), 0, 1);
     }
   }
 }

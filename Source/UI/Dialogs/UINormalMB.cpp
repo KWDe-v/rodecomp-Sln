@@ -2,7 +2,6 @@
 #include "UI/Window/UIEnums.h"
 #include "Contents/Skin/SkinMgr.h"
 #include "UI/Dialogs/UINormalMB.h"
-#include "UI/Window/UIEnums.h"
 #include "Contents/Tables/MessageTable.h"
 #include "Render/Renderer.h"
 #include "Resource/ResourceMgr.h"
@@ -135,4 +134,3 @@ void UINormalMB::Create(UIWindow* owner, const char* text, int type, bool defaul
 // OFFSET: 0x00947840
 // FUNCTION: fn_51243
 UINormalMB::~UINormalMB() = default;
-

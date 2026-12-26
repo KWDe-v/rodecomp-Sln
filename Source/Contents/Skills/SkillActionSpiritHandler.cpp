@@ -263,7 +263,6 @@ CSkillAction* NewAction<CSkillAction_SH_TEMPORARY_COMMUNION, CSkillAction>() {
   return new CSkillAction_SH_TEMPORARY_COMMUNION;
 }
 
-
 // OFFSET: 0x0079EB70
 // FUNCTION: fn_08931
 int CSkillAction_SH_CHUL_HO_SONIC_CLAW::GetSkillAttackMotion() {
@@ -277,7 +276,7 @@ void CSkillAction_SH_CHUL_HO_SONIC_CLAW::OnSkillEffect(int level, CGameActor* so
     return;
   }
 
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("chul_ho_sonic_claw"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   if (!target) {
     return;
@@ -288,7 +287,10 @@ void CSkillAction_SH_CHUL_HO_SONIC_CLAW::OnSkillEffect(int level, CGameActor* so
   const int index = static_cast<int>(angle + 105.0f) % 360 / 30;
   if (index >= 0 && static_cast<std::size_t>(index) < waves.size()) {
     effects = g_effectMgr;
-    effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId(FormatOwnedString("chul_ho_sonic_claw_wave_%d", waves[index])), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
+    effects->Spawn(
+      source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId(FormatOwnedString("chul_ho_sonic_claw_wave_%d", waves[index])),
+      vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0
+    );
   }
 }
 
@@ -302,7 +304,7 @@ int CSkillAction_SH_HOWLING_OF_CHUL_HO::GetSkillAttackMotion() {
 // FUNCTION: fn_08934
 void CSkillAction_SH_HOWLING_OF_CHUL_HO::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<EffectActor*>(source)->LaunchEffect(EF_BEGINSPELL_N3, level / 16);
+    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL_N3, level / 16);
   }
 }
 
@@ -310,7 +312,7 @@ void CSkillAction_SH_HOWLING_OF_CHUL_HO::OnSkillCast(int level, CGameActor* sour
 // FUNCTION: fn_08935
 void CSkillAction_SH_HOWLING_OF_CHUL_HO::OnSkillEffect(int level, CGameActor* source, CGameActor* target) {
   if (source) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("howling_of_chul_ho"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
 }
@@ -319,7 +321,7 @@ void CSkillAction_SH_HOWLING_OF_CHUL_HO::OnSkillEffect(int level, CGameActor* so
 // FUNCTION: fn_08936
 void CEfstAction_HOGOGONG::OnEfstBegin(int efstId, int value, int argument3, int argument4, CRenderObject* actor, bool argument6) {
   if (actor) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("howling_of_chul_ho_scared"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
 }
@@ -328,7 +330,7 @@ void CEfstAction_HOGOGONG::OnEfstBegin(int efstId, int value, int argument3, int
 // FUNCTION: fn_08937
 void CEfstAction_HOGOGONG::OnEfstEnd(int efstId, int argument2, int argument3, int argument4, CRenderObject* actor) {
   if (actor) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Retire(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("howling_of_chul_ho_scared"));
   }
 }
@@ -349,7 +351,7 @@ int CSkillAction_SH_HOGOGONG_STRIKE::GetSkillAttackMotion() {
 // FUNCTION: fn_08940
 void CSkillAction_SH_HOGOGONG_STRIKE::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<EffectActor*>(source)->LaunchEffect(EF_BEGINSPELL_N3, level / 16);
+    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL_N3, level / 16);
   }
 }
 
@@ -357,7 +359,7 @@ void CSkillAction_SH_HOGOGONG_STRIKE::OnSkillCast(int level, CGameActor* source)
 // FUNCTION: fn_08941
 void CSkillAction_SH_HOGOGONG_STRIKE::OnSkillHit(CGameActor* source, CGameActor* target, CRenderObject* targetSkill) {
   if (target) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("hogogong_strike"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
 }
@@ -366,7 +368,7 @@ void CSkillAction_SH_HOGOGONG_STRIKE::OnSkillHit(CGameActor* source, CGameActor*
 // FUNCTION: fn_08942
 void CSkillAction_SH_KI_SUL_WATER_SPRAYING::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<EffectActor*>(source)->LaunchEffect(EF_BEGINSPELL6, level / 16);
+    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL6, level / 16);
   }
 }
 
@@ -374,7 +376,7 @@ void CSkillAction_SH_KI_SUL_WATER_SPRAYING::OnSkillCast(int level, CGameActor* s
 // FUNCTION: fn_08943
 void CSkillAction_SH_KI_SUL_WATER_SPRAYING::OnSkillEffect(int level, CGameActor* source, CGameActor* target) {
   if (source) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("ki_sul_water_spraying"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
 }
@@ -383,7 +385,7 @@ void CSkillAction_SH_KI_SUL_WATER_SPRAYING::OnSkillEffect(int level, CGameActor*
 // FUNCTION: fn_08944
 void CSkillAction_SH_MARINE_FESTIVAL_OF_KI_SUL::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<EffectActor*>(source)->LaunchEffect(EF_BEGINSPELL_N8, level / 16);
+    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL_N8, level / 16);
   }
 }
 
@@ -391,8 +393,10 @@ void CSkillAction_SH_MARINE_FESTIVAL_OF_KI_SUL::OnSkillCast(int level, CGameActo
 // FUNCTION: fn_08945
 void CSkillAction_SH_MARINE_FESTIVAL_OF_KI_SUL::OnSkillEffect(int level, CGameActor* source, CGameActor* target) {
   if (source) {
-    EffectLists* effects = g_effectMgr;
-    effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("marine_festival_of_ki_sul_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
+    CEffectMgr* effects = g_effectMgr;
+    effects->Spawn(
+      source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("marine_festival_of_ki_sul_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0
+    );
   }
 }
 
@@ -400,7 +404,7 @@ void CSkillAction_SH_MARINE_FESTIVAL_OF_KI_SUL::OnSkillEffect(int level, CGameAc
 // FUNCTION: fn_08946
 void CEfstAction_MARINE_FESTIVAL::OnEfstBegin(int efstId, int value, int argument3, int argument4, CRenderObject* actor, bool argument6) {
   if (actor) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("marine_festival_of_ki_sul"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
 }
@@ -409,7 +413,7 @@ void CEfstAction_MARINE_FESTIVAL::OnEfstBegin(int efstId, int value, int argumen
 // FUNCTION: fn_08947
 void CSkillAction_SH_SANDY_FESTIVAL_OF_KI_SUL::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<EffectActor*>(source)->LaunchEffect(EF_BEGINSPELL_N5, level / 16);
+    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL_N5, level / 16);
   }
 }
 
@@ -417,8 +421,10 @@ void CSkillAction_SH_SANDY_FESTIVAL_OF_KI_SUL::OnSkillCast(int level, CGameActor
 // FUNCTION: fn_08948
 void CSkillAction_SH_SANDY_FESTIVAL_OF_KI_SUL::OnSkillEffect(int level, CGameActor* source, CGameActor* target) {
   if (source) {
-    EffectLists* effects = g_effectMgr;
-    effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("sandy_festival_of_ki_sul_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
+    CEffectMgr* effects = g_effectMgr;
+    effects->Spawn(
+      source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("sandy_festival_of_ki_sul_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0
+    );
   }
 }
 
@@ -426,7 +432,7 @@ void CSkillAction_SH_SANDY_FESTIVAL_OF_KI_SUL::OnSkillEffect(int level, CGameAct
 // FUNCTION: fn_08949
 void CEfstAction_SANDY_FESTIVAL::OnEfstBegin(int efstId, int value, int argument3, int argument4, CRenderObject* actor, bool argument6) {
   if (actor) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("sandy_festival_of_ki_sul"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
 }
@@ -435,7 +441,7 @@ void CEfstAction_SANDY_FESTIVAL::OnEfstBegin(int efstId, int value, int argument
 // FUNCTION: fn_08950
 void CSkillAction_SH_KI_SUL_RAMPAGE::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<EffectActor*>(source)->LaunchEffect(EF_BEGINSPELL_N2, level / 16);
+    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL_N2, level / 16);
   }
 }
 
@@ -443,7 +449,7 @@ void CSkillAction_SH_KI_SUL_RAMPAGE::OnSkillCast(int level, CGameActor* source) 
 // FUNCTION: fn_08951
 void CSkillAction_SH_KI_SUL_RAMPAGE::OnSkillEffect(int level, CGameActor* source, CGameActor* target) {
   if (source) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("ki_sul_rampage_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
     effects = g_effectMgr;
     effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("ki_sul_rampage"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
@@ -454,7 +460,7 @@ void CSkillAction_SH_KI_SUL_RAMPAGE::OnSkillEffect(int level, CGameActor* source
 // FUNCTION: fn_08952
 void CSkillAction_SH_COLORS_OF_HYUN_ROK::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<EffectActor*>(source)->LaunchEffect(EF_BEGINSPELL6, level / 16);
+    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL6, level / 16);
   }
 }
 
@@ -465,7 +471,7 @@ void CSkillAction_SH_COLORS_OF_HYUN_ROK::OnSkillEffect(int level, CGameActor* so
     return;
   }
 
-  EffectLists* effects;
+  CEffectMgr* effects;
   switch (level) {
   case SKILL_ELEMENT_WATER:
     effects = g_effectMgr;
@@ -508,7 +514,7 @@ bool CSkillAction_SH_HYUN_ROKS_BREEZE::KeepSkillAttackMotion(int argument) {
 // FUNCTION: fn_08955
 void CSkillAction_SH_HYUN_ROKS_BREEZE::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<EffectActor*>(source)->LaunchEffect(EF_BEGINSPELL_N4, level / 16);
+    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL_N4, level / 16);
   }
 }
 
@@ -522,7 +528,7 @@ int CSkillAction_SH_HYUN_ROKS_BREEZE::GetSkillScopeType() {
 // FUNCTION: fn_08957
 void CSkillObjectAction_SH_HYUN_ROKS_BREEZE::OnSkillObjectCreate(int argument, CRenderObject* object, CGameActor* source) {
   if (object) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(object->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("hyun_roks_breeze_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
     effects = g_effectMgr;
     effects->Spawn(object->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("hyun_roks_breeze"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
@@ -533,7 +539,7 @@ void CSkillObjectAction_SH_HYUN_ROKS_BREEZE::OnSkillObjectCreate(int argument, C
 // FUNCTION: fn_08958
 void CSkillAction_SH_HYUN_ROK_CANNON::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<EffectActor*>(source)->LaunchEffect(EF_BEGINSPELL_N4, level / 16);
+    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL_N4, level / 16);
   }
 }
 
@@ -547,7 +553,7 @@ void CSkillAction_SH_HYUN_ROK_CANNON::OnSkillEffect(int level, CGameActor* sourc
   const float angle = ScreenAngle(
     &source->placement.position.x, &target->placement.position.x, g_modeMgr.GetGameMode()->camera->frame.view.values
   );
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   if (CEffect* effect =
         effects->Spawn(0, CEZ2STREffectMgr::GetInstance()->EffectId("hyun_rok_cannon"), source->placement.position, 0, -1, 0, 0)) {
     effect->SetAngle(angle);
@@ -558,7 +564,7 @@ void CSkillAction_SH_HYUN_ROK_CANNON::OnSkillEffect(int level, CGameActor* sourc
 // FUNCTION: fn_08960
 void CSkillAction_SH_TEMPORARY_COMMUNION::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<EffectActor*>(source)->LaunchEffect(EF_BEGINSPELL_RING_YELLOW, level / 16);
+    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL_RING_YELLOW, level / 16);
   }
 }
 
@@ -566,7 +572,7 @@ void CSkillAction_SH_TEMPORARY_COMMUNION::OnSkillCast(int level, CGameActor* sou
 // FUNCTION: fn_08961
 void CSkillAction_SH_TEMPORARY_COMMUNION::OnSkillEffect(int level, CGameActor* source, CGameActor* target) {
   if (source) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("temporary_communion"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
 }
@@ -575,8 +581,10 @@ void CSkillAction_SH_TEMPORARY_COMMUNION::OnSkillEffect(int level, CGameActor* s
 // FUNCTION: fn_08962
 void CEfstAction_TEMPORARY_COMMUNION::OnEfstBegin(int efstId, int value, int argument3, int argument4, CRenderObject* actor, bool argument6) {
   if (actor) {
-    EffectLists* effects = g_effectMgr;
-    effects->Spawn(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("temporary_communion_buff_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
+    CEffectMgr* effects = g_effectMgr;
+    effects->Spawn(
+      actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("temporary_communion_buff_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0
+    );
     effects = g_effectMgr;
     effects->Spawn(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("temporary_communion_buff"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
@@ -586,7 +594,7 @@ void CEfstAction_TEMPORARY_COMMUNION::OnEfstBegin(int efstId, int value, int arg
 // FUNCTION: fn_08963
 void CEfstAction_TEMPORARY_COMMUNION::OnEfstEnd(int efstId, int argument2, int argument3, int argument4, CRenderObject* actor) {
   if (actor) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Retire(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("temporary_communion_buff_bottom"));
     effects = g_effectMgr;
     effects->Retire(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("temporary_communion_buff"));
@@ -609,7 +617,7 @@ bool CSkillAction_SH_BLESSING_OF_MYSTICAL_CREATURES::IsSupport() {
 // FUNCTION: fn_08966
 void CSkillAction_SH_BLESSING_OF_MYSTICAL_CREATURES::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<EffectActor*>(source)->LaunchEffect(EF_BEGINSPELL_RING_YELLOW, level / 16);
+    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL_RING_YELLOW, level / 16);
   }
 }
 
@@ -617,8 +625,10 @@ void CSkillAction_SH_BLESSING_OF_MYSTICAL_CREATURES::OnSkillCast(int level, CGam
 // FUNCTION: fn_08967
 void CSkillAction_SH_BLESSING_OF_MYSTICAL_CREATURES::OnSkillEffect(int level, CGameActor* source, CGameActor* target) {
   if (target) {
-    EffectLists* effects = g_effectMgr;
-    effects->Spawn(target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("blessing_of_mystical_creatures"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
+    CEffectMgr* effects = g_effectMgr;
+    effects->Spawn(
+      target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("blessing_of_mystical_creatures"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0
+    );
   }
 }
 
@@ -632,7 +642,7 @@ int CSkillAction_SH_CHUL_HO_BATTERING::GetSkillAttackMotion() {
 // FUNCTION: fn_08969
 void CSkillAction_SH_CHUL_HO_BATTERING::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     if (CEffect* effect = effects->Spawn(
           source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("chul_ho_battering_cast"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0
         )) {
@@ -649,7 +659,7 @@ void CSkillAction_SH_CHUL_HO_BATTERING::OnSkillEffect(int level, CGameActor* sou
   }
 
   const float scale = source->attackMotion * source->render.speed * 16.0f;
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   if (CEffect* effect = effects->Spawn(
         target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("chul_ho_battering"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0
       )) {
@@ -667,7 +677,7 @@ void CSkillAction_SH_CHUL_HO_BATTERING::OnSkillEffect(int level, CGameActor* sou
 // FUNCTION: fn_08971
 void CSkillAction_SH_CHUL_HO_BATTERING::OnSkillDamage(CGameActor* source, CGameActor* target, int hitIndex) {
   if (target) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     if (CEffect* effect = effects->Spawn(
           target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("chul_ho_battering_hit"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0
         )) {
@@ -680,7 +690,7 @@ void CSkillAction_SH_CHUL_HO_BATTERING::OnSkillDamage(CGameActor* source, CGameA
 // FUNCTION: fn_08972
 void CSkillAction_SH_HYUN_ROK_SPIRIT_POWER::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     if (CEffect* effect = effects->Spawn(
           source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("hyun_rok_spirit_power_cast"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0
         )) {
@@ -699,10 +709,12 @@ void CSkillAction_SH_HYUN_ROK_SPIRIT_POWER::OnSkillCast(int level, CGameActor* s
 // FUNCTION: fn_08973
 void CSkillAction_SH_HYUN_ROK_SPIRIT_POWER::OnSkillEffect(int level, CGameActor* source, CGameActor* target) {
   if (target) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("hyun_rok_spirit_power"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
     effects = g_effectMgr;
-    effects->Spawn(target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("hyun_rok_spirit_power_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
+    effects->Spawn(
+      target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("hyun_rok_spirit_power_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0
+    );
   }
 }
 
@@ -710,7 +722,7 @@ void CSkillAction_SH_HYUN_ROK_SPIRIT_POWER::OnSkillEffect(int level, CGameActor*
 // FUNCTION: fn_08974
 void CSkillAction_SH_HYUN_ROK_SPIRIT_POWER::OnSkillDamage(CGameActor* source, CGameActor* target, int hitIndex) {
   if (target) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("hyun_rok_spirit_power_hit"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
 }
@@ -753,7 +765,9 @@ static SkillObjectActionRegistration s_skillObjectActionRegistered293(293, NewAc
 // OFFSET: 0x00461790
 // FUNCTION: fn_48164
 // GLOBAL: gl_25919
-static SkillActionRegistrar s_skillActionShBlessingOfMysticalCreatures{SH_BLESSING_OF_MYSTICAL_CREATURES, NewAction<CSkillAction_SH_BLESSING_OF_MYSTICAL_CREATURES, CSkillAction>};
+static SkillActionRegistrar s_skillActionShBlessingOfMysticalCreatures{
+  SH_BLESSING_OF_MYSTICAL_CREATURES, NewAction<CSkillAction_SH_BLESSING_OF_MYSTICAL_CREATURES, CSkillAction>
+};
 // OFFSET: 0x00461810
 // FUNCTION: fn_48165
 // GLOBAL: gl_25920
@@ -797,7 +811,9 @@ static SkillActionRegistrar s_skillActionShKiSulWaterSpraying{SH_KI_SUL_WATER_SP
 // OFFSET: 0x00461D10
 // FUNCTION: fn_48190
 // GLOBAL: gl_25930
-static SkillActionRegistrar s_skillActionShMarineFestivalOfKiSul{SH_MARINE_FESTIVAL_OF_KI_SUL, NewAction<CSkillAction_SH_MARINE_FESTIVAL_OF_KI_SUL, CSkillAction>};
+static SkillActionRegistrar s_skillActionShMarineFestivalOfKiSul{
+  SH_MARINE_FESTIVAL_OF_KI_SUL, NewAction<CSkillAction_SH_MARINE_FESTIVAL_OF_KI_SUL, CSkillAction>
+};
 // OFFSET: 0x00461D90
 // FUNCTION: fn_48194
 // GLOBAL: gl_25931

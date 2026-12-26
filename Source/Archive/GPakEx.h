@@ -67,20 +67,20 @@ namespace GPakEx {
 
   class SecureWordBuffer {
   public:
-    /* 0000 */ std::vector<std::uint32_t> m_words;
+    /* 0000 */ std::vector<unsigned long> m_words;
 
     // OFFSET: 0x0064A1C0
     // FUNCTION: fn_47483
     ~SecureWordBuffer() {
-      SecureZeroMemory(this->m_words.data(), this->m_words.size() * sizeof(std::uint32_t));
+      SecureZeroMemory(this->m_words.data(), this->m_words.size() * sizeof(unsigned long));
     }
 
     // INLINED
-    std::uint32_t* data() {
+    unsigned long* data() {
       return this->m_words.data();
     }
     // INLINED
-    const std::uint32_t* data() const {
+    const unsigned long* data() const {
       return this->m_words.data();
     }
     // INLINED
@@ -93,11 +93,11 @@ namespace GPakEx {
       this->m_words.resize(size);
     }
     // INLINED
-    std::uint32_t& operator[](unsigned int index) {
+    unsigned long& operator[](unsigned int index) {
       return this->m_words[index];
     }
     // INLINED
-    std::uint32_t operator[](unsigned int index) const {
+    unsigned long operator[](unsigned int index) const {
       return this->m_words[index];
     }
   };
@@ -147,6 +147,18 @@ namespace GPakEx {
   public:
     // OFFSET: 0x00649930
     // FUNCTION: fn_52553
+    // OFFSET: 0x00656E80
+    // FUNCTION: fn_52723
+    // OFFSET: 0x006499E0
+    // FUNCTION: fn_52683
+    // OFFSET: 0x00649AF0
+    // FUNCTION: fn_52680
+    // OFFSET: 0x00649A40
+    // FUNCTION: fn_52693
+    // OFFSET: 0x00656EE0
+    // FUNCTION: fn_52735
+    // OFFSET: 0x00656F40
+    // FUNCTION: fn_52734
     ~BlockCipherFinal() override = default;
     bool IsForwardTransformation() const override;
   };
@@ -254,6 +266,12 @@ namespace GPakEx {
     // FUNCTION: fn_04902
     // OFFSET: 0x00649FB0
     // FUNCTION: fn_04903
+    // OFFSET: 0x00649E30
+    // FUNCTION: fn_52752
+    // OFFSET: 0x0064A0E0
+    // FUNCTION: fn_52582
+    // OFFSET: 0x0064A060
+    // FUNCTION: fn_52725
     ~CipherModeFinal() override = default;
     bool IsForwardTransformation() const override;
   };
@@ -363,6 +381,9 @@ namespace GPakEx {
 
       /* 0004 */ FixedSecureBlock<std::uint32_t, 8> m_key{};
 
+      // OFFSET: 0x00657580
+      // FUNCTION: fn_52552
+      ~Base() override = default;
       unsigned int BlockSize() const override;
       unsigned int KeyLength() const override;
       void SetKey(std::span<const std::uint8_t> key) override;
@@ -370,12 +391,16 @@ namespace GPakEx {
 
     class Enc : public Base {
     public:
+      // OFFSET: 0x006577B0
+      // FUNCTION: fn_52699
       ~Enc() override = default;
       void ProcessAndXorBlock(const std::uint8_t* inBlock, const std::uint8_t* xorBlock, std::uint8_t* outBlock) const override;
     };
 
     class Dec : public Base {
     public:
+      // OFFSET: 0x006575E0
+      // FUNCTION: fn_52719
       ~Dec() override = default;
       void ProcessAndXorBlock(const std::uint8_t* inBlock, const std::uint8_t* xorBlock, std::uint8_t* outBlock) const override;
     };
@@ -420,7 +445,7 @@ namespace GPakEx {
 
       // OFFSET: 0x0064A730
       // FUNCTION: fn_04908
-      __declspec(noinline) ~Base() override = default;
+      ~Base() override = default;
       unsigned int BlockSize() const override;
       unsigned int KeyLength() const override;
       void SetKey(std::span<const std::uint8_t> key) override;
@@ -455,7 +480,7 @@ namespace GPakEx {
 
       // OFFSET: 0x0064A880
       // FUNCTION: fn_04909
-      __declspec(noinline) ~Base() override = default;
+      ~Base() override = default;
       unsigned int BlockSize() const override;
       unsigned int KeyLength() const override;
       void SetKey(std::span<const std::uint8_t> key) override;

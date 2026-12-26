@@ -169,7 +169,7 @@ bool SnapObject::ContainsAbove(SnapObject* target) {
     return false;
   }
 
-  for (auto next = this->edges[1].begin(); next != this->edges[1].end(); ++next) {
+  for (auto next = this->edges[snapTop].begin(); next != this->edges[snapTop].end(); ++next) {
     if ((*next)->ContainsUpward(target)) {
       return true;
     }
@@ -193,7 +193,8 @@ bool CSnapMgr::ConnectedToRoot(UIWindow* window) {
 // OFFSET: 0x007E2D40
 // FUNCTION: fn_51547
 bool SnapObject::Overlaps(int start, int otherStart, int end, int otherEnd) const {
-  return (end >= otherStart && end <= otherEnd) || (otherEnd >= start && otherEnd <= end) || (start >= otherStart && start <= otherEnd) || (otherStart >= start && otherStart <= end);
+  return (end >= otherStart && end <= otherEnd) || (otherEnd >= start && otherEnd <= end) || (start >= otherStart && start <= otherEnd) ||
+         (otherStart >= start && otherStart <= end);
 }
 
 // OFFSET: 0x007E2770
@@ -253,7 +254,8 @@ void SnapObject::Remove(SnapObject* object) {
     return;
   }
 
-  for (int side = 0; side < 4; ++side) {
+  const int edgeCount = sizeof(this->edges) / sizeof(this->edges[0]);
+  for (int side = 0; side < edgeCount; ++side) {
     for (auto node = this->edges[side].begin(); node != this->edges[side].end(); ++node) {
       if (*node == object) {
         this->edges[side].erase(node);
@@ -411,7 +413,7 @@ void SnapObject::MoveBranch(int dx, int dy, int side) {
 // FUNCTION: fn_51555
 __forceinline bool CSnapMgr::AtTop(SnapObject* object) {
   int up = 0;
-  object->AccumulateHeight(up, 1);
+  object->AccumulateHeight(up, snapTop);
   return object->window->geometry.y + object->window->geometry.height - up == 0;
 }
 

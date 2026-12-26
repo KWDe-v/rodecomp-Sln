@@ -360,7 +360,6 @@ unsigned char UILapineBox_IngredientListWnd::AddIngredient(std::uint32_t id) {
     return 1;
   }
 
-  UILapineBoxWnd* owner = static_cast<UILapineBoxWnd*>(this->parent);
   UIIngredientInfoWnd* info = new UIIngredientInfoWnd();
   info->SetSize(136, 30);
   info->SetIngredientItem(id);
@@ -380,7 +379,6 @@ unsigned char UILapineBox_IngredientListWnd::AddIngredient(std::uint32_t id) {
   this->SendMsg(this, UM_SETPOS, 0, 0, 0, 0);
   return 1;
 }
-
 
 // OFFSET: 0x005FF210
 // FUNCTION: fn_04141

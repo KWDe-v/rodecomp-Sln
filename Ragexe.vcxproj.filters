@@ -1149,12 +1149,6 @@
     <ClCompile Include="Source\Client\Replay\Replay.cpp">
       <Filter>Source\Client\Replay</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Client\Replay\ReplayControl.cpp">
-      <Filter>Source\Client\Replay</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Client\Replay\ReplayPacketRecorder.cpp">
-      <Filter>Source\Client\Replay</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Client\Session\Session.cpp">
       <Filter>Source\Client\Session</Filter>
     </ClCompile>
@@ -1179,9 +1173,6 @@
     <ClCompile Include="Source\Contents\Actors\ActorComdatAnchors.cpp">
       <Filter>Source\Contents\Actors</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Contents\Actors\ActorGeometry.cpp">
-      <Filter>Source\Contents\Actors</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Contents\Actors\ActorNameCache.cpp">
       <Filter>Source\Contents\Actors</Filter>
     </ClCompile>
@@ -1203,13 +1194,19 @@
     <ClCompile Include="Source\Contents\Actors\AttackMotion.cpp">
       <Filter>Source\Contents\Actors</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Contents\Actors\CharacterNpc.cpp">
+      <Filter>Source\Contents\Actors</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Contents\Actors\CharacterRender.cpp">
       <Filter>Source\Contents\Actors</Filter>
     </ClCompile>
     <ClCompile Include="Source\Contents\Actors\GameActor.cpp">
       <Filter>Source\Contents\Actors</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Contents\Actors\GameObject.cpp">
+    <ClCompile Include="Source\Contents\Actors\GameActorSkills.cpp">
+      <Filter>Source\Contents\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Contents\Actors\GrannyGameActor.cpp">
       <Filter>Source\Contents\Actors</Filter>
     </ClCompile>
     <ClCompile Include="Source\Contents\Actors\GroundScope.cpp">
@@ -1221,19 +1218,10 @@
     <ClCompile Include="Source\Contents\Actors\MercenaryAI.cpp">
       <Filter>Source\Contents\Actors</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Contents\Actors\MousePointer.cpp">
-      <Filter>Source\Contents\Actors</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Contents\Actors\Player.cpp">
       <Filter>Source\Contents\Actors</Filter>
     </ClCompile>
     <ClCompile Include="Source\Contents\Actors\PlayerNameDictionary.cpp">
-      <Filter>Source\Contents\Actors</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Contents\Actors\RenderObject.cpp">
-      <Filter>Source\Contents\Actors</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Contents\Actors\RenderObjectState.cpp">
       <Filter>Source\Contents\Actors</Filter>
     </ClCompile>
     <ClCompile Include="Source\Contents\Actors\Resources\BodyResources.cpp">
@@ -1324,12 +1312,6 @@
       <Filter>Source\Contents\Effects\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Contents\Effects\Core\Effect.cpp">
-      <Filter>Source\Contents\Effects\Core</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Contents\Effects\Core\EffectActor.cpp">
-      <Filter>Source\Contents\Effects\Core</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Contents\Effects\Core\EffectAttachments.cpp">
       <Filter>Source\Contents\Effects\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Contents\Effects\Core\EffectForceRender.cpp">
@@ -1782,6 +1764,9 @@
     <ClCompile Include="Source\Contents\InstantVar.cpp">
       <Filter>Source\Contents</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Contents\Items\BarterMarketItem.cpp">
+      <Filter>Source\Contents\Items</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Contents\Items\BarterMarketItemMgr.cpp">
       <Filter>Source\Contents\Items</Filter>
     </ClCompile>
@@ -1797,9 +1782,6 @@
     <ClCompile Include="Source\Contents\Items\ItemDBToIDMgr.cpp">
       <Filter>Source\Contents\Items</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Contents\Items\ItemDescription.cpp">
-      <Filter>Source\Contents\Items</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Contents\Items\ItemInfo.cpp">
       <Filter>Source\Contents\Items</Filter>
     </ClCompile>
@@ -1807,9 +1789,6 @@
       <Filter>Source\Contents\Items</Filter>
     </ClCompile>
     <ClCompile Include="Source\Contents\Items\ItemLink.cpp">
-      <Filter>Source\Contents\Items</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Contents\Items\ItemNaming.cpp">
       <Filter>Source\Contents\Items</Filter>
     </ClCompile>
     <ClCompile Include="Source\Contents\Items\ItemReformMgr.cpp">
@@ -1870,6 +1849,9 @@
       <Filter>Source\Contents\Messenger</Filter>
     </ClCompile>
     <ClCompile Include="Source\Contents\Messenger\MessengerMember.cpp">
+      <Filter>Source\Contents\Messenger</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Contents\Messenger\UIDragMiniPartyWnd.cpp">
       <Filter>Source\Contents\Messenger</Filter>
     </ClCompile>
     <ClCompile Include="Source\Contents\Messenger\WhisperBlockMgr.cpp">
@@ -1956,25 +1938,13 @@
     <ClCompile Include="Source\Contents\Movies\BinkMovies.cpp">
       <Filter>Source\Contents\Movies</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Contents\Navigation\NavigationCandidates.cpp">
-      <Filter>Source\Contents\Navigation</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Contents\Navigation\NavigationDestinations.cpp">
-      <Filter>Source\Contents\Navigation</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Contents\Navigation\NavigationGraph.cpp">
       <Filter>Source\Contents\Navigation</Filter>
     </ClCompile>
     <ClCompile Include="Source\Contents\Navigation\NavigationLink.cpp">
       <Filter>Source\Contents\Navigation</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Contents\Navigation\NavigationRequest.cpp">
-      <Filter>Source\Contents\Navigation</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Contents\Navigation\NavigationRoute.cpp">
-      <Filter>Source\Contents\Navigation</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Contents\Navigation\NavigationSource.cpp">
       <Filter>Source\Contents\Navigation</Filter>
     </ClCompile>
     <ClCompile Include="Source\Contents\Navigation\NpcLocationRadius.cpp">
@@ -2499,9 +2469,6 @@
     <ClCompile Include="Source\Render\DX9\DeviceOwnerDX9.cpp">
       <Filter>Source\Render\DX9</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Render\DX9\DeviceRecoveryDX9.cpp">
-      <Filter>Source\Render\DX9</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Render\DX9\DeviceStateDX9.cpp">
       <Filter>Source\Render\DX9</Filter>
     </ClCompile>
@@ -2689,9 +2656,6 @@
       <Filter>Source\Resource</Filter>
     </ClCompile>
     <ClCompile Include="Source\Resource\ResourceAliases.cpp">
-      <Filter>Source\Resource</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Resource\ResourceFailures.cpp">
       <Filter>Source\Resource</Filter>
     </ClCompile>
     <ClCompile Include="Source\Resource\ResourceMgr.cpp">
@@ -3255,6 +3219,9 @@
     <ClCompile Include="Source\UI\Party\UIJobSlotButton.cpp">
       <Filter>Source\UI\Party</Filter>
     </ClCompile>
+    <ClCompile Include="Source\UI\Party\UIMiniPartyInfoWnd.cpp">
+      <Filter>Source\UI\Party</Filter>
+    </ClCompile>
     <ClCompile Include="Source\UI\Party\UIMiniPartyWnd.cpp">
       <Filter>Source\UI\Party</Filter>
     </ClCompile>
@@ -3333,9 +3300,6 @@
     <ClCompile Include="Source\UI\Shop\MerchantShopRefresh.cpp">
       <Filter>Source\UI\Shop</Filter>
     </ClCompile>
-    <ClCompile Include="Source\UI\Shop\PriceColor.cpp">
-      <Filter>Source\UI\Shop</Filter>
-    </ClCompile>
     <ClCompile Include="Source\UI\Shop\PriceCommission.cpp">
       <Filter>Source\UI\Shop</Filter>
     </ClCompile>
@@ -3346,9 +3310,6 @@
       <Filter>Source\UI\Shop</Filter>
     </ClCompile>
     <ClCompile Include="Source\UI\Shop\UIMerchantShopTitle.cpp">
-      <Filter>Source\UI\Shop</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\UI\Shop\UISerachStoreInfoWnd.cpp">
       <Filter>Source\UI\Shop</Filter>
     </ClCompile>
     <ClCompile Include="Source\UI\Shortcuts\NormalItemSlotLoad.cpp">
@@ -3423,16 +3384,10 @@
     <ClCompile Include="Source\UI\StylingShop\UIStylingShopWnd.cpp">
       <Filter>Source\UI\StylingShop</Filter>
     </ClCompile>
-    <ClCompile Include="Source\UI\Text\ColoredText.cpp">
-      <Filter>Source\UI\Text</Filter>
-    </ClCompile>
     <ClCompile Include="Source\UI\Text\ItemLinkDisplay.cpp">
       <Filter>Source\UI\Text</Filter>
     </ClCompile>
     <ClCompile Include="Source\UI\Text\PixelTextWrapping.cpp">
-      <Filter>Source\UI\Text</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\UI\Text\TextLinkInfo.cpp">
       <Filter>Source\UI\Text</Filter>
     </ClCompile>
     <ClCompile Include="Source\UI\Text\TextMarkup.cpp">
@@ -3504,7 +3459,13 @@
     <ClCompile Include="Source\UI\Window\UIControl.cpp">
       <Filter>Source\UI\Window</Filter>
     </ClCompile>
+    <ClCompile Include="Source\UI\Window\UIEditBoxControl.cpp">
+      <Filter>Source\UI\Window</Filter>
+    </ClCompile>
     <ClCompile Include="Source\UI\Window\UIFrameWnd.cpp">
+      <Filter>Source\UI\Window</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\UI\Window\UIImageTextButtonControl.cpp">
       <Filter>Source\UI\Window</Filter>
     </ClCompile>
     <ClCompile Include="Source\UI\Window\UIRadioItem.cpp">
@@ -3519,6 +3480,9 @@
     <ClCompile Include="Source\UI\Window\UITab.cpp">
       <Filter>Source\UI\Window</Filter>
     </ClCompile>
+    <ClCompile Include="Source\UI\Window\UITextButtonControl.cpp">
+      <Filter>Source\UI\Window</Filter>
+    </ClCompile>
     <ClCompile Include="Source\UI\Window\UIWindow.cpp">
       <Filter>Source\UI\Window</Filter>
     </ClCompile>
@@ -3528,13 +3492,7 @@
     <ClCompile Include="Source\UI\Window\UIWindowMgr.cpp">
       <Filter>Source\UI\Window</Filter>
     </ClCompile>
-    <ClCompile Include="Source\UI\Window\WindowAncestry.cpp">
-      <Filter>Source\UI\Window</Filter>
-    </ClCompile>
     <ClCompile Include="Source\UI\Window\WindowBackground.cpp">
-      <Filter>Source\UI\Window</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\UI\Window\WindowBorder.cpp">
       <Filter>Source\UI\Window</Filter>
     </ClCompile>
     <ClCompile Include="Source\UI\Window\WindowDialogs.cpp">
@@ -3567,17 +3525,11 @@
     <ClCompile Include="Source\UI\Window\WindowRetirement.cpp">
       <Filter>Source\UI\Window</Filter>
     </ClCompile>
-    <ClCompile Include="Source\UI\Window\WindowSprite.cpp">
-      <Filter>Source\UI\Window</Filter>
-    </ClCompile>
     <ClCompile Include="Source\UI\Window\WindowTitlebar.cpp">
       <Filter>Source\UI\Window</Filter>
     </ClCompile>
     <ClCompile Include="Source\Utility\AES.cpp">
       <Filter>Source\Utility</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Utility\Async\AsyncDiagnostic.cpp">
-      <Filter>Source\Utility\Async</Filter>
     </ClCompile>
     <ClCompile Include="Source\Utility\Async\NAsyncWork.cpp">
       <Filter>Source\Utility\Async</Filter>
@@ -4094,6 +4046,9 @@
     <ClInclude Include="Source\Contents\Actors\AccessoryId.h">
       <Filter>Source\Contents\Actors</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Contents\Actors\ActorEntry.h">
+      <Filter>Source\Contents\Actors</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Contents\Actors\ActorEnums.h">
       <Filter>Source\Contents\Actors</Filter>
     </ClInclude>
@@ -4454,6 +4409,9 @@
     <ClInclude Include="Source\Contents\Effects\Skills\NyanggrassEffect.h">
       <Filter>Source\Contents\Effects\Skills</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Contents\Effects\Skills\PartyMemberEffects.h">
+      <Filter>Source\Contents\Effects\Skills</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Contents\Effects\Skills\PokJukEffect.h">
       <Filter>Source\Contents\Effects\Skills</Filter>
     </ClInclude>
@@ -4664,6 +4622,9 @@
     <ClInclude Include="Source\Contents\Items\ItemResources.h">
       <Filter>Source\Contents\Items</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Contents\Items\ItemSlotRecords.h">
+      <Filter>Source\Contents\Items</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Contents\Items\ItemType.h">
       <Filter>Source\Contents\Items</Filter>
     </ClInclude>
@@ -4766,6 +4727,9 @@
     <ClInclude Include="Source\Contents\Movies\BinkMovies.h">
       <Filter>Source\Contents\Movies</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Contents\Navigation\NaviCell.h">
+      <Filter>Source\Contents\Navigation</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Contents\Navigation\NavigationManager.h">
       <Filter>Source\Contents\Navigation</Filter>
     </ClInclude>
@@ -4859,6 +4823,9 @@
     <ClInclude Include="Source\Contents\Skills\PlayerSkillBundle.h">
       <Filter>Source\Contents\Skills</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Contents\Skills\SkillActionForms.h">
+      <Filter>Source\Contents\Skills</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Contents\Skills\SkillId.h">
       <Filter>Source\Contents\Skills</Filter>
     </ClInclude>
@@ -4890,6 +4857,9 @@
       <Filter>Source\Contents\Sprites</Filter>
     </ClInclude>
     <ClInclude Include="Source\Contents\Sprites\SpriteLayerOrder.h">
+      <Filter>Source\Contents\Sprites</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Contents\Sprites\SpriteLayerResources.h">
       <Filter>Source\Contents\Sprites</Filter>
     </ClInclude>
     <ClInclude Include="Source\Contents\Sprites\SpriteRidingOffset.h">
@@ -5066,9 +5036,6 @@
     <ClInclude Include="Source\Linkage\Source\Client\Replay\Replay.cpp.h">
       <Filter>Source\Linkage\Source\Client\Replay</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Linkage\Source\Client\Replay\ReplayPacketRecorder.cpp.h">
-      <Filter>Source\Linkage\Source\Client\Replay</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Client\Session\Session.cpp.h">
       <Filter>Source\Linkage\Source\Client\Session</Filter>
     </ClInclude>
@@ -5111,9 +5078,6 @@
     <ClInclude Include="Source\Linkage\Source\Contents\Actors\GameActor.cpp.h">
       <Filter>Source\Linkage\Source\Contents\Actors</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Linkage\Source\Contents\Actors\GameObject.cpp.h">
-      <Filter>Source\Linkage\Source\Contents\Actors</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Contents\Actors\MercenaryAI.cpp.h">
       <Filter>Source\Linkage\Source\Contents\Actors</Filter>
     </ClInclude>
@@ -5121,9 +5085,6 @@
       <Filter>Source\Linkage\Source\Contents\Actors</Filter>
     </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Contents\Actors\PlayerNameDictionary.cpp.h">
-      <Filter>Source\Linkage\Source\Contents\Actors</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Linkage\Source\Contents\Actors\RenderObject.cpp.h">
       <Filter>Source\Linkage\Source\Contents\Actors</Filter>
     </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Contents\Actors\Resources\EquipmentResources.cpp.h">
@@ -5249,9 +5210,6 @@
     <ClInclude Include="Source\Linkage\Source\Contents\Effects\Skills\MonsterSkillEffects.cpp.h">
       <Filter>Source\Linkage\Source\Contents\Effects\Skills</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Linkage\Source\Contents\Effects\Skills\PartyMemberEffects.cpp.h">
-      <Filter>Source\Linkage\Source\Contents\Effects\Skills</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Contents\Effects\Skills\PowderingEffect.cpp.h">
       <Filter>Source\Linkage\Source\Contents\Effects\Skills</Filter>
     </ClInclude>
@@ -5330,9 +5288,6 @@
     <ClInclude Include="Source\Linkage\Source\Contents\Items\EnchantMgr.cpp.h">
       <Filter>Source\Linkage\Source\Contents\Items</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Linkage\Source\Contents\Items\ItemDescription.cpp.h">
-      <Filter>Source\Linkage\Source\Contents\Items</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Contents\Items\ItemInfo.cpp.h">
       <Filter>Source\Linkage\Source\Contents\Items</Filter>
     </ClInclude>
@@ -5340,9 +5295,6 @@
       <Filter>Source\Linkage\Source\Contents\Items</Filter>
     </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Contents\Items\ItemLink.cpp.h">
-      <Filter>Source\Linkage\Source\Contents\Items</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Linkage\Source\Contents\Items\ItemNaming.cpp.h">
       <Filter>Source\Linkage\Source\Contents\Items</Filter>
     </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Contents\Items\ItemReformMgr.cpp.h">
@@ -5432,25 +5384,13 @@
     <ClInclude Include="Source\Linkage\Source\Contents\Movies\BinkMovies.cpp.h">
       <Filter>Source\Linkage\Source\Contents\Movies</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Linkage\Source\Contents\Navigation\NavigationCandidates.cpp.h">
-      <Filter>Source\Linkage\Source\Contents\Navigation</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Linkage\Source\Contents\Navigation\NavigationDestinations.cpp.h">
-      <Filter>Source\Linkage\Source\Contents\Navigation</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Contents\Navigation\NavigationGraph.cpp.h">
       <Filter>Source\Linkage\Source\Contents\Navigation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Contents\Navigation\NavigationLink.cpp.h">
       <Filter>Source\Linkage\Source\Contents\Navigation</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Linkage\Source\Contents\Navigation\NavigationRequest.cpp.h">
-      <Filter>Source\Linkage\Source\Contents\Navigation</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Contents\Navigation\NavigationRoute.cpp.h">
-      <Filter>Source\Linkage\Source\Contents\Navigation</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Linkage\Source\Contents\Navigation\NavigationSource.cpp.h">
       <Filter>Source\Linkage\Source\Contents\Navigation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Contents\Navigation\NpcLocationRadius.cpp.h">
@@ -5763,9 +5703,6 @@
       <Filter>Source\Linkage\Source\Resource\Models</Filter>
     </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Resource\ResourceAliases.cpp.h">
-      <Filter>Source\Linkage\Source\Resource</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Linkage\Source\Resource\ResourceFailures.cpp.h">
       <Filter>Source\Linkage\Source\Resource</Filter>
     </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Resource\ResourceMgr.cpp.h">
@@ -6149,9 +6086,6 @@
     <ClInclude Include="Source\Linkage\Source\UI\Shop\UIMerchantShopTitle.cpp.h">
       <Filter>Source\Linkage\Source\UI\Shop</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Linkage\Source\UI\Shop\UISerachStoreInfoWnd.cpp.h">
-      <Filter>Source\Linkage\Source\UI\Shop</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Linkage\Source\UI\Shortcuts\ShortcutControls.cpp.h">
       <Filter>Source\Linkage\Source\UI\Shortcuts</Filter>
     </ClInclude>
@@ -6191,13 +6125,7 @@
     <ClInclude Include="Source\Linkage\Source\UI\StylingShop\UIStylingShopWnd.cpp.h">
       <Filter>Source\Linkage\Source\UI\StylingShop</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Linkage\Source\UI\Text\ColoredText.cpp.h">
-      <Filter>Source\Linkage\Source\UI\Text</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Linkage\Source\UI\Text\ItemLinkDisplay.cpp.h">
-      <Filter>Source\Linkage\Source\UI\Text</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Linkage\Source\UI\Text\TextLinkInfo.cpp.h">
       <Filter>Source\Linkage\Source\UI\Text</Filter>
     </ClInclude>
     <ClInclude Include="Source\Linkage\Source\UI\Text\TextMarkup.cpp.h">
@@ -6257,6 +6185,9 @@
     <ClInclude Include="Source\Linkage\Source\UI\Window\UIRegisterMgr.cpp.h">
       <Filter>Source\Linkage\Source\UI\Window</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Linkage\Source\UI\Window\UITextButtonControl.cpp.h">
+      <Filter>Source\Linkage\Source\UI\Window</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Linkage\Source\UI\Window\UIWindow.cpp.h">
       <Filter>Source\Linkage\Source\UI\Window</Filter>
     </ClInclude>
@@ -6264,9 +6195,6 @@
       <Filter>Source\Linkage\Source\UI\Window</Filter>
     </ClInclude>
     <ClInclude Include="Source\Linkage\Source\UI\Window\UIWindowMgr.cpp.h">
-      <Filter>Source\Linkage\Source\UI\Window</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Linkage\Source\UI\Window\WindowAncestry.cpp.h">
       <Filter>Source\Linkage\Source\UI\Window</Filter>
     </ClInclude>
     <ClInclude Include="Source\Linkage\Source\UI\Window\WindowDialogs.cpp.h">
@@ -6291,9 +6219,6 @@
       <Filter>Source\Linkage\Source\UI\Window</Filter>
     </ClInclude>
     <ClInclude Include="Source\Linkage\Source\UI\Window\WindowRetirement.cpp.h">
-      <Filter>Source\Linkage\Source\UI\Window</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Linkage\Source\UI\Window\WindowSprite.cpp.h">
       <Filter>Source\Linkage\Source\UI\Window</Filter>
     </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Utility\AES.cpp.h">
@@ -6368,6 +6293,9 @@
     <ClInclude Include="Source\Network\NIPAddr.h">
       <Filter>Source\Network</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Network\Packets\ActiveQuestPacket.h">
+      <Filter>Source\Network\Packets</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Network\Packets\ActorEntryPacket.h">
       <Filter>Source\Network\Packets</Filter>
     </ClInclude>
@@ -6377,10 +6305,16 @@
     <ClInclude Include="Source\Network\Packets\ClientOptionPacket.h">
       <Filter>Source\Network\Packets</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Network\Packets\ContactNpcPacket.h">
+      <Filter>Source\Network\Packets</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Network\Packets\ExecutableDigestPacket.h">
       <Filter>Source\Network\Packets</Filter>
     </ClInclude>
     <ClInclude Include="Source\Network\Packets\GameTickPacket.h">
+      <Filter>Source\Network\Packets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Network\Packets\InventoryTabPacket.h">
       <Filter>Source\Network\Packets</Filter>
     </ClInclude>
     <ClInclude Include="Source\Network\Packets\ModeResultEnums.h">
@@ -6401,10 +6335,16 @@
     <ClInclude Include="Source\Network\Packets\PartyJoinPacket.h">
       <Filter>Source\Network\Packets</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Network\Packets\ProgressPacket.h">
+      <Filter>Source\Network\Packets</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Network\Packets\UiOpenPacket.h">
       <Filter>Source\Network\Packets</Filter>
     </ClInclude>
     <ClInclude Include="Source\Network\Packets\UseSkillPacket.h">
+      <Filter>Source\Network\Packets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Network\Packets\ZoneEnterPacket.h">
       <Filter>Source\Network\Packets</Filter>
     </ClInclude>
     <ClInclude Include="Source\Network\TextEncoding.h">
@@ -6642,9 +6582,6 @@
       <Filter>Source\Resource</Filter>
     </ClInclude>
     <ClInclude Include="Source\Resource\ResourceByteReader.h">
-      <Filter>Source\Resource</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Resource\ResourceFailures.h">
       <Filter>Source\Resource</Filter>
     </ClInclude>
     <ClInclude Include="Source\Resource\ResourceMgr.h">
@@ -7490,9 +7427,6 @@
     <ClInclude Include="Source\UI\Rodex\UIRodexInboxWnd.h">
       <Filter>Source\UI\Rodex</Filter>
     </ClInclude>
-    <ClInclude Include="Source\UI\RuneSystem\UIRuneSystemWindows.h">
-      <Filter>Source\UI\RuneSystem</Filter>
-    </ClInclude>
     <ClInclude Include="Source\UI\RuneSystem\UIRuneSystemWnd.h">
       <Filter>Source\UI\RuneSystem</Filter>
     </ClInclude>
@@ -7856,6 +7790,9 @@
     <ClInclude Include="Source\Utility\Math\Int64Math.h">
       <Filter>Source\Utility\Math</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Utility\Math\Plane3d.h">
+      <Filter>Source\Utility\Math</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Utility\Math\RadialGrid.h">
       <Filter>Source\Utility\Math</Filter>
     </ClInclude>
@@ -8009,9 +7946,6 @@
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\detail\grisu3.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons\detail</Filter>
     </ClInclude>
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\detail\heap_string.hpp">
-      <Filter>ThirdParty\jsoncons\include\jsoncons\detail</Filter>
-    </ClInclude>
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\detail\optional.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons\detail</Filter>
     </ClInclude>
@@ -8024,6 +7958,9 @@
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\detail\string_view.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons\detail</Filter>
     </ClInclude>
+    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\detail\string_wrapper.hpp">
+      <Filter>ThirdParty\jsoncons\include\jsoncons\detail</Filter>
+    </ClInclude>
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\detail\write_number.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons\detail</Filter>
     </ClInclude>
@@ -8031,15 +7968,6 @@
       <Filter>ThirdParty\jsoncons\include\jsoncons</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\encode_traits.hpp">
-      <Filter>ThirdParty\jsoncons\include\jsoncons</Filter>
-    </ClInclude>
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\extension_traits.hpp">
-      <Filter>ThirdParty\jsoncons\include\jsoncons</Filter>
-    </ClInclude>
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\item_event_reader.hpp">
-      <Filter>ThirdParty\jsoncons\include\jsoncons</Filter>
-    </ClInclude>
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\item_event_visitor.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\json.hpp">
@@ -8099,6 +8027,9 @@
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\json_visitor.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons</Filter>
     </ClInclude>
+    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\json_visitor2.hpp">
+      <Filter>ThirdParty\jsoncons\include\jsoncons</Filter>
+    </ClInclude>
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\pretty_print.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons</Filter>
     </ClInclude>
@@ -8114,6 +8045,9 @@
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\source_adaptor.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons</Filter>
     </ClInclude>
+    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\staj2_cursor.hpp">
+      <Filter>ThirdParty\jsoncons\include\jsoncons</Filter>
+    </ClInclude>
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\staj_cursor.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons</Filter>
     </ClInclude>
@@ -8124,6 +8058,9 @@
       <Filter>ThirdParty\jsoncons\include\jsoncons</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\text_source_adaptor.hpp">
+      <Filter>ThirdParty\jsoncons\include\jsoncons</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\traits_extension.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\typed_array_view.hpp">
@@ -8180,6 +8117,9 @@
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\cbor\cbor_cursor.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons_ext\cbor</Filter>
     </ClInclude>
+    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\cbor\cbor_cursor2.hpp">
+      <Filter>ThirdParty\jsoncons\include\jsoncons_ext\cbor</Filter>
+    </ClInclude>
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\cbor\cbor_detail.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons_ext\cbor</Filter>
     </ClInclude>
@@ -8187,9 +8127,6 @@
       <Filter>ThirdParty\jsoncons\include\jsoncons_ext\cbor</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\cbor\cbor_error.hpp">
-      <Filter>ThirdParty\jsoncons\include\jsoncons_ext\cbor</Filter>
-    </ClInclude>
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\cbor\cbor_event_reader.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons_ext\cbor</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\cbor\cbor_options.hpp">
@@ -8282,15 +8219,6 @@
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonpointer\jsonpointer_error.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons_ext\jsonpointer</Filter>
     </ClInclude>
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\compilation_context.hpp">
-      <Filter>ThirdParty\jsoncons\include\jsoncons_ext\jsonschema</Filter>
-    </ClInclude>
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\draft7\keyword_factory.hpp">
-      <Filter>ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\draft7</Filter>
-    </ClInclude>
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\draft7\schema_draft7.hpp">
-      <Filter>ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\draft7</Filter>
-    </ClInclude>
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\format_validator.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons_ext\jsonschema</Filter>
     </ClInclude>
@@ -8303,19 +8231,25 @@
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\jsonschema_error.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons_ext\jsonschema</Filter>
     </ClInclude>
+    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\jsonschema_version.hpp">
+      <Filter>ThirdParty\jsoncons\include\jsoncons_ext\jsonschema</Filter>
+    </ClInclude>
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\keyword_validator.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons_ext\jsonschema</Filter>
     </ClInclude>
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\keywords.hpp">
+    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\keyword_validator_factory.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons_ext\jsonschema</Filter>
     </ClInclude>
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\schema.hpp">
+    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\schema_draft7.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons_ext\jsonschema</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\schema_location.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons_ext\jsonschema</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\schema_version.hpp">
+      <Filter>ThirdParty\jsoncons\include\jsoncons_ext\jsonschema</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\subschema.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons_ext\jsonschema</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\mergepatch\mergepatch.hpp">
@@ -8333,13 +8267,13 @@
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\msgpack\msgpack_cursor.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons_ext\msgpack</Filter>
     </ClInclude>
+    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\msgpack\msgpack_cursor2.hpp">
+      <Filter>ThirdParty\jsoncons\include\jsoncons_ext\msgpack</Filter>
+    </ClInclude>
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\msgpack\msgpack_encoder.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons_ext\msgpack</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\msgpack\msgpack_error.hpp">
-      <Filter>ThirdParty\jsoncons\include\jsoncons_ext\msgpack</Filter>
-    </ClInclude>
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\msgpack\msgpack_event_reader.hpp">
       <Filter>ThirdParty\jsoncons\include\jsoncons_ext\msgpack</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\msgpack\msgpack_options.hpp">

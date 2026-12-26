@@ -35,7 +35,7 @@ struct ActorNameTitlePacket;
 struct PlayerNameUpdatePacket;
 struct AchievementStatePacket;
 struct AchievementRecordPacket;
-struct BuyingStoreResultPacket;
+struct PACKET_ZC_ACK_OPEN_GUILD_STORAGE;
 struct GameOptionEntry;
 class CWorld;
 struct RenewQuestOngoingInfo;
@@ -127,7 +127,7 @@ public:
   CGameMode();
   int SendMsg(int event, int argument1, int argument2, int argument3, int argument4) override;
   void ReceiveStorageClose(const AchievementStatePacket* packet);
-  void ReceiveBuyingStoreResult(const BuyingStoreResultPacket* packet);
+  void ReceiveGuildStorageOpenAck(const PACKET_ZC_ACK_OPEN_GUILD_STORAGE* packet);
   void ReceiveAchievementList(int count, int score, short achievementLevel, int completed, int total, const AchievementRecordPacket* packets);
   void ReceiveMacroReporterList(int count, const int* aids);
   /* 0058 */ int areaBounds[4];
@@ -253,7 +253,7 @@ public:
   /* 0604 */ std::list<UIWindow*> notificationWindows;
   /* 060C */ unsigned char sameMapMove;
   /* 060D */ unsigned char padding_060D[0x3];
-  /* 0610 */ std::vector<std::uint32_t> spriteMirrorActorIds;
+  /* 0610 */ std::vector<unsigned long> spriteMirrorActorIds;
   /* 061C */ UIBroadcastBalloon* broadcastBalloon;
   /* 0620 */ UIBroadcastBalloon* noticeBalloon;
   /* 0624 */ unsigned char isInitializing;
@@ -279,7 +279,7 @@ public:
   void UpdateCursorOffset(ActorPickInfo* pick, int handled);
   void InitializeState();
   __declspec(noinline) std::string GetMapResource(unsigned int index);
-  void RequestPlayerAction(int target, int argument);
+  void RequestPlayerAction(std::uint32_t target, int argument);
   void UpdateLoopSounds();
   void FollowHoverActor();
   void SendPendingStatPoints();
@@ -390,9 +390,9 @@ public:
   void ReceiveGuildAllyRequest(const unsigned char* packet);
   void ReceiveItemThrowAck(const unsigned char* packet);
   void ReceiveEquipAck(const unsigned char* packet);
-  void ReceiveToggleNotice(const unsigned char* packet);
+  void ReceivePartyConfig(const unsigned char* packet);
   void ReceiveSound(const unsigned char* packet);
-  void ReceivePendingResult(const unsigned char* packet);
+  void ReceiveCashPointUpdate(const unsigned char* packet);
   void ReceiveNoticeResult14(const unsigned char* packet);
   void ReceivePetAct(unsigned char* packet);
   void PlayBgm(unsigned char type, std::string name);
@@ -436,8 +436,8 @@ public:
   void SpawnSkillWarningPlanes(std::uint32_t aid, std::uint16_t skillId, int level, std::int16_t x, std::int16_t y, int duration);
   void ReceiveRodexMailDeleteResult(int mailId, int result);
   void ReceiveItemReward2(const unsigned char* data);
-  void ApplyItemReward(ITEM_INFO reward, unsigned char result, std::uint16_t weight);
-  void ReceiveItemReward(const unsigned char* data);
+  void ApplyMailAttachResult(ITEM_INFO reward, unsigned char result, std::uint16_t weight);
+  void ReceiveMailAttachResult(const unsigned char* data);
   void ReceiveWindow181Message(const unsigned char* packet);
   void ReceiveNamedResultNotice(const unsigned char* packet);
   void ReceiveWhisperFilterResult(const unsigned char* packet);
@@ -525,7 +525,8 @@ public:
   void ReceiveSkillInfoUpdate2(const unsigned char* data);
   void LaunchNumberEffect(const vector3d& position, int value, std::uint32_t color, std::uint32_t masterGid);
   void AddGroundItem(
-    std::uint32_t aid, int itemId, unsigned char identified, std::int16_t count, std::int16_t column, std::int16_t row, unsigned char subColumn, unsigned char subRow
+    std::uint32_t aid, int itemId, unsigned char identified, std::int16_t count, std::int16_t column, std::int16_t row, unsigned char subColumn,
+    unsigned char subRow
   );
   void ReceiveSkillInfoList3(const unsigned char* data);
   void ForwardWindowCommand(WindowCommandPacket* packet);
@@ -620,7 +621,7 @@ public:
   void ReceiveWindow154Result(std::int16_t value);
   void ReceivePlayerDuration(const unsigned char* packet);
   void ReceiveFailureNotice(const unsigned char* packet);
-  void ReceiveServerRateNotice(const unsigned char* packet);
+  void ReceivePartySetting(const unsigned char* packet);
   void ReceiveRequestResult(const unsigned char* packet);
   void ReceivePackageItemTest(const unsigned char* packet);
   void ReceiveDdukddakBoxTest(const unsigned char* packet);
@@ -759,7 +760,10 @@ public:
   void ReceiveGuildStorageLogItems(const unsigned char* data);
   void ReceiveWhisper2(const unsigned char* data);
   void ProcessWhisper(int shortcutId, std::string name, std::string text, bool flag);
-  void SpawnGroundSkill(std::uint32_t aid, std::uint32_t owner, int characterId, std::int16_t x, std::int16_t y, int type, signed char range, unsigned char visible, unsigned char level);
+  void SpawnGroundSkill(
+    std::uint32_t aid, std::uint32_t owner, int characterId, std::int16_t x, std::int16_t y, int type, signed char range, unsigned char visible,
+    unsigned char level
+  );
   void Zc_Skill_Entry(unsigned char* record);
   void ReceiveStatusChangeEntry(const unsigned char* record);
   void ReceiveBroadcastBalloonNotice(const unsigned char* packet);
@@ -778,14 +782,14 @@ public:
   void ReceiveSummonHpInit(const unsigned char* buffer);
   void ReceiveSummonHpUpdate(const unsigned char* buffer);
   void ReceiveGameOptionResult(int command, int result, int enabled);
-  void ReceiveCharViewResult(const unsigned char* packet);
+  void ReceiveSwapEquipItemResult(const unsigned char* packet);
   void SpawnArrowEffect(const vector3d* source, std::uint32_t target, float speed, int job);
   void SpawnArrowEffectToPosition(const vector3d* source, const vector3d* target, float speed);
   void UnusedArrowStub(int a, int b, int c, int d, int e, int f, int g, int h, int i, int j);
   void LaunchBulletSpriteEffect(const vector3d* position, int actorId, float scale, int job);
   bool UpdateReplayPause(bool resume);
   void SendSyncRequest(bool force);
-  void ReceiveCharacterRenameResult(const unsigned char* packet);
+  void ReceiveStylingShopResult(const unsigned char* packet);
   void ReceiveLapineUpgradeResult(std::int16_t result);
   void ReceiveLapineBoxResult(std::uint16_t result);
   void ReceiveRouletteInfo(const unsigned char* packet);
@@ -968,6 +972,7 @@ public:
   void ReceiveTakeOffEquipAck2(const unsigned char* data);
   void ReceiveGuildDisorganizeReason(const unsigned char* data);
   void ReceivePartyJoinRequest(const unsigned char* data);
+  void ReceivePartyMasterJoinRequest(const unsigned char* data);
   void ReceiveActorProgress(const unsigned char* data);
   void ReceiveAcceptEnterPosition(const unsigned char* data);
   void ReceiveUseItemAck(const unsigned char* data);
@@ -1033,14 +1038,14 @@ public:
   void OpenWordDisplay(CGameActor* actor);
   void ReceiveItem1748List(const unsigned char* packet);
   void ReceiveActorStatusValue(std::uint32_t aid, int status, std::int64_t amount);
-  void ReceiveActorSkillResult(const unsigned char* packet);
+  void ReceiveSkillUseAck3(const unsigned char* packet);
   void UpdateSkillCooldown(std::uint16_t skill, std::uint32_t remaining, std::uint32_t duration);
   void LoadCooldownSnapshot(const void* packet);
   void ApplyCooldownStart(const void* packet);
   void LoadCooldownRecords(const void* packet);
   void NotifySkillCasting(
-    std::uint32_t sourceAid, std::uint32_t targetAid, std::uint16_t x, std::uint16_t y, std::uint16_t skillId, int property, int delay, unsigned char silent,
-    int result
+    std::uint32_t sourceAid, std::uint32_t targetAid, std::uint16_t x, std::uint16_t y, std::uint16_t skillId, int property, std::uint32_t delay,
+    unsigned char silent, int result
   );
   void ReceiveItem1718List(const unsigned char* packet);
   void Zc_Spirits2(const unsigned char* data);
@@ -1123,9 +1128,9 @@ public:
   void ReceiveLongParChange(const unsigned char* packet);
   void ReceiveNotifyEffect(const unsigned char* packet);
   void ReceiveTypedItemList(const unsigned char* packet);
-  void ReceiveVendingItemList(int aid, int storeId, char own, int count, std::uint32_t duration, const unsigned char* data, int value, int unused);
+  void ReceiveMyBuyingStoreItemList(int aid, int storeId, char own, int count, std::uint32_t duration, const unsigned char* data, int value, int unused);
   void ReceiveVendingItemList2(int aid, int storeId, char own, int count, std::uint32_t duration, const unsigned char* data);
-  void ReceiveVendingItemSoldNow(const unsigned char* data);
+  void ReceiveBuyingStoreItemUpdate(const unsigned char* data);
   void ProcessBuyingStorePurchase(int updateTime, int itemId, int amount, int zeny, int zenyLimit, int charId);
   void ReceiveBuyingStorePurchase(const unsigned char* packet);
   void ReceiveNotifyHpToGroupmR2(const unsigned char* packet);
@@ -1166,7 +1171,7 @@ public:
   void ReceiveRandomOptionSimulation(const unsigned char* packet);
   void ReceiveBuyingStoreOpenResult(const unsigned char* packet);
   void ReceiveExpChange(const unsigned char* packet);
-  void ReceiveItemObtainNotice(const unsigned char* packet);
+  void ReceiveWeaponRefineResult(const unsigned char* packet);
   void ReceiveTakeOffEquipItemResult(const unsigned char* packet);
   void ReceiveBuyingStoreSellResult(const unsigned char* packet);
   void ReceivePartyItemPickupNotice(const unsigned char* packet);
@@ -1224,7 +1229,7 @@ public:
   void ReceiveRefineStatusGraded(const char* playerName, int itemId, unsigned char refine, unsigned char grade, bool success);
   void ReceiveItemObtainBroadcast(const unsigned char* data, bool package);
   void ReceiveRateInfo(const unsigned char* packet);
-  void ReceiveEquipItemNotice(const unsigned char* data);
+  void ReceiveVendingPurchaseResult(const unsigned char* data);
   void ReceiveEquipItemListFlags(const unsigned char* packet);
   void ReceiveParaResultList(const unsigned char* packet);
   void ProcessRightButtonDrag();
@@ -1252,7 +1257,7 @@ public:
     std::uint32_t aid, int job, short cellX, short cellY, unsigned char sex, short head, std::int64_t weaponLook, short accessory, short accessory2,
     short accessory3, short headPalette, short bodyPalette, short robe, std::string name, short bodyCostume
   );
-  void SpawnMirrorActor(std::uint32_t aid, std::uint32_t owner, short x, short y);
+  void SpawnMirrorActor(unsigned long aid, std::uint32_t owner, short x, short y);
   void ReceiveActorMoveEntryOld(const unsigned char* data);
   void ReceiveActorMoveEntryOld2(const unsigned char* data);
   void ReceiveActorMoveEntryNamed(const unsigned char* data);
@@ -1295,7 +1300,9 @@ public:
 
 bool LaunchLuaSkillEffect(int skillId, int level, CGameActor* source, CGameActor* target);
 void LaunchRollingCutterEffect(CGameActor* actor);
-void LaunchSkillCastEffect(CGameMode* mode, CGameActor* source, CGameActor* target, std::uint32_t targetAid, std::uint16_t skillId, short x, short y, int delay);
+void LaunchSkillCastEffect(
+  CGameMode* mode, CGameActor* source, CGameActor* target, std::uint32_t targetAid, std::uint16_t skillId, short x, short y, int delay
+);
 void LaunchSkillActorEffect(CGameActor* actor, short x, short y, std::uint16_t skillId, int delay, int effectId);
 void DecodeSrcDst(const unsigned char* packed, int* srcX, int* srcY, int* dstX, int* dstY, int* subX, int* subY);
 #if defined(_WIN32) && !defined(_WIN64)

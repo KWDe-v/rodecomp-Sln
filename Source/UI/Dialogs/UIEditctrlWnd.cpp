@@ -22,6 +22,7 @@
 #include "UI/Buttons/UICheckBox.h"
 #include "UI/Buttons/UISpriteButton.h"
 #include "UI/Buttons/ButtonState.h"
+#include "UI/Dialogs/MessageBoxType.h"
 #include "UI/Navigation/UIMiniMapWnd.h"
 #include "UI/Edit/UIEditCtrl.h"
 #include "UI/Window/InputFocus.h"
@@ -111,7 +112,7 @@ void UIMiniMapWnd::AddTownMarks() {
     if (info.type == TOWN_INFO_WARP) {
       const int y = this->MapToWindowY(static_cast<float>(info.y), 6);
       const int x = this->MapToWindowX(static_cast<float>(info.x), 6);
-      this->marks[2].push_back(MiniMapMark{x, y});
+      this->marks[2].push_back(NaviCell{x, y});
     } else {
       UIBitmapButton* button = new UIBitmapButton();
       button->SetBitmap(info.image.c_str(), BUTTON_STATE_NORMAL, 0);
@@ -213,7 +214,8 @@ void UIMiniMapWnd::OnCreate(int width, int height) {
   this->FitMapToWindow();
 
   this->questCheckBox = this->AddCheckBox(ID_QUEST, 100, 12, LookupMessage(MSI_MINIMAP_MSG_02), 20, bottom - 19, 1, LookupMessage(MSI_MINIMAP_MSG_03));
-  this->townCheckBox = this->AddCheckBox(ID_TOGGLE_MINIMAP_TOWNS, 100, 12, LookupMessage(MSI_MINIMAP_MSG_04), 120, bottom - 19, 1, LookupMessage(MSI_MINIMAP_MSG_05));
+  this->townCheckBox =
+    this->AddCheckBox(ID_TOGGLE_MINIMAP_TOWNS, 100, 12, LookupMessage(MSI_MINIMAP_MSG_04), 120, bottom - 19, 1, LookupMessage(MSI_MINIMAP_MSG_05));
   this->guildCheckBox = this->AddCheckBox(ID_GUILD, 100, 12, LookupMessage(MSI_MINIMAP_MSG_06), 220, bottom - 19, 1, LookupMessage(MSI_MINIMAP_MSG_07));
   this->AddCloseButton(LookupMessage(MSI_MINIMAP_MSG_01), 0);
   this->AddNumberedButton(356, this->geometry.width - 120, bottom - 23, "minimap\\memo_ready", LookupMessage(MSI_MINIMAP_MSG_08), true);
@@ -266,8 +268,8 @@ void UIMiniMapWnd::OnLBtnDown(int x, int y) {
     if (x >= 2 && y >= 19 && this->geometry.width - 2 >= x && this->geometry.height - 19 >= y && this->dragging) {
       this->dragging = 0;
       int clickX = x - 6;
-      g_windowMgr.miniMapWndInfo.y = y - 6;
-      g_windowMgr.miniMapWndInfo.x = clickX < 0 ? 0 : clickX;
+      g_windowMgr.miniMapWndInfo.memoY = y - 6;
+      g_windowMgr.miniMapWndInfo.memoX = clickX < 0 ? 0 : clickX;
       g_windowMgr.EnsureWindow(WID_EDITCTRLWND);
     }
   } else {
@@ -302,7 +304,9 @@ int UIEditctrlWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argument
       FILE* file = std::fopen(text.c_str(), "ab");
       if (file) {
         std::fseek(file, 0, SEEK_END);
-        text = static_cast<const std::string&>(FormatOwnedString(g_miniMapMemoLineFormat, g_windowMgr.miniMapWndInfo.x, g_windowMgr.miniMapWndInfo.y, this->edit->Text()));
+        text = static_cast<const std::string&>(
+          FormatOwnedString(g_miniMapMemoLineFormat, g_windowMgr.miniMapWndInfo.memoX, g_windowMgr.miniMapWndInfo.memoY, this->edit->Text())
+        );
         std::fwrite(text.c_str(), text.size(), 1, file);
         std::fclose(file);
         if (g_windowMgr.miniMapWnd) {
@@ -350,10 +354,10 @@ void UIMiniMapWnd::UpdatePlayerHead() {
 // FUNCTION: fn_13565
 void UIMiniMapWnd::StoreInfo() {
   if (this->m_saved) {
-    this->m_saved->width = this->geometry.x;
-    this->m_saved->height = this->geometry.y;
-    this->m_saved->expandedWidth = this->geometry.width;
-    this->m_saved->expandedHeight = this->geometry.height;
+    this->m_saved->x = this->geometry.x;
+    this->m_saved->y = this->geometry.y;
+    this->m_saved->width = this->geometry.width;
+    this->m_saved->height = this->geometry.height;
   }
   this->m_saved->showQuests = this->questCheckBox->geometry.state != CHECKBOX_UNCHECKED;
   this->m_saved->showTowns = this->townCheckBox->geometry.state != CHECKBOX_UNCHECKED;
@@ -424,7 +428,9 @@ int UIMiniMapWnd::SaveMemos() {
   const auto tooltipOf = [](const UIBitmapButton* button) -> std::string { return button->m_tooltip; };
   for (int index = 0; index < 20; ++index) {
     if (this->memoButtons[index]->geometry.x > 0 && this->memoButtons[index]->geometry.y > 0) {
-      text = static_cast<const std::string&>(FormatOwnedString(g_miniMapMemoLineFormat, this->memoButtons[index]->geometry.x, this->memoButtons[index]->geometry.y, tooltipOf(this->memoButtons[index]).c_str()));
+      text = static_cast<const std::string&>(FormatOwnedString(
+        g_miniMapMemoLineFormat, this->memoButtons[index]->geometry.x, this->memoButtons[index]->geometry.y, tooltipOf(this->memoButtons[index]).c_str()
+      ));
       std::fwrite(text.c_str(), text.size(), 1, file);
       ++count;
     }
@@ -458,7 +464,7 @@ int UIMiniMapWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argument1
       break;
     default:
       if (argument1 >= 601 && argument1 < 621) {
-        if (g_windowMgr.Confirm(LookupMessage(MSI_MINIMAP_MSG_11), 2, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
+        if (g_windowMgr.Confirm(LookupMessage(MSI_MINIMAP_MSG_11), MESSAGE_BOX_YES_NO, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
           this->memoButtons[argument1 - 601]->SetTooltip("");
           this->memoButtons[argument1 - 601]->Move(-100, -100);
 
@@ -478,7 +484,7 @@ int UIMiniMapWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argument1
           if (extension != std::string::npos) {
             mapName = mapName.substr(0, extension);
           }
-          g_navigationManager.StartNavigation(mapName.c_str(), 0, 5, true, town.x, town.y, 1002);
+          g_navigationManager.StartNavigation(mapName.c_str(), NAVIGATION_TARGET_CELL, 5, true, town.x, town.y, 1002);
         }
         return 0;
       }
@@ -490,7 +496,7 @@ int UIMiniMapWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argument1
         if (extension != std::string::npos) {
           mapName = mapName.substr(0, extension);
         }
-        g_navigationManager.StartNavigation(mapName.c_str(), 0, 5, true, mark->second.first, mark->second.second, 1002);
+        g_navigationManager.StartNavigation(mapName.c_str(), NAVIGATION_TARGET_CELL, 5, true, mark->second.first, mark->second.second, 1002);
       }
       break;
     }
@@ -501,7 +507,7 @@ int UIMiniMapWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argument1
     if (!this->m_saved->IsValid()) {
       this->m_saved->Reset();
     }
-    this->Move(this->m_saved->width, this->m_saved->height);
+    this->Move(this->m_saved->x, this->m_saved->y);
     this->questCheckBox->SetChecked(this->m_saved->showQuests);
     this->townCheckBox->SetChecked(this->m_saved->showTowns);
     this->guildCheckBox->SetChecked(this->m_saved->showMembers);
@@ -519,7 +525,7 @@ int UIMiniMapWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argument1
 
   case UM_MINIMAP_SET_MARK_POS:
     if (static_cast<unsigned>(argument1) <= 2 && argument2 >= 0) {
-      std::vector<MiniMapMark>& markList = this->marks[argument1];
+      std::vector<NaviCell>& markList = this->marks[argument1];
       if (static_cast<unsigned>(argument2) < markList.size()) {
         const int half = argument1 == 2 ? 8 : 6;
         markList[argument2].x = static_cast<int>(static_cast<float>(argument3) * this->scale - half + this->originX);
@@ -532,7 +538,7 @@ int UIMiniMapWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argument1
   case UM_MINIMAP_SET_MARK_COUNT:
     if (argument2 >= 0) {
       if (static_cast<unsigned>(argument2) != this->marks[argument1].size()) {
-        this->marks[argument1].resize(argument2, MiniMapMark{-100, -100});
+        this->marks[argument1].resize(argument2, NaviCell{-100, -100});
         this->Invalidate();
         break;
       }

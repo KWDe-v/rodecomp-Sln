@@ -38,6 +38,7 @@
 #include "UI/Buttons/UIBitmapButton2.h"
 #include "UI/Buttons/UINaviLinkButton.h"
 #include "UI/Buttons/UIItemTagButton.h"
+#include "UI/Dialogs/MessageBoxType.h"
 #include "Contents/Configuration/ServiceConfiguration.h"
 #include "Contents/Configuration/ServiceEnums.h"
 #include "Contents/Tables/TipOfTheDay.h"
@@ -230,53 +231,53 @@ int UIScrollBar::ThumbOffset() {
 // FUNCTION: fn_11278
 int UIScrollBar::Part(int x, int y) {
   if (this->maximum == 0) {
-    return -1;
+    return SB_NULL;
   }
   if (x < 0) {
-    return -1;
+    return SB_NULL;
   }
   if (x >= this->geometry.width) {
-    return -1;
+    return SB_NULL;
   }
   if (y < 0) {
-    return -1;
+    return SB_NULL;
   }
   if (y >= this->geometry.height) {
-    return -1;
+    return SB_NULL;
   }
 
   switch (this->vertical) {
   case SCROLLBAR_HORIZONTAL:
     if (x < this->arrowLength) {
-      return 0;
+      return SB_UPBTN;
     }
     if (x < this->arrowLength + this->ThumbOffset()) {
-      return 1;
+      return SB_UPPAGE;
     }
     if (x < this->arrowLength + this->ThumbLength() + this->ThumbOffset()) {
-      return 2;
+      return SB_THUMB;
     }
     if (x < this->geometry.width - this->arrowLength) {
-      return 3;
+      return SB_DNPAGE;
     }
-    return 4;
+    return SB_DNBTN;
   case SCROLLBAR_VERTICAL:
     if (y < this->arrowLength) {
-      return 0;
+      return SB_UPBTN;
     }
     if (y < this->arrowLength + this->ThumbOffset()) {
-      return 1;
+      return SB_UPPAGE;
     }
     if (y < this->arrowLength + this->ThumbLength() + this->ThumbOffset()) {
-      return 2;
+      return SB_THUMB;
     }
     if (y < this->geometry.height - this->arrowLength) {
-      return 3;
+      return SB_DNPAGE;
     }
-    return 4;
+    return SB_DNBTN;
   }
 
-  return -1;
+  return SB_NULL;
 }
 
 // OFFSET: 0x00890720
@@ -472,11 +473,20 @@ void UIScrollBar::Paint() {
     }
     this->FillRegion(this->geometry.width - this->arrowLength, 0, 13, this->geometry.height, 0xFFFF00FFu);
     if (this->state == SCROLLBAR_STATE_DOWN_HOVER) {
-      this->DrawBitmap(this->geometry.width - this->arrowLength - 1, 0, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\scroll1right.bmp"))), true);
+      this->DrawBitmap(
+        this->geometry.width - this->arrowLength - 1, 0, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\scroll1right.bmp"))),
+        true
+      );
     } else if (this->state == SCROLLBAR_STATE_DOWN_PRESSED) {
-      this->DrawBitmap(this->geometry.width - this->arrowLength - 1, 0, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\scroll1right.bmp"))), true);
+      this->DrawBitmap(
+        this->geometry.width - this->arrowLength - 1, 0, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\scroll1right.bmp"))),
+        true
+      );
     } else {
-      this->DrawBitmap(this->geometry.width - this->arrowLength - 1, 0, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\scroll1right.bmp"))), true);
+      this->DrawBitmap(
+        this->geometry.width - this->arrowLength - 1, 0, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\scroll1right.bmp"))),
+        true
+      );
     }
     {
       const int thumb = this->arrowLength + this->ThumbOffset();
@@ -507,11 +517,20 @@ void UIScrollBar::Paint() {
     }
     this->FillRegion(0, this->geometry.height - this->arrowLength, this->geometry.width, 13, 0xFFFF00FFu);
     if (this->state == SCROLLBAR_STATE_DOWN_HOVER) {
-      this->DrawBitmap(0, this->geometry.height - this->arrowLength - 1, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\scroll0down.bmp"))), true);
+      this->DrawBitmap(
+        0, this->geometry.height - this->arrowLength - 1, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\scroll0down.bmp"))),
+        true
+      );
     } else if (this->state == SCROLLBAR_STATE_DOWN_PRESSED) {
-      this->DrawBitmap(0, this->geometry.height - this->arrowLength - 1, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\scroll0down.bmp"))), true);
+      this->DrawBitmap(
+        0, this->geometry.height - this->arrowLength - 1, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\scroll0down.bmp"))),
+        true
+      );
     } else {
-      this->DrawBitmap(0, this->geometry.height - this->arrowLength - 1, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\scroll0down.bmp"))), true);
+      this->DrawBitmap(
+        0, this->geometry.height - this->arrowLength - 1, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\scroll0down.bmp"))),
+        true
+      );
     }
     {
       const int thumb = this->arrowLength + this->ThumbOffset();
@@ -708,7 +727,6 @@ void UITabControl::AddTab(const char* label, const char* tooltip) {
   this->RecalculateWidths();
 }
 
-
 // OFFSET: 0x00880B20
 // FUNCTION: fn_11283
 int UITabControl::TabCount() {
@@ -817,7 +835,6 @@ void UIEditCtrl_Custom::PaintText() {
   int x = this->labelOffsetX + 3;
   const int y = this->labelOffsetY + this->textY;
   std::string display;
-  FontCache& fonts = g_fontCache;
 
   if (g_windowMgr.GetHoverWindow() == this) {
     this->Synchronize();
@@ -897,7 +914,6 @@ void UIBasicItemCtrl::DrawItemIcon(int x, int y, int, bool compact) {
 
   if (this->m_item.itemIndex > 0 && this->m_item.quantity != 0) {
     const std::string count = FormatOwnedString("%d", this->m_item.quantity);
-    FontCache& fonts = g_fontCache;
     if (compact) {
       this->DrawTextAt(x + 16, y + 20, count.c_str(), 0, 0, 11, 0, 0, 0);
     } else {
@@ -1454,13 +1470,16 @@ int UITabControl::SendMsg(UIWindow* sender, int message, std::intptr_t argument1
     }
 
     if ((this->tabPadding + this->TextWidth(text.c_str(), 0, 0, this->fontSize, 0, 0)) * this->TabCount() >= this->parent->geometry.width - 90) {
-      g_windowMgr.Confirm(LookupMessage(MSI_FAILED_CHANGE_TABNAME), 0, true, false, 0, "메시지", 280, 120, 0);
+      g_windowMgr.Confirm(LookupMessage(MSI_FAILED_CHANGE_TABNAME), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
     } else {
       this->labels[this->activeTabIndex] = text;
       const int previousWidth = this->geometry.width;
       this->RecalculateWidths();
       if (this->parent) {
-        this->parent->SendMsg(this, UM_CHILD_CHANGED, reinterpret_cast<std::intptr_t>(text.c_str()), this->activeTabIndex, previousWidth > this->geometry.width ? previousWidth : 0, 0);
+        this->parent->SendMsg(
+          this, UM_CHILD_CHANGED, reinterpret_cast<std::intptr_t>(text.c_str()), this->activeTabIndex, previousWidth > this->geometry.width ? previousWidth : 0,
+          0
+        );
       }
     }
   }
@@ -1759,7 +1778,6 @@ void UIChatHisBox::Paint() {
   const unsigned int visible = static_cast<unsigned int>(this->geometry.height / this->lineHeight - this->bottomMargin + top);
   const unsigned int end = lineCount < visible ? lineCount : visible;
 
-  FontCache& fonts = g_fontCache;
   for (int index = top; index < static_cast<int>(end); ++index) {
     const int row = index - top;
     if (g_serviceType == ServiceUae && g_windowMgr.tipOfTheDayEnglish) {
@@ -2147,9 +2165,9 @@ bool UIGage::CanHitTest() {
 // OFFSET: 0x0087C3F0
 // FUNCTION: fn_11253
 void UITabControl::Configure(
-  int layout, int tabHeight, int tabPadding, unsigned char uniformWidths, unsigned char skipTabFill, unsigned char allowTabRename, std::uint32_t activeFillColor,
-  std::uint32_t inactiveFillColor, std::uint32_t activeBorderColor, std::uint32_t inactiveBorderColor, std::uint32_t activeTextColor,
-  std::uint32_t inactiveTextColor
+  int layout, int tabHeight, int tabPadding, unsigned char uniformWidths, unsigned char skipTabFill, unsigned char allowTabRename,
+  std::uint32_t activeFillColor, std::uint32_t inactiveFillColor, std::uint32_t activeBorderColor, std::uint32_t inactiveBorderColor,
+  std::uint32_t activeTextColor, std::uint32_t inactiveTextColor
 ) {
   this->OnCreate(0, 0);
 
@@ -2593,7 +2611,7 @@ void UIChatHisBox::RewrapLinkLines(std::vector<std::string>& wrapped, int mode) 
 
 // OFFSET: 0x0089DC30
 // FUNCTION: fn_11598
-void UIChatHisBox::AddItemLinkLine(const char* text, std::uint32_t& color, int mode) {
+void UIChatHisBox::AddItemLinkLine(const char* text, unsigned long& color, int mode) {
   if (!_mbsstr(reinterpret_cast<const unsigned char*>(text), reinterpret_cast<const unsigned char*>(g_itemLinkTagBegin.c_str())) ||
       !_mbsstr(reinterpret_cast<const unsigned char*>(text), reinterpret_cast<const unsigned char*>(g_itemLinkTagEnd.c_str()))) {
     this->UIListBox::AddLine(text);
@@ -2617,7 +2635,7 @@ void UIChatHisBox::AddItemLinkLine(const char* text, std::uint32_t& color, int m
 
 // OFFSET: 0x0089E0F0
 // FUNCTION: fn_11599
-void UIChatHisBox::AddNavigationLinkLine(const char* text, std::uint32_t& color, int mode) {
+void UIChatHisBox::AddNavigationLinkLine(const char* text, unsigned long& color, int mode) {
   if (!GetNavigationLinkParser()->HasLink(text)) {
     this->UIListBox::AddLine(text);
     return;
@@ -2673,9 +2691,6 @@ void UIString::SetText(int width, int height, std::string text) {
   }
 }
 
-
-
 // OFFSET: 0x00871C50
 // FUNCTION: fn_51276
 UITabControl::~UITabControl() = default;
-

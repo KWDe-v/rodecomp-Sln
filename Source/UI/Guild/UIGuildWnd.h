@@ -54,6 +54,12 @@ enum GuildTab : int {
   GUILD_TAB_TOTAL_INFO = 6,
 };
 
+enum class GuildSortOrder {
+  None,
+  Ascending,
+  Descending,
+};
+
 enum GuildMemberColumn : int {
   GUILD_MEMBER_COLUMN_NAME = 0,
   GUILD_MEMBER_COLUMN_POSITION = 1,
@@ -99,7 +105,7 @@ public:
   void UpdateScroll();
 
 protected:
-  GuildInfo::Unknown00ECEntry BanishedMemberAt(int index, int* found);
+  GuildInfo::BannedMember BanishedMemberAt(int index, int* found);
   int MemberIndexAt(int x, int y);
 
   /* 00D0 */ UIStaticText* m_names[11];
@@ -186,7 +192,7 @@ protected:
   /* 0178 */ std::list<GuildInfo::Member> m_members;
   /* 0180 */ std::map<int, GuildMemberManageEntry> membersByCharacterId;
   /* 0188 */ int m_sortColumn;
-  /* 018C */ std::map<int, unsigned long> m_sortOrders;
+  /* 018C */ std::map<int, GuildSortOrder> m_sortOrders;
   /* 0194 */ UICheckBox* m_onlineCheck;
   /* 0198 */ std::uint32_t m_buttonTime;
 };
@@ -195,7 +201,8 @@ class UIGuildNoticeWnd : public UIGuildWnd {
 public:
   UIGuildNoticeWnd();
   ~UIGuildNoticeWnd() override;
-  // INLINED
+  // OFFSET: 0x00957D60
+  // FUNCTION: fn_13047
   int Tab() override {
     return 5;
   }
@@ -214,7 +221,8 @@ class UIGuildPositionManageWnd : public UIGuildWnd {
 public:
   UIGuildPositionManageWnd();
   ~UIGuildPositionManageWnd() override;
-  // INLINED
+  // OFFSET: 0x00957D70
+  // FUNCTION: fn_13048
   int Tab() override {
     return 2;
   }

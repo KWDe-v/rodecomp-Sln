@@ -2,7 +2,6 @@
 #include "Client/Mode/ModeMessage.h"
 #include "UI/Window/UIEnums.h"
 #include "UI/Window/WindowId.h"
-#include "UI/Window/UIEnums.h"
 #include "UI/Items/UIRefiningWnd.h"
 
 #include "Client/Application/ApplicationWindow.h"
@@ -83,9 +82,9 @@ inline void UIRefining_Notice::SetNoticeInline(const char* value, int duration, 
 // OFFSET: 0x007F4920
 // FUNCTION: fn_09890
 UIRefiningWnd::UIRefiningWnd()
-    : UIFrameWnd(0), refiningButton(nullptr), returnButton(nullptr),
-      cancelButton(nullptr), state(REFINING_STATE_WAIT), result(7), frameInterval(100), stateTick(0), frame(0), selectedMaterial(-1), materials(), catalystEnabled(0),
-      catalystItemId(0), catalystCount(0), item(0), requestPending(0), nextMaterials(), nextCatalystCount(0), nextItem(0) {
+    : UIFrameWnd(0), refiningButton(nullptr), returnButton(nullptr), cancelButton(nullptr), state(REFINING_STATE_WAIT), result(7), frameInterval(100),
+      stateTick(0), frame(0), selectedMaterial(-1), materials(), catalystEnabled(0), catalystItemId(0), catalystCount(0), item(0), requestPending(0),
+      nextMaterials(), nextCatalystCount(0), nextItem(0) {
   this->catalystItemId = 6635;
 }
 
@@ -190,7 +189,7 @@ void UIRefiningWnd::OnCreate(int width, int height) {
 // FUNCTION: fn_09902
 void UIRefiningWnd::DragAndDrop(int x, int y, std::intptr_t value) {
   const ModeDragState* drag = reinterpret_cast<const ModeDragState*>(value);
-  if (static_cast<unsigned>(x - 109) <= 46 && static_cast<unsigned>(y - 201) <= 46 && drag->source == DRAG_ITEM_INVENTORY) {
+  if (x >= 109 && x <= 155 && y >= 201 && y <= 247 && drag->source == DRAG_ITEM_INVENTORY) {
     this->SendMsg(this, UM_REFRESHITEM, drag->id, 0, 0, 0);
   }
   g_modeMgr.GetGameMode()->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
@@ -242,7 +241,7 @@ __declspec(noinline) void UIRefiningWnd::Reset() {
 
 // OFFSET: 0x007F54B0
 // FUNCTION: fn_09904
-std::uint32_t UIRefiningWnd::SelectedMaterialValue() {
+int UIRefiningWnd::SelectedMaterialValue() {
   if (this->item.itemIndex > 0 && this->materials.size() > 0 && this->selectedMaterial >= 0 &&
       this->materials.size() > static_cast<unsigned>(this->selectedMaterial)) {
     return this->materials[this->selectedMaterial].cost;
@@ -254,7 +253,7 @@ std::uint32_t UIRefiningWnd::SelectedMaterialValue() {
 // FUNCTION: fn_09905
 int UIRefiningWnd::SlotAt(int x, int y) {
   int offsetX = x - 11;
-  if (static_cast<unsigned>(offsetX) > 242 || static_cast<unsigned>(y - 55) > 52) {
+  if (offsetX < 0 || offsetX > 242 || y < 55 || y > 107) {
     return -1;
   }
   int index = offsetX / 49;
@@ -347,7 +346,7 @@ void UIRefiningWnd::ApplyResult() {
     ++nextIndex;
   }
 
-  if (g_session.m_zeny < static_cast<int>(this->SelectedMaterialValue())) {
+  if (g_session.m_zeny < this->SelectedMaterialValue()) {
     this->notice->SetNoticeInline(LookupMessage(MSI_REFINING_AGAIN_FAILED_LACK_OF_MONEY), 5000, 1);
     UIRefining_BtnAgain* button = this->againButton;
     button->SetDisabled(1);
@@ -535,7 +534,7 @@ void UIRefining_Notice::Paint() {
 // OFFSET: 0x007F72A0
 // FUNCTION: fn_09913
 void UIRefiningWnd::OnLBtnDblClk(int x, int y) {
-  if (this->item.itemIndex > 0 && static_cast<unsigned>(x - 109) <= 46 && static_cast<unsigned>(y - 201) <= 46) {
+  if (this->item.itemIndex > 0 && x >= 109 && x <= 155 && y >= 201 && y <= 247) {
     this->Reset();
   }
 }
@@ -548,7 +547,7 @@ void UIRefiningWnd::OnLBtnDown(int x, int y) {
     return;
   }
 
-  if (this->state == REFINING_STATE_READY && this->item.itemIndex > 0 && static_cast<unsigned>(x - 109) <= 46 && static_cast<unsigned>(y - 201) <= 46) {
+  if (this->state == REFINING_STATE_READY && this->item.itemIndex > 0 && x >= 109 && x <= 155 && y >= 201 && y <= 247) {
     g_modeMgr.GetGameMode()->BeginDragItem(DRAG_REFINING, this->item, 1, -1);
   }
 }
@@ -869,7 +868,7 @@ void UIRefiningWnd::OnRBtnUp(int x, int y) {
     }
   }
 
-  if (this->item.itemIndex > 0 && static_cast<unsigned>(x - 109) <= 46 && static_cast<unsigned>(y - 201) <= 46) {
+  if (this->item.itemIndex > 0 && x >= 109 && x <= 155 && y >= 201 && y <= 247) {
     UIWindow* window = g_windowMgr.EnsureWindow(WID_ITEMCOLLECTIONWND);
     if (window) {
       window->SendMsg(nullptr, UM_ITEMEXPLANATION, reinterpret_cast<std::intptr_t>(&this->item), 0, 0, 0);
@@ -926,7 +925,7 @@ int UIRefiningWnd::SendMsg(
       if (this->requestPending != 1) {
         const std::uint32_t index = this->item.itemIndex;
         if (index != 0) {
-          if (g_session.m_zeny < static_cast<int>(this->SelectedMaterialValue())) {
+          if (g_session.m_zeny < this->SelectedMaterialValue()) {
             this->notice->SetNotice(LookupMessage(MSI_NOTENOUGH_ZENY), 3000, 1);
           } else {
             this->requestPending = 1;
@@ -1198,11 +1197,15 @@ void UIRefiningWnd::Paint() {
     background = static_cast<const std::string&>(FormatOwnedString("유저인터페이스\\refining_renewal\\bg_refining_wait_%02d.bmp", this->frame));
     break;
   case REFINING_STATE_READY:
-    background = static_cast<const std::string&>(FormatOwnedString("유저인터페이스\\refining_renewal\\bg_refining%s_ready_%02d.bmp", this->catalystCount > 0 ? "A" : g_gradeBLiteral, this->frame));
+    background = static_cast<const std::string&>(
+      FormatOwnedString("유저인터페이스\\refining_renewal\\bg_refining%s_ready_%02d.bmp", this->catalystCount > 0 ? "A" : g_gradeBLiteral, this->frame)
+    );
     break;
   case REFINING_STATE_PROCESS:
     if (this->frame <= 8) {
-      background = static_cast<const std::string&>(FormatOwnedString("유저인터페이스\\refining_renewal\\bg_refining%s_process_%02d.bmp", this->catalystEnabled == 1 ? "A" : g_gradeBLiteral, this->frame));
+      background = static_cast<const std::string&>(
+        FormatOwnedString("유저인터페이스\\refining_renewal\\bg_refining%s_process_%02d.bmp", this->catalystEnabled == 1 ? "A" : g_gradeBLiteral, this->frame)
+      );
     } else {
       background = static_cast<const std::string&>(FormatOwnedString("유저인터페이스\\refining_renewal\\bg_refining_process_%02d.bmp", this->frame));
     }
@@ -1221,9 +1224,13 @@ void UIRefiningWnd::Paint() {
 
   if (this->state == REFINING_STATE_READY) {
     if (this->selectedMaterial >= 0) {
-      this->DrawBitmap(this->selectedMaterial * 49 + 11, 55,
-        static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(FormatOwnedString("유저인터페이스\\refining_renewal\\slot_select_blue%d.bmp", this->selectedMaterial).c_str()))),
-        false);
+      this->DrawBitmap(
+        this->selectedMaterial * 49 + 11, 55,
+        static_cast<CBitmapRes*>(
+          ResourceMgr::Instance().Load(Resolve(FormatOwnedString("유저인터페이스\\refining_renewal\\slot_select_blue%d.bmp", this->selectedMaterial).c_str()))
+        ),
+        false
+      );
     }
 
     if (this->catalystEnabled == 1) {
@@ -1260,9 +1267,13 @@ void UIRefiningWnd::Paint() {
   if (this->item.itemIndex > 0) {
     this->DrawItemIcon(120, 212, this->item, 0);
     if (0 < this->item.grade) {
-      this->DrawBitmap(120, 224,
-        static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(FormatOwnedString("유저인터페이스\\grade_enchant\\grade_icon%d.bmp", this->item.grade).c_str()))),
-        true);
+      this->DrawBitmap(
+        120, 224,
+        static_cast<CBitmapRes*>(
+          ResourceMgr::Instance().Load(Resolve(FormatOwnedString("유저인터페이스\\grade_enchant\\grade_icon%d.bmp", this->item.grade).c_str()))
+        ),
+        true
+      );
     }
   }
 
@@ -1323,4 +1334,3 @@ void UIRefiningWnd::Paint() {
 // OFFSET: 0x007F4ED0
 // FUNCTION: fn_51269
 UIRefining_Notice::~UIRefining_Notice() = default;
-

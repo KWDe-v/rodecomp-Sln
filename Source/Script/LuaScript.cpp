@@ -17,6 +17,7 @@
 #include "File/File.h"
 #include "File/ResourcePath.h"
 #include "Script/LuaFileOperations.h"
+#include "Script/MiniMapPosition.h"
 #include "UI/CashShop/UICashShopWnd.h"
 #include "UI/Chat/UINewChatWnd.h"
 #include "UI/Edit/UIEditCtrl.h"
@@ -42,6 +43,16 @@ extern "C" {
 #include <vector>
 #include <windows.h>
 
+// OFFSET: 0x0047F5D0
+// FUNCTION: fn_48390
+// GLOBAL: gl_24913
+std::map<std::string, MiniMapPosition> g_exceptionMiniMapPosList;
+
+// OFFSET: 0x0047F630
+// FUNCTION: fn_48391
+// GLOBAL: gl_24914
+std::map<std::string, std::vector<std::string>> g_kafraServiceMapList;
+
 // OFFSET: 0x00914AD0
 // FUNCTION: fn_12545
 SubChatWndInfo& SubChatWndInfo::operator=(const SubChatWndInfo& other) {
@@ -55,24 +66,6 @@ SubChatWndInfo& SubChatWndInfo::operator=(const SubChatWndInfo& other) {
   this->height = other.height;
   return *this;
 }
-
-struct MiniMapPosition {
-  MiniMapPosition() {
-  }
-
-  /* 0000 */ float x;
-  /* 0004 */ float y;
-};
-
-// OFFSET: 0x0047F5D0
-// FUNCTION: fn_48390
-// GLOBAL: gl_24913
-std::map<std::string, MiniMapPosition> g_exceptionMiniMapPosList;
-
-// OFFSET: 0x0047F630
-// FUNCTION: fn_48391
-// GLOBAL: gl_24914
-std::map<std::string, std::vector<std::string>> g_kafraServiceMapList;
 
 // OFFSET: 0x00AFC8B0
 // FUNCTION: fn_18325
@@ -336,7 +329,7 @@ int SetEmitterInfo(lua_State* state) {
 // OFFSET: 0x00B80640
 // FUNCTION: fn_19251
 int SetMagicFloorInfo(lua_State* state) {
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   const int index = static_cast<int>(luaL_checknumber(state, 1));
   const double value = luaL_checknumber(state, 2);
   CEffect* effect = effects->At(EF_MAGIC_FLOOR, static_cast<unsigned>(index));
@@ -398,7 +391,7 @@ int SetMagicFloorInfo(lua_State* state) {
 // OFFSET: 0x00B804E0
 // FUNCTION: fn_19250
 int SetEvilsPawInfo(lua_State* state) {
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   const int index = static_cast<int>(luaL_checknumber(state, 1));
   const double key = luaL_checknumber(state, 2);
   CEvilsPawEffect* effect = static_cast<CEvilsPawEffect*>(effects->At(EF_EVILS_PAW, static_cast<unsigned>(index)));
@@ -433,7 +426,7 @@ int SetEvilsPawInfo(lua_State* state) {
 // OFFSET: 0x00B807E0
 // FUNCTION: fn_19252
 int SetOtherEffectInfo(lua_State* state) {
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   const int id = static_cast<int>(luaL_checknumber(state, 1));
   const int index = static_cast<int>(luaL_checknumber(state, 2));
   CEffect* effect = effects->At(id, static_cast<unsigned>(index));
@@ -609,7 +602,7 @@ int SetAnimatedEmitterInfo(lua_State* state) {
 // OFFSET: 0x00B7FE50
 // FUNCTION: fn_19248
 int SetEZ2STRInfo(lua_State* state) {
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   const int index = static_cast<int>(luaL_checknumber(state, 1));
   const int key = static_cast<int>(luaL_checknumber(state, 2));
   CEffect* effect = effects->At(EF_NEW_RANGEDATTACK, static_cast<unsigned>(index));
@@ -620,7 +613,7 @@ int SetEZ2STRInfo(lua_State* state) {
   switch (key) {
   case MSG_SET_STR_FILENAME: {
     std::string name = luaL_checkstring(state, 3);
-    effect->SetResource(reinterpret_cast<int>(name.c_str()));
+    effect->SetResource(name.c_str());
     break;
   }
   case MSG_SET_RENDER_FLAG: {
@@ -647,7 +640,7 @@ int SetEZ2STRInfo(lua_State* state) {
 // OFFSET: 0x00B80990
 // FUNCTION: fn_19253
 int SetWindEffectInfo(lua_State* state) {
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   const int index = static_cast<int>(luaL_checknumber(state, 1));
   const double key = luaL_checknumber(state, 2);
   CWindEffect* effect = static_cast<CWindEffect*>(effects->At(EF_WIND_EFFECT, static_cast<unsigned>(index)));

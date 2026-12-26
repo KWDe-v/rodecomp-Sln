@@ -25,7 +25,7 @@ CUIBasicButton::CUIBasicButton()
 // FUNCTION: fn_14403
 void CUIBasicButton::Create(int width, int height) {
   this->defaultWidth = width;
-  this->SetAlign(6, 6);
+  this->SetAlign(TA_CENTER, TA_CENTER);
   this->Resize(width, height);
   this->OnCreate(width, height);
   this->OnInit();
@@ -156,12 +156,6 @@ void CUIButton::SetState(int value) {
   }
 }
 
-// OFFSET: 0x009D3050
-// FUNCTION: fn_14027
-void CUIButton::SetOnClick(std::function<void()> handler) {
-  this->onClick = handler;
-}
-
 // OFFSET: 0x009EE920
 // FUNCTION: fn_14627
 void CUIButton::OnLBtnDblClk(int x, int y) {
@@ -224,7 +218,7 @@ void CUIButton::OnMouseLeave() {
 // FUNCTION: fn_14633
 void CUIButton::ResetCursor(int, int) {
   if (this->disabled) {
-    g_modeMgr.currentMode->SetCursorAction(0);
+    g_modeMgr.currentMode->SetCursorAction(CURSOR_ACTION_DEFAULT);
   } else {
     g_modeMgr.currentMode->SetCursorAction(CURSOR_ACTION_BUTTON);
   }

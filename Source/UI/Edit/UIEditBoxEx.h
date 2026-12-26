@@ -34,7 +34,6 @@ public:
   void UpdateScrollBar() override;
   int SendMsg(UIWindow* sender, int message, std::intptr_t a, std::intptr_t b, std::intptr_t c, std::intptr_t d) override;
 
-
   __declspec(noinline) void RefreshPlaceholder();
   __forceinline void SetPlaceholder(const std::string& value, std::uint32_t color);
   void HandleKeyDown(int key, std::intptr_t lparam);
@@ -116,5 +115,11 @@ public:
   /* 009C */ CUIEditCtrlEx* edit;
   /* 00A0 */ std::function<void()> onSubmit;
 };
+
+// OFFSET: 0x00A63B90
+// FUNCTION: fn_16440
+inline void CUIEditBoxEx::SetOnSubmit(std::function<void()> handler) {
+  this->onSubmit = handler;
+}
 
 #endif

@@ -30,7 +30,7 @@ void CGraffiSkill::BuildTexture() {
   this->m_penY = 0;
 
   this->m_font = g_texMgr.Load("effect\\alpabet.bmp", 0, false, true, false);
-  this->m_canvas = g_texMgr.CreateTexture(384, 384, 0, false, false);
+  this->m_canvas = g_texMgr.CreateTexture(384, 384, TextureFormat::A1R5G5B5, false, false);
 
   int length = static_cast<int>(std::strlen(this->m_text));
   this->m_penY += (0x90 - length) / 24 * 36;
@@ -104,7 +104,7 @@ void CGraffiSkill::Render(int argument) {
   int cellX = this->m_cellX;
   int cellY = this->m_cellY;
   CGameMode* mode = g_modeMgr.GetGameMode();
-  GroundGeometry* ground = mode->scene->ground;
+  C3dGround15* ground = mode->scene->ground;
   cellX -= 9;
   cellY -= 9;
   const float sine = ClientSin(this->m_angle / 180.0f * 3.141592f);

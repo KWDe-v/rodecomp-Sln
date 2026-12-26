@@ -42,14 +42,13 @@ struct MergeItemCancelPacket {
   /* 0000 */ std::int16_t id;
 };
 
-
 // OFFSET: 0x007DEC20
 // FUNCTION: fn_09659
 CMergeItemWnd::CMergeItemWnd()
-    : UIFrameWnd(0), m_cellSize(35), m_gridTop(20), m_gridLeft(10),
-      m_marginRight(10), m_marginBottom(30), m_slotOffsetX(5), m_slotOffsetY(2), m_checkOffsetX(0), m_checkOffsetY(20), m_slotRadius(10), m_minSelection(2),
-      m_mergeButton(nullptr), m_cancelButton(nullptr), m_closeButton(nullptr), m_items(), m_resizer(nullptr), m_scrollBar(nullptr), m_itemCount(0), m_columns(0),
-      m_rows(0), m_visibleCount(0), m_scrollRow(0), m_scrollable(0) {}
+    : UIFrameWnd(0), m_cellSize(35), m_gridTop(20), m_gridLeft(10), m_marginRight(10), m_marginBottom(30), m_slotOffsetX(5), m_slotOffsetY(2),
+      m_checkOffsetX(0), m_checkOffsetY(20), m_slotRadius(10), m_minSelection(2), m_mergeButton(nullptr), m_cancelButton(nullptr), m_closeButton(nullptr),
+      m_items(), m_resizer(nullptr), m_scrollBar(nullptr), m_itemCount(0), m_columns(0), m_rows(0), m_visibleCount(0), m_scrollRow(0), m_scrollable(0) {
+}
 
 // OFFSET: 0x007DEF80
 // FUNCTION: fn_09662
@@ -60,8 +59,7 @@ void CMergeItemWnd::SelectSameItems(int id) {
 
   const int itemId = this->ItemIdOf(id);
   int checked = CHECKBOX_UNCHECKED;
-  auto& items = this->m_items;
-  for (auto it = items.begin(); it != items.end(); ++it) {
+  for (auto it = this->m_items.begin(); it != this->m_items.end(); ++it) {
     if (itemId == this->ItemIdOf((*it)->m_message)) {
       const std::uint32_t state = (*it)->geometry.state;
       if ((*it)->m_message == id) {
@@ -89,7 +87,6 @@ void CMergeItemWnd::SelectSameItems(int id) {
 // FUNCTION: fn_46370
 CMergeItemWnd::~CMergeItemWnd() {
 }
-
 
 // OFFSET: 0x007DF350
 // FUNCTION: fn_50836
@@ -145,7 +142,7 @@ void CMergeItemWnd::CreateControls() {
 
   this->m_resizer = new UIResizer();
   this->m_resizer->SetSize(16, 16);
-  this->m_resizer->SetDirection(7);
+  this->m_resizer->SetDirection(RESIZE_BOTTOM_RIGHT);
   this->m_resizer->SetBitmapName("유저인터페이스\\btn_resize.bmp");
   this->m_resizer->SetColors(0xFFFF00FF, 0xFFFF00FF);
   this->AddChild(this->m_resizer);

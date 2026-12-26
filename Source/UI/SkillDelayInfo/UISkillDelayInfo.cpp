@@ -448,7 +448,9 @@ void CUISkillDelayInfo::SetSkill(void* skill) {
     this->Resize(this->geometry.width, this->delayList->geometry.y + this->delayList->geometry.height + 10);
   } else {
     this->description->Show(WINDOW_VISIBLE);
-    this->description->Resize(this->description->geometry.width, this->description->contentHeight + this->description->paddingBottom + this->description->paddingTop);
+    this->description->Resize(
+      this->description->geometry.width, this->description->contentHeight + this->description->paddingBottom + this->description->paddingTop
+    );
     this->description->Move(this->description->geometry.x, this->delayList->geometry.y + this->delayList->geometry.height + 10);
     this->Resize(this->geometry.width, this->description->geometry.y + this->description->geometry.height + 10);
   }
@@ -491,8 +493,6 @@ void CUISkillDelayInfo::OnInit() {
   list->Invalidate();
   this->description->scrollBar->SetHidden(1);
 }
-
-#include "UI/Window/UIWindowMgr.h"
 
 // OFFSET: 0x00A720A0
 // FUNCTION: fn_16810
@@ -666,7 +666,8 @@ void CUISkillDelayInfo::OnCreate(int width, int height) {
   columns[3]->SetOutline(0, 0xFFFFFF);
   this->AddChild(columns[3]);
 
-  CUIListBoxEx<SkillDelayInfo::CUIDelayItem, SkillDelayInfo::CDelayItemData>* listBox = new CUIListBoxEx<SkillDelayInfo::CUIDelayItem, SkillDelayInfo::CDelayItemData>();
+  CUIListBoxEx<SkillDelayInfo::CUIDelayItem, SkillDelayInfo::CDelayItemData>* listBox =
+    new CUIListBoxEx<SkillDelayInfo::CUIDelayItem, SkillDelayInfo::CDelayItemData>();
   this->delayList = listBox;
   listBox->SetListSize(325, 220, 325, 22);
   this->delayList->Move(10, 104);
@@ -689,7 +690,7 @@ void CUISkillDelayInfo::OnCreate(int width, int height) {
     OBFUSCATE_TEXT("유저인터페이스\\scroll0bar_mid.bmp", 0x7F2DFFC1ABE91F2BULL),
     OBFUSCATE_SOURCE_TEXT("유저인터페이스\\scroll0bar_down.bmp", 0xD98F5345098D630DULL)
   );
-  this->delayList->AddNewItem();
+  this->delayList->RebuildItems();
   this->AddChild(this->delayList);
 
   this->description = new CUITextViewer();

@@ -100,10 +100,7 @@ UIWindow* UIWindowMgr::GetGuildWindow() {
 // OFFSET: 0x00A91670
 // FUNCTION: fn_17162
 int UIWindowMgr::FindMiniPartyCell() {
-  if (!g_miniPartyWndAreaMgr) {
-    g_miniPartyWndAreaMgr = new (std::nothrow) CMiniPartyWndAreaMgr;
-  }
-  return g_miniPartyWndAreaMgr->FindFreeCell();
+  return CMiniPartyWndAreaMgr::GetInstance()->FindFreeCell();
 }
 
 // OFFSET: 0x00A916F0
@@ -369,9 +366,9 @@ void UIWindowMgr::LoadUIRectInfo() {
       RegQueryValueExA(key, "ITEMWNDINFO.H", nullptr, &type, reinterpret_cast<BYTE*>(&this->itemWndInfo.height), &size);
       RegQueryValueExA(key, "ITEMWNDINFO.ORGHEIGHT", nullptr, &type, reinterpret_cast<BYTE*>(&this->itemWndInfo.expandedHeight), &size);
       RegQueryValueExA(key, "ITEMWNDINFO.CURTAB", nullptr, &type, reinterpret_cast<BYTE*>(&this->itemWndInfo.selectedTab), &size);
-      RegQueryValueExA(key, "ITEMWNDINFO.CURRADIO1", nullptr, &type, reinterpret_cast<BYTE*>(&this->itemWndInfo.usableRows), &size);
-      RegQueryValueExA(key, "ITEMWNDINFO.CURRADIO2", nullptr, &type, reinterpret_cast<BYTE*>(&this->itemWndInfo.equipmentRows), &size);
-      RegQueryValueExA(key, "ITEMWNDINFO.CURRADIO3", nullptr, &type, reinterpret_cast<BYTE*>(&this->itemWndInfo.etcRows), &size);
+      RegQueryValueExA(key, "ITEMWNDINFO.CURRADIO1", nullptr, &type, reinterpret_cast<BYTE*>(&this->itemWndInfo.usableFilter), &size);
+      RegQueryValueExA(key, "ITEMWNDINFO.CURRADIO2", nullptr, &type, reinterpret_cast<BYTE*>(&this->itemWndInfo.equipmentFilter), &size);
+      RegQueryValueExA(key, "ITEMWNDINFO.CURRADIO3", nullptr, &type, reinterpret_cast<BYTE*>(&this->itemWndInfo.miscFilter), &size);
       RegQueryValueExA(key, "ITEMWNDINFO.SHOW", nullptr, &type, reinterpret_cast<BYTE*>(&this->itemWndInfo.visible), &size);
       RegQueryValueExA(key, "QUESTWNDINFO.X", nullptr, &type, reinterpret_cast<BYTE*>(&this->questWndPlacement[0]), &size);
       RegQueryValueExA(key, "QUESTWNDINFO.Y", nullptr, &type, reinterpret_cast<BYTE*>(&this->questWndPlacement[1]), &size);
@@ -409,7 +406,9 @@ void UIWindowMgr::LoadUIRectInfo() {
       RegQueryValueExA(key, "SHORTENITEMWNDINFO.Y", nullptr, &type, reinterpret_cast<BYTE*>(&this->shortenItemWndInfo.y), &size);
       RegQueryValueExA(key, "SHORTENITEMWNDINFO.W", nullptr, &type, reinterpret_cast<BYTE*>(&this->shortenItemWndInfo.width), &size);
       RegQueryValueExA(key, "SHORTENITEMWNDINFO.H", nullptr, &type, reinterpret_cast<BYTE*>(&this->shortenItemWndInfo.height), &size);
-      if (RegQueryValueExA(key, "SHORTENITEMWNDINFO.SHOW", nullptr, &type, reinterpret_cast<BYTE*>(&this->shortenItemWndInfo.visible), &size) != ERROR_SUCCESS) {
+      if (
+        RegQueryValueExA(key, "SHORTENITEMWNDINFO.SHOW", nullptr, &type, reinterpret_cast<BYTE*>(&this->shortenItemWndInfo.visible), &size) != ERROR_SUCCESS
+      ) {
         this->shortenItemWndInfo.visible = 0;
       }
       RegQueryValueExA(key, "CHATROOMWNDINFO.X", nullptr, &type, reinterpret_cast<BYTE*>(&this->chatRoomWndInfo.x), &size);
@@ -479,14 +478,22 @@ void UIWindowMgr::LoadUIRectInfo() {
       RegQueryValueExA(key, "MESSENGERGROUPWNDINFO.Y", nullptr, &type, reinterpret_cast<BYTE*>(&this->messengerGroupWndInfo.y), &size);
       RegQueryValueExA(key, "MESSENGERGROUPWNDINFO.W", nullptr, &type, reinterpret_cast<BYTE*>(&this->messengerGroupWndInfo.width), &size);
       RegQueryValueExA(key, "MESSENGERGROUPWNDINFO.H", nullptr, &type, reinterpret_cast<BYTE*>(&this->messengerGroupWndInfo.height), &size);
-      if (RegQueryValueExA(key, "MESSENGERGROUPWNDINFO.SHOW", nullptr, &type, reinterpret_cast<BYTE*>(&this->messengerGroupWndInfo.visible), &size) != ERROR_SUCCESS) {
+      if (
+        RegQueryValueExA(key, "MESSENGERGROUPWNDINFO.SHOW", nullptr, &type, reinterpret_cast<BYTE*>(&this->messengerGroupWndInfo.visible), &size) !=
+        ERROR_SUCCESS
+      ) {
         this->messengerGroupWndInfo.visible = 0;
       }
-      if (RegQueryValueExA(key, "MESSENGERGROUPWNDINFO.RADIO", nullptr, &type, reinterpret_cast<BYTE*>(&this->messengerGroupWndInfo.mode), &size) != ERROR_SUCCESS) {
-        this->messengerGroupWndInfo.mode = 1;
+      if (
+        RegQueryValueExA(key, "MESSENGERGROUPWNDINFO.RADIO", nullptr, &type, reinterpret_cast<BYTE*>(&this->messengerGroupWndInfo.mode), &size) != ERROR_SUCCESS
+      ) {
+        this->messengerGroupWndInfo.mode = MESSENGER_TAB_PARTY;
       }
-      if (RegQueryValueExA(key, "MESSENGERGROUPWNDINFO.SIZEMODE", nullptr, &type, reinterpret_cast<BYTE*>(&this->messengerGroupWndInfo.iconIndex), &size) != ERROR_SUCCESS) {
-        this->messengerGroupWndInfo.iconIndex = 0;
+      if (
+        RegQueryValueExA(key, "MESSENGERGROUPWNDINFO.SIZEMODE", nullptr, &type, reinterpret_cast<BYTE*>(&this->messengerGroupWndInfo.sizeMode), &size) !=
+        ERROR_SUCCESS
+      ) {
+        this->messengerGroupWndInfo.sizeMode = 0;
       }
       RegQueryValueExA(key, "EXCHANGEACCEPTWNDINFO.X", nullptr, &type, reinterpret_cast<BYTE*>(&this->exchangeAcceptWndInfo.x), &size);
       RegQueryValueExA(key, "EXCHANGEACCEPTWNDINFO.Y", nullptr, &type, reinterpret_cast<BYTE*>(&this->exchangeAcceptWndInfo.y), &size);
@@ -532,8 +539,12 @@ void UIWindowMgr::LoadUIRectInfo() {
       RegQueryValueExA(key, "ITEMCOLLECTIONWNDINFO.H", nullptr, &type, reinterpret_cast<BYTE*>(&this->itemCollectionWndInfo.height), &size);
       RegQueryValueExA(key, "COMBINEDCARDITEMCOLLECTIONWNDINFO.X", nullptr, &type, reinterpret_cast<BYTE*>(&this->combinedCardItemCollectionWndInfo.x), &size);
       RegQueryValueExA(key, "COMBINEDCARDITEMCOLLECTIONWNDINFO.Y", nullptr, &type, reinterpret_cast<BYTE*>(&this->combinedCardItemCollectionWndInfo.y), &size);
-      RegQueryValueExA(key, "COMBINEDCARDITEMCOLLECTIONWNDINFO.W", nullptr, &type, reinterpret_cast<BYTE*>(&this->combinedCardItemCollectionWndInfo.width), &size);
-      RegQueryValueExA(key, "COMBINEDCARDITEMCOLLECTIONWNDINFO.H", nullptr, &type, reinterpret_cast<BYTE*>(&this->combinedCardItemCollectionWndInfo.height), &size);
+      RegQueryValueExA(
+        key, "COMBINEDCARDITEMCOLLECTIONWNDINFO.W", nullptr, &type, reinterpret_cast<BYTE*>(&this->combinedCardItemCollectionWndInfo.width), &size
+      );
+      RegQueryValueExA(
+        key, "COMBINEDCARDITEMCOLLECTIONWNDINFO.H", nullptr, &type, reinterpret_cast<BYTE*>(&this->combinedCardItemCollectionWndInfo.height), &size
+      );
       RegQueryValueExA(key, "ITEMPARAMCHANGEDISPLAYWNDINFO.X", nullptr, &type, reinterpret_cast<BYTE*>(&this->itemParamChangeDisplayWndInfo.x), &size);
       RegQueryValueExA(key, "ITEMPARAMCHANGEDISPLAYWNDINFO.Y", nullptr, &type, reinterpret_cast<BYTE*>(&this->itemParamChangeDisplayWndInfo.y), &size);
       RegQueryValueExA(key, "ITEMPARAMCHANGEDISPLAYWNDINFO.W", nullptr, &type, reinterpret_cast<BYTE*>(&this->itemParamChangeDisplayWndInfo.width), &size);
@@ -542,10 +553,10 @@ void UIWindowMgr::LoadUIRectInfo() {
       RegQueryValueExA(key, "PARTYSETTINGWNDINFO.Y", nullptr, &type, reinterpret_cast<BYTE*>(&this->partySettingWndInfo.y), &size);
       RegQueryValueExA(key, "PARTYSETTINGWNDINFO.W", nullptr, &type, reinterpret_cast<BYTE*>(&this->partySettingWndInfo.width), &size);
       RegQueryValueExA(key, "PARTYSETTINGWNDINFO.H", nullptr, &type, reinterpret_cast<BYTE*>(&this->partySettingWndInfo.height), &size);
-      RegQueryValueExA(key, "DETAILLEVELWNDINFO.X", nullptr, &type, reinterpret_cast<BYTE*>(&this->unusedWndInfoA.x), &size);
-      RegQueryValueExA(key, "DETAILLEVELWNDINFO.Y", nullptr, &type, reinterpret_cast<BYTE*>(&this->unusedWndInfoA.y), &size);
-      RegQueryValueExA(key, "DETAILLEVELWNDINFO.W", nullptr, &type, reinterpret_cast<BYTE*>(&this->unusedWndInfoA.width), &size);
-      RegQueryValueExA(key, "DETAILLEVELWNDINFO.H", nullptr, &type, reinterpret_cast<BYTE*>(&this->unusedWndInfoA.height), &size);
+      RegQueryValueExA(key, "DETAILLEVELWNDINFO.X", nullptr, &type, reinterpret_cast<BYTE*>(&this->detailLevelWndInfo.x), &size);
+      RegQueryValueExA(key, "DETAILLEVELWNDINFO.Y", nullptr, &type, reinterpret_cast<BYTE*>(&this->detailLevelWndInfo.y), &size);
+      RegQueryValueExA(key, "DETAILLEVELWNDINFO.W", nullptr, &type, reinterpret_cast<BYTE*>(&this->detailLevelWndInfo.width), &size);
+      RegQueryValueExA(key, "DETAILLEVELWNDINFO.H", nullptr, &type, reinterpret_cast<BYTE*>(&this->detailLevelWndInfo.height), &size);
       RegQueryValueExA(key, "WHISPERWNDINFO.X", nullptr, &type, reinterpret_cast<BYTE*>(&this->m_whisperPlacement.x), &size);
       RegQueryValueExA(key, "WHISPERWNDINFO.Y", nullptr, &type, reinterpret_cast<BYTE*>(&this->m_whisperPlacement.y), &size);
       RegQueryValueExA(key, "WHISPERWNDINFO.W", nullptr, &type, reinterpret_cast<BYTE*>(&this->m_whisperPlacement.width), &size);
@@ -583,10 +594,10 @@ void UIWindowMgr::LoadUIRectInfo() {
       RegQueryValueExA(key, "BATTLEFIELDWNDINFO.Y", nullptr, &type, reinterpret_cast<BYTE*>(&this->entryQueueWndInfo.y), &size);
       RegQueryValueExA(key, "BATTLEFIELDWNDINFO.W", nullptr, &type, reinterpret_cast<BYTE*>(&this->entryQueueWndInfo.width), &size);
       RegQueryValueExA(key, "BATTLEFIELDWNDINFO.H", nullptr, &type, reinterpret_cast<BYTE*>(&this->entryQueueWndInfo.height), &size);
-      RegQueryValueExA(key, "GUILDHELPERWNDINFO.X", nullptr, &type, reinterpret_cast<BYTE*>(&this->entryQueueStandbyWndInfo.x), &size);
-      RegQueryValueExA(key, "GUILDHELPERWNDINFO.Y", nullptr, &type, reinterpret_cast<BYTE*>(&this->entryQueueStandbyWndInfo.y), &size);
-      RegQueryValueExA(key, "GUILDHELPERWNDINFO.W", nullptr, &type, reinterpret_cast<BYTE*>(&this->entryQueueStandbyWndInfo.width), &size);
-      RegQueryValueExA(key, "GUILDHELPERWNDINFO.H", nullptr, &type, reinterpret_cast<BYTE*>(&this->entryQueueStandbyWndInfo.height), &size);
+      RegQueryValueExA(key, "GUILDHELPERWNDINFO.X", nullptr, &type, reinterpret_cast<BYTE*>(&this->guildHelperWndInfo.x), &size);
+      RegQueryValueExA(key, "GUILDHELPERWNDINFO.Y", nullptr, &type, reinterpret_cast<BYTE*>(&this->guildHelperWndInfo.y), &size);
+      RegQueryValueExA(key, "GUILDHELPERWNDINFO.W", nullptr, &type, reinterpret_cast<BYTE*>(&this->guildHelperWndInfo.width), &size);
+      RegQueryValueExA(key, "GUILDHELPERWNDINFO.H", nullptr, &type, reinterpret_cast<BYTE*>(&this->guildHelperWndInfo.height), &size);
       RegQueryValueExA(key, "BUYINGSTOREMAKEWNDINFO.X", nullptr, &type, reinterpret_cast<BYTE*>(&this->buyingShopMakeWndInfo.x), &size);
       RegQueryValueExA(key, "BUYINGSTOREMAKEWNDINFO.Y", nullptr, &type, reinterpret_cast<BYTE*>(&this->buyingShopMakeWndInfo.y), &size);
       RegQueryValueExA(key, "BUYINGSTOREMAKEWNDINFO.W", nullptr, &type, reinterpret_cast<BYTE*>(&this->buyingShopMakeWndInfo.width), &size);
@@ -621,8 +632,8 @@ void UIWindowMgr::LoadUIRectInfo() {
       RegQueryValueExA(key, "NAVIGATIONWNDINFO.H", nullptr, &type, reinterpret_cast<BYTE*>(&this->navigationWindowInfo.height), &size);
       RegQueryValueExA(key, "NAVIGATIONWNDINFO.ISSCREEN", nullptr, &type, reinterpret_cast<BYTE*>(&this->navigationWindowInfo.expanded), &size);
       this->miniMapWndInfo.Reset();
-      RegQueryValueExA(key, "MINIMAPWNDINFO.X", nullptr, &type, reinterpret_cast<BYTE*>(&this->miniMapWndInfo.width), &size);
-      RegQueryValueExA(key, "MINIMAPWNDINFO.Y", nullptr, &type, reinterpret_cast<BYTE*>(&this->miniMapWndInfo.height), &size);
+      RegQueryValueExA(key, "MINIMAPWNDINFO.X", nullptr, &type, reinterpret_cast<BYTE*>(&this->miniMapWndInfo.x), &size);
+      RegQueryValueExA(key, "MINIMAPWNDINFO.Y", nullptr, &type, reinterpret_cast<BYTE*>(&this->miniMapWndInfo.y), &size);
       RegQueryValueExA(key, "MINIMAPWNDINFO.SHOWQUEST", nullptr, &type, reinterpret_cast<BYTE*>(&this->miniMapWndInfo.showQuests), &size);
       RegQueryValueExA(key, "MINIMAPWNDINFO.WHOWNPC", nullptr, &type, reinterpret_cast<BYTE*>(&this->miniMapWndInfo.showTowns), &size);
       RegQueryValueExA(key, "MINIMAPWNDINFO.WHOWMEMBER", nullptr, &type, reinterpret_cast<BYTE*>(&this->miniMapWndInfo.showMembers), &size);
@@ -697,7 +708,7 @@ void UIWindowMgr::ConfirmActiveDialog() {
 
 // OFFSET: 0x00AAAD90
 // FUNCTION: fn_17271
-void __stdcall Nullsub371() {
+void Nullsub371() {
 }
 
 // OFFSET: 0x00AAB260
@@ -828,9 +839,9 @@ void UIWindowMgr::SaveUIRectInfo() {
     RegSetValueExA(key, "ITEMWNDINFO.H", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemWndInfo.height), 4);
     RegSetValueExA(key, "ITEMWNDINFO.ORGHEIGHT", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemWndInfo.expandedHeight), 4);
     RegSetValueExA(key, "ITEMWNDINFO.CURTAB", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemWndInfo.selectedTab), 4);
-    RegSetValueExA(key, "ITEMWNDINFO.CURRADIO1", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemWndInfo.usableRows), 4);
-    RegSetValueExA(key, "ITEMWNDINFO.CURRADIO2", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemWndInfo.equipmentRows), 4);
-    RegSetValueExA(key, "ITEMWNDINFO.CURRADIO3", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemWndInfo.etcRows), 4);
+    RegSetValueExA(key, "ITEMWNDINFO.CURRADIO1", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemWndInfo.usableFilter), 4);
+    RegSetValueExA(key, "ITEMWNDINFO.CURRADIO2", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemWndInfo.equipmentFilter), 4);
+    RegSetValueExA(key, "ITEMWNDINFO.CURRADIO3", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemWndInfo.miscFilter), 4);
     RegSetValueExA(key, "ITEMWNDINFO.SHOW", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->itemWndInfo.visible), 4);
     RegSetValueExA(key, "QUESTWNDINFO.X", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->questWndPlacement[0]), 4);
     RegSetValueExA(key, "QUESTWNDINFO.Y", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->questWndPlacement[1]), 4);
@@ -923,7 +934,7 @@ void UIWindowMgr::SaveUIRectInfo() {
     RegSetValueExA(key, "MESSENGERGROUPWNDINFO.H", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->messengerGroupWndInfo.height), 4);
     RegSetValueExA(key, "MESSENGERGROUPWNDINFO.SHOW", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->messengerGroupWndInfo.visible), 4);
     RegSetValueExA(key, "MESSENGERGROUPWNDINFO.RADIO", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->messengerGroupWndInfo.mode), 4);
-    RegSetValueExA(key, "MESSENGERGROUPWNDINFO.SIZEMODE", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->messengerGroupWndInfo.iconIndex), 4);
+    RegSetValueExA(key, "MESSENGERGROUPWNDINFO.SIZEMODE", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->messengerGroupWndInfo.sizeMode), 4);
     RegSetValueExA(key, "EXCHANGEACCEPTWNDINFO.X", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->exchangeAcceptWndInfo.x), 4);
     RegSetValueExA(key, "EXCHANGEACCEPTWNDINFO.Y", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->exchangeAcceptWndInfo.y), 4);
     RegSetValueExA(key, "EXCHANGEACCEPTWNDINFO.W", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->exchangeAcceptWndInfo.width), 4);
@@ -974,10 +985,10 @@ void UIWindowMgr::SaveUIRectInfo() {
     RegSetValueExA(key, "PARTYSETTINGWNDINFO.Y", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->partySettingWndInfo.y), 4);
     RegSetValueExA(key, "PARTYSETTINGWNDINFO.W", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->partySettingWndInfo.width), 4);
     RegSetValueExA(key, "PARTYSETTINGWNDINFO.H", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->partySettingWndInfo.height), 4);
-    RegSetValueExA(key, "DETAILLEVELWNDINFO.X", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->unusedWndInfoA.x), 4);
-    RegSetValueExA(key, "DETAILLEVELWNDINFO.Y", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->unusedWndInfoA.y), 4);
-    RegSetValueExA(key, "DETAILLEVELWNDINFO.W", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->unusedWndInfoA.width), 4);
-    RegSetValueExA(key, "DETAILLEVELWNDINFO.H", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->unusedWndInfoA.height), 4);
+    RegSetValueExA(key, "DETAILLEVELWNDINFO.X", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->detailLevelWndInfo.x), 4);
+    RegSetValueExA(key, "DETAILLEVELWNDINFO.Y", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->detailLevelWndInfo.y), 4);
+    RegSetValueExA(key, "DETAILLEVELWNDINFO.W", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->detailLevelWndInfo.width), 4);
+    RegSetValueExA(key, "DETAILLEVELWNDINFO.H", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->detailLevelWndInfo.height), 4);
     RegSetValueExA(key, "WHISPERWNDINFO.X", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->m_whisperPlacement.x), 4);
     RegSetValueExA(key, "WHISPERWNDINFO.Y", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->m_whisperPlacement.y), 4);
     RegSetValueExA(key, "WHISPERWNDINFO.W", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->m_whisperPlacement.width), 4);
@@ -1015,10 +1026,10 @@ void UIWindowMgr::SaveUIRectInfo() {
     RegSetValueExA(key, "BATTLEFIELDWNDINFO.Y", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->entryQueueWndInfo.y), 4);
     RegSetValueExA(key, "BATTLEFIELDWNDINFO.W", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->entryQueueWndInfo.width), 4);
     RegSetValueExA(key, "BATTLEFIELDWNDINFO.H", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->entryQueueWndInfo.height), 4);
-    RegSetValueExA(key, "GUILDHELPERWNDINFO.X", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->entryQueueStandbyWndInfo.x), 4);
-    RegSetValueExA(key, "GUILDHELPERWNDINFO.Y", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->entryQueueStandbyWndInfo.y), 4);
-    RegSetValueExA(key, "GUILDHELPERWNDINFO.W", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->entryQueueStandbyWndInfo.width), 4);
-    RegSetValueExA(key, "GUILDHELPERWNDINFO.H", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->entryQueueStandbyWndInfo.height), 4);
+    RegSetValueExA(key, "GUILDHELPERWNDINFO.X", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->guildHelperWndInfo.x), 4);
+    RegSetValueExA(key, "GUILDHELPERWNDINFO.Y", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->guildHelperWndInfo.y), 4);
+    RegSetValueExA(key, "GUILDHELPERWNDINFO.W", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->guildHelperWndInfo.width), 4);
+    RegSetValueExA(key, "GUILDHELPERWNDINFO.H", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->guildHelperWndInfo.height), 4);
     RegSetValueExA(key, "BUYINGSTOREMAKEWNDINFO.X", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->buyingShopMakeWndInfo.x), 4);
     RegSetValueExA(key, "BUYINGSTOREMAKEWNDINFO.Y", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->buyingShopMakeWndInfo.y), 4);
     RegSetValueExA(key, "BUYINGSTOREMAKEWNDINFO.W", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->buyingShopMakeWndInfo.width), 4);
@@ -1052,8 +1063,8 @@ void UIWindowMgr::SaveUIRectInfo() {
     RegSetValueExA(key, "NAVIGATIONWNDINFO.W", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->navigationWindowInfo.width), 4);
     RegSetValueExA(key, "NAVIGATIONWNDINFO.H", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->navigationWindowInfo.height), 4);
     RegSetValueExA(key, "NAVIGATIONWNDINFO.ISSCREEN", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->navigationWindowInfo.expanded), 4);
-    RegSetValueExA(key, "MINIMAPWNDINFO.X", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->miniMapWndInfo.width), 4);
-    RegSetValueExA(key, "MINIMAPWNDINFO.Y", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->miniMapWndInfo.height), 4);
+    RegSetValueExA(key, "MINIMAPWNDINFO.X", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->miniMapWndInfo.x), 4);
+    RegSetValueExA(key, "MINIMAPWNDINFO.Y", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->miniMapWndInfo.y), 4);
     RegSetValueExA(key, "MINIMAPWNDINFO.SHOWQUEST", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->miniMapWndInfo.showQuests), 4);
     RegSetValueExA(key, "MINIMAPWNDINFO.WHOWNPC", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->miniMapWndInfo.showTowns), 4);
     RegSetValueExA(key, "MINIMAPWNDINFO.WHOWMEMBER", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&this->miniMapWndInfo.showMembers), 4);
@@ -1317,17 +1328,17 @@ int UIWindowMgr::RunEmailAddress() {
       break;
     }
 
-    if (this->activeWindowId != 0) {
+    if (this->modalCloseResponse != 0) {
       if (UIWindow* active = this->Top()) {
         active->Show(WINDOW_HIDDEN);
         this->Schedule(active);
         this->modalWindows.pop_back();
       }
 
-      response = this->activeWindowId;
+      response = this->modalCloseResponse;
 
       if (this->modalWindows.empty()) {
-        this->activeWindowId = 0;
+        this->modalCloseResponse = 0;
       }
 
       break;
@@ -1350,7 +1361,7 @@ int UIWindowMgr::RunEmailAddress() {
     }
 
     if (static_cast<int>(g_session.m_options.Get(SESSION_OPTION_ZONE_SERVER_CHANGE)) > 0) {
-      this->activeWindowId = 0;
+      this->modalCloseResponse = 0;
       this->modalResponse = 0;
 
       while (this->modalWindows.size() != 0) {

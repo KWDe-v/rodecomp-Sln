@@ -60,7 +60,6 @@ __declspec(noinline) unsigned char IsValidIdentChar(char value) {
 #include "UI/Window/UIWindowMgr.h"
 #include "Utility/Text/StringUtil.h"
 #include "Utility/Text/TextEscapes.h"
-#include "Utility/Text/TextTokens.h"
 
 #include "Resource/MSGSTRINGID.h"
 #include <string>
@@ -159,16 +158,16 @@ static_assert(sizeof(LineCutter::UIText) == 0xB0);
 #endif
 
 // GLOBAL: gl_24668
-NavigationLinkParser* g_navigationLinkParser;
+CTagMgr* g_navigationLinkParser;
 
 // OFFSET: 0x00831FE0
 // FUNCTION: fn_10404
-NavigationLinkParser::NavigationLinkParser() : m_ready(true) {
+CTagMgr::CTagMgr() : m_ready(true) {
 }
 
 // OFFSET: 0x00831FF0
 // FUNCTION: fn_10405
-NavigationLinkParser::~NavigationLinkParser() {
+CTagMgr::~CTagMgr() {
 }
 
 // OFFSET: 0x00833960
@@ -178,7 +177,7 @@ bool CreateNavigationLinkParser() {
     return false;
   }
 
-  g_navigationLinkParser = new (std::nothrow) NavigationLinkParser;
+  g_navigationLinkParser = new (std::nothrow) CTagMgr;
 
   if (!g_navigationLinkParser) {
     return false;
@@ -318,7 +317,7 @@ static std::size_t FindParserTag(const std::string& text, const std::string& tag
 
 // OFFSET: 0x00832500
 // FUNCTION: fn_10407
-bool NavigationLinkParser::HasLink(std::string text) {
+bool CTagMgr::HasLink(std::string text) {
   return FindParserTag(text, g_parserNaviLinkTag) != std::string::npos ||
          FindParserTag(text, g_parserNaviLinkCloseTag) != std::string::npos ||
          FindParserTag(text, g_parserItemLinkTag) != std::string::npos ||
@@ -327,7 +326,7 @@ bool NavigationLinkParser::HasLink(std::string text) {
 
 // OFFSET: 0x00832640
 // FUNCTION: fn_10408
-std::string NavigationLinkParser::ExpandMessages(const std::string text) {
+std::string CTagMgr::ExpandMessages(const std::string text) {
   std::string expanded;
 
   for (;;) {
@@ -383,7 +382,7 @@ std::string NavigationLinkParser::ExpandMessages(const std::string text) {
 
 // OFFSET: 0x00833160
 // FUNCTION: fn_10409
-int NavigationLinkParser::DecodeNavigationNumber(std::string value) {
+int CTagMgr::DecodeNavigationNumber(std::string value) {
   const char digits[] = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
   const int size = static_cast<int>(value.size()) + 1;
   int result = 0;
@@ -413,7 +412,7 @@ int NavigationLinkParser::DecodeNavigationNumber(std::string value) {
 
 // OFFSET: 0x00833270
 // FUNCTION: fn_10410
-std::string NavigationLinkParser::EncodeNavigationNumber(int value) {
+std::string CTagMgr::EncodeNavigationNumber(int value) {
   const char digits[] = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
   int number = value;
   std::vector<char> characters;
@@ -434,7 +433,7 @@ std::string NavigationLinkParser::EncodeNavigationNumber(int value) {
 
 // OFFSET: 0x00835890
 // FUNCTION: fn_10420
-bool NavigationLinkParser::ParseNavigationLink(std::string value, std::string& name, int& x, int& y) {
+bool CTagMgr::ParseNavigationLink(std::string value, std::string& name, int& x, int& y) {
   const auto end = FindParserTag(value, g_parserNaviLinkCloseTag);
 
   if (end != std::string::npos) {
@@ -459,7 +458,7 @@ bool NavigationLinkParser::ParseNavigationLink(std::string value, std::string& n
 
 // OFFSET: 0x00835600
 // FUNCTION: fn_10419
-std::string NavigationLinkParser::FormatNavigationLink(std::string value, bool brackets) {
+std::string CTagMgr::FormatNavigationLink(std::string value, bool brackets) {
   std::string name;
   int x = 0;
   int y = 0;
@@ -485,7 +484,7 @@ std::string NavigationLinkParser::FormatNavigationLink(std::string value, bool b
 
 // OFFSET: 0x00835B00
 // FUNCTION: fn_10422
-std::pair<bool, std::string> NavigationLinkParser::RemoveLineBreakTag(std::string value) {
+std::pair<bool, std::string> CTagMgr::RemoveLineBreakTag(std::string value) {
   std::string text = value;
   const std::size_t position = FindParserTag(text, g_parserLineBreakTag);
 
@@ -501,7 +500,7 @@ std::pair<bool, std::string> NavigationLinkParser::RemoveLineBreakTag(std::strin
 
 // OFFSET: 0x00833550
 // FUNCTION: fn_10411
-std::string NavigationLinkParser::DisplayNavigationLink(std::string value) {
+std::string CTagMgr::DisplayNavigationLink(std::string value) {
   std::string text = value;
   std::string output = text;
   const auto begin = FindParserTag(text, g_parserNaviLinkTag);
@@ -515,7 +514,7 @@ std::string NavigationLinkParser::DisplayNavigationLink(std::string value) {
     if (end != std::string::npos) {
       const std::string rest = text.substr(end + std::strlen(g_parserNaviLinkCloseTag.c_str()));
       text = text.substr(0, end + std::strlen(g_parserNaviLinkCloseTag.c_str()));
-      NavigationLinkParser* parser = g_navigationLinkParser;
+      CTagMgr* parser = g_navigationLinkParser;
       const std::string link = parser->FormatNavigationLink(text, true);
       output += head;
       output += link;
@@ -533,7 +532,7 @@ void DisplayNavigationLink(std::string& output, std::string value) {
 
 // OFFSET: 0x00833A20
 // FUNCTION: fn_10414
-bool NavigationLinkParser::ExtractInnerItemLink(std::string& text, std::string& link, int& offset, const char* source) {
+bool CTagMgr::ExtractInnerItemLink(std::string& text, std::string& link, int& offset, const char* source) {
   int closePos = FindParserTag(text, g_parserItemLinkCloseTag);
 
   if (closePos == -1) {
@@ -574,7 +573,7 @@ bool NavigationLinkParser::ExtractInnerItemLink(std::string& text, std::string& 
 
 // OFFSET: 0x00834980
 // FUNCTION: fn_10417
-const std::string NavigationLinkParser::ExtractNavigationLink(std::string value) {
+const std::string CTagMgr::ExtractNavigationLink(std::string value) {
   std::string output = value;
   const auto begin = FindParserTag(value, g_parserNaviLinkTag);
 
@@ -593,7 +592,7 @@ const std::string NavigationLinkParser::ExtractNavigationLink(std::string value)
 
 // OFFSET: 0x00834160
 // FUNCTION: fn_10415
-void NavigationLinkParser::SplitMessageArguments(const char* text, std::vector<std::string>& arguments) {
+void CTagMgr::SplitMessageArguments(const char* text, std::vector<std::string>& arguments) {
   std::string remaining = text;
   std::size_t separator = remaining.find(',');
 
@@ -618,7 +617,7 @@ static void StripMessageString(std::vector<std::string>& arguments, std::size_t 
 
 // OFFSET: 0x00834C30
 // FUNCTION: fn_10418
-std::string NavigationLinkParser::FormatMessageArguments(std::string value, int messageId) {
+std::string CTagMgr::FormatMessageArguments(std::string value, int messageId) {
   const std::string text = value;
   std::string result = LookupMessage(messageId);
   const std::size_t separator = text.find(',');
@@ -749,7 +748,8 @@ void LineCutter::UIText::Paint() {
 
   if (this->m_outlined == 1) {
     this->DrawOutlinedText(
-      1, 1, this->m_text.c_str(), this->m_text.size(), this->m_style.color, this->m_outlineColor, 0, this->m_style.fontHeight, this->m_style.bold, this->m_style.italic
+      1, 1, this->m_text.c_str(), this->m_text.size(), this->m_style.color, this->m_outlineColor, 0, this->m_style.fontHeight, this->m_style.bold,
+      this->m_style.italic
     );
   } else {
     this->DrawTextAt(0, 0, this->m_text.c_str(), this->m_text.size(), 0, this->m_style.fontHeight, this->m_style.color, this->m_style.bold, this->m_style.italic
@@ -804,7 +804,12 @@ CCreateLineInfo::CCreateLineInfo(
   int outlineColorValue, bool shadow, int shadowColorValue, unsigned char align
 )
     : m_align(align), m_newSegment(true), m_height(0) {
-  if (parent && (this->m_parent = parent, text)) {
+  if (!parent) {
+    return;
+  }
+
+  this->m_parent = parent;
+  if (text) {
     this->m_text = text;
     this->m_width = width;
     this->m_lineSpacing = lineSpacing;
@@ -1950,7 +1955,7 @@ void UIItemImage::OnRBtnDown(int, int) {
 
 // OFFSET: 0x00832000
 // FUNCTION: fn_10406
-bool NavigationLinkParser::HasUnownedItemLink(std::string text) {
+bool CTagMgr::HasUnownedItemLink(std::string text) {
   if (!_mbsstr(reinterpret_cast<const unsigned char*>(text.c_str()), reinterpret_cast<const unsigned char*>(g_parserItemLinkTag.c_str()))) {
     return false;
   }
@@ -2051,7 +2056,7 @@ void OpenTextButtonNavigation(UITextButton* button) {
     }
     g_navigationManager.StartNavigation(name, mode, group, flag == 0, x, y, id);
   } else {
-    g_navigationManager.StartNavigation(name, 2, 5, false, x, y, 1002);
+    g_navigationManager.StartNavigation(name, NAVIGATION_TARGET_NPC, 5, false, x, y, 1002);
   }
 }
 

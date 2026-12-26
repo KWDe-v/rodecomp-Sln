@@ -163,6 +163,7 @@ public:
   void MarkQuest(int questId);
   void RequestNavigation();
   void SearchNavigation();
+  void ShowButtons(int visible);
 
   /* 0080 */ CUIListBoxEx<CUIQuestInfo, CQuestInfo>* questList;
   /* 0084 */ CUIImageButton* findButton;
@@ -171,7 +172,6 @@ public:
 };
 
 }
-
 
 #if defined(_WIN32) && !defined(_WIN64)
 static_assert(sizeof(AdventureGuide::CUIIntro) == 0x8C);

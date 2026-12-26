@@ -22,20 +22,20 @@ void CShowEffect::Add(int tag, int effectId) {
     return;
   }
 
-  EffectLists* effects = g_effectMgr;
-  if (!effects->Spawn(actorId, effectId, ZeroVector3d(), 0, -1, 0, tag)) {
+  CEffectMgr* effects = g_effectMgr;
+  if (!effects->Spawn(actorId, effectId, vector3d(), 0, -1, 0, tag)) {
     if (!g_modeMgr.GetGameMode()) {
       return;
     }
 
     CWorld* world = g_modeMgr.GetGameMode()->scene;
     if (g_session.m_aid == actorId) {
-      EffectActor* player = world->player;
+      CAbleToMakeEffect* player = world->player;
       if (!player || !player->LaunchTaggedEffect(effectId, tag)) {
         return;
       }
     } else {
-      EffectActor* target = static_cast<EffectActor*>(world->GetGameActorByAID(actorId));
+      CAbleToMakeEffect* target = static_cast<CAbleToMakeEffect*>(world->GetGameActorByAID(actorId));
       if (!target || !target->LaunchTaggedEffect(effectId, tag)) {
         return;
       }
@@ -83,7 +83,7 @@ CRenderObject* CShowEffect::FindActor(std::uint32_t actorId) const {
 
 // OFFSET: 0x00729A30
 // FUNCTION: fn_07448
-unsigned CShowEffect::Count() const {
+int CShowEffect::Count() const {
   return this->effects.size();
 }
 

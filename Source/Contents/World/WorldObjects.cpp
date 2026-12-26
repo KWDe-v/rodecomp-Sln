@@ -38,7 +38,6 @@
 #include "Render/Textures/TextureCache.h"
 #include "Contents/Movies/BinkMovies.h"
 #include "Contents/Sound/SoundMgr.h"
-#include "Contents/Sound/SoundMgr.h"
 #include "Contents/Actors/MousePointer.h"
 #include "Contents/Actors/Npc.h"
 #include "Contents/Actors/Pc.h"
@@ -116,7 +115,7 @@ void CWorld::RemoveObject(CGameObject* object) {
 }
 
 // GLOBAL: gl_24483
-EffectLists* g_effectMgr;
+CEffectMgr* g_effectMgr;
 // GLOBAL: gl_24693
 std::uint32_t g_fogVertexMode;
 // GLOBAL: gl_24692
@@ -176,23 +175,23 @@ void WorldSpatialTree::RefreshBounds(int depth) {
     float terrainMaximum;
     this->ground->HeightBounds(this->groundCells, groundMinimum, groundMaximum);
     this->terrain->HeightBounds(this->terrainCells, terrainMinimum, terrainMaximum);
-    this->maximum[1] = terrainMaximum > groundMaximum ? terrainMaximum : groundMaximum;
-    this->minimum[1] = terrainMinimum < groundMinimum ? terrainMinimum : groundMinimum;
+    this->maximum.y = terrainMaximum > groundMaximum ? terrainMaximum : groundMaximum;
+    this->minimum.y = terrainMinimum < groundMinimum ? terrainMinimum : groundMinimum;
 
     auto object = this->objects.begin();
 
     while (object != this->objects.end()) {
       if (*object) {
-        const float low = (*object)->minimum[1];
+        const float low = (*object)->bounds.minimum.y;
 
-        if (this->minimum[1] > low) {
-          this->minimum[1] = low;
+        if (this->minimum.y > low) {
+          this->minimum.y = low;
         }
 
-        const float high = (*object)->maximum[1];
+        const float high = (*object)->bounds.maximum.y;
 
-        if (high > this->maximum[1]) {
-          this->maximum[1] = high;
+        if (high > this->maximum.y) {
+          this->maximum.y = high;
         }
 
         ++object;
@@ -202,20 +201,20 @@ void WorldSpatialTree::RefreshBounds(int depth) {
     WorldSpatialTree* node = this;
     const float averageHalf = g_depthAverageHalf;
     do {
-      if (node->minimum[1] > this->minimum[1]) {
-        node->minimum[1] = this->minimum[1];
+      if (node->minimum.y > this->minimum.y) {
+        node->minimum.y = this->minimum.y;
       }
 
-      if (node->maximum[1] < this->maximum[1]) {
-        node->maximum[1] = this->maximum[1];
+      if (node->maximum.y < this->maximum.y) {
+        node->maximum.y = this->maximum.y;
       }
 
-      node->halfSize[0] = node->maximum[0] - node->center[0];
-      const float halfZ = node->maximum[2] - node->center[2];
-      const float middleY = (node->maximum[1] + node->minimum[1]) * averageHalf;
-      node->center[1] = middleY;
-      node->halfSize[2] = halfZ;
-      node->halfSize[1] = node->maximum[1] - middleY;
+      node->halfSize.x = node->maximum.x - node->center.x;
+      const float halfZ = node->maximum.z - node->center.z;
+      const float middleY = (node->maximum.y + node->minimum.y) * averageHalf;
+      node->center.y = middleY;
+      node->halfSize.z = halfZ;
+      node->halfSize.y = node->maximum.y - middleY;
       node = node->parent;
     } while (node);
   } else {
@@ -233,12 +232,12 @@ void CWorld::InitializeSpatial() {
   this->ClearChildren();
   const int halfWidth = this->ground->width / 2;
   const int halfHeight = this->ground->height / 2;
-  this->spatial.minimum[0] = static_cast<float>(-halfWidth) * this->ground->cellSize;
-  this->spatial.maximum[0] = static_cast<float>(this->ground->width - halfWidth) * this->ground->cellSize - 1.0f;
-  this->spatial.minimum[2] = static_cast<float>(-halfHeight) * this->ground->cellSize;
-  this->spatial.maximum[2] = static_cast<float>(this->ground->height - halfHeight) * this->ground->cellSize - 1.0f;
-  this->spatial.center[0] = 0;
-  this->spatial.center[2] = 0;
+  this->spatial.minimum.x = static_cast<float>(-halfWidth) * this->ground->cellSize;
+  this->spatial.maximum.x = static_cast<float>(this->ground->width - halfWidth) * this->ground->cellSize - 1.0f;
+  this->spatial.minimum.z = static_cast<float>(-halfHeight) * this->ground->cellSize;
+  this->spatial.maximum.z = static_cast<float>(this->ground->height - halfHeight) * this->ground->cellSize - 1.0f;
+  this->spatial.center.x = 0;
+  this->spatial.center.z = 0;
   this->spatial.Subdivide(0);
 
   for (auto it = this->models.begin(); it != this->models.end(); ++it) {
@@ -269,7 +268,7 @@ void WorldSpatialTree::InsertModel(C3dActor* model, int depth) {
   }
 
   for (int index = 0; index < 4; ++index) {
-    if (IntersectsBounds(model->oriented, this->children[index]->minimum)) {
+    if (IntersectsBounds(model->oriented, &this->children[index]->minimum.x)) {
       this->children[index]->InsertModel(model, depth + 1);
     }
   }
@@ -289,7 +288,7 @@ void WorldSpatialTree::InsertModelAfter(C3dActor* model, int depth) {
   }
 
   for (int index = 0; index < 4; ++index) {
-    if (IntersectsBounds(model->oriented, this->children[index]->minimum)) {
+    if (IntersectsBounds(model->oriented, &this->children[index]->minimum.x)) {
       this->children[index]->InsertModel(model, depth + 1);
     }
   }
@@ -364,24 +363,16 @@ static bool IntersectsBounds(const OrientedBounds& obb, const float* aabb) {
   float afEA[3];
   float afEB[3];
 
-  afEA[0] = obb.halfSize[0];
-  afEA[1] = obb.halfSize[1];
-  afEA[2] = obb.halfSize[2];
+  afEA[0] = obb.halfSize.x;
+  afEA[1] = obb.halfSize.y;
+  afEA[2] = obb.halfSize.z;
   afEB[0] = (aabb[3] - aabb[0]) / 2;
   afEB[1] = (aabb[4] - aabb[1]) / 2;
   afEB[2] = (aabb[5] - aabb[2]) / 2;
 
   vector3d aabbCenter;
-  const auto set = [](vector3d& v, float x, float y, float z) {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-  };
-  set(aabbCenter, (aabb[3] + aabb[0]) / 2, (aabb[4] + aabb[1]) / 2, (aabb[5] + aabb[2]) / 2);
-  const auto subtract = [](const float (&a)[3], const vector3d& b) {
-    return vector3d{a[0] - b.x, a[1] - b.y, a[2] - b.z};
-  };
-  const vector3d kD = subtract(obb.center, aabbCenter);
+  aabbCenter.Set((aabb[3] + aabb[0]) / 2, (aabb[4] + aabb[1]) / 2, (aabb[5] + aabb[2]) / 2);
+  const vector3d kD = obb.center - aabbCenter;
 
   float aafC[3][3];
   float aafAbsC[3][3];
@@ -673,7 +664,7 @@ CItem* CWorld::GetItemByAID(std::uint32_t aid) const {
 // FUNCTION: fn_17670
 CGameActor* CWorld::GetActorByGID(int gid) const {
   auto it = std::find_if(this->actors.begin(), this->actors.end(), [gid](CGameActor* actor) {
-    return !actor->objectType && gid == actor->GetPkState();
+    return !actor->objectType && gid == actor->GetGid();
   });
 
   if (it != this->actors.end()) {
@@ -760,7 +751,7 @@ void CGameMode::UpdateNameBalloon(CGameActor* actor) {
 
   if (g_session.IsMonsterActor(actor) == 1) {
     this->nameBalloon->SetName(
-      card, actor->IsPlayerClass(actor->GetEffectiveJob(-1)) == 0, actor->GetEffectiveJob(-1) == JT_GUILD_SKILL_FLAG ? 0 : actor->isBoss
+      card, actor->IsPlayerClass(actor->GetEffectiveJob(-1)) == 0, actor->GetEffectiveJob(-1) == JT_GUILD_SKILL_FLAG ? MONSTER_BALLOON_NO_ICON : actor->isBoss
     );
   } else if (actor->objectType == NPC_PET_TYPE || actor->objectType == NPC_HO_TYPE) {
     CActorNameCard masked = card;
@@ -773,7 +764,7 @@ void CGameMode::UpdateNameBalloon(CGameActor* actor) {
       }
       masked.name = name;
     }
-    this->nameBalloon->SetName(masked, actor->IsPlayerClass(actor->GetEffectiveJob(-1)) == 0, 0);
+    this->nameBalloon->SetName(masked, actor->IsPlayerClass(actor->GetEffectiveJob(-1)) == 0, MONSTER_BALLOON_NO_ICON);
   } else {
     bool stripHash = true;
     if (actor->IsPlayerClass(actor->GetEffectiveJob(-1)) == 1) {
@@ -781,7 +772,7 @@ void CGameMode::UpdateNameBalloon(CGameActor* actor) {
         stripHash = false;
       }
     }
-    this->nameBalloon->SetName(card, stripHash, 0);
+    this->nameBalloon->SetName(card, stripHash, MONSTER_BALLOON_NO_ICON);
   }
 
   const unsigned char showEmblem = g_serviceOptions.Get(TT_SHOW_EMBLEM_ON_OFF);
@@ -806,9 +797,9 @@ void CGameMode::UpdateNameBalloon(CGameActor* actor) {
         StringFormat(path, sizeof(path), static_cast<std::size_t>(-1), "유저인터페이스\\clan_system\\clan_emblem%02d.bmp", g_clanInfo->m_clanId);
       }
       this->nameBalloon->SetIcon(path, 0);
-    } else if (actor->hasSp) {
+    } else if (actor->isClanMember) {
       std::memset(path, 0, sizeof(path));
-      std::sprintf(path, "유저인터페이스\\clan_system\\clan_emblem%02d.bmp", actor->spGaugeValue);
+      std::sprintf(path, "유저인터페이스\\clan_system\\clan_emblem%02d.bmp", actor->clanId);
       this->nameBalloon->SetIcon(path, 0);
     } else {
       this->nameBalloon->SetIcon("", 0);
@@ -863,7 +854,7 @@ void CGameMode::SetActorBalloonColor(UINameBalloonText* balloon, CGameActor* act
       }
     }
 
-    if (g_session.m_aid == actor->emblemVersion) {
+    if (g_session.m_aid == actor->ownerAid) {
       balloon->m_textColor = 0xC8C8C8;
       balloon->m_outlineColor = 0;
     }
@@ -1228,7 +1219,7 @@ void CGameMode::OpenActorMenu(const ActorPickInfo* pick, int handled) {
   menu->SendMsg(nullptr, UM_ADDBOUNDARY, 0, 0, 0, 0);
 
   if (CPc* pc = dynamic_cast<CPc*>(this->scene->GetGameActorByAID(pick->accountId))) {
-    const std::string code = std::string("[C-Code] : ") + g_session.ShortcutFilename(pc->GetPkState());
+    const std::string code = std::string("[C-Code] : ") + g_session.ShortcutFilename(pc->GetGid());
     this->actorMenuIds.push_back(MENUID_COPY_CCODE);
     menu->SendMsg(nullptr, UM_ADDITEM, reinterpret_cast<std::intptr_t>(code.c_str()), 0, 0, 0);
   }

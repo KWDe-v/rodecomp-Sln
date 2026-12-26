@@ -66,7 +66,7 @@ public:
   void Paint() override;
   void OnInit() override;
   void OnSelectItem(CUIQuestItem* item, const unsigned long& questId);
-  void BindItem(CUIQuestItem* item, const unsigned int& questId);
+  void BindItem(CUIQuestItem* item, const unsigned long& questId);
 
   /* 0080 */ CUIListBoxEx<CUIQuestItem, unsigned long>* list;
   /* 0084 */ int type;
@@ -104,8 +104,7 @@ public:
   void OnCallback74();
   void OnCallback80();
   void UpdateQuestLists(unsigned int flags);
-  void SelectQuest(unsigned int questId);
-
+  void SelectQuest(unsigned long questId);
 
   /* 00D8 */ CUITitleBar* titleBar;
   /* 00DC */ CUIStaticImage* background;
@@ -121,7 +120,6 @@ public:
   /* 010C */ int filter;
   /* 0110 */ std::string searchText;
 };
-
 
 #if defined(_WIN32) && !defined(_WIN64)
 static_assert(sizeof(RenewQuestUI::CUIQuestItem) == 0x110);

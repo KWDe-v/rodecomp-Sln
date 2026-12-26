@@ -12,15 +12,6 @@
 #include <cstdint>
 #include <string>
 
-// OFFSET: 0x00E281B0
-// FUNCTION: fn_23949
-template <>
-inline EncryptedName<14, 0xB5F3F779237315F3ULL>::EncryptedName(const char (&source)[14]) : m_encrypted(true) {
-  for (std::uint64_t index = 0; index < 14; ++index) {
-    this->m_text[index] = source[index];
-  }
-}
-
 // INLINED
 static std::string SexNameOf(int sex) {
   return g_session.GetSexName(sex);
@@ -38,13 +29,13 @@ static std::string BodyJobNameOf(int job) {
 
 // OFFSET: 0x00BAB570
 // FUNCTION: fn_50923
-std::string EquipmentResourceMgr::GetImfName(int job, int) {
+std::string CUIResourceMgr::GetImfName(int job, int) {
   return g_session.GetImfName(job);
 }
 
 // OFFSET: 0x00BAB5D0
 // FUNCTION: fn_19752
-std::string EquipmentResourceMgr::GetBodyImfName(int job, int sex, int, int costumeJob) {
+std::string CUIResourceMgr::GetBodyImfName(int job, int sex, int, int costumeJob) {
   const int spriteJob = g_session.GetSpriteJob(job, costumeJob, true);
   std::string sexName("");
   std::string jobName("");
@@ -65,7 +56,7 @@ std::string EquipmentResourceMgr::GetBodyImfName(int job, int sex, int, int cost
 
 // OFFSET: 0x00BAB850
 // FUNCTION: fn_19753
-std::string EquipmentResourceMgr::GetBodyResourceName(int type, int job, int sex, int costumeJob, int costume) {
+std::string CUIResourceMgr::GetBodyResourceName(int type, int job, int sex, int costumeJob, int costume) {
   std::string result("");
   std::string sexName("");
   std::string jobName("");
@@ -82,11 +73,16 @@ std::string EquipmentResourceMgr::GetBodyResourceName(int type, int job, int sex
   }
 
   if (secondJob == true) {
-    result = static_cast<const std::string&>(this->GetBodyRacePrefix(spriteJob + JOB_SPRITE_INDEX_OFFSET)) +
-             static_cast<const std::string&>(FormatOwnedString("\\몸통\\%s\\costume_%d\\%s_%s_%d.%s", sexName.c_str(), 1, jobName.c_str(), sexName.c_str(), 1, g_equipmentResourceExtensions[type]));
+    result =
+      static_cast<const std::string&>(this->GetBodyRacePrefix(spriteJob + JOB_SPRITE_INDEX_OFFSET)) +
+      static_cast<const std::string&>(
+        FormatOwnedString("\\몸통\\%s\\costume_%d\\%s_%s_%d.%s", sexName.c_str(), 1, jobName.c_str(), sexName.c_str(), 1, g_equipmentResourceExtensions[type])
+      );
   } else {
     result = static_cast<const std::string&>(this->GetBodyRacePrefix(spriteJob + JOB_SPRITE_INDEX_OFFSET)) +
-             static_cast<const std::string&>(FormatOwnedString("\\몸통\\%s\\%s_%s.%s", sexName.c_str(), jobName.c_str(), sexName.c_str(), g_equipmentResourceExtensions[type]));
+             static_cast<const std::string&>(
+               FormatOwnedString("\\몸통\\%s\\%s_%s.%s", sexName.c_str(), jobName.c_str(), sexName.c_str(), g_equipmentResourceExtensions[type])
+             );
   }
 
   if (costume == MADOGEAR_TYPE_ARMOR) {
@@ -106,31 +102,31 @@ std::string EquipmentResourceMgr::GetBodyResourceName(int type, int job, int sex
 
 // OFFSET: 0x00BABD70
 // FUNCTION: fn_50919
-std::string EquipmentResourceMgr::GetAccessoryName(int id, int) {
+std::string CUIResourceMgr::GetAccessoryName(int id, int) {
   return g_session.GetAccessoryName(id);
 }
 
 // OFFSET: 0x00BABDD0
 // FUNCTION: fn_50920
-std::string EquipmentResourceMgr::GetBodyJobName(int job, int) {
+std::string CUIResourceMgr::GetBodyJobName(int job, int) {
   return g_session.GetBodyJobName(job);
 }
 
 // OFFSET: 0x00BABE30
 // FUNCTION: fn_50921
-std::string EquipmentResourceMgr::GetSexName(int sex, int) {
+std::string CUIResourceMgr::GetSexName(int sex, int) {
   return g_session.GetSexName(sex);
 }
 
 // OFFSET: 0x00BABE90
 // FUNCTION: fn_50922
-std::string EquipmentResourceMgr::GetWeaponName(int weapon, int) {
+std::string CUIResourceMgr::GetWeaponName(int weapon, int) {
   return g_session.GetWeaponName(weapon);
 }
 
 // OFFSET: 0x00BABEF0
 // FUNCTION: fn_19754
-std::string EquipmentResourceMgr::GetBodyRacePrefix(int job) {
+std::string CUIResourceMgr::GetBodyRacePrefix(int job) {
   if (g_session.IsDoramJob(job) == true) {
     return "도람족";
   }
@@ -139,7 +135,7 @@ std::string EquipmentResourceMgr::GetBodyRacePrefix(int job) {
 
 // OFFSET: 0x00BABFA0
 // FUNCTION: fn_51912
-std::string EquipmentResourceMgr::GetBodyRaceName(int job) {
+std::string CUIResourceMgr::GetBodyRaceName(int job) {
   if (g_session.IsDoramJob(job) == true) {
     return "Doram";
   }
@@ -149,7 +145,7 @@ std::string EquipmentResourceMgr::GetBodyRaceName(int job) {
 // OFFSET: 0x00DCAA60
 // FUNCTION: fn_23046
 EncryptedName<14, 0xB5F3F779237315F3ULL>& MagicianBodyPath1() {
-  OBFUSCATE_STRING_BODY("마법사\\마법사", 0xB5F3F779237315F3ULL);
+  OBFUSCATE_KEY_BODY("마법사\\마법사", 0xB5F3F779237315F3ULL);
 }
 
 // OFFSET: 0x00DCC480

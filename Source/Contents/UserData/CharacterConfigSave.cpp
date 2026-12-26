@@ -1,7 +1,6 @@
 #include "Client/Session/Session.h"
 #include "Client/Session/SessionOptionId.h"
 #include "UI/GameSettings/TalkType.h"
-#include "Client/Session/Session.h"
 #include "Contents/Async/AsyncWorkMgr.h"
 #include "Contents/UserData/CharacterLinkedUserDataMgr.h"
 #include "Contents/UserData/NormalItemSlots.h"
@@ -54,11 +53,11 @@ void CCharacterLinkedUserDataMgr::Save() {
   Json::Value root;
   Json::Value data;
 
-  if (static_cast<int>(g_session.m_options.Get(7)) != 0) {
+  if (static_cast<int>(g_session.m_options.Get(SESSION_OPTION_SAVE_USESKILL_LEVELS)) != 0) {
     this->SaveUseSkillLevel(data);
   }
 
-  if (static_cast<int>(g_session.m_options.Get(8)) != 0) {
+  if (static_cast<int>(g_session.m_options.Get(SESSION_OPTION_SAVE_HOMUNSKILL_LEVELS)) != 0) {
     this->SaveHomunSkillLevel(data);
   }
 

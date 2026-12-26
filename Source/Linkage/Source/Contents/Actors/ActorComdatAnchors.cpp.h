@@ -25,9 +25,11 @@ template void std::vector<SearchStoreResult>::_Destroy(SearchStoreResult*, Searc
 #include "Contents/Items/BarterMarketItemMgr.h"
 
 template __declspec(noinline) void std::vector<BarterChunk16>::_Buy_raw(const std::size_t);
+template std::vector<BarterChunk16>::~vector() noexcept;
 template std::vector<BarterChunk16>::vector(const std::vector<BarterChunk16>&);
 
 #include "Linkage/Source/UI/Shop/BarterChunkVectorCopy.h"
+
 
 #include "Contents/Achievement/AchievementMgr.h"
 
@@ -43,8 +45,8 @@ template void std::vector<std::map<int, std::pair<int, int>>>::_Tidy() noexcept;
 #include "Linkage/Source/Contents/Time/MapPairVectorTidy.h"
 #include "Contents/Party/PartyBookingMgr.h"
 
-template __declspec(noinline) void std::vector<PartyBookingMapInfo>::_Tidy() noexcept;
-template void std::_Tree_val<std::_Tree_simple_types<std::pair<const int, std::vector<PartyBookingMapInfo>>>>::_Erase_tree<std::allocator<std::_Tree_node<std::pair<const int, std::vector<PartyBookingMapInfo>>, void*>>>(std::allocator<std::_Tree_node<std::pair<const int, std::vector<PartyBookingMapInfo>>, void*>>&, std::_Tree_node<std::pair<const int, std::vector<PartyBookingMapInfo>>, void*>*) noexcept;
+template __declspec(noinline) void std::vector<SeekPartyMapEntry>::_Tidy() noexcept;
+template void std::_Tree_val<std::_Tree_simple_types<std::pair<const int, std::vector<SeekPartyMapEntry>>>>::_Erase_tree<std::allocator<std::_Tree_node<std::pair<const int, std::vector<SeekPartyMapEntry>>, void*>>>(std::allocator<std::_Tree_node<std::pair<const int, std::vector<SeekPartyMapEntry>>, void*>>&, std::_Tree_node<std::pair<const int, std::vector<SeekPartyMapEntry>>, void*>*) noexcept;
 
 #include <set>
 
@@ -52,7 +54,12 @@ template __declspec(noinline) std::_Tree_find_result<std::_Tree_node<int, void*>
 template std::pair<std::set<int>::iterator, bool> std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false>>::insert<0, 0>(const int&);
 
 #include "Contents/Hotkeys/UserHotkeyMgr.h"
+#include "Contents/Hotkeys/UserHotkeyScript.h"
 
 #include <list>
 
 template std::list<CUserHotkeyMgr::Hotkey>::list(const std::list<CUserHotkeyMgr::Hotkey>&);
+
+// OFFSET: 0x00519A50
+// FUNCTION: fn_47700
+template std::_Tree_temp_node_alloc<std::allocator<std::_Tree_node<std::pair<const std::string, int>, void*>>>::~_Tree_temp_node_alloc() noexcept;

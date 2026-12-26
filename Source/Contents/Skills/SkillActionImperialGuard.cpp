@@ -167,7 +167,7 @@ int CSkillAction_IG_GUARDIAN_SHIELD::GetSkillAttackMotion() {
 // FUNCTION: fn_08590
 void CSkillAction_IG_GUARDIAN_SHIELD::OnSkillEffect(int level, CGameActor* source, CGameActor* target) {
   if (source) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_guardianshield"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
     effects = g_effectMgr;
     effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_guardianshield_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
@@ -178,8 +178,10 @@ void CSkillAction_IG_GUARDIAN_SHIELD::OnSkillEffect(int level, CGameActor* sourc
 // FUNCTION: fn_08591
 void CEfstAction_IG_GUARDIAN_SHIELD::OnEfstBegin(int efstId, int value, int argument3, int argument4, CRenderObject* actor, bool argument6) {
   if (actor) {
-    EffectLists* effects = g_effectMgr;
-    effects->Spawn(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_guardianshield_buff_start"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
+    CEffectMgr* effects = g_effectMgr;
+    effects->Spawn(
+      actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_guardianshield_buff_start"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0
+    );
     effects = g_effectMgr;
     effects->Spawn(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_guardianshield_buff_loop"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
@@ -189,7 +191,7 @@ void CEfstAction_IG_GUARDIAN_SHIELD::OnEfstBegin(int efstId, int value, int argu
 // FUNCTION: fn_08592
 void CEfstAction_IG_GUARDIAN_SHIELD::OnEfstEnd(int efstId, int argument2, int argument3, int argument4, CRenderObject* actor) {
   if (actor) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Retire(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_guardianshield_buff_loop"));
   }
 }
@@ -215,7 +217,7 @@ EfstActionMessage CEfstAction_IG_GUARDIAN_SHIELD::GetEfstEndMessage() {
 // OFFSET: 0x00788120
 // FUNCTION: fn_08596
 void CSkillAction_IG_HOLY_SHIELD::OnSkillCast(int level, CGameActor* source) {
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   CEffect* effect = effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_holy_shield_cast"),
                                    vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   if (effect) {
@@ -234,7 +236,7 @@ void CSkillAction_IG_HOLY_SHIELD::OnSkillCast(int level, CGameActor* source) {
 // FUNCTION: fn_08597
 void CSkillAction_IG_HOLY_SHIELD::OnSkillEffect(int level, CGameActor* source, CGameActor* target) {
   if (source) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_holy_shield"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
     effects = g_effectMgr;
     effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_holy_shield_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
@@ -245,7 +247,7 @@ void CSkillAction_IG_HOLY_SHIELD::OnSkillEffect(int level, CGameActor* source, C
 // FUNCTION: fn_08598
 void CEfstAction_IG_HOLY_SHIELD::OnEfstBegin(int efstId, int value, int argument3, int argument4, CRenderObject* actor, bool argument6) {
   if (actor) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_holy_shield_loop"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
     effects = g_effectMgr;
     effects->Spawn(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_holy_shield_loop_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
@@ -256,7 +258,7 @@ void CEfstAction_IG_HOLY_SHIELD::OnEfstBegin(int efstId, int value, int argument
 // FUNCTION: fn_08599
 void CEfstAction_IG_HOLY_SHIELD::OnEfstEnd(int efstId, int argument2, int argument3, int argument4, CRenderObject* actor) {
   if (actor) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Retire(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_holy_shield_loop"));
     effects = g_effectMgr;
     effects->Retire(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_holy_shield_loop_bottom"));
@@ -294,7 +296,7 @@ void CSkillAction_IG_JUDGEMENT_CROSS::OnSkillCast(int level, CGameActor* source)
     return;
   }
 
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   CEffect* effect = effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_judgement_cross_cast"),
                                    vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   if (effect) {
@@ -314,7 +316,7 @@ void CSkillAction_IG_JUDGEMENT_CROSS::OnSkillCast(int level, CGameActor* source)
 void CSkillAction_IG_JUDGEMENT_CROSS::OnSkillEffect(int level, CGameActor* source, CGameActor* target) {
   if (source && target) {
     const vector3d position = source->placement.position;
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_judgement_cross_shot"), position,
                    target->render.accountId, -1, 0, 0);
   }
@@ -324,7 +326,7 @@ void CSkillAction_IG_JUDGEMENT_CROSS::OnSkillEffect(int level, CGameActor* sourc
 // FUNCTION: fn_08606
 void CSkillAction_IG_JUDGEMENT_CROSS::OnSkillHit(CGameActor* source, CGameActor* target, CRenderObject* targetSkill) {
   if (target) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(0, CEZ2STREffectMgr::GetInstance()->EffectId("new_judgement_cross_bottom"), target->placement.position, 0, -1, 0, 0);
     effects = g_effectMgr;
     effects->Spawn(0, CEZ2STREffectMgr::GetInstance()->EffectId("new_judgement_cross"), target->placement.position, 0, -1, 0, 0);
@@ -335,7 +337,7 @@ void CSkillAction_IG_JUDGEMENT_CROSS::OnSkillHit(CGameActor* source, CGameActor*
 // FUNCTION: fn_08607
 void CSkillAction_IG_JUDGEMENT_CROSS::OnSkillDamage(CGameActor* source, CGameActor* target, int hitIndex) {
   if (target) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_judgement_cross_hit"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
 }
@@ -353,7 +355,7 @@ void CSkillAction_IG_OVERSLASH::OnSkillCast(int level, CGameActor* source) {
     return;
   }
 
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   CEffect* effect = effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_overslash_cast"),
                                    vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   if (effect) {
@@ -365,7 +367,7 @@ void CSkillAction_IG_OVERSLASH::OnSkillCast(int level, CGameActor* source) {
 // FUNCTION: fn_08610
 void CSkillAction_IG_OVERSLASH::OnSkillEffect(int level, CGameActor* source, CGameActor* target) {
   if (target) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_overslash"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
     effects = g_effectMgr;
     effects->Spawn(target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_overslash_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
@@ -376,7 +378,7 @@ void CSkillAction_IG_OVERSLASH::OnSkillEffect(int level, CGameActor* source, CGa
 // FUNCTION: fn_08611
 void CSkillAction_IG_OVERSLASH::OnSkillDamage(CGameActor* source, CGameActor* target, int hitIndex) {
   if (target) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_overslash_hit"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
 }
@@ -388,7 +390,7 @@ void CSkillAction_IG_REBOUND_SHIELD::OnSkillCast(int level, CGameActor* source) 
     return;
   }
 
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   CEffect* effect = effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_rebound_shield_cast"),
                                    vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   if (effect) {
@@ -407,7 +409,7 @@ void CSkillAction_IG_REBOUND_SHIELD::OnSkillCast(int level, CGameActor* source) 
 // FUNCTION: fn_08613
 void CSkillAction_IG_REBOUND_SHIELD::OnSkillEffect(int level, CGameActor* source, CGameActor* target) {
   if (source) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_rebound_shield"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
     effects = g_effectMgr;
     effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_rebound_shield_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
@@ -430,7 +432,7 @@ EfstActionMessage CEfstAction_REBOUND_S::GetEfstEndMessage() {
 // FUNCTION: fn_08616
 void CSkillAction_IG_ULTIMATE_SACRIFICE::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<EffectActor*>(source)->LaunchEffect(EF_BEGINSPELL6, level / 16);
+    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL6, level / 16);
     g_soundMgr->PlayWave("effect\\EF_BeginSpell.wav", 0.0f, 0.0f, 0.0f, 250, 40, 1.0f, 0);
   }
 }
@@ -439,7 +441,7 @@ void CSkillAction_IG_ULTIMATE_SACRIFICE::OnSkillCast(int level, CGameActor* sour
 // FUNCTION: fn_08617
 void CSkillAction_IG_ULTIMATE_SACRIFICE::OnSkillEffect(int level, CGameActor* source, CGameActor* target) {
   if (source) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("ultimatesacrifice_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
     effects = g_effectMgr;
     effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("ultimatesacrifice"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
@@ -450,7 +452,7 @@ void CSkillAction_IG_ULTIMATE_SACRIFICE::OnSkillEffect(int level, CGameActor* so
 // FUNCTION: fn_08618
 void CEfstAction_IG_ULTIMATE_SACRIFICE::OnEfstBegin(int efstId, int value, int argument3, int argument4, CRenderObject* actor, bool argument6) {
   if (actor) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("ultimate_sacrifice_buff"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
 }
@@ -459,7 +461,7 @@ void CEfstAction_IG_ULTIMATE_SACRIFICE::OnEfstBegin(int efstId, int value, int a
 // FUNCTION: fn_08619
 void CEfstAction_IG_ULTIMATE_SACRIFICE::OnEfstEnd(int efstId, int argument2, int argument3, int argument4, CRenderObject* actor) {
   if (actor) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Retire(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("ultimate_sacrifice_buff"));
   }
 }
@@ -480,7 +482,7 @@ int CSkillAction_IG_IMPERIAL_CROSS::GetSkillAttackMotion() {
 // FUNCTION: fn_08622
 void CSkillAction_IG_IMPERIAL_CROSS::OnSkillEffect(int level, CGameActor* source, CGameActor* target) {
   if (target) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("imperial_cross"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
 }
@@ -489,7 +491,7 @@ void CSkillAction_IG_IMPERIAL_CROSS::OnSkillEffect(int level, CGameActor* source
 // FUNCTION: fn_08623
 void CSkillAction_IG_IMPERIAL_CROSS::OnSkillDamage(CGameActor* source, CGameActor* target, int hitIndex) {
   if (target) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("imperial_cross_hit"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
 }
@@ -507,7 +509,7 @@ void CSkillAction_IG_RADIANT_SPEAR::OnSkillCast(int level, CGameActor* source) {
     return;
   }
 
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   CEffect* effect = effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("radiant_spear_cast"),
                                    vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   if (effect) {
@@ -524,7 +526,7 @@ void CSkillAction_IG_RADIANT_SPEAR::OnSkillEffect(int level, CGameActor* source,
 
   const float angle = ScreenAngle(&source->placement.position.x, &target->placement.position.x, g_modeMgr.GetGameMode()->camera->frame.view.values);
   const std::string side = angle > 90.0f && angle < 270.0f ? "right" : "left";
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   effects->Spawn(0, CEZ2STREffectMgr::GetInstance()->EffectId(std::format("radiant_spear_{}down_bottom", side)), target->placement.position, 0, -1, 0, 0);
   effects = g_effectMgr;
   effects->Spawn(0, CEZ2STREffectMgr::GetInstance()->EffectId(std::format("radiant_spear_{}down", side)), target->placement.position, 0, -1, 0, 0);
@@ -534,7 +536,7 @@ void CSkillAction_IG_RADIANT_SPEAR::OnSkillEffect(int level, CGameActor* source,
 // FUNCTION: fn_08627
 void CSkillAction_IG_RADIANT_SPEAR::OnSkillDamage(CGameActor* source, CGameActor* target, int hitIndex) {
   if (target) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("radiant_spear_hit"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
 }
@@ -546,7 +548,7 @@ void CSkillAction_IG_IMPERIAL_PRESSURE::OnSkillCast(int level, CGameActor* sourc
     return;
   }
 
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   CEffect* effect = effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("imperal_pressure_cast"),
                                    vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   if (effect) {
@@ -558,7 +560,7 @@ void CSkillAction_IG_IMPERIAL_PRESSURE::OnSkillCast(int level, CGameActor* sourc
 // FUNCTION: fn_08629
 void CSkillAction_IG_IMPERIAL_PRESSURE::OnSkillEffect(int level, CGameActor* source, CGameActor* target) {
   if (target) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("imperial_pressure"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
     effects = g_effectMgr;
     effects->Spawn(target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("imperial_pressure_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
@@ -569,7 +571,7 @@ void CSkillAction_IG_IMPERIAL_PRESSURE::OnSkillEffect(int level, CGameActor* sou
 // FUNCTION: fn_08630
 void CSkillAction_IG_IMPERIAL_PRESSURE::OnSkillDamage(CGameActor* source, CGameActor* target, int hitIndex) {
   if (target) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("imperial_pressure_hit"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
 }
@@ -583,7 +585,7 @@ int CSkillAction_IG_SHIELD_SHOOTING::GetSkillAttackMotion() {
 // OFFSET: 0x0078B3A0
 // FUNCTION: fn_08632
 void CSkillAction_IG_SHIELD_SHOOTING::OnSkillCast(int level, CGameActor* source) {
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   CEffect* effect = effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("shield_shooting_cast"),
                                    vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   if (effect) {
@@ -610,7 +612,7 @@ void CSkillAction_IG_SHIELD_SHOOTING::OnSkillEffect(int level, CGameActor* sourc
 // FUNCTION: fn_08634
 void CSkillAction_IG_SHIELD_SHOOTING::OnSkillDamage(CGameActor* source, CGameActor* target, int hitIndex) {
   if (target) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("shield_shooting_hit"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
 }
@@ -628,7 +630,7 @@ void CSkillAction_IG_ATTACK_STANCE::OnSkillCast(int level, CGameActor* source) {
     return;
   }
 
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_attack_stance_cast_start"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
 
   effects = g_effectMgr;
@@ -650,7 +652,7 @@ void CSkillAction_IG_ATTACK_STANCE::OnSkillCast(int level, CGameActor* source) {
 // FUNCTION: fn_08637
 void CSkillAction_IG_ATTACK_STANCE::OnSkillEffect(int level, CGameActor* source, CGameActor* target) {
   if (source) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_attack_stance"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
 }
@@ -659,8 +661,10 @@ void CSkillAction_IG_ATTACK_STANCE::OnSkillEffect(int level, CGameActor* source,
 // FUNCTION: fn_08638
 void CEfstAction_IG_ATTACK_STANCE::OnEfstBegin(int efstId, int value, int argument3, int argument4, CRenderObject* actor, bool argument6) {
   if (actor) {
-    EffectLists* effects = g_effectMgr;
-    effects->Spawn(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_attack_stance_loop_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
+    CEffectMgr* effects = g_effectMgr;
+    effects->Spawn(
+      actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_attack_stance_loop_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0
+    );
   }
 }
 
@@ -668,7 +672,7 @@ void CEfstAction_IG_ATTACK_STANCE::OnEfstBegin(int efstId, int value, int argume
 // FUNCTION: fn_08639
 void CEfstAction_IG_ATTACK_STANCE::OnEfstEnd(int efstId, int argument2, int argument3, int argument4, CRenderObject* actor) {
   if (actor) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Retire(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_attack_stance_loop_bottom"));
   }
 }
@@ -704,7 +708,7 @@ void CSkillAction_IG_GUARD_STANCE::OnSkillCast(int level, CGameActor* source) {
     return;
   }
 
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_guard_stance_cast_start"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
 
   effects = g_effectMgr;
@@ -726,7 +730,7 @@ void CSkillAction_IG_GUARD_STANCE::OnSkillCast(int level, CGameActor* source) {
 // FUNCTION: fn_08645
 void CSkillAction_IG_GUARD_STANCE::OnSkillEffect(int level, CGameActor* source, CGameActor* target) {
   if (source) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_guard_stance"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
 }
@@ -735,7 +739,7 @@ void CSkillAction_IG_GUARD_STANCE::OnSkillEffect(int level, CGameActor* source, 
 // FUNCTION: fn_08646
 void CEfstAction_IG_GUARD_STANCE::OnEfstBegin(int efstId, int value, int argument3, int argument4, CRenderObject* actor, bool argument6) {
   if (actor) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_guard_stance_loop_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
 }
@@ -765,7 +769,6 @@ public:
   void OnSkillCast(int level, CGameActor* source) override;
   void OnSkillEffect(int level, CGameActor* source, CGameActor* target) override;
 };
-
 
 class CEfstAction_IG_GRAND_JUDGEMENT : public CEfstAction {
 public:
@@ -940,13 +943,15 @@ void CSkillAction_IG_CROSS_RAIN::OnSkillCast(int level, CGameActor* source) {
     return;
   }
 
-  EffectLists* effects = g_effectMgr;
-  CEffect* effect = effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_cross_rain_cast"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
+  CEffectMgr* effects = g_effectMgr;
+  CEffect* effect =
+    effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_cross_rain_cast"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   if (effect) {
     effect->SetLifeTime(level);
   }
   effects = g_effectMgr;
-  effect = effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_cross_rain_cast_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
+  effect =
+    effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_cross_rain_cast_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   if (effect) {
     effect->SetLifeTime(level);
   }
@@ -962,7 +967,7 @@ int CSkillAction_IG_CROSS_RAIN::GetSkillScopeType() {
 // FUNCTION: fn_08581
 void CSkillObjectAction_IG_CROSS_RAIN::OnSkillObjectCreate(int argument, CRenderObject* object, CGameActor* source) {
   if (object && source) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(object->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_cross_rain_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
     g_effectMgr->Spawn(object->render.accountId, EF_IG_CROSS_RAIN, object->placement.position, 0, argument, 0, 0);
   }
@@ -975,13 +980,16 @@ void CSkillAction_IG_GRAND_JUDGEMENT::OnSkillCast(int level, CGameActor* source)
     return;
   }
 
-  EffectLists* effects = g_effectMgr;
-  CEffect* effect = effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_grand_judgement_cast"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
+  CEffectMgr* effects = g_effectMgr;
+  CEffect* effect =
+    effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_grand_judgement_cast"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   if (effect) {
     effect->SetLifeTime(level);
   }
   effects = g_effectMgr;
-  effect = effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_grand_judgement_cast_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
+  effect = effects->Spawn(
+    source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_grand_judgement_cast_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0
+  );
   if (effect) {
     effect->SetLifeTime(level);
   }
@@ -998,7 +1006,7 @@ static int RandomInRange(int low, int high) {
 }
 
 // INLINED
-static CEffect* SpawnAt(EffectLists* effects, int id, const vector3d& position) {
+static CEffect* SpawnAt(CEffectMgr* effects, int id, const vector3d& position) {
   return effects->Spawn(0, id, position, 0, -1, 0, 0);
 }
 
@@ -1009,7 +1017,7 @@ void CSkillAction_IG_GRAND_JUDGEMENT::OnSkillEffect(int level, CGameActor* sourc
     return;
   }
 
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   effects->Spawn(target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_grand_judgement"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   effects = g_effectMgr;
   effects->Spawn(target->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_grand_judgement_bottom"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
@@ -1038,7 +1046,7 @@ void CSkillAction_IG_GRAND_JUDGEMENT::OnSkillEffect(int level, CGameActor* sourc
 // FUNCTION: fn_08585
 void CEfstAction_IG_GRAND_JUDGEMENT::OnEfstBegin(int efstId, int value, int argument3, int argument4, CRenderObject* actor, bool argument6) {
   if (actor) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Spawn(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_grand_judgement_buff"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
 }
@@ -1047,7 +1055,7 @@ void CEfstAction_IG_GRAND_JUDGEMENT::OnEfstBegin(int efstId, int value, int argu
 // FUNCTION: fn_08586
 void CEfstAction_IG_GRAND_JUDGEMENT::OnEfstEnd(int efstId, int argument2, int argument3, int argument4, CRenderObject* actor) {
   if (actor) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Retire(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_grand_judgement_buff"));
   }
 }
@@ -1062,7 +1070,7 @@ void CEfstAction_IG_GRAND_JUDGEMENT::OnEfstUpdate(int efstId, int value, int arg
 // FUNCTION: fn_08589
 void CSkillAction_IG_GUARDIAN_SHIELD::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<EffectActor*>(source)->LaunchEffect(EF_BEGINSPELL6, level / 16);
+    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL6, level / 16);
     g_soundMgr->PlayWave("effect\\EF_BeginSpell.wav", 0.0f, 0.0f, 0.0f, 250, 40, 1.0f, 0);
   }
 }
@@ -1071,7 +1079,7 @@ void CSkillAction_IG_GUARDIAN_SHIELD::OnSkillCast(int level, CGameActor* source)
 // FUNCTION: fn_08647
 void CEfstAction_IG_GUARD_STANCE::OnEfstEnd(int efstId, int argument2, int argument3, int argument4, CRenderObject* actor) {
   if (actor) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Retire(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("new_guard_stance_loop_bottom"));
   }
 }

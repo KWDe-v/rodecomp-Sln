@@ -67,10 +67,10 @@ void CUICollectionSystemWnd::DrawFrame() {
 
 // OFFSET: 0x00916640
 // FUNCTION: fn_45675
-void CUICollectionSystemWnd::AdvanceFrame(std::uint32_t now) {
-  if (!this->m_paused && static_cast<int>(now - this->m_lastTick) > this->m_frameDelay) {
+void CUICollectionSystemWnd::AdvanceFrame(int now) {
+  if (!this->m_paused && now - this->m_lastTick > this->m_frameDelay) {
     ++this->m_frame;
-    if (this->m_frame >= static_cast<int>(this->m_action->FrameCount(this->animationIndex))) {
+    if (this->m_frame >= this->m_action->FrameCount(this->animationIndex)) {
       this->m_frame = 0;
     }
     this->m_lastTick = now;
@@ -95,13 +95,13 @@ void CUICollectionSystemWnd::OnProcess() {
 
 // OFFSET: 0x009168D0
 // FUNCTION: fn_45676
-void CUICollectionSystemWnd::CheckFinalFrame(std::uint32_t now) {
+void CUICollectionSystemWnd::CheckFinalFrame(int now) {
   if (this->m_frame == this->m_lastFrame) {
     if (!this->m_paused) {
       this->m_paused = true;
       this->m_lastTick = now;
     }
-    if (static_cast<int>(now - this->m_lastTick) > 2000) {
+    if (now - this->m_lastTick > 2000) {
       g_windowMgr.CloseWindow(WID_COLLECTIONSYSTEMWND);
     }
   }
@@ -125,4 +125,3 @@ int CUICollectionSystemWnd::SendMsg(UIWindow*, int message, std::intptr_t a, std
 // OFFSET: 0x00913D70
 // FUNCTION: fn_51262
 CUICollectionSystemWnd::~CUICollectionSystemWnd() = default;
-

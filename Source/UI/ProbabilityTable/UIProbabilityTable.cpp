@@ -163,7 +163,7 @@ CUIListBoxEx<ProbabilityTable::CUIItem, ProbabilityTable::CItemData>::~CUIListBo
 // OFFSET: 0x00A48550
 // FUNCTION: fn_52171
 template <>
-ProbabilityTable::CUIItem* CUIListBoxEx<ProbabilityTable::CUIItem, ProbabilityTable::CItemData>::CreateItem() {
+ProbabilityTable::CUIItem* CUIListBoxEx<ProbabilityTable::CUIItem, ProbabilityTable::CItemData>::AddNewItem() {
   ProbabilityTable::CUIItem* item = new ProbabilityTable::CUIItem();
   item->SetSize(this->itemWidth, this->rowHeight);
   item->Show(WINDOW_HIDDEN);
@@ -288,7 +288,7 @@ void CUIItem::OnCreate(int width, int height) {
 // OFFSET: 0x00A4C090
 // FUNCTION: fn_16122
 template <>
-void CUIListBoxEx<ProbabilityTable::CUIItem, ProbabilityTable::CItemData>::AddNewItem() {
+void CUIListBoxEx<ProbabilityTable::CUIItem, ProbabilityTable::CItemData>::RebuildItems() {
   if (this->itemWidth <= 0 || this->rowHeight <= 0) {
     return;
   }
@@ -307,7 +307,7 @@ void CUIListBoxEx<ProbabilityTable::CUIItem, ProbabilityTable::CItemData>::AddNe
     }
     this->items.resize(count);
     for (ProbabilityTable::CUIItem*& slot : this->items) {
-      slot = this->CreateItem();
+      slot = this->AddNewItem();
     }
   }
 
@@ -333,7 +333,7 @@ void CUIListBoxEx<ProbabilityTable::CUIItem, ProbabilityTable::CItemData>::LoadS
 template <>
 void CUIListBoxEx<ProbabilityTable::CUIItem, ProbabilityTable::CItemData>::Resize(int width, int height) {
   UIWindow::Resize(width, height);
-  this->AddNewItem();
+  this->RebuildItems();
   this->scrollBar->Resize(this->scrollBar->geometry.width, height);
   this->scrollBar->SetTotal(static_cast<int>(this->data.size()) * this->rowHeight + this->itemY);
   this->scrollBar->SetVisible(this->geometry.height);
@@ -379,12 +379,12 @@ void CUIListBoxEx<ProbabilityTable::CUIItem, ProbabilityTable::CItemData>::OnScr
   if (first != -1) {
     if (first < static_cast<int>(row)) {
       const unsigned int shift = row - first;
-      if (shift < static_cast<unsigned int>(this->items.size())) {
+      if (shift < this->items.size()) {
         std::rotate(this->items.begin(), this->items.begin() + shift, this->items.end());
       }
     } else if (first > static_cast<int>(row)) {
       const unsigned int shift = first - row;
-      if (shift < static_cast<unsigned int>(this->items.size())) {
+      if (shift < this->items.size()) {
         std::rotate(this->items.begin(), this->items.end() - shift, this->items.end());
       }
     }
@@ -468,8 +468,8 @@ bool CUIListBoxEx<ProbabilityTable::CUIItem, ProbabilityTable::CItemData>::Selec
 // OFFSET: 0x00A4D6A0
 // FUNCTION: fn_16191
 CUIProbabilityTable::CUIProbabilityTable()
-    : m_titleBar(nullptr), m_nameHeader(nullptr), m_searchEdit(nullptr), m_searchButton(nullptr), m_itemName(nullptr), m_probabilityHeader(nullptr), m_list(nullptr),
-      m_itemId(0) {
+    : m_titleBar(nullptr), m_nameHeader(nullptr), m_searchEdit(nullptr), m_searchButton(nullptr), m_itemName(nullptr), m_probabilityHeader(nullptr),
+      m_list(nullptr), m_itemId(0) {
 }
 
 // OFFSET: 0x00A4D9D0
@@ -518,16 +518,13 @@ void CUIProbabilityTable::Search() {
     return FindSubstring(data.name, keyword) != -1;
   };
 
-  auto start = list->data.begin();
+  int selected = list->selected;
   if (keyword != this->m_lastSearch) {
-    start = list->data.begin();
-  } else {
-    int next = list->selected == list->data.size() - 1 ? 0 : static_cast<int>(list->selected) + 1;
-    start = list->data.begin();
-    std::advance(start, next);
+    selected = -1;
   }
 
-  auto found = std::find_if(start, list->data.end(), matches);
+  const int next = list->data.size() - 1 == selected ? 0 : selected + 1;
+  auto found = std::find_if(std::next(list->data.begin(), next), list->data.end(), matches);
   if (found == list->data.end() && keyword == this->m_lastSearch) {
     found = std::find_if(list->data.begin(), list->data.end(), matches);
   }
@@ -581,16 +578,6 @@ static void SetDisabled(CUIImageButton* button, unsigned char disabled) {
   button->Invalidate();
 }
 
-// INLINED
-static void SetClickHandler(CUIImageButton* button, std::function<void()> handler) {
-  button->onClick = handler;
-}
-
-// INLINED
-static void SetSubmitHandler(CUIEditBoxEx* edit, std::function<void()> handler) {
-  edit->onSubmit = handler;
-}
-
 // OFFSET: 0x00A493D0
 // FUNCTION: fn_16119
 void CUIProbabilityTable::OnCreate(int width, int height) {
@@ -608,21 +595,19 @@ void CUIProbabilityTable::OnCreate(int width, int height) {
   title->Move(18, 0);
   title->SetText(OBFUSCATE_KEY("확률 공개", 0x9949BFD527532943ULL).DecryptedText());
   title->SetFitText(0);
-  title->SetAlign(0, 6);
+  title->SetAlign(TA_LEFT, TA_CENTER);
   title->SetFont(OBFUSCATE_KEY("Gulim", 0xCD8F077123FB7D6FULL).DecryptedText());
   title->SetFontHeight(12);
   title->SetBold(0);
   title->SetColor(0);
   title->SetShadow(1, 0xFFFFFF);
   title->SetOutline(0, 0xFFFFFF);
-  CUITitleBar* titleBar = this->m_titleBar;
-  titleBar->titleText = title;
-  titleBar->AddChild(title);
+  SetTitleText(this->m_titleBar, title);
 
   CUIImageButton* systemButton = new CUIImageButton();
   systemButton->SetSize(11, 11);
   systemButton->Move(3, 3);
-  SetClickHandler(systemButton,[this]() { this->OnButtonClick(); });
+  systemButton->SetOnClick([this]() { this->OnButtonClick(); });
   SetDisabled(systemButton, 0);
   systemButton->SetImages(
     OBFUSCATE_KEY("유저인터페이스\\basic_interface\\sys_base_off.bmp", 0x13E33FA1A591AB67ULL).DecryptedText(),
@@ -650,7 +635,7 @@ void CUIProbabilityTable::OnCreate(int width, int height) {
   this->m_nameHeader->Move(10, 30);
   this->m_nameHeader->SetText(OBFUSCATE_KEY("구성품 검색", 0xDD3913D5D7F97BE1ULL).DecryptedText());
   this->m_nameHeader->SetFitText(0);
-  this->m_nameHeader->SetAlign(2, 6);
+  this->m_nameHeader->SetAlign(TA_RIGHT, TA_CENTER);
   this->m_nameHeader->SetFont(OBFUSCATE_KEY("Gulim", 0x050505679903579BULL).DecryptedText());
   this->m_nameHeader->SetFontHeight(12);
   this->m_nameHeader->SetBold(0);
@@ -671,7 +656,7 @@ void CUIProbabilityTable::OnCreate(int width, int height) {
   this->m_searchEdit->SetEditBounds(0, 0, 0, 0);
   this->m_searchEdit->SetMask(0);
   this->m_searchEdit->SetAlignment(0);
-  SetSubmitHandler(this->m_searchEdit,[this]() { this->Search(); });
+  this->m_searchEdit->SetOnSubmit([this]() { this->Search(); });
   this->AddChild(this->m_searchEdit);
 
   this->m_searchButton = new CUIImageButton();
@@ -692,7 +677,7 @@ void CUIProbabilityTable::OnCreate(int width, int height) {
   this->m_itemName->Move(16, 61);
   this->m_itemName->SetText("");
   this->m_itemName->SetFitText(1);
-  this->m_itemName->SetAlign(6, 6);
+  this->m_itemName->SetAlign(TA_CENTER, TA_CENTER);
   this->m_itemName->SetFont(OBFUSCATE_KEY("Gulim", 0xB7FD8F670FC7B96BULL).DecryptedText());
   this->m_itemName->SetFontHeight(12);
   this->m_itemName->SetBold(1);
@@ -706,7 +691,7 @@ void CUIProbabilityTable::OnCreate(int width, int height) {
   this->m_probabilityHeader->Move(248, 61);
   this->m_probabilityHeader->SetText(OBFUSCATE_KEY("확률", 0xE7978FB5A94DD7FDULL).DecryptedText());
   this->m_probabilityHeader->SetFitText(1);
-  this->m_probabilityHeader->SetAlign(6, 6);
+  this->m_probabilityHeader->SetAlign(TA_CENTER, TA_CENTER);
   this->m_probabilityHeader->SetFont(OBFUSCATE_KEY("Gulim", 0x4941FD9F21BBB9FDULL).DecryptedText());
   this->m_probabilityHeader->SetFontHeight(12);
   this->m_probabilityHeader->SetBold(0);
@@ -740,7 +725,7 @@ void CUIProbabilityTable::OnCreate(int width, int height) {
     OBFUSCATE_KEY("유저인터페이스\\scroll0bar_mid.bmp", 0xCB1D253B7FE1F563ULL).DecryptedText(),
     OBFUSCATE_KEY("유저인터페이스\\scroll0bar_down.bmp", 0x7941D76335CFA14FULL).DecryptedText()
   );
-  this->m_list->AddNewItem();
+  this->m_list->RebuildItems();
   this->AddChild(this->m_list);
 }
 

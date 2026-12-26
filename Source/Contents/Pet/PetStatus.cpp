@@ -140,7 +140,7 @@ int CSession::GetPetEmotionNumber(int job, int action, int hungerLevel) {
 // OFFSET: 0x00E1DF60
 // FUNCTION: fn_23888
 int CSession::IsPetEgg(int itemId) const {
-  return static_cast<unsigned>(itemId - 9001) <= 498;
+  return itemId >= 9001 && itemId <= 9499;
 }
 
 // OFFSET: 0x00E27780
@@ -179,7 +179,7 @@ void CSession::InitPetActionTable() {
   const int help = emotionMgr->FindEmotionId("ET_HELP");
   const int chup = emotionMgr->GetSpecialEmotion(CashEmotionSpecial::Chup);
   emotionMgr->FindEmotionId("ET_MONEY");
-  const int surprise = emotionMgr->FindEmotionId("ET_SURPRISE");
+  const int surprise[1] = {emotionMgr->FindEmotionId("ET_SURPRISE")};
 
   this->m_petActionTable[0][0][0] = hng;
   this->m_petActionTable[0][0][1] = hng;
@@ -327,9 +327,9 @@ void CSession::InitPetActionTable() {
   this->m_petActionTable[4][1][1] = -1;
   this->m_petActionTable[4][1][2] = -1;
   this->m_petActionTable[4][1][3] = profuselySweat;
-  this->m_petActionTable[4][1][5] = surprise;
-  this->m_petActionTable[4][1][6] = surprise;
   this->m_petActionTable[4][1][4] = scratch;
+  this->m_petActionTable[4][1][5] = surprise[0];
+  this->m_petActionTable[4][1][6] = surprise[0];
   this->m_petActionTable[4][2][0] = hng;
   this->m_petActionTable[4][2][1] = best;
   this->m_petActionTable[4][2][2] = profuselySweat;

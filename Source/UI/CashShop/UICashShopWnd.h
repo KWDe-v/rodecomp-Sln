@@ -71,6 +71,9 @@ public:
 
 class UICashShopWnd_Cart : public UIWindow {
 public:
+  // INLINED
+  ~UICashShopWnd_Cart() override {
+  }
   UICashShopWnd_Cart();
 
   void DragAndDrop(int x, int y, std::intptr_t value) override;
@@ -85,11 +88,14 @@ public:
   /* 0088 */ std::vector<ITEM_INFO> m_cartItems;
   /* 0094 */ UIScrollBar_Custom* m_scrollBar;
   /* 0098 */ int m_visibleCount;
-  /* 009C */ unsigned int m_scrollIndex;
+  /* 009C */ int m_scrollIndex;
 };
 
 class UICashShopWnd_Item : public UIWindow {
 public:
+  // INLINED
+  ~UICashShopWnd_Item() override {
+  }
   // OFFSET: 0x007CD930
   // FUNCTION: fn_46530
   UICashShopWnd_Item()

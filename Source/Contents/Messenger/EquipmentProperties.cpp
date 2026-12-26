@@ -81,7 +81,6 @@ const COLORREF g_equipmentClearColor = RGB(255, 0, 0);
 // GLOBAL: gl_24925
 const COLORREF g_equipmentApplyColor = RGB(0, 255, 200);
 
-
 // OFFSET: 0x0068A340
 // FUNCTION: fn_05603
 EquipmentPropertyStore::EquipmentPropertyStore() = default;
@@ -96,6 +95,11 @@ __declspec(noinline) EquipmentProperties::CEquipmentProperties::~CEquipmentPrope
 __declspec(noinline) EquipmentProperties::CEquipmentProperties2Dim::~CEquipmentProperties2Dim() {
 }
 
+// OFFSET: 0x00689F30
+// FUNCTION: fn_47494
+EquipmentProperties::CEquipment::CEquipment(const int& id) : m_id(id), m_info(nullptr), m_pretend(false) {
+}
+
 // OFFSET: 0x00689FA0
 // FUNCTION: fn_49010
 EquipmentProperties::CEquipmentAttachable::CEquipmentAttachable(const int& id, const int& index, CEquipment* owner) : CEquipment(id), m_slotIndex(index), m_owner(owner) {
@@ -103,7 +107,7 @@ EquipmentProperties::CEquipmentAttachable::CEquipmentAttachable(const int& id, c
 
 // OFFSET: 0x0068A0C0
 // FUNCTION: fn_05600
-__declspec(noinline) EquipmentProperties::CEquipmentCombiitem::CEquipmentCombiitem(const int& id) : CEquipment(id) {
+EquipmentProperties::CEquipmentCombiitem::CEquipmentCombiitem(const int& id) : CEquipment(id) {
 }
 
 // OFFSET: 0x0068B250
@@ -118,7 +122,7 @@ EquipmentProperties::CEquipmentCombiitem::~CEquipmentCombiitem() {
 
 // OFFSET: 0x0068A140
 // FUNCTION: fn_05601
-__declspec(noinline) EquipmentProperties::CEquipmentExpansion::CEquipmentExpansion(const int& id, const int& kind) : CEquipment(id), m_kind(kind) {
+EquipmentProperties::CEquipmentExpansion::CEquipmentExpansion(const int& id, const int& kind) : CEquipment(id), m_kind(kind) {
   this->m_pretend = true;
 }
 
@@ -127,20 +131,12 @@ __declspec(noinline) EquipmentProperties::CEquipmentExpansion::CEquipmentExpansi
 EquipmentProperties::CEquipmentExpansion::~CEquipmentExpansion() {
 }
 
+// OFFSET: 0x0068B1F0
+// FUNCTION: fn_47495
 // OFFSET: 0x0068B6C0
 // FUNCTION: fn_05612
 EquipmentProperties::CEquipment::~CEquipment() {
   this->m_properties.Clear();
-}
-
-struct CEquipmentDestroy47495 {
-  void Destroy() noexcept;
-};
-
-// OFFSET: 0x0068B1F0
-// FUNCTION: fn_47495
-void CEquipmentDestroy47495::Destroy() noexcept {
-  reinterpret_cast<EquipmentProperties::CEquipment*>(this)->CEquipment::~CEquipment();
 }
 
 // OFFSET: 0x0068CE10
@@ -245,7 +241,7 @@ std::string_view EquipmentProperties::CEquipmentExpansion::GetSuffix() {
 
 // OFFSET: 0x0068CEF0
 // FUNCTION: fn_05642
-__declspec(noinline) bool EquipmentProperties::CEquipment::IsPretend() {
+bool EquipmentProperties::CEquipment::IsPretend() {
   if (this->m_pretend == true) {
     this->Load(false);
   }

@@ -358,9 +358,7 @@ void CLevel150Effect::OnProcess() {
   for (std::vector<CParticle*>::iterator it = this->bubbles.begin(); it != this->bubbles.end(); ++it) {
     CParticle* particle = *it;
     vector3d& position = (*it)->position;
-    position.x = this->positionVector.x;
-    position.y = this->positionVector.y;
-    position.z = this->positionVector.z;
+    position = this->positionVector;
     this->UpdateBubble(particle);
 
     ++particle->elapsedFrames;
@@ -368,10 +366,7 @@ void CLevel150Effect::OnProcess() {
 
   for (std::vector<CParticle*>::iterator it = this->shocks.begin(); it != this->shocks.end(); ++it) {
     CParticle* particle = *it;
-    vector3d& position = (*it)->position;
-    position.x = this->positionVector.x;
-    position.y = this->positionVector.y;
-    position.z = this->positionVector.z;
+    (*it)->position = this->positionVector;
     this->UpdateShock(particle);
 
     ++particle->elapsedFrames;
@@ -447,7 +442,8 @@ void CLevel150SubEffect::SetColor(short red, short green, short blue) {
 // OFFSET: 0x00B47850
 // FUNCTION: fn_18921
 void CLevel150SubEffect::Init() {
-  const int colors[12][3] = {{105, 105, 255}, {5, 5, 255}, {55, 55, 255}, {155, 155, 255}, {255, 255, 105}, {255, 255, 5}, {255, 255, 55}, {255, 255, 155}, {255, 105, 105}, {255, 5, 5}, {255, 55, 55}, {255, 155, 155}};
+  const int colors[12][3] = {{105, 105, 255}, {5, 5, 255},     {55, 55, 255},   {155, 155, 255}, {255, 255, 105}, {255, 255, 5},
+                             {255, 255, 55},  {255, 255, 155}, {255, 105, 105}, {255, 5, 5},     {255, 55, 55},   {255, 155, 155}};
   const int effectId = this->id;
   for (int ring = 0; ring < 4; ++ring) {
     for (int index = 0; index < 2; ++index) {
@@ -555,10 +551,7 @@ void CLevel150SubEffect::UpdateParticle(CParticle* particle) {
 void CLevel150SubEffect::OnProcess() {
   for (std::vector<CParticle*>::iterator it = this->particles.begin(); it != this->particles.end(); ++it) {
     CParticle* particle = *it;
-    vector3d& position = (*it)->position;
-    position.x = this->positionVector.x;
-    position.y = this->positionVector.y;
-    position.z = this->positionVector.z;
+    (*it)->position = this->positionVector;
 
     if (particle && particle->elapsedFrames > 0) {
       float size = particle->animationParameter * 1.02;

@@ -77,11 +77,13 @@ void CRendererDX9::DrawPrimitive(RenderCommand* primitive) {
   this->device->state.SetFVF(D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1);
   if (primitive->indexCount) {
     this->nativeDevice->DrawIndexedPrimitiveUP(
-      type, 0, primitive->vertexCount, primitive->indexCount / (type == D3DPT_TRIANGLELIST ? triangleListElements : otherPrimitiveElements), primitive->indices, D3DFMT_INDEX16, primitive->vertices,
-      sizeof(RenderVertex)
+      type, 0, primitive->vertexCount, primitive->indexCount / (type == D3DPT_TRIANGLELIST ? triangleListElements : otherPrimitiveElements), primitive->indices,
+      D3DFMT_INDEX16, primitive->vertices, sizeof(RenderVertex)
     );
   } else {
-    this->nativeDevice->DrawPrimitiveUP(type, primitive->vertexCount / (type == D3DPT_TRIANGLELIST ? triangleListElements : otherPrimitiveElements), primitive->vertices, sizeof(RenderVertex));
+    this->nativeDevice->DrawPrimitiveUP(
+      type, primitive->vertexCount / (type == D3DPT_TRIANGLELIST ? triangleListElements : otherPrimitiveElements), primitive->vertices, sizeof(RenderVertex)
+    );
   }
 }
 
@@ -98,11 +100,14 @@ void CRendererDX9::DrawLightmappedPrimitive(LightmappedPrimitive* primitive) {
   this->device->state.SetFVF(D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX2);
   if (primitive->indexCount) {
     this->nativeDevice->DrawIndexedPrimitiveUP(
-      type, 0, primitive->vertexCount, primitive->indexCount / (type == D3DPT_TRIANGLELIST ? triangleListElements : otherPrimitiveElements), primitive->indices, D3DFMT_INDEX16, primitive->vertices,
-      sizeof(LightmappedVertex)
+      type, 0, primitive->vertexCount, primitive->indexCount / (type == D3DPT_TRIANGLELIST ? triangleListElements : otherPrimitiveElements), primitive->indices,
+      D3DFMT_INDEX16, primitive->vertices, sizeof(LightmappedVertex)
     );
   } else {
-    this->nativeDevice->DrawPrimitiveUP(type, primitive->vertexCount / (type == D3DPT_TRIANGLELIST ? triangleListElements : otherPrimitiveElements), primitive->vertices, sizeof(LightmappedVertex));
+    this->nativeDevice->DrawPrimitiveUP(
+      type, primitive->vertexCount / (type == D3DPT_TRIANGLELIST ? triangleListElements : otherPrimitiveElements), primitive->vertices,
+      sizeof(LightmappedVertex)
+    );
   }
 }
 
@@ -114,7 +119,7 @@ void CRendererDX9::DrawDepthQueue(bool sort, std::vector<DepthPrimitive>& queue)
   }
 
   for (const DepthPrimitive& entry : queue) {
-    RenderCommand* command = entry.primitive;
+    RenderCommand* command = entry.second;
     IDirect3DTexture9* nativeTexture = command->texture ? static_cast<CTextureDX9*>(command->texture)->NativeTexture() : nullptr;
     this->device->state.SetTexture(0, nativeTexture);
     this->DrawPrimitive(command);

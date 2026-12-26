@@ -45,7 +45,6 @@
 #include "UI/Buttons/UIButton.h"
 #include "UI/Buttons/UICheckBox.h"
 #include "UI/Buttons/UIItemTagButton.h"
-#include "UI/Chat/UINewChatWnd.h"
 #include "UI/Edit/UIEditCtrl.h"
 #include "UI/Lists/UIComboBox.h"
 #include "UI/Lists/UIComboBoxDefWnd.h"
@@ -63,6 +62,7 @@
 #include "UI/Text/UITextViewer.h"
 #include "UI/Buttons/UIStaticBitmap.h"
 #include "UI/Buttons/ButtonState.h"
+#include "UI/Dialogs/MessageBoxType.h"
 #include "UI/Navigation/UINavigationV4Wnd.h"
 #include "UI/Navigation/UIPrivateAirplaneWnd.h"
 #include "UI/Text/UIStaticText.h"
@@ -230,8 +230,8 @@ void UINavigationV4Wnd::DrawMapTexture(int x, int y, int size) {
     this->FillRegion(x, y, size, size, 0);
     const float scale = static_cast<float>(size) / static_cast<float>(g_navigationManager.previewTexture->Width());
     this->geometry.surface->DrawScaledSurface(
-      x, y, size, size, g_navigationManager.previewTexture, g_navigationManager.previewTexture->Width(), g_navigationManager.previewTexture->Height(), scale, scale, 0xFFFFFFFFu, false, 0, 0, 0,
-      0
+      x, y, size, size, g_navigationManager.previewTexture, g_navigationManager.previewTexture->Width(), g_navigationManager.previewTexture->Height(), scale,
+      scale, 0xFFFFFFFFu, false, 0, 0, 0, 0
     );
   }
 }
@@ -468,6 +468,17 @@ void UIListBox_NaviSearch::OnCreate(int width, int height) {
   this->horizontalBar = new UIScrollBar();
   this->horizontalBar->Configure(0, height - 13, SCROLLBAR_HORIZONTAL, width - 13);
   this->AddChild(this->horizontalBar);
+}
+
+// OFFSET: 0x005C7AD0
+// FUNCTION: fn_03622
+void UIListBox_NaviSearch::Resize(int width, int height) {
+  UIWindow::Resize(width, height);
+  this->verticalBar->Resize(12, height);
+  this->verticalBar->Move((width - 13), 0);
+  this->horizontalBar->Resize((width - 13), 12);
+  this->horizontalBar->Move(0, (height - 13));
+  this->Refresh();
 }
 
 // OFFSET: 0x005C6090
@@ -1071,17 +1082,16 @@ int UINavigationV4Wnd::SendMsg(UIWindow* sender, int message, std::intptr_t argu
       this->Invalidate();
       int result = g_navigationManager.SaveCurrentTarget();
       if (result == 0) {
-        const auto navigate = [](const NavigationTarget& target) { return g_navigationManager.Navigate(target.cell); };
-        result = navigate(g_navigationManager.GetSavedTarget());
+        result = g_navigationManager.Navigate(g_navigationManager.GetSavedTarget().cell);
         if (result >= 0) {
           g_navigationManager.displayMode = NAVIGATION_DISPLAY_ROUTE;
           g_navigationManager.SelectTarget(g_navigationManager.GetSelectedNode());
-          if (g_windowMgr.modal) {
-            g_windowMgr.modal->RefreshWorldMapMarks();
+          if (g_windowMgr.roMapWnd) {
+            g_windowMgr.roMapWnd->RefreshWorldMapMarks();
           }
         }
       }
-      g_navigationManager.ShowRouteResult(result, 1);
+      g_navigationManager.ShowRouteResult(result, NAVIGATION_RESULT_DISPLAY_CHAT);
       this->RefreshLayout();
       if (UIWindow* window = g_windowMgr.LookupWindow(WID_NAVIGATIONRUIDEWND)) {
         window->SendMsg(nullptr, UM_REFRESH, 0, 0, 0, 0);
@@ -1098,8 +1108,8 @@ int UINavigationV4Wnd::SendMsg(UIWindow* sender, int message, std::intptr_t argu
         g_navigationManager.LoadTargetPreview();
         this->FillRouteGroups();
         g_navigationManager.displayMode = NAVIGATION_DISPLAY_SEARCH;
-        if (g_windowMgr.modal) {
-          g_windowMgr.modal->RefreshWorldMapLevels();
+        if (g_windowMgr.roMapWnd) {
+          g_windowMgr.roMapWnd->RefreshWorldMapLevels();
         }
         this->LayoutWithDetails();
         g_serverLanguage->ResetInput();
@@ -1114,8 +1124,8 @@ int UINavigationV4Wnd::SendMsg(UIWindow* sender, int message, std::intptr_t argu
       g_navigationManager.expandedMap = true;
       this->geometry.targetAlpha = 0xAA;
       this->geometry.alphaStart = timeGetTime();
-      if (g_windowMgr.modal) {
-        g_windowMgr.modal->UpdateNavigationButtons();
+      if (g_windowMgr.roMapWnd) {
+        g_windowMgr.roMapWnd->UpdateNavigationButtons();
       }
       this->RefreshLayout();
       break;
@@ -1183,8 +1193,8 @@ int UINavigationV4Wnd::SendMsg(UIWindow* sender, int message, std::intptr_t argu
       UIListBox_NaviSearch* list = this->searchList;
       list->selected = g_navigationManager.selectedPathNode;
       list->Invalidate();
-      if (g_windowMgr.modal) {
-        g_windowMgr.modal->RefreshWorldMapSelection();
+      if (g_windowMgr.roMapWnd) {
+        g_windowMgr.roMapWnd->RefreshWorldMapSelection();
       }
       this->Invalidate();
       this->RecordResponse(argument1, argument2, argument3, argument4);
@@ -1256,7 +1266,7 @@ int UINavigationV4Wnd::SendMsg(UIWindow* sender, int message, std::intptr_t argu
       break;
     case ID_CLOSE:
       if (g_navigationManager.viewMode == NAVIGATION_VIEW_ROUTE) {
-        if (g_windowMgr.Confirm(LookupMessage(MSI_NAVIGATION_GOEXIT), 2, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
+        if (g_windowMgr.Confirm(LookupMessage(MSI_NAVIGATION_GOEXIT), MESSAGE_BOX_YES_NO, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
           g_navigationManager.SetViewMode(NAVIGATION_VIEW_SEARCH);
           g_navigationManager.displayMode = NAVIGATION_DISPLAY_SEARCH;
           g_navigationManager.ClearSavedTarget();
@@ -1265,7 +1275,7 @@ int UINavigationV4Wnd::SendMsg(UIWindow* sender, int message, std::intptr_t argu
           g_worldViewMgr.ClearMarks();
         }
       } else {
-        if (g_windowMgr.modal) {
+        if (g_windowMgr.roMapWnd) {
           this->SendMsg(nullptr, UM_COMMAND, ID_MINI, 0, 0, 0);
         }
         g_navigationManager.displayMode = NAVIGATION_DISPLAY_SEARCH;
@@ -1292,14 +1302,18 @@ int UINavigationV4Wnd::SendMsg(UIWindow* sender, int message, std::intptr_t argu
         mapName = mapName.substr(0, mapName.find(".rsw")) + ".gat";
         CPrivateAirplaneMgr* airplaneItems = g_privateAirplaneItems;
         if (!airplaneItems->IsStartableMap(mapName)) {
-          window->SendMsg(nullptr, UM_RESOLVE_PLAYER_TAGS, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_PRIVATE_AIRPLANE_FAILED_ISNOT_STARTABLE_MAP)), 0, 0, 0);
+          window->SendMsg(
+            nullptr, UM_RESOLVE_PLAYER_TAGS, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_PRIVATE_AIRPLANE_FAILED_ISNOT_STARTABLE_MAP)), 0, 0, 0
+          );
           window->SendMsg(nullptr, UM_REFRESHBUTTON, 0, 0, 0, 0);
         }
 
         std::string targetName = g_navigationManager.GetCurrentTargetName() + ".gat";
         airplaneItems = g_privateAirplaneItems;
         if (!airplaneItems->IsEndableMap(targetName)) {
-          window->SendMsg(nullptr, UM_RESOLVE_PLAYER_TAGS, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_PRIVATE_AIRPLANE_FAILED_ISNOT_ENDABLE_MAP)), 0, 0, 0);
+          window->SendMsg(
+            nullptr, UM_RESOLVE_PLAYER_TAGS, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_PRIVATE_AIRPLANE_FAILED_ISNOT_ENDABLE_MAP)), 0, 0, 0
+          );
           window->SendMsg(nullptr, UM_REFRESHBUTTON, 0, 0, 0, 0);
         }
 
@@ -1488,7 +1502,10 @@ void UINavigationRuideWnd::RefreshRoute() {
   }
 
   if (g_navigationManager.GetDestinationCell().first > 0) {
-    std::sprintf(text, "%s (%d %d)", g_navigationManager.GetDestinationInfo()->GetName(), g_navigationManager.GetDestinationCell().first, g_navigationManager.GetDestinationCell().second);
+    std::sprintf(
+      text, "%s (%d %d)", g_navigationManager.GetDestinationInfo()->GetName(), g_navigationManager.GetDestinationCell().first,
+      g_navigationManager.GetDestinationCell().second
+    );
   } else {
     std::sprintf(text, "%s", g_navigationManager.GetDestinationInfo()->GetName());
   }
@@ -1761,7 +1778,7 @@ void UINavigationV4Wnd::InsertNavigationLink(std::string name, int x, int y) {
   link += yText;
   link += g_windowNaviLinkCloseTag;
 
-  if (g_windowMgr.GetHoverWindow() && g_windowMgr.GetHoverWindow()->geometry.id != 516) {
+  if (g_windowMgr.GetHoverWindow() && g_windowMgr.GetHoverWindow()->geometry.id != NAVI_SEARCH_EDIT) {
     UIWindow* const hover = g_windowMgr.GetHoverWindow();
     UINewChatWnd* const chat = ChatWindow();
     if (chat->m_chatEdit == hover && !g_windowMgr.inputSuggestionsEnabled) {
@@ -1838,8 +1855,8 @@ void UINavigationV4Wnd::SelectRouteNode(int node) {
   UIListBox_NaviSearch* list = this->searchList;
   list->selected = g_navigationManager.selectedPathNode;
   list->Invalidate();
-  if (g_windowMgr.modal) {
-    g_windowMgr.modal->RefreshWorldMapSelection();
+  if (g_windowMgr.roMapWnd) {
+    g_windowMgr.roMapWnd->RefreshWorldMapSelection();
   }
   this->Invalidate();
 }
@@ -1847,7 +1864,7 @@ void UINavigationV4Wnd::SelectRouteNode(int node) {
 // OFFSET: 0x005C9D00
 // FUNCTION: fn_03635
 void UINavigationV4Wnd::SetRoadIcon(int slot) {
-  if (static_cast<unsigned>(slot - 1) > 7) {
+  if (slot < 1 || slot > 8) {
     return;
   }
 

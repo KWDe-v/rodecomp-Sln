@@ -34,7 +34,6 @@
 #include "Utility/Cipher/LocalEncryptedName.h"
 #include "Utility/Cipher/CryptName.h"
 #include "Utility/Cipher/Obfuscate.h"
-#include "UI/Items/UIIllustWnd.h"
 #include "UI/Navigation/UIMiniMapWnd.h"
 #include "UI/Navigation/UIMinimapZoomWnd.h"
 
@@ -78,24 +77,6 @@ CFile g_whisperFile;
 
 // GLOBAL: gl_26029
 float g_angleDivisor = 180.0f;
-namespace {
-  struct PrimitivePoolAccess : RenderPrimitivePool {
-    // INLINED
-  inline RenderPrimitive* AcquireLocal() {
-    PrimitivePoolAccess* self = this;
-    if (self->m_commands.end() == self->m_current) {
-      this->m_commands.emplace_back();
-      this->m_current = this->m_commands.end();
-      return &this->m_commands.back();
-    }
-
-    RenderPrimitive* command = &*this->m_current;
-    this->m_current++;
-    new (command) RenderPrimitive;
-    return command;
-  }
-  };
-}
 
 // OFFSET: 0x00CCFCE0
 // FUNCTION: fn_21246
@@ -360,20 +341,20 @@ void CGameMode::DrawMiniMap() {
 // OFFSET: 0x00CD1450
 // FUNCTION: fn_21256
 void CGameMode::DrawMiniMapTriangle(float x, float y, float size, std::uint32_t color) {
-  RenderPrimitive* primitive = static_cast<PrimitivePoolAccess&>(g_renderer->primitives).AcquireLocal();
+  RenderPrimitive* primitive = g_renderer->primitives.Acquire();
   primitive->texture = g_texMgr.Default();
   RenderVertex* vertices = primitive->vertices;
   const float bottomZ = RhwToDepth(0.0999f);
   const float topZ = RhwToDepth(0.0999f);
   vertices[0].x = x;
-  vertices[0].y = y - (size + size);
+  vertices[0].y = y - size * 2.0f;
   vertices[1].x = x - SquareRoot(3.0f) * size;
-  y += size;
-  vertices[1].y = y;
-  vertices[2].x = SquareRoot(3.0f) * size + x;
-  vertices[2].y = y;
+  const float bottom = y + size;
+  vertices[1].y = bottom;
+  vertices[2].x = x + SquareRoot(3.0f) * size;
+  vertices[2].y = bottom;
   vertices[3].x = x - SquareRoot(3.0f) * size;
-  vertices[3].y = y;
+  vertices[3].y = bottom;
 
   vertices[0].z = topZ;
   vertices[0].rhw = 0.0999f;
@@ -675,7 +656,7 @@ __forceinline void CGameMode::DrawTimeAttackTitle() {
   CActRes* titleAction = static_cast<CActRes*>(ResourceMgr::Instance().Load("이팩트\\TimeAttack.act"));
   CSprRes* titleSprite = static_cast<CSprRes*>(ResourceMgr::Instance().Load("이팩트\\TimeAttack.spr"));
   const int frame = g_timeAttackFrame / 3;
-  if (frame < static_cast<int>(titleAction->FrameCount(0))) {
+  if (frame < titleAction->FrameCount(0)) {
     const int titleX = g_renderer->viewport.width / 2 - titleSprite->images[0][0]->height / 2;
     this->DrawActionSprite(titleX, 120, titleAction, titleSprite, 0, frame, 1.0f, 0.0f, 0xFFFFFFFF, 0x201);
     ++g_timeAttackFrame;
@@ -838,11 +819,10 @@ void CGameMode::RefreshMiniMapTooltips() {
       if (this->miniMapTooltipWindows.size() == 0) {
         return;
       }
-      auto& windows = this->miniMapTooltipWindows;
-      for (auto it = windows.begin(), end = windows.end(); it != end; ++it) {
+      for (auto it = this->miniMapTooltipWindows.begin(), end = this->miniMapTooltipWindows.end(); it != end; ++it) {
         if (it->second.text == this->miniMapIllustration.text) {
           g_windowMgr.CloseWindow(it->first);
-          windows.erase(it);
+          this->miniMapTooltipWindows.erase(it);
           return;
         }
       }

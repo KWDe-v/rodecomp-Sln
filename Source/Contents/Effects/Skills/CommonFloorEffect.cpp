@@ -3,6 +3,7 @@
 
 #include "Contents/Effects/Core/EffectMemoryMgr.h"
 #include "Contents/Effects/Particles/Particle.h"
+#include "Render/Primitives/RenderQueues.h"
 #include "Utility/Math/AffineMatrix.h"
 
 #include <cstring>
@@ -92,10 +93,8 @@ void CCommonFloorEffect::Open() {
 // OFFSET: 0x006FDC50
 // FUNCTION: fn_46139
 void CCommonFloorEffect::ResetParticle(CParticle* particle) {
-  particle->flags = 5;
-  particle->position.x = this->positionVector.x;
-  particle->position.y = this->positionVector.y;
-  particle->position.z = this->positionVector.z;
+  particle->flags = RSF_ALPHA | RSF_CUSTOM_BLEND;
+  particle->position = this->positionVector;
   particle->scale = this->scaleParameter;
   particle->angle = static_cast<float>(this->baseAngle);
   particle->phaseParameter = static_cast<int>(particle->rowIndex * this->rotationParameter);
@@ -111,10 +110,8 @@ void CCommonFloorEffect::ResetParticle(CParticle* particle) {
 void CCommonFloorEffect::ResetParticles() {
   for (auto it = this->particles.begin(); it != this->particles.end(); ++it) {
     CParticle* particle = *it;
-    particle->flags = 5;
-    particle->position.x = this->positionVector.x;
-    particle->position.y = this->positionVector.y;
-    particle->position.z = this->positionVector.z;
+    particle->flags = RSF_ALPHA | RSF_CUSTOM_BLEND;
+    particle->position = this->positionVector;
     particle->scale = this->scaleParameter;
     particle->angle = static_cast<float>(this->baseAngle);
     particle->phaseParameter = static_cast<int>(particle->rowIndex * this->rotationParameter);
@@ -136,10 +133,7 @@ bool CCommonFloorEffect::IsAlive() {
 void CCommonFloorEffect::OnProcess() {
   for (auto it = this->particles.begin(); it != this->particles.end(); ++it) {
     CParticle* particle = *it;
-    vector3d& position = particle->position;
-    position.x = this->positionVector.x;
-    position.y = this->positionVector.y;
-    position.z = this->positionVector.z;
+    particle->position = this->positionVector;
     this->UpdateParticle(particle);
     ++particle->elapsedFrames;
   }

@@ -151,9 +151,9 @@ void UICheckAttendanceWnd::OnCreate(int, int) {
   this->m_notice->SetBitmap("유저인터페이스\\check_attendance\\bt_ok_press.bmp", BUTTON_STATE_PRESSED, 0);
   this->m_notice->SetSize(this->m_notice->BitmapWidth(), this->m_notice->BitmapHeight());
   SetButtonText(this->m_notice, LookupMessage(MSI_CLOSE));
-  this->m_notice->AddTextStyle(0, 14, 0x313131, 1, 1, -1000, -1000);
-  this->m_notice->AddTextStyle(1, 14, 0x313131, 1, 1, -1000, -1000);
-  this->m_notice->AddTextStyle(2, 14, 0x313131, 1, 1, -1000, -1000);
+  this->m_notice->AddTextStyle(BUTTON_STATE_NORMAL, 14, 0x313131, 1, 1, -1000, -1000);
+  this->m_notice->AddTextStyle(BUTTON_STATE_HOVER, 14, 0x313131, 1, 1, -1000, -1000);
+  this->m_notice->AddTextStyle(BUTTON_STATE_PRESSED, 14, 0x313131, 1, 1, -1000, -1000);
   this->m_notice->Move(170, 376);
   this->m_notice->SetId(ID_CLOSE);
   this->AddChild(this->m_notice);
@@ -181,7 +181,9 @@ void UICheckAttendanceWnd::Paint() {
     this->DrawBitmap(0, 0, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\check_attendance\\attendance_bg.bmp"))), false);
   }
 
-  this->DrawCenteredText(0, 41, FormatOwnedString(LookupMessage(MSI_CHECK_ATTENDANCE_REWARD), g_session.m_serverName.c_str()).c_str(), this->geometry.width, 0, 13, 0x203F66, 1);
+  this->DrawCenteredText(
+    0, 41, FormatOwnedString(LookupMessage(MSI_CHECK_ATTENDANCE_REWARD), g_session.m_serverName.c_str()).c_str(), this->geometry.width, 0, 13, 0x203F66, 1
+  );
 
   const int start = g_checkAttendanceMgr->m_startDate;
   const int startMonth = start % 10000 / 100;
@@ -400,7 +402,9 @@ void UICheckAttendanceWnd_Banner::CreateButtons() {
 
 // OFFSET: 0x007DE250
 // FUNCTION: fn_09651
-int UICheckAttendanceWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) {
+int UICheckAttendanceWnd::SendMsg(
+  UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4
+) {
   switch (message) {
   case UM_SETINFO:
     if (g_session.m_hotkeyScript->Call("set_checkAttendance_banner", "") == true) {

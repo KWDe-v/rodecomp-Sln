@@ -66,8 +66,9 @@ void UIRoMapWnd::DrawDashedArrow(
   const float visibleDistance = PointDistance(start, end) * progress;
   const ScreenPoint delta(end.x - start.x, end.y - start.y);
   const float length = 1.0f / SquareRoot(delta.x * delta.x + delta.y * delta.y);
-  const ScreenPoint direction(length * delta.x, length * delta.y);
-  const float angle = PerpendicularAngle(direction);
+  const float directionX = length * delta.x;
+  const float directionY = length * delta.y;
+  const float angle = PerpendicularAngle(ScreenPoint(directionX, directionY));
   ScreenPoint axis(ClientCos(angle), ClientSin(angle));
   NormalizePoint(axis);
   const ScreenPoint normal = axis;
@@ -75,9 +76,9 @@ void UIRoMapWnd::DrawDashedArrow(
   const ScreenPoint side = {normal.x * static_cast<float>(thickness), normal.y * static_cast<float>(thickness)};
   std::uint32_t segmentColor = 0x33FFFFFF;
   ScreenPoint current = {start.x - normal.x * static_cast<float>(offset), start.y - normal.y * static_cast<float>(offset)};
-  const ScreenPoint step = direction * static_cast<float>(stepWidth);
+  const ScreenPoint step = {directionX * static_cast<float>(stepWidth), directionY * static_cast<float>(stepWidth)};
   ScreenPoint next = {current.x + step.x, current.y + step.y};
-  const ScreenPoint visibleEnd = start + direction * visibleDistance;
+  const ScreenPoint visibleEnd = start + ScreenPoint(directionX, directionY) * visibleDistance;
 
   if (PointDistance(start, next) < visibleDistance) {
     do {
@@ -94,22 +95,25 @@ void UIRoMapWnd::DrawDashedArrow(
         segmentColor += 0x33000000;
       }
 
-      current = next + step * 0.5f;
+      current = {next.x + step.x * 0.5f, next.y + step.y * 0.5f};
       next = step + current;
     } while (PointDistance(start, next) < visibleDistance);
   }
 
-  if (progress < g_projectionDepthNumerator) {
-    const float width = static_cast<float>(thickness);
-    const ScreenPoint tip = {side.x * 0.5f + next.x - direction.x * width, side.y * 0.5f + next.y - direction.y * width};
+  if (progress < 1.0f) {
+    ScreenPoint tip;
+    tip.x = next.x + side.x * 0.5f - directionX * static_cast<float>(thickness);
+    tip.y = next.y + side.y * 0.5f - directionY * static_cast<float>(thickness);
+    const float forwardX = directionX * static_cast<float>(headSize);
     const float headX = normal.x * static_cast<float>(headSize);
-    const ScreenPoint forward(direction.x * static_cast<float>(headSize), direction.y * static_cast<float>(headSize));
-    const ScreenPoint reach = forward * 2.0f;
+    const float forwardY = directionY * static_cast<float>(headSize);
     const float headY = normal.y * static_cast<float>(headSize);
-    const ScreenPoint p1 = {tip.x + headX, tip.y + headY};
-    const ScreenPoint p3 = {p1.x + reach.x, p1.y + reach.y};
-    const ScreenPoint p0 = {tip.x - headX, tip.y - headY};
-    const ScreenPoint p2 = {p0.x + reach.x, p0.y + reach.y};
+    ScreenPoint p3 = {(forwardX + forwardX), (forwardY + forwardY)};
+    p3.x += tip.x + headX;
+    p3.y += tip.y + headY;
+    const ScreenPoint p2((tip.x - headX) + (forwardX + forwardX), (tip.y - headY) + (forwardY + forwardY));
+    const ScreenPoint p0(tip.x - headX, tip.y - headY);
+    const ScreenPoint p1(tip.x + headX, tip.y + headY);
     DrawScreenQuad(p3, p2, p1, p0, head, color);
   }
 }
@@ -150,7 +154,10 @@ void UINewChatWnd::DrawTransBox() {
 
   for (int i = 0; i < static_cast<int>(this->m_tabControl->labels.size()); ++i) {
     const int inactive = i != this->m_currentTab;
-    DrawAlphaRectangle(x + 1 + this->m_tabWidth * i, y + 1 + inactive, this->m_tabWidth - 1, this->m_inputOffsetY - inactive, i == this->m_currentTab ? blackAlpha40 : blackAlpha60);
+    DrawAlphaRectangle(
+      x + 1 + this->m_tabWidth * i, y + 1 + inactive, this->m_tabWidth - 1, this->m_inputOffsetY - inactive,
+      i == this->m_currentTab ? blackAlpha40 : blackAlpha60
+    );
   }
   DrawAlphaRectangle(this->m_transBox.x + 1, this->m_transBox.y + 1, this->m_transBox.width - 2, this->m_transBox.height - 1, this->m_transBox.color);
 }
@@ -251,7 +258,7 @@ void UIRoMapWnd::DrawKafraIcon(ScreenPoint point) {
   primitive->texture = texture;
   primitive->sourceBlend = 2;
   primitive->destinationBlend = 4;
-  g_renderer->Submit(primitive, 513);
+  g_renderer->Submit(primitive, RSF_ALPHA | RSF_NO_DEPTH);
   this->m_kafraBounds.top = static_cast<int>(vertices[0].y);
   this->m_kafraBounds.bottom = static_cast<int>(vertices[3].y);
   this->m_kafraBounds.left = static_cast<int>(vertices[0].x);
@@ -289,20 +296,28 @@ void UIRoMapWnd::DrawArrow(
   start = from;
   end = to;
   const ScreenPoint shifted = from + offset;
-  sideEnd = to + offset;
+  const ScreenPoint shiftedEnd = to + offset;
   while (start.x > startMin.x && startMax.x > start.x && start.y > startMin.y && startMax.y > start.y) {
-    start = {start.x + dirX, start.y + dirY};
+    start.x += dirX;
+    start.y += dirY;
   }
   while (end.x > endMin.x && endMax.x > end.x && end.y > endMin.y && endMax.y > end.y) {
-    end = {end.x - dirX, end.y - dirY};
+    end.x -= dirX;
+    end.y -= dirY;
   }
   sideStart = shifted;
-  while (sideStart.x > startMin.x && startMax.x > sideStart.x && sideStart.y > startMin.y && startMax.y > sideStart.y) {
-    sideStart.x += dirX;
-    sideStart.y += dirY;
+  if (sideStart.x > startMin.x) {
+    for (sideStart = shifted; sideStart.x > startMin.x && startMax.x > sideStart.x && sideStart.y > startMin.y && startMax.y > sideStart.y;) {
+      sideStart.x += dirX;
+      sideStart.y += dirY;
+    }
   }
-  while (sideEnd.x > endMin.x && endMax.x > sideEnd.x && sideEnd.y > endMin.y && endMax.y > sideEnd.y) {
-    sideEnd = {sideEnd.x - dirX, sideEnd.y - dirY};
+  sideEnd = shiftedEnd;
+  if (sideEnd.x > endMin.x) {
+    for (sideEnd = shiftedEnd; sideEnd.x > endMin.x && endMax.x > sideEnd.x && sideEnd.y > endMin.y && endMax.y > sideEnd.y;) {
+      sideEnd.x -= dirX;
+      sideEnd.y -= dirY;
+    }
   }
 
   const ScreenPoint reach = (end - start) * progress;
@@ -312,8 +327,7 @@ void UIRoMapWnd::DrawArrow(
     corner.x = mid.x + offset.x;
     corner.y = mid.y + offset.y;
   } else {
-    corner.x = (sideEnd.x - sideStart.x) + sideStart.x;
-    corner.y = (sideEnd.y - sideStart.y) + sideStart.y;
+    corner = {(sideEnd.x - sideStart.x) + sideStart.x, (sideEnd.y - sideStart.y) + sideStart.y};
   }
   DrawScreenQuad(start, sideStart, mid, corner, body, color);
   ScreenPoint tip;

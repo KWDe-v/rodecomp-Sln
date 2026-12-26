@@ -253,7 +253,7 @@ enum MouseInputResult : int {
 class UIWindowMgr {
 public:
   int SendNotice(int selector, std::intptr_t a, std::intptr_t b, std::intptr_t c, std::intptr_t d, std::intptr_t e);
-  /* 0004 */ int activeWindowId;
+  /* 0004 */ int modalCloseResponse;
   /* 0008 */ std::map<WindowId, UIWindow*> windows;
   /* 0010 */ int keyCode;
   /* 0014 */ int modifierKey;
@@ -425,7 +425,7 @@ public:
   /* 03F7 */ unsigned char padding_03F7;
   /* 03F8 */ UIMemorialDunWnd* memorialDunWnd;
   /* 03FC */ UIEquipWnd* otherEquipWnd;
-  /* 0400 */ UIRoMapWnd* modal;
+  /* 0400 */ UIRoMapWnd* roMapWnd;
   /* 0404 */ UIHotKeyWnd* hotkeyWnd;
   /* 0408 */ UIEscOptionWnd* escOptionWnd;
   /* 040C */ UIMerchantShopMakeWnd* buyingShopMakeWnd;
@@ -489,8 +489,8 @@ public:
   /* 0570 */ QuestDisplayInfo questDisplayInfo;
   /* 0574 */ StatusWndInfo statusWndInfo;
   /* 0590 */ EquipWndInfo equipWndInfo;
-  /* 05A8 */ UnusedWndInfoB optionWndInfo;
-  /* 05C0 */ UnusedWndInfoC shortenItemWndInfo;
+  /* 05A8 */ OptionWndInfo optionWndInfo;
+  /* 05C0 */ ShortenItemWndInfo shortenItemWndInfo;
   /* 05D4 */ UnusedWndInfoD unusedWndInfoD;
   /* 05E4 */ SayDialogWndInfo sayDialogWndInfo;
   /* 05F4 */ ChooseWndInfo chooseWndInfo;
@@ -522,21 +522,21 @@ public:
   /* 07F4 */ CombinedCardItemCollectionWndInfo combinedCardItemCollectionWndInfo;
   /* 0804 */ ItemParamChangeDisplayWndInfo itemParamChangeDisplayWndInfo;
   /* 0814 */ PartySettingWndInfo partySettingWndInfo;
-  /* 0824 */ UnusedWndInfoA unusedWndInfoA;
+  /* 0824 */ DetailLevelWndInfo detailLevelWndInfo;
   /* 0834 */ GuildWndInfo guildWndInfo;
   /* 0848 */ WhisperWndInfo m_whisperPlacement;
   /* 0858 */ unsigned char padding_0858[0x14];
-  /* 086C */ WindowPlacement friendOptionWndInfo;
+  /* 086C */ FriendOptionWndInfo friendOptionWndInfo;
   /* 087C */ ItemCompositionWndInfo itemCompositionWndInfo;
   /* 088C */ ItemIdentifyWndInfo itemIdentifyWndInfo;
   /* 089C */ EmotionWndInfo emotionWndInfo;
   /* 08AC */ CashEmotionListWndInfo cashEmotionListWndInfo;
   /* 08BC */ PetInfoWndInfo petInfoWndInfo;
   /* 08CC */ HomunInfoWndInfo homunInfoWndInfo;
-  /* 08DC */ WindowPlacement homunculusSkillWndInfo;
+  /* 08DC */ SkillListWndInfo homunculusSkillWndInfo;
   /* 08EC */ int homunculusSkillWndVisible;
   /* 08F0 */ MerInfoWndInfo merInfoWndInfo;
-  /* 0900 */ WindowPlacement mercenarySkillWndInfo;
+  /* 0900 */ SkillListWndInfo mercenarySkillWndInfo;
   /* 0910 */ int mercenarySkillWndVisible;
   /* 0914 */ SubChatHisWndInfo subChatHisWndInfo[2];
   /* 0934 */ QuickSlotWndInfo quickSlotWndInfo;
@@ -551,9 +551,9 @@ public:
   /* 09C4 */ std::map<HWND, CWebBrowser*> browsers;
   /* 09CC */ CWebBrowser* activeBrowser;
   /* 09D0 */ CWebBrowser* specialBrowser;
-  /* 09D4 */ WindowPlacement entryQueueStandbyWndInfo;
+  /* 09D4 */ GuildHelperWndInfo guildHelperWndInfo;
   /* 09E4 */ std::vector<UIMessageBox*> messageBoxes;
-  /* 09F0 */ WindowPlacement clanInfoManageWndInfo;
+  /* 09F0 */ ClanWndInfo clanInfoManageWndInfo;
   /* 0A00 */ RegisterPartyWndInfo registerPartyWndInfo;
   /* 0A10 */ ApplyForPartyWndInfo applyForPartyWndInfo;
   /* 0A20 */ AdvenPartyBoardWndInfo advenPartyBoardWndInfo;
@@ -562,7 +562,7 @@ public:
   /* 4F154 */ ReplayRECControlWndInfo replayRecControlWndInfo;
   /* 4F164 */ UIReplayRECControlWnd* replayRecordControlWnd;
   /* 4F168 */ UIReplayControlWnd* replayControlWnd;
-  /* 4F16C */ UIMessageBox* replayMessageBoxWnd;
+  /* 4F16C */ UIWindow* replayMessageBoxWnd;
   /* 4F170 */ UISecondCostumeWnd* secondCostumeWnd;
   /* 4F174 */ UINavigationV4Wnd* navigationWnd;
   /* 4F178 */ NavigationWindowInfo navigationWindowInfo;
@@ -763,6 +763,7 @@ public:
   void FocusWindow01C8Edit();
   void SetFocus(UIWindow* value);
   void OnChatWndCreated();
+  void RefreshItemWindows();
   void FocusFirst();
   void FocusLast();
   void FocusNext();
@@ -852,8 +853,6 @@ struct RenderDiagnostic {
 
 extern RenderDiagnostic g_renderDiagnostic;
 
-void __fastcall RefreshItemWindows(UIWindowMgr* mgr);
-
 #if defined(_WIN32) && !defined(_WIN64)
 static_assert(sizeof(WindowTextEntry) == 0x1C);
 static_assert(sizeof(MacroReporterRecord) == 0x20);
@@ -872,7 +871,7 @@ static_assert(offsetof(UIWindowMgr, modalWindows) == 0x1A4);
 static_assert(offsetof(UIWindowMgr, chatWnd) == 0x1C8);
 static_assert(offsetof(UIWindowMgr, shortCutWnd) == 0x1E8);
 static_assert(offsetof(UIWindowMgr, skillDescribeWnd) == 0x230);
-static_assert(offsetof(UIWindowMgr, modal) == 0x400);
+static_assert(offsetof(UIWindowMgr, roMapWnd) == 0x400);
 static_assert(offsetof(UIWindowMgr, unknown_0484) == 0x484);
 static_assert(offsetof(UIWindowMgr, pendingNoticeLines) == 0x4C4);
 static_assert(offsetof(UIWindowMgr, unknown_04CC) == 0x4CC);

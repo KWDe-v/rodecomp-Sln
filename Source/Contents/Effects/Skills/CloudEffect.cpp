@@ -37,11 +37,6 @@ namespace {
   }
 
   // INLINED
-  __forceinline vector3d Sum(const vector3d& left, const vector3d& right) {
-    return vector3d{left.x + right.x, left.y + right.y, left.z + right.z};
-  }
-
-  // INLINED
   __forceinline void SetOffset(CParticle* particle, float x, float y, float z) {
     particle->offsetX = x;
     particle->offsetY = y;
@@ -107,7 +102,10 @@ void CCloud::ResetParticles() {
 
   this->particle->elapsedFrames = 0;
   CParticle* particle = this->particle;
-  SetOffset(particle, static_cast<float>(Random(static_cast<int>(this->offsetRangeX))), static_cast<float>(Random(static_cast<int>(this->offsetRangeY))), static_cast<float>(Random(static_cast<int>(this->offsetRangeZ))));
+  SetOffset(
+    particle, static_cast<float>(Random(static_cast<int>(this->offsetRangeX))), static_cast<float>(Random(static_cast<int>(this->offsetRangeY))),
+    static_cast<float>(Random(static_cast<int>(this->offsetRangeZ)))
+  );
 
   this->particle->SetColor(this->red, this->green, this->blue);
   this->particle->alpha = 0;
@@ -172,11 +170,12 @@ void CCloud::Drift() {
 
   CParticle* particle = this->particle;
   vector3d offset = particle->offset;
-  offset.x = g_sinTable[this->driftX] * 0.05f + offset.x;
-  offset.z = g_sinTable[this->driftZ] * 0.05f + offset.z;
+  offset.x += g_sinTable[this->driftX] * 0.05f;
+  offset.z += g_sinTable[this->driftZ] * 0.05f;
   particle->offset = offset;
-
-  this->particle->position = Sum(offset, this->positionVector);
+  vector3d position;
+  position = offset + this->positionVector;
+  this->particle->position = position;
 }
 
 // OFFSET: 0x006FC300

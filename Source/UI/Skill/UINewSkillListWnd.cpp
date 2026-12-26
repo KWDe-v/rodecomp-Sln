@@ -6,7 +6,6 @@
 #include "Client/Mode/GameModeEnums.h"
 #include "UI/Window/UIEnums.h"
 #include "UI/Window/WindowId.h"
-#include "UI/Window/UIEnums.h"
 #include "Render/DeviceContext/DCSurface.h"
 #include "UI/Skill/UINewSkillListWnd.h"
 #include "Client/Mode/CGameMode.h"
@@ -31,6 +30,7 @@
 #include "UI/Lists/UIScrollBar.h"
 #include "UI/Lists/UITabControl.h"
 #include "UI/Chat/UINewChatWnd.h"
+#include "UI/Dialogs/MessageBoxType.h"
 #include "UI/Edit/UIEditCtrl.h"
 #include "UI/Text/UITextViewer.h"
 #include "UI/Window/InputFocus.h"
@@ -52,6 +52,7 @@
 #include "Resource/Sprites/ActionResource.h"
 #include "Resource/Sprites/SpriteResource.h"
 #include "Client/Mode/CMode.h"
+#include "Client/Session/SessionOptionId.h"
 #include "Utility/Cipher/LocalEncryptedName.h"
 #include "Utility/Cipher/CryptName.h"
 #include "Utility/Cipher/Obfuscate.h"
@@ -109,7 +110,7 @@ void UINewSkillListWnd::StoreInfo() {
 void UINewSkillListWnd::OnWheel(int delta) {
   UIWindow* window = g_windowMgr.LookupWindow(WID_SKILLDESCRIBEWND);
   if (window && window->geometry.visible) {
-    static_cast<UINewSkillListWnd*>(window)->m_scrollBar->OnWheel(delta);
+    static_cast<UISkillDescribeWnd*>(window)->m_viewer->OnWheel(delta);
     return;
   }
 
@@ -205,7 +206,7 @@ void UINewSkillListWnd::DrawCharacter() {
 
     CActRes* action = static_cast<CActRes*>(ResourceMgr::Instance().Load(actions[layer].c_str()));
     CSprRes* sprite = static_cast<CSprRes*>(ResourceMgr::Instance().Load(sprites[layer].c_str()));
-    const int frameCount = static_cast<int>(action->FrameCount(23));
+    const int frameCount = action->FrameCount(23);
     int frame = static_cast<int>(static_cast<float>(timeGetTime() - this->m_lastTick) / 300.0f) / frameCount;
     if (frame >= 3) {
       frame = 0;
@@ -932,7 +933,7 @@ void UINewSkillListWnd::OnCreate(int width, int height) {
 
   this->m_resizer = new UIResizer();
   this->m_resizer->SetSize(16, 16);
-  this->m_resizer->SetDirection(3);
+  this->m_resizer->SetDirection(RESIZE_BOTTOM);
   this->m_resizer->SetBitmapName("유저인터페이스\\btn_resize.bmp");
   this->m_resizer->Move(this->geometry.width - 15, this->geometry.height - 15);
   this->m_resizer->SetColors(0xFFFF00FF, 0xFFFF00FF);
@@ -1314,8 +1315,8 @@ void UINewSkillListWnd::LayoutButtons() {
   cancel->SetDisabled(!this->m_locked);
   cancel->Invalidate();
   if (!this->m_locked) {
-    this->m_planButtons[0]->SetState(0);
-    this->m_planButtons[1]->SetState(0);
+    this->m_planButtons[0]->SetState(BUTTON_STATE_NORMAL);
+    this->m_planButtons[1]->SetState(BUTTON_STATE_NORMAL);
   }
 
   int i;
@@ -1401,7 +1402,7 @@ int UINewSkillListWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
       g_windowMgr.CloseWindow(WID_SKILLLISTWND);
       break;
     case ID_APPLY:
-      if (g_windowMgr.Confirm(LookupMessage(MSI_APPLY_SKILL_UP), 2, false, false, 0, "메시지", 280, 120, 0) == ID_YES) {
+      if (g_windowMgr.Confirm(LookupMessage(MSI_APPLY_SKILL_UP), MESSAGE_BOX_YES_NO, false, false, 0, "메시지", 280, 120, 0) == ID_YES) {
         this->ApplySkillPoints();
         this->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
         if (ChatWindow()) {
@@ -1454,7 +1455,7 @@ int UINewSkillListWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
       break;
     }
     default: {
-      g_session.SetOption(7, 1);
+      g_session.SetOption(SESSION_OPTION_SAVE_USESKILL_LEVELS, 1);
       const unsigned int offset = static_cast<unsigned int>(a) - 42;
       CSkillInfo skill = this->SkillAt(this->m_columns * this->m_firstRow + (offset > 41 ? static_cast<unsigned int>(a) : offset), false);
       const int id = skill.id;
@@ -1744,13 +1745,9 @@ void UINewSkillListWnd::DrawSkillTree() {
         this->DrawBitmap(x + 4, y + 44, bitmap, true);
       }
 
-      const int planned = this->SkillValueOf(static_cast<int>(it->id));
-      const CSkillInfo* current = g_session.m_skillBundle.FindGrouped(it->id);
-      if (current) {
-        const int added = std::max(0, planned - current->learnedLevel);
-        if (added > 0) {
-          this->DrawTextAt(x + 30, y + 44, FormatString("+%d", added), 0, 0, 11, 0xFF, 0, 0);
-        }
+      const int added = this->AddedSkillLevel(static_cast<int>(it->id));
+      if (added > 0) {
+        this->DrawTextAt(x + 30, y + 44, FormatString("+%d", added), 0, 0, 11, 0xFF, 0, 0);
       }
     }
 
@@ -1769,6 +1766,7 @@ void UINewSkillListWnd::DrawSkillTree() {
       this->DrawOutlinedText(textX, textY, value, 0, color, 0xFFFFFF, 0, 11, 1, 0);
     };
     const bool usesLevel = CSkillInfo::UsesLevel(static_cast<int>(it->id));
+    const int left = x + 4;
     if (level != 0) {
       if (usesLevel) {
         int useLevel = g_session.UseLevel(static_cast<int>(it->id));
@@ -1783,12 +1781,9 @@ void UINewSkillListWnd::DrawSkillTree() {
         drawLevel(textX, " / ", (shade << 8 | shade) << 8 | shade);
         textX += this->TextWidth(" / ", 0, 0, 11, 1, 0);
 
-        const std::uint32_t id = it->id;
+        const std::uint32_t& id = it->id;
         int target = this->SkillValueOf(static_cast<int>(id));
-        const int grouped = g_session.m_skillBundle.GroupedLevel(id);
-        if (target < grouped) {
-          target = grouped;
-        }
+        target = std::max(target, g_session.m_skillBundle.GroupedLevel(id));
         const CSkillInfo* extra = g_session.m_skillBundle.FindExtra(id);
         if (extra && target < extra->level) {
           target = extra->level;
@@ -1797,7 +1792,7 @@ void UINewSkillListWnd::DrawSkillTree() {
         drawLevel(textX, text, (blue << 8 | green) << 8 | red);
       } else {
         std::sprintf(text, "%d", it->level);
-        const int textX = (24 - this->TextWidth(text, 0, 0, 11, 1, 0)) / 2 + x + 4;
+        const unsigned textX = left + (24 - this->TextWidth(text, 0, 0, 11, 1, 0)) / 2;
         drawLevel(textX, text, (blue << 8 | green) << 8 | red);
       }
     }

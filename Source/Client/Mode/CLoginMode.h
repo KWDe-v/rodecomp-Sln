@@ -307,7 +307,7 @@ class CLoginMode : public CMode {
 public:
   CLoginMode();
   virtual ~CLoginMode();
-  void SubD97780(int value);
+  void CheckConnectionTimeout(int value);
   void SendKeepalive();
   void SendExecutableDigest();
   void SendPcBangLogin();
@@ -335,7 +335,7 @@ public:
   /* 6F10 */ std::uint32_t nextKeepaliveTime;
   /* 6F14 */ UIWaitWnd* waitWnd;
   /* 6F18 */ int passwordRetryCount;
-  /* 6F1C */ std::vector<unsigned int> noticeCommands;
+  /* 6F1C */ std::vector<int> noticeCommands;
   /* 6F28 */ int authChallengeId;
   /* 6F2C */ std::vector<LoginStringRecord> padding_6F2C;
   /* 6F38 */ std::vector<LoginStringRecord> accountInfo;
@@ -361,8 +361,8 @@ public:
 
   void SubD8D4F0(int);
   void Hc_Ack_Change_CharName(const char* packet);
-  void SubD90C90(const PasswordModePacket* packet);
-  void SubD911C0(const PasswordModePacket* packet);
+  void ReceiveSecondPasswordLogin2(const PasswordModePacket* packet);
+  void ReceiveSecondPasswordLogin(const PasswordModePacket* packet);
   int GetMaxCharacterSlot();
   void ReceiveCharacterSlots(const CharacterSlotsPacket* packet);
   void ReceiveAcceptEnter(const AcceptEnterPacket* packet);

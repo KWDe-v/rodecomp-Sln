@@ -15,15 +15,6 @@
 // OFFSET: 0x0072ED00
 // FUNCTION: fn_07521
 CTriangleShotArrow::CTriangleShotArrow() : CEffect(EF_NONE) {
-  this->current.x = 0.0f;
-  this->current.y = 0.0f;
-  this->current.z = 0.0f;
-  this->direction.x = 0.0f;
-  this->direction.y = 0.0f;
-  this->direction.z = 0.0f;
-  this->origin.x = 0.0f;
-  this->origin.y = 0.0f;
-  this->origin.z = 0.0f;
   this->rotationParameter = 0;
 }
 
@@ -42,9 +33,7 @@ void CTriangleShotArrow::Close() {
 // FUNCTION: fn_07524
 void CTriangleShotArrow::Open() {
   vector3d& pos = this->current;
-  pos.x = this->positionVector.x;
-  pos.y = this->positionVector.y;
-  pos.z = this->positionVector.z;
+  pos = this->positionVector;
 
   CEZ2STRParticle* arrow = static_cast<CEZ2STRParticle*>(CreateEZ2STRParticle(&pos, 5));
   if (g_serviceOptions.Get(TT_MIN_EFFECT_ON_OFF)) {
@@ -62,12 +51,9 @@ void CTriangleShotArrow::Open() {
   this->step = 0;
   target.y -= 10.0f;
 
-  const vector3d delta{target.x - pos.x, target.y - pos.y, target.z - pos.z};
-  this->direction = delta;
-  const float length = SquareRoot(delta.y * delta.y + delta.x * delta.x + delta.z * delta.z);
-  this->direction.x *= 0.125f;
-  this->direction.y *= 0.125f;
-  this->direction.z *= 0.125f;
+  this->direction = target - pos;
+  const float length = this->direction.Magnitude();
+  this->direction *= 0.125f;
   if (length < 40.0f) {
     this->speed = 40.0f / length;
     this->direction *= this->speed;
@@ -114,9 +100,7 @@ __forceinline void CTriangleShotArrow::UpdateArrow(CEZ2STRParticle* particle) {
     this->current.x = step * this->direction.x + this->origin.x;
     this->current.y = step * this->direction.y + this->origin.y;
     this->current.z = step * this->direction.z + this->origin.z;
-    this->positionVector.x = this->current.x;
-    this->positionVector.y = this->current.y;
-    this->positionVector.z = this->current.z;
+    this->positionVector = this->current;
     particle->position = this->current;
     particle->Process(0.0f, 0.0f, 0.0f);
   }

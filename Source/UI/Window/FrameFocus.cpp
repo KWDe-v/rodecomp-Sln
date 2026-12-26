@@ -1,7 +1,6 @@
 #include "UI/Window/WindowId.h"
 #include "Contents/Actors/GameActor.h"
 #include "UI/Window/UIEnums.h"
-#include "UI/Window/WindowId.h"
 #include "UI/Window/UIWindow.h"
 #include "UI/Window/UIWindowMgr.h"
 #include "UI/Lists/UIDropDownBox.h"
@@ -151,8 +150,19 @@ bool UIWindowMgr::OpensWhisperWindow(bool isFriend) {
 // FUNCTION: fn_17203
 bool UIWindowMgr::HasPendingDialog() {
   return this->exchangeAcceptWnd || this->joinPartyAcceptWnd || this->coupleAcceptWnd || this->starPlaceAcceptWnd || this->mixAcceptWnd || this->yourItemWnd ||
-         this->babyAcceptWnd || this->babyAcceptWnd2 || this->joinGuildAcceptWnd || this->allyGuildAcceptWnd || this->joinFriendAcceptWnd || this->sayDialogWnd ||
-         this->sayDialogOverlayWnd;
+         this->babyAcceptWnd || this->babyAcceptWnd2 || this->joinGuildAcceptWnd || this->allyGuildAcceptWnd || this->joinFriendAcceptWnd ||
+         this->sayDialogWnd || this->sayDialogOverlayWnd;
+}
+
+// INLINED
+static C3dAttr*& LocateOnTerrain(const CRenderObject* actor, int& column, int& row) {
+  int x = 0;
+  int y = 0;
+  C3dAttr*& terrain = g_modeMgr.GetGameMode()->scene->terrain;
+  terrain->SpatialCell(actor->placement.position.x, actor->placement.position.z, x, y);
+  column = x;
+  row = y;
+  return terrain;
 }
 
 // OFFSET: 0x00A97200
@@ -164,10 +174,9 @@ bool UIWindowMgr::HasTitleAtActorCell(std::uint32_t aid) {
   } else {
     int titleColumn = 0;
     int titleRow = 0;
-    int actorColumn = 0;
-    int actorRow = 0;
-    C3dAttr*& terrain = g_modeMgr.GetGameMode()->scene->terrain;
-    terrain->SpatialCell(actor->placement.position.x, actor->placement.position.z, actorColumn, actorRow);
+    int column;
+    int row;
+    C3dAttr*& terrain = LocateOnTerrain(actor, column, row);
     for (UIWindow*& window : this->rendered) {
       if (typeid(*window) == typeid(UIMerchantShopTitle)) {
         CRenderObject* owner = g_session.FindGameActor(static_cast<UIMerchantShopTitle*>(window)->ownerAid);
@@ -176,7 +185,7 @@ bool UIWindowMgr::HasTitleAtActorCell(std::uint32_t aid) {
         }
 
         terrain->SpatialCell(owner->placement.position.x, owner->placement.position.z, titleColumn, titleRow);
-        if (actorColumn == titleColumn && actorRow == titleRow) {
+        if (titleColumn == column && titleRow == row) {
           return true;
         }
       } else if (typeid(*window) == typeid(UIChatRoomTitle)) {
@@ -196,7 +205,7 @@ bool UIWindowMgr::HasTitleAtActorCell(std::uint32_t aid) {
         }
 
         terrain->SpatialCell(owner->placement.position.x, owner->placement.position.z, titleColumn, titleRow);
-        if (actorColumn == titleColumn && actorRow == titleRow) {
+        if (titleColumn == column && titleRow == row) {
           return true;
         }
       }

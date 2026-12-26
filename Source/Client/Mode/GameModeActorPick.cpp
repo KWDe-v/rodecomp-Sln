@@ -53,6 +53,7 @@
 #include "Contents/World/World.h"
 #include "Network/Connection/Connection.h"
 #include "Network/Packets/PacketLengths.h"
+#include "Network/Packets/ContactNpcPacket.h"
 #include "Network/Packets/PacketId.h"
 #include "Network/Packets/UseSkillPacket.h"
 #include "Render/Renderer.h"
@@ -187,14 +188,6 @@
 #include <direct.h>
 #include <format>
 #include <io.h>
-
-#pragma pack(push, 1)
-struct ContactNpcPacket {
-  /* 0000 */ std::int16_t packetType;
-  /* 0002 */ std::uint32_t npcId;
-  /* 0006 */ unsigned char type;
-};
-#pragma pack(pop)
 
 // OFFSET: 0x00CE18A0
 // FUNCTION: fn_21332
@@ -716,7 +709,7 @@ int CGameMode::HandleActorPick(ActorPickInfo* pick, int result) {
       this->SetCursorAction(CURSOR_ACTION_DEFAULT);
       CGameActor* actor = this->scene->GetGameActorByAID(aid);
       if (actor != nullptr && actor->render.state != ST_DEAD) {
-        if (g_session.m_aid == static_cast<std::uint32_t>(actor->emblemVersion)) {
+        if (g_session.m_aid == static_cast<std::uint32_t>(actor->ownerAid)) {
           if (actor->objectType == NPC_HO_TYPE && this->skillId == AM_POTIONPITCHER) {
             result = MOUSE_INPUT_HANDLED;
             this->SetCursorAction(CURSOR_ACTION_SKILL_TARGET);
@@ -726,7 +719,7 @@ int CGameMode::HandleActorPick(ActorPickInfo* pick, int result) {
           CWorld* scene = this->scene;
           if (scene->isPKZone == 1 || g_session.m_isSiegeZone == 1 || scene->isSiegeMode == 1) {
             if (scene->isSiegeMode == 1) {
-              CGameActor* owner = scene->GetGameActorByAID(actor->emblemVersion);
+              CGameActor* owner = scene->GetGameActorByAID(actor->ownerAid);
               if (owner == nullptr || g_session.IsLocalPlayerAid(owner->GetGdid()) == 1 || g_guildInfo.HasRelatedGuild(owner->GetGdid()) == true) {
                 break;
               }
@@ -773,7 +766,7 @@ int CGameMode::HandleActorPick(ActorPickInfo* pick, int result) {
         return result;
       }
 
-      ContactNpcPacket packet;
+      PACKET_CZ_CONTACTNPC packet;
       packet.type = 1;
       packet.packetType = ID_CZ_CONTACTNPC;
       packet.npcId = aid;
@@ -1011,7 +1004,9 @@ int CGameMode::HandleActorPick(ActorPickInfo* pick, int result) {
     this->SetCursorAction(CURSOR_ACTION_DEFAULT);
     if (g_session.IsMercenaryJob(pick->job)) {
       CWorld* scene = this->scene;
-      if (this->skillId == AM_POTIONPITCHER || ((scene->isPKZone != 0 || scene->isSiegeMode != 0 || g_session.m_isSiegeZone != 0) && !g_session.IsHomunAid(aid))) {
+      if (
+        this->skillId == AM_POTIONPITCHER || ((scene->isPKZone != 0 || scene->isSiegeMode != 0 || g_session.m_isSiegeZone != 0) && !g_session.IsHomunAid(aid))
+      ) {
         result = MOUSE_INPUT_UNHANDLED;
         if ((this->scene->isPKZone != 0 || this->scene->isSiegeMode != 0 || g_session.m_isSiegeZone != 0) && !g_session.IsHomunAid(aid)) {
           this->SetCursorAction(CURSOR_ACTION_ATTACK);
@@ -1094,7 +1089,7 @@ void CGameMode::ProcessActorPick(int& handled, ActorPickInfo* pick, CGameActor* 
           case NPC_ELEMENTAL_TYPE:
           case NPC_ABR_TYPE:
           case NPC_BIONIC_TYPE: {
-            CGameActor* summoner = scene->GetGameActorByAID(actor->emblemVersion);
+            CGameActor* summoner = scene->GetGameActorByAID(actor->ownerAid);
             if (summoner) {
               if (g_session.IsLocalPlayerAid(summoner->GetGdid()) || guildInfo->HasRelatedGuild(summoner->GetGdid())) {
                 attack = 0;
@@ -1109,7 +1104,7 @@ void CGameMode::ProcessActorPick(int& handled, ActorPickInfo* pick, CGameActor* 
               } else {
                 attack = 1;
               }
-            } else if (this->scene->player->render.accountId == static_cast<std::uint32_t>(actor->emblemVersion)) {
+            } else if (this->scene->player->render.accountId == static_cast<std::uint32_t>(actor->ownerAid)) {
               attack = 0;
               if (skillMode) {
                 if (support) {
@@ -1162,7 +1157,10 @@ void CGameMode::ProcessActorPick(int& handled, ActorPickInfo* pick, CGameActor* 
 
   const std::uint32_t& homunAid = g_session.m_homunAid;
   const std::uint32_t& mercenaryAid = g_session.m_mercenaryAid;
-  if ((attack || this->scene->isSiegeMode != 0) && actor->render.state != ST_DEAD && !skillMode && g_session.homunAlive != 0 && g_mouse.buttons[1] == MOUSE_BUTTON_PRESSED && HIBYTE(GetAsyncKeyState(VK_MENU))) {
+  if (
+    (attack || this->scene->isSiegeMode != 0) && actor->render.state != ST_DEAD && !skillMode && g_session.homunAlive != 0 &&
+    g_mouse.buttons[1] == MOUSE_BUTTON_PRESSED && HIBYTE(GetAsyncKeyState(VK_MENU))
+  ) {
     if (HIBYTE(GetAsyncKeyState(VK_SHIFT))) {
       CGameActor* homun = this->scene->GetGameActorByAID(homunAid);
       if (homun && homun->HasActiveHomunculusAI()) {
@@ -1204,7 +1202,10 @@ void CGameMode::ProcessActorPick(int& handled, ActorPickInfo* pick, CGameActor* 
     return;
   }
 
-  if ((attack || this->scene->isSiegeMode != 0) && actor->render.state != ST_DEAD && !skillMode && g_session.mercenaryAlive != 0 && g_mouse.buttons[0] == MOUSE_BUTTON_PRESSED && HIBYTE(GetAsyncKeyState(VK_MENU))) {
+  if (
+    (attack || this->scene->isSiegeMode != 0) && actor->render.state != ST_DEAD && !skillMode && g_session.mercenaryAlive != 0 &&
+    g_mouse.buttons[0] == MOUSE_BUTTON_PRESSED && HIBYTE(GetAsyncKeyState(VK_MENU))
+  ) {
     if (HIBYTE(GetAsyncKeyState(VK_SHIFT))) {
       CGameActor* mercenary = this->scene->GetGameActorByAID(mercenaryAid);
       if (mercenary && mercenary->HasActiveMercenaryAI()) {
@@ -1267,7 +1268,7 @@ void CGameMode::ProcessActorPick(int& handled, ActorPickInfo* pick, CGameActor* 
       return;
     }
     this->SendMsg(MM_SETLOCKONMOUSE, 1, 0, 0, 0);
-    g_hoverActorGid = actor->GetPkState();
+    g_hoverActorGid = actor->GetGid();
     this->isAutoMoveClickOn = 0;
   }
 

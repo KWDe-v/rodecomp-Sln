@@ -72,7 +72,7 @@ static std::uint32_t CharacterType(const std::uint32_t* table, unsigned char ch)
 
 // INLINED
 static bool HaveType(const std::uint32_t* table, unsigned char ch, std::uint32_t type) {
-  return table[ch] & type ? true : false;
+  return (table[ch] & type) != 0;
 }
 
 // OFFSET: 0x00AC4E90
@@ -139,7 +139,8 @@ LexiconSerializer::~LexiconSerializer() {
   this->Destroy(this->root);
 }
 
-// INLINED
+// OFFSET: 0x00AC3D30
+// FUNCTION: fn_17627
 LexiconBoundary::LexiconBoundary() {
   this->serializer = nullptr;
 }
@@ -383,7 +384,10 @@ unsigned int LexiconBoundary::SegmentText(const unsigned char* text, int length,
       } else {
         for (candidate = count - 1; candidate >= 0; candidate--) {
           weight = this->MatchLexicon(data, start, start + positions[candidate], end, 0);
-          if (weight + positions[candidate] > best || (weight + positions[candidate] == best && (weight > positions[candidate] ? weight : positions[candidate]) <= longest)) {
+          if (
+            weight + positions[candidate] > best ||
+            (weight + positions[candidate] == best && (weight > positions[candidate] ? weight : positions[candidate]) <= longest)
+          ) {
             best = (weight > 1 ? weight : 1) + positions[candidate];
             longest = (weight > positions[candidate] ? weight : positions[candidate]);
             chosen = candidate;

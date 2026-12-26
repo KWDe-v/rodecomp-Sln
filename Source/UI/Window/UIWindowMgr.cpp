@@ -85,8 +85,6 @@
 #include "UI/Text/UITransBalloonText.h"
 #include "UI/Text/TextWrapping.h"
 #include "UI/Chat/UIWhisperWnd.h"
-#include "UI/Chat/UINewChatWnd.h"
-#include "UI/Lists/UITabControl.h"
 #include "UI/Chat/UIChatRoomWnd.h"
 #include "Contents/Guild/GuildInfo.h"
 
@@ -178,7 +176,7 @@
 #include "UI/Quest/UIRenewQuestWnd.h"
 #include "UI/Rodex/UIRodexComposeWnd.h"
 #include "UI/Rodex/UIRodexInboxWnd.h"
-#include "UI/RuneSystem/UIRuneSystemWindows.h"
+#include "UI/RuneSystem/UIRuneSystemWnd.h"
 #include "UI/Shop/UIMerchantItemMyShopWnd.h"
 #include "UI/Shop/UIMerchantItemPurchaseMSGWnd.h"
 #include "UI/Shop/UIMerchantItemPurchaseWnd.h"
@@ -228,6 +226,7 @@
 #include "UI/Login/UIMakeCharWnd.h"
 #include "UI/Status/UIMerInfoWnd.h"
 #include "UI/CashShop/UIMileageWnd.h"
+#include "UI/Dialogs/MessageBoxType.h"
 #include "UI/Monster/UIMonsterDisplayWnd.h"
 #include "UI/Monster/UIMonsterInfoWnd.h"
 #include "UI/Navigation/UINavigationHelpWnd.h"
@@ -257,6 +256,7 @@
 #include "UI/Dialogs/UITalkboxTrapInputWnd.h"
 #include "UI/Dialogs/UITransMenuWnd.h"
 #include "UI/Dialogs/UIVideoWnd.h"
+#include "UI/Edit/ItemFilterEnums.h"
 #include "UI/GameSettings/UIViewCameraInfoWnd.h"
 #include "Resource/Json/JsonCppLoader.h"
 #include "Resource/MSGSTRINGID.h"
@@ -281,7 +281,7 @@ struct HeaderOnlyPacket {
 struct ShortcutRotatePacket {
   /* 0000 */ std::int16_t id;
   /* 0002 */ std::uint16_t option;
-  /* 0004 */ unsigned char state;
+  /* 0004 */ unsigned char row;
 };
 #pragma pack(pop)
 
@@ -292,7 +292,8 @@ static_assert(offsetof(AddFriendPacket, name) == 2);
 }
 
 // GLOBAL: gl_24525
-CMiniPartyWndAreaMgr* g_miniPartyWndAreaMgr = nullptr;
+template <>
+CMiniPartyWndAreaMgr* Singleton<CMiniPartyWndAreaMgr>::s_instance = nullptr;
 
 // OFFSET: 0x0049E310
 // FUNCTION: fn_49178
@@ -378,8 +379,8 @@ void UIWindowMgr::DrawWindows() {
         g_renderDiagnostic.file = g_windowManagerDiagnosticFile;
       }
 
-      if (window == this->modal) {
-        this->modal->DrawWorld();
+      if (window == this->roMapWnd) {
+        this->roMapWnd->DrawWorld();
       }
 
       g_renderDiagnostic.line = 3835;
@@ -806,7 +807,7 @@ void UIWindowMgr::ResetWindows() {
   this->battleMsgOptionWnd = 0;
   this->memorialDunWnd = 0;
   this->otherEquipWnd = 0;
-  this->modal = 0;
+  this->roMapWnd = 0;
   this->hotkeyWnd = 0;
   this->escOptionWnd = 0;
   this->buyingShopMakeWnd = 0;
@@ -895,7 +896,7 @@ void UIWindowMgr::ResetWindows() {
 // OFFSET: 0x00A88490
 // FUNCTION: fn_17086
 UIWindowMgr::UIWindowMgr()
-    : activeWindowId(0), retainedPersistentWindow(false), changeNameWnd(nullptr), previousMouseX(-1), previousMouseY(-1),
+    : modalCloseResponse(0), retainedPersistentWindow(false), changeNameWnd(nullptr), previousMouseX(-1), previousMouseY(-1),
       dropDownBoxWnd(nullptr), waitDBSaveWnd(nullptr) {
   this->ResetWindows();
   this->backgroundSurface = nullptr;
@@ -1029,7 +1030,7 @@ void UIWindowMgr::DestroyBrowsers() {
 // FUNCTION: fn_17233
 void UIWindowMgr::Shutdown() {
   if (!this->modalWindows.empty() && this->modalWindows.back()) {
-    this->activeWindowId = ID_CANCEL;
+    this->modalCloseResponse = ID_CANCEL;
   }
 
   if (this->dropDownBoxWnd && this->dropDownBoxWnd->geometry.visible) {
@@ -1083,7 +1084,7 @@ bool ContainsValue(const std::deque<UIWindow*>& values, UIWindow* const& value);
 // FUNCTION: fn_17234
 void UIWindowMgr::ClearMapWindows() {
   if (this->HasModalWindow()) {
-    this->activeWindowId = ID_CANCEL;
+    this->modalCloseResponse = ID_CANCEL;
   }
 
   this->SaveVisibleWindowIds();
@@ -1202,12 +1203,10 @@ ModalWindowStack::~ModalWindowStack() = default;
 // OFFSET: 0x00A8A1C0
 // FUNCTION: fn_17099
 UIWindowMgr::~UIWindowMgr() {
-  if (!g_miniPartyWndAreaMgr) {
-    g_miniPartyWndAreaMgr = new (std::nothrow) CMiniPartyWndAreaMgr;
-  }
-  if (g_miniPartyWndAreaMgr) {
-    delete g_miniPartyWndAreaMgr;
-    g_miniPartyWndAreaMgr = nullptr;
+  CMiniPartyWndAreaMgr::GetInstance();
+  if (Singleton<CMiniPartyWndAreaMgr>::s_instance) {
+    delete Singleton<CMiniPartyWndAreaMgr>::s_instance;
+    Singleton<CMiniPartyWndAreaMgr>::s_instance = nullptr;
   }
 
   this->Shutdown();
@@ -1265,7 +1264,9 @@ const char* g_newWhisperWave = "..\\..\\BGM\\Msg_NewMsg.wav";
 int UIWindowMgr::ShowWhisperFrom(const char* name, const char* text, int color, std::uint32_t accountId) {
   const int isFriend = g_session.IsFriendName(name) != 0;
   int shown = 0;
-  if ((g_session.m_autoOpenWhisperWindow != 0 && !static_cast<char>(isFriend)) || (g_session.m_autoOpenFriendWhisperWindow != 0 && static_cast<char>(isFriend))) {
+  if (
+    (g_session.m_autoOpenWhisperWindow != 0 && !static_cast<char>(isFriend)) || (g_session.m_autoOpenFriendWhisperWindow != 0 && static_cast<char>(isFriend))
+  ) {
     const char* label = nullptr;
     if (isFriend) {
       label = LookupMessage(MSI_FRIEND);
@@ -1277,7 +1278,10 @@ int UIWindowMgr::ShowWhisperFrom(const char* name, const char* text, int color, 
       g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_ID_WARNING_GUILD)), 0xFFFF, 0, 0, 0);
     }
 
-    shown = this->SendNotice(UIM_MAKE_WHISPER_WINDOW, reinterpret_cast<std::intptr_t>(name), reinterpret_cast<std::intptr_t>(label), reinterpret_cast<std::intptr_t>(g_session.ShortcutFilename(accountId).c_str()), 0, 0);
+    shown = this->SendNotice(
+      UIM_MAKE_WHISPER_WINDOW, reinterpret_cast<std::intptr_t>(name), reinterpret_cast<std::intptr_t>(label),
+      reinterpret_cast<std::intptr_t>(g_session.ShortcutFilename(accountId).c_str()), 0, 0
+    );
     if (shown) {
       if (ResourceMgr::Instance().Exists(g_newWhisperWave)) {
         g_soundMgr->PlayWave(g_newWhisperWave, 0.0f, 0.0f, 0.0f, 250, 40, 1.0f, 0);
@@ -1400,7 +1404,9 @@ void UIWindowMgr::AddRenderedFront(UIWindow* window) {
 
 // OFFSET: 0x00A8BA10
 // FUNCTION: fn_51980
-void UIWindowMgr::BroadcastMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) {
+void UIWindowMgr::BroadcastMsg(
+  UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4
+) {
   const auto end = this->rendered.end();
   for (auto it = this->rendered.begin(); it != end; ++it) {
     (*it)->PropagateMsg(sender, message, argument1, argument2, argument3, argument4);
@@ -1651,9 +1657,9 @@ static __forceinline void AppendReplayChunk(std::vector<unsigned char>& data, co
 void UIWindowMgr::DrawCenteredBackground() {
   this->framesInvalidated = 0;
   if (this->backgroundSurface) {
-    int x = static_cast<int>(GetRenderSystemHolder()->Width() - this->screenWidth) / 2;
+    int x = (GetRenderSystemHolder()->Width() - this->screenWidth) / 2;
     int height = this->screenHeight;
-    int y = static_cast<int>(GetRenderSystemHolder()->Height() - height) / 2;
+    int y = (GetRenderSystemHolder()->Height() - height) / 2;
     this->backgroundSurface->Stretch(x, y, this->screenWidth, height);
   }
 }
@@ -1879,7 +1885,7 @@ void UIWindowMgr::SendEmotionHotkey(int index) {
   if (UIBasicInfoWnd* basicInfoWnd = g_windowMgr.basicInfoWnd) {
     const bool linked = basicInfoWnd->HasTextLinks(std::string(text));
     if (linked) {
-      g_windowMgr.Confirm(LookupMessage(MSI_HAVE_ITEMTAG), 0, true, false, 0, "메시지", 280, 120, 0);
+      g_windowMgr.Confirm(LookupMessage(MSI_HAVE_ITEMTAG), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
       return;
     }
   }
@@ -2094,6 +2100,12 @@ int UIWindowMgr::SendNotice(int selector, std::intptr_t a, std::intptr_t b, std:
         const int height = this->m_whisperPlacement.height;
         if (x > 0 && x + width < g_renderer->viewport.width - 17 && y > 0 && y + height < g_renderer->viewport.height - 17) {
           window->Move(this->m_whisperPlacement.x + count * 17, this->m_whisperPlacement.y + count * 17);
+        } else if (b == 0) {
+          const int offsetX = count * 17;
+          const int offsetY = count * 17;
+          if (offsetX > 0 && offsetX + width < g_renderer->viewport.width - 17 && offsetY > 0 && offsetY + height < g_renderer->viewport.height - 17) {
+            window->Move(offsetX, offsetY);
+          }
         } else {
           const int offsetX = count * 17;
           const int offsetY = count * 17;
@@ -2336,7 +2348,7 @@ std::vector<unsigned char> UIWindowMgr::SaveReplayWindows() {
 void UIWindowMgr::CloseMiniPartyWindow(int id) {
   g_session.EraseMiniPartyRecord(id);
   this->closedMiniPartyIds.emplace_back(id);
-  RefreshPartyWindows(&g_session);
+  g_session.RefreshPartyWindows();
 }
 
 // OFFSET: 0x00A8C750
@@ -2525,7 +2537,7 @@ void UIWindowMgr::DrawLoginOverlay() {
         this->loginDragRegion = 1;
       }
 
-      if (g_serviceType != ServiceKorea && static_cast<signed char>(g_startupSecondPhase) > 0 &&
+      if (g_serviceType != ServiceKorea && g_startupSecondPhase > 0 &&
           static_cast<float>(g_mouse.x) > static_cast<float>(quarter) * 2.2f + this->loginSidePanelOffset.x &&
           static_cast<float>(g_mouse.x) < static_cast<float>(quarter) * 3.5f + this->loginSidePanelOffset.x &&
           g_mouse.y > this->loginSidePanelOffset.y && g_mouse.y < this->loginSidePanelOffset.y + third * 3) {
@@ -2742,7 +2754,7 @@ bool UIWindowMgr::ProcessHotkeyAction(int action, int pressed) {
 
     if (id == -1) {
       if (g_navigationManager.viewMode == NAVIGATION_VIEW_ROUTE) {
-        if (g_windowMgr.Confirm(LookupMessage(MSI_NAVIGATION_GOEXIT), 2, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
+        if (g_windowMgr.Confirm(LookupMessage(MSI_NAVIGATION_GOEXIT), MESSAGE_BOX_YES_NO, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
           g_navigationManager.displayMode = NAVIGATION_DISPLAY_SEARCH;
           g_navigationManager.expandedMap = false;
           g_navigationManager.Reset(true);
@@ -2780,13 +2792,13 @@ bool UIWindowMgr::ProcessHotkeyAction(int action, int pressed) {
     }
 
     if (this->LookupWindow(WID_NEWSELECTCHARWND) && g_session.m_loginModeFlag == 1) {
-      if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_WANT_TO_BACK_LOGINWND), 2, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
+      if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_WANT_TO_BACK_LOGINWND), MESSAGE_BOX_YES_NO, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
         g_modeMgr.currentMode->SendMsg(LMM_GOTO_LOGIN, 0, 0, 0, 0);
       }
       break;
     }
 
-    if (this->Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_TO_QUIT), 2, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
+    if (this->Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_TO_QUIT), MESSAGE_BOX_YES_NO, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
       GetRagConnection().Close();
       g_modeMgr.currentMode->SendMsg(MM_QUIT, 0, 0, 0, 0);
     }
@@ -3583,7 +3595,16 @@ bool UIWindowMgr::CloseWindow(int id) {
       closed = true;
     }
     break;
-  case WID_MULTIILLUSTWND_SLOT_0: case WID_MULTIILLUSTWND_SLOT_1: case WID_MULTIILLUSTWND_SLOT_2: case WID_MULTIILLUSTWND_SLOT_3: case WID_MULTIILLUSTWND_SLOT_4: case WID_MULTIILLUSTWND_SLOT_5: case WID_MULTIILLUSTWND_SLOT_6: case WID_MULTIILLUSTWND_SLOT_7: case WID_MULTIILLUSTWND_SLOT_8: case WID_MULTIILLUSTWND_SLOT_9:
+  case WID_MULTIILLUSTWND_SLOT_0:
+  case WID_MULTIILLUSTWND_SLOT_1:
+  case WID_MULTIILLUSTWND_SLOT_2:
+  case WID_MULTIILLUSTWND_SLOT_3:
+  case WID_MULTIILLUSTWND_SLOT_4:
+  case WID_MULTIILLUSTWND_SLOT_5:
+  case WID_MULTIILLUSTWND_SLOT_6:
+  case WID_MULTIILLUSTWND_SLOT_7:
+  case WID_MULTIILLUSTWND_SLOT_8:
+  case WID_MULTIILLUSTWND_SLOT_9:
     if (this->multiIllustWnds[id - 216]) {
       this->Schedule(this->multiIllustWnds[id - 216]);
       this->multiIllustWnds[id - 216] = nullptr;
@@ -3964,9 +3985,9 @@ bool UIWindowMgr::CloseWindow(int id) {
     }
     break;
   case WID_ROMAPWND:
-    if (this->modal) {
-      this->Schedule(this->modal);
-      this->modal = nullptr;
+    if (this->roMapWnd) {
+      this->Schedule(this->roMapWnd);
+      this->roMapWnd = nullptr;
       closed = true;
       if (this->navigationWnd) {
         g_navigationManager.hideWindow = false;
@@ -3974,7 +3995,13 @@ bool UIWindowMgr::CloseWindow(int id) {
       }
     }
     break;
-  case WID_ITEMSTORESUBWND_TAB_0: case WID_ITEMSTORESUBWND_TAB_1: case WID_ITEMSTORESUBWND_TAB_2: case WID_ITEMSTORESUBWND_TAB_3: case WID_ITEMSTORESUBWND_TAB_4: case WID_ITEMSTORESUBWND_TAB_5: case WID_ITEMSTORESUBWND_TAB_6:
+  case WID_ITEMSTORESUBWND_TAB_0:
+  case WID_ITEMSTORESUBWND_TAB_1:
+  case WID_ITEMSTORESUBWND_TAB_2:
+  case WID_ITEMSTORESUBWND_TAB_3:
+  case WID_ITEMSTORESUBWND_TAB_4:
+  case WID_ITEMSTORESUBWND_TAB_5:
+  case WID_ITEMSTORESUBWND_TAB_6:
     if (this->itemStoreTabWnds[id - 146]) {
       this->Schedule(this->itemStoreTabWnds[id - 146]);
       this->itemStoreTabWnds[id - 146] = nullptr;
@@ -4044,7 +4071,16 @@ bool UIWindowMgr::CloseWindow(int id) {
       closed = true;
     }
     break;
-  case WID_HOTKEYWND: case WID_RELOADLUASCRIPTWND: case WID_QUIKSLOTWND: case WID_BATTLEFIELD_DESCRIBEWND: case WID_BATTLEFIELD_STATUSWND: case WID_BATTLEFIELD_HELPWND: case WID_UNKNOWN_171: case WID_SEARCH_STORE_INFO: case WID_SHOWINFO_TESTLAYER: case WID_EXMACRO_SETUPWND:
+  case WID_HOTKEYWND:
+  case WID_RELOADLUASCRIPTWND:
+  case WID_QUIKSLOTWND:
+  case WID_BATTLEFIELD_DESCRIBEWND:
+  case WID_BATTLEFIELD_STATUSWND:
+  case WID_BATTLEFIELD_HELPWND:
+  case WID_UNKNOWN_171:
+  case WID_SEARCH_STORE_INFO:
+  case WID_SHOWINFO_TESTLAYER:
+  case WID_EXMACRO_SETUPWND:
     if (this->LookupWindow(windowId)) {
       this->CloseLookedUpWindow(windowId);
       closed = true;
@@ -4514,7 +4550,7 @@ bool UIWindowMgr::ProcessShortcutKey(int action) {
   case HK_FRIENDWND_ONOFF + 100:
     if (this->basicInfoWnd) {
       const int previous = this->messengerGroupWndInfo.mode;
-      this->messengerGroupWndInfo.mode = 0;
+      this->messengerGroupWndInfo.mode = MESSENGER_TAB_FRIEND;
       if (!g_windowMgr.CloseWindow(WID_MESSENGERWND) || previous != this->messengerGroupWndInfo.mode) {
         g_windowMgr.EnsureWindow(WID_MESSENGERWND);
       }
@@ -4523,7 +4559,7 @@ bool UIWindowMgr::ProcessShortcutKey(int action) {
   case HK_PARTYWND_ONOFF + 100:
     if (this->basicInfoWnd) {
       const int previous = this->messengerGroupWndInfo.mode;
-      this->messengerGroupWndInfo.mode = 1;
+      this->messengerGroupWndInfo.mode = MESSENGER_TAB_PARTY;
       if (!g_windowMgr.CloseWindow(WID_MESSENGERWND) || previous != this->messengerGroupWndInfo.mode) {
         g_windowMgr.EnsureWindow(WID_MESSENGERWND);
       }
@@ -4576,7 +4612,7 @@ bool UIWindowMgr::ProcessShortcutKey(int action) {
     }
     break;
   case HK_MINIMAP_ONOFF + 100:
-    if (g_windowMgr.modal == nullptr && g_modeMgr.GetGameMode()->canRotateView != 0) {
+    if (g_windowMgr.roMapWnd == nullptr && g_modeMgr.GetGameMode()->canRotateView != 0) {
       if (this->minimapColor == 0xFFFFFFFF) {
         this->minimapColor = 0xAAFFFFFF;
         return true;
@@ -4746,8 +4782,8 @@ bool UIWindowMgr::ProcessShortcutKey(int action) {
   case HK_NAVIGATION_ONOFF + 100:
     if (g_windowMgr.navigationWnd) {
       g_windowMgr.navigationWnd->SendMsg(nullptr, UM_COMMAND, ID_CLOSE, 0, 0, 0);
-    } else if (g_windowMgr.modal) {
-      g_windowMgr.modal->SendMsg(nullptr, UM_COMMAND, ID_BASE, 0, 0, 0);
+    } else if (g_windowMgr.roMapWnd) {
+      g_windowMgr.roMapWnd->SendMsg(nullptr, UM_COMMAND, ID_BASE, 0, 0, 0);
     } else {
       g_windowMgr.EnsureWindow(WID_NAVIGATIONV4WND);
     }
@@ -4779,9 +4815,9 @@ bool UIWindowMgr::ProcessShortcutKey(int action) {
     packet.id = ID_CZ_SHORTCUTKEYBAR_ROTATE_V2;
     packet.option = static_cast<std::uint16_t>(g_session.GetOption(SESSION_OPTION_SHORTCUT_BANK));
     if (0 == packet.option) {
-      packet.state = static_cast<unsigned char>(g_session.mainShortcutRow);
+      packet.row = static_cast<unsigned char>(g_session.mainShortcutRow);
     } else if (1 == packet.option) {
-      packet.state = static_cast<unsigned char>(g_session.alternateShortcutRow);
+      packet.row = static_cast<unsigned char>(g_session.alternateShortcutRow);
     }
     CRagConnection& connection = GetRagConnection();
     const int size = GetRagConnection().GetPacketSize(packet.id);
@@ -4796,7 +4832,7 @@ bool UIWindowMgr::ProcessShortcutKey(int action) {
   case HK_SINGLEMAP_ONOFF + 100:
     if (g_modeMgr.GetGameMode()->canRotateView != 0) {
       if (!g_session.IsNavigationAllowed()) {
-        g_windowMgr.Confirm(LookupMessage(MSI_MINIMAP_MSG_16), 0, true, false, 0, "메시지", 280, 120, 0);
+        g_windowMgr.Confirm(LookupMessage(MSI_MINIMAP_MSG_16), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
       } else if (!g_windowMgr.CloseWindow(WID_MINIMAPWND)) {
         g_windowMgr.EnsureWindow(WID_MINIMAPWND);
       }
@@ -4888,15 +4924,139 @@ fail:
 // FUNCTION: fn_17192
 bool UIWindowMgr::IsOrderFixed(int id) {
   switch (id) {
-  case WID_BASICINFOWND: case WID_CHATWND: case WID_SELECTSERVERWND: case WID_LOGINWND: case WID_MAKECHARWND: case WID_WAITWND: case WID_LOADINGWND: case WID_TOOLTIPWND: case WID_MINIMAPZOOMWND: case WID_ITEMDROPCNTWND: case WID_SAYDIALOGWND: case WID_CHOOSEWND: case WID_MENUWND: case WID_NOTICECONFIRMWND: case WID_NOTIFYLEVELUPWND: case WID_ITEMSHOPWND: case WID_ITEMPURCHASEWND:
-  case WID_ITEMSELLWND: case WID_COMBOBOXWND: case WID_CHATROOMWND: case WID_PASSWORDWND: case WID_EXCHANGEWND: case WID_EXCHANGEACCEPTWND: case WID_ITEMSTOREWND: case WID_MESSENGERGROUPWND: case WID_JOINPARTYACCEPTWND: case WID_SHORTCUTWND: case WID_CHOOSEWARPWND: case WID_MERCHANTMIRRORITEMWND: case WID_MERCHANTITEMMYSHOPWND: case WID_NOTIFYJOBLEVELUPWND: case WID_ITEMPARAMCHANGEDISPLAYWND: case WID_NPCEDITDIALOGWND:
-  case WID_NOTIFYITEMOBTAINWND: case WID_GUILDINFOMANAGEWND: case WID_GUILDMEMBERMANAGEWND: case WID_GUILDPOSITIONMANAGEWND: case WID_GUILDSKILLWND: case WID_GUILDBANISHEDMEMBERWND: case WID_GUILDNOTICEWND: case WID_GUILDTOTALINFOWND: case WID_WHISPERWND: case WID_JOINGUILDACCEPTWND: case WID_ITEMIDENTIFYWND: case WID_ITEMCOMPOSITIONWND: case WID_ILLUSTWND: case WID_MAKETARGETLISTWND: case WID_MAKETARGETPROCESSWND: case WID_MAKETARGETRESULTWND:
-  case WID_PETEGGLISTWND: case WID_PETTAMINGDECEIVEWND: case WID_MAKINGARROWLISTWND: case WID_SELECTCARTWND: case WID_SPELLLISTWND: case WID_NPCTEXTEDITDIALOGWND: case WID_GRAFFISTRBOXWND: case WID_COUPLEACCEPTWND: case WID_BABYACCEPTWND: case WID_ITEMREPAIRWND: case WID_JOINFRIENDACCEPTWND: case WID_WEAPONREFINEWND: case WID_STOREPASSWORDINPUTWND: case WID_AUTOMESSAGEWND: case WID_UNKNOWN_123:
-  case WID_UNKNOWN_124: case WID_SELCHARFORUSERVERWND: case WID_CHANGENAMEWND: case WID_SUBCHATHISWND: case WID_SUBCHATHISWND2: case WID_SUBCHATMINIWND: case WID_ROSHOPWND: case WID_MEMORIALDUNWND: case WID_YOURITEMWND: case WID_UNKNOWN_144: case WID_UNKNOWN_154: case WID_HOTKEYWND: case WID_RELOADLUASCRIPTWND: case WID_QUIKSLOTWND:
-  case WID_ITEMSHOPWND2: case WID_ITEMSELLWND2: case WID_SEEKPARTYWND: case WID_MERCHANTMIRRORITEMWND_MODE_1: case WID_MERCHANTITEMMYSHOPWND_MODE_1: case WID_MERCHANTITEMSHOPWND_MODE_1: case WID_MERCHANTMIRRORITEMWND_MODE_2: case WID_LOGINOTPWND: case WID_SHOWINFO_TESTLAYER: case WID_SELECTREPLAYDATAWND: case WID_REPLAYCONTROLWND: case WID_MERCHANTSHOPTITLE: case WID_NCASH_CALLWND: case WID_COLLECTIONSYSTEMWND:
-  case WID_REPLAYRECCONTROLWND: case WID_SECONDPASSWORDINPUTWND: case WID_SECONDPASSWORDEDITWND: case WID_QUESTDISPLAY: case WID_MULTIILLUSTWND_SLOT_0: case WID_MULTIILLUSTWND_SLOT_1: case WID_MULTIILLUSTWND_SLOT_2: case WID_MULTIILLUSTWND_SLOT_3: case WID_MULTIILLUSTWND_SLOT_4: case WID_MULTIILLUSTWND_SLOT_5: case WID_MULTIILLUSTWND_SLOT_6: case WID_MULTIILLUSTWND_SLOT_7: case WID_MULTIILLUSTWND_SLOT_8: case WID_MULTIILLUSTWND_SLOT_9:
-  case WID_SAYDIALOGWND_OVERLAY: case WID_MERGEITEMWND: case WID_GUILD_STORAGE_LOG: case WID_MERCHANTITEMLOGWND_MODE_0: case WID_MERCHANTITEMLOGWND_MODE_1: case WID_OPENMAILBOXWND: case WID_MILEAGEWND: case WID_OPENROULLETTEWND: case WID_ROULLETTEWND: case WID_ACHTRACINGWND: case WID_NEWSELECTCHARWND: case WID_NEWMAKECHARWND: case WID_CAPTCHAREGISTERWND: case WID_MACRODETECTORWND:
-  case WID_MACROREPORTERWND: case WID_VIEWCAMERAINFOWND: case WID_REFININGWND: case WID_MINIPARTYWND: case WID_MENUICONWND: case WID_RPIMAGEWND2: case WID_DISCONNECTEDSERVERMSGWND: case WID_GRADEENCHANTWND: case WID_BALLOONOPENBTN: case WID_MACROBLACKLISTCHECKWND: case WID_REPLAYMESSAGEBOXWND: case WID_EXCHANGEUI: case WID_DEBUFFREMOVEWND:
+  case WID_BASICINFOWND:
+  case WID_CHATWND:
+  case WID_SELECTSERVERWND:
+  case WID_LOGINWND:
+  case WID_MAKECHARWND:
+  case WID_WAITWND:
+  case WID_LOADINGWND:
+  case WID_TOOLTIPWND:
+  case WID_MINIMAPZOOMWND:
+  case WID_ITEMDROPCNTWND:
+  case WID_SAYDIALOGWND:
+  case WID_CHOOSEWND:
+  case WID_MENUWND:
+  case WID_NOTICECONFIRMWND:
+  case WID_NOTIFYLEVELUPWND:
+  case WID_ITEMSHOPWND:
+  case WID_ITEMPURCHASEWND:
+  case WID_ITEMSELLWND:
+  case WID_COMBOBOXWND:
+  case WID_CHATROOMWND:
+  case WID_PASSWORDWND:
+  case WID_EXCHANGEWND:
+  case WID_EXCHANGEACCEPTWND:
+  case WID_ITEMSTOREWND:
+  case WID_MESSENGERGROUPWND:
+  case WID_JOINPARTYACCEPTWND:
+  case WID_SHORTCUTWND:
+  case WID_CHOOSEWARPWND:
+  case WID_MERCHANTMIRRORITEMWND:
+  case WID_MERCHANTITEMMYSHOPWND:
+  case WID_NOTIFYJOBLEVELUPWND:
+  case WID_ITEMPARAMCHANGEDISPLAYWND:
+  case WID_NPCEDITDIALOGWND:
+  case WID_NOTIFYITEMOBTAINWND:
+  case WID_GUILDINFOMANAGEWND:
+  case WID_GUILDMEMBERMANAGEWND:
+  case WID_GUILDPOSITIONMANAGEWND:
+  case WID_GUILDSKILLWND:
+  case WID_GUILDBANISHEDMEMBERWND:
+  case WID_GUILDNOTICEWND:
+  case WID_GUILDTOTALINFOWND:
+  case WID_WHISPERWND:
+  case WID_JOINGUILDACCEPTWND:
+  case WID_ITEMIDENTIFYWND:
+  case WID_ITEMCOMPOSITIONWND:
+  case WID_ILLUSTWND:
+  case WID_MAKETARGETLISTWND:
+  case WID_MAKETARGETPROCESSWND:
+  case WID_MAKETARGETRESULTWND:
+  case WID_PETEGGLISTWND:
+  case WID_PETTAMINGDECEIVEWND:
+  case WID_MAKINGARROWLISTWND:
+  case WID_SELECTCARTWND:
+  case WID_SPELLLISTWND:
+  case WID_NPCTEXTEDITDIALOGWND:
+  case WID_GRAFFISTRBOXWND:
+  case WID_COUPLEACCEPTWND:
+  case WID_BABYACCEPTWND:
+  case WID_ITEMREPAIRWND:
+  case WID_JOINFRIENDACCEPTWND:
+  case WID_WEAPONREFINEWND:
+  case WID_STOREPASSWORDINPUTWND:
+  case WID_AUTOMESSAGEWND:
+  case WID_UNKNOWN_123:
+  case WID_UNKNOWN_124:
+  case WID_SELCHARFORUSERVERWND:
+  case WID_CHANGENAMEWND:
+  case WID_SUBCHATHISWND:
+  case WID_SUBCHATHISWND2:
+  case WID_SUBCHATMINIWND:
+  case WID_ROSHOPWND:
+  case WID_MEMORIALDUNWND:
+  case WID_YOURITEMWND:
+  case WID_UNKNOWN_144:
+  case WID_UNKNOWN_154:
+  case WID_HOTKEYWND:
+  case WID_RELOADLUASCRIPTWND:
+  case WID_QUIKSLOTWND:
+  case WID_ITEMSHOPWND2:
+  case WID_ITEMSELLWND2:
+  case WID_SEEKPARTYWND:
+  case WID_MERCHANTMIRRORITEMWND_MODE_1:
+  case WID_MERCHANTITEMMYSHOPWND_MODE_1:
+  case WID_MERCHANTITEMSHOPWND_MODE_1:
+  case WID_MERCHANTMIRRORITEMWND_MODE_2:
+  case WID_LOGINOTPWND:
+  case WID_SHOWINFO_TESTLAYER:
+  case WID_SELECTREPLAYDATAWND:
+  case WID_REPLAYCONTROLWND:
+  case WID_MERCHANTSHOPTITLE:
+  case WID_NCASH_CALLWND:
+  case WID_COLLECTIONSYSTEMWND:
+  case WID_REPLAYRECCONTROLWND:
+  case WID_SECONDPASSWORDINPUTWND:
+  case WID_SECONDPASSWORDEDITWND:
+  case WID_QUESTDISPLAY:
+  case WID_MULTIILLUSTWND_SLOT_0:
+  case WID_MULTIILLUSTWND_SLOT_1:
+  case WID_MULTIILLUSTWND_SLOT_2:
+  case WID_MULTIILLUSTWND_SLOT_3:
+  case WID_MULTIILLUSTWND_SLOT_4:
+  case WID_MULTIILLUSTWND_SLOT_5:
+  case WID_MULTIILLUSTWND_SLOT_6:
+  case WID_MULTIILLUSTWND_SLOT_7:
+  case WID_MULTIILLUSTWND_SLOT_8:
+  case WID_MULTIILLUSTWND_SLOT_9:
+  case WID_SAYDIALOGWND_OVERLAY:
+  case WID_MERGEITEMWND:
+  case WID_GUILD_STORAGE_LOG:
+  case WID_MERCHANTITEMLOGWND_MODE_0:
+  case WID_MERCHANTITEMLOGWND_MODE_1:
+  case WID_OPENMAILBOXWND:
+  case WID_MILEAGEWND:
+  case WID_OPENROULLETTEWND:
+  case WID_ROULLETTEWND:
+  case WID_ACHTRACINGWND:
+  case WID_NEWSELECTCHARWND:
+  case WID_NEWMAKECHARWND:
+  case WID_CAPTCHAREGISTERWND:
+  case WID_MACRODETECTORWND:
+  case WID_MACROREPORTERWND:
+  case WID_VIEWCAMERAINFOWND:
+  case WID_REFININGWND:
+  case WID_MINIPARTYWND:
+  case WID_MENUICONWND:
+  case WID_RPIMAGEWND2:
+  case WID_DISCONNECTEDSERVERMSGWND:
+  case WID_GRADEENCHANTWND:
+  case WID_BALLOONOPENBTN:
+  case WID_MACROBLACKLISTCHECKWND:
+  case WID_REPLAYMESSAGEBOXWND:
+  case WID_EXCHANGEUI:
+  case WID_DEBUFFREMOVEWND:
     return true;
   case WID_UNKNOWN_145: {
     UIWindow* window = g_windowMgr.LookupWindow(WID_UNKNOWN_145);
@@ -5008,7 +5168,7 @@ UIWindow* UIWindowMgr::EnsureWindow(int id) {
     if (g_replayAnimationScaling) {
       window->Show(Replay::Instance().header.options.values[static_cast<std::size_t>(ReplayRecordOption::BasicInfo)]);
     } else {
-      window->Show(1);
+      window->Show(WINDOW_VISIBLE);
     }
     if (this->savedWindowIds.size() != 0) {
       for (auto entry = this->savedWindowIds.begin(); entry != this->savedWindowIds.end(); ++entry) {
@@ -5130,7 +5290,7 @@ UIWindow* UIWindowMgr::EnsureWindow(int id) {
     g_activeSkillEffects.erase(g_activeSkillEffects.begin(), g_activeSkillEffects.end());
     g_session.m_requestTimers.erase(g_session.m_requestTimers.begin(), g_session.m_requestTimers.end());
     if (g_session.m_passwordWndMode == PASSWORDWND_MODE_PASSED) {
-      this->newSelectCharWnd->EnableButtonById(418);
+      this->newSelectCharWnd->EnableButtonById(SELECTCHAR_BUTTON_CHECK_SECOND_PASSWORD);
     } else {
       this->newSelectCharWnd->DisableButtonById(SELECTCHAR_BUTTON_CHECK_SECOND_PASSWORD);
       this->newSelectCharWnd->DisableButtonById(SELECTCHAR_BUTTON_CHANGE_SECOND_PASSWORD);
@@ -5325,7 +5485,7 @@ UIWindow* UIWindowMgr::EnsureWindow(int id) {
       UIItemStoreSubWnd* store = new UIItemStoreSubWnd();
       window = store;
       this->itemStoreLastTabWnd = window;
-      store->SetTabIndex(7);
+      store->SetTabIndex(STORAGE_ITEM_TAB_MISC);
       int message = 0;
       if (id == WID_ITEMSTORESUBWND_TAB_7) {
         message = MSI_STORE_TABNAME_6;
@@ -5448,7 +5608,7 @@ UIWindow* UIWindowMgr::EnsureWindow(int id) {
   case WID_MERCHANTMIRRORITEMWND:
     window = this->merchantMirrorItemWnd;
     if (window == nullptr) {
-      window = this->merchantMirrorItemWnd = new UIMerchantMirrorItemWnd(0);
+      window = this->merchantMirrorItemWnd = new UIMerchantMirrorItemWnd(MERCHANT_MIRROR_VENDING);
       window->SetSize(280, 120);
       window->Move(CenterOnViewportX(0), ScaleByScreenHeight(120));
       this->AddRendered(window);
@@ -5526,7 +5686,7 @@ UIWindow* UIWindowMgr::EnsureWindow(int id) {
       window->SetSize(200, 100);
       window->Move(CenterOnViewportX(220), CenterOnViewportY(120));
       this->AddRendered(window);
-      window->SendMsg(nullptr, UM_SETINFO, reinterpret_cast<std::intptr_t>(&this->entryQueueStandbyWndInfo.x), 0, 0, 0);
+      window->SendMsg(nullptr, UM_SETINFO, reinterpret_cast<std::intptr_t>(&this->guildHelperWndInfo), 0, 0, 0);
     }
     window->Show(WINDOW_VISIBLE);
     break;
@@ -5739,7 +5899,7 @@ UIWindow* UIWindowMgr::EnsureWindow(int id) {
       window->SetSize(213, 90);
       window->Move(CenterOnViewportX(200), ScaleByScreenHeight(120));
       this->AddRendered(window);
-      window->SendMsg(nullptr, UM_SETINFO, reinterpret_cast<std::intptr_t>(&this->friendOptionWndInfo.x), 0, 0, 0);
+      window->SendMsg(nullptr, UM_SETINFO, reinterpret_cast<std::intptr_t>(&this->friendOptionWndInfo), 0, 0, 0);
     }
     window->Show(WINDOW_VISIBLE);
     break;
@@ -6647,7 +6807,7 @@ UIWindow* UIWindowMgr::EnsureWindow(int id) {
       window->SetSize(280, 120);
       window->Move(CenterOnViewportX(200), ScaleByScreenHeight(200));
       this->AddRendered(window);
-      this->homunculusSkillWnd->SendMsg(nullptr, UM_SETINFO, reinterpret_cast<std::intptr_t>(&this->homunculusSkillWndInfo.x), 0, 0, 0);
+      this->homunculusSkillWnd->SendMsg(nullptr, UM_SETINFO, reinterpret_cast<std::intptr_t>(&this->homunculusSkillWndInfo), 0, 0, 0);
     } else {
       window = this->homunculusSkillWnd;
     }
@@ -6755,7 +6915,7 @@ UIWindow* UIWindowMgr::EnsureWindow(int id) {
       window->SetSize(280, 120);
       window->Move(CenterOnViewportX(200), ScaleByScreenHeight(200));
       this->AddRendered(window);
-      this->mercenarySkillWnd->SendMsg(nullptr, UM_SETINFO, reinterpret_cast<std::intptr_t>(&this->mercenarySkillWndInfo.x), 0, 0, 0);
+      this->mercenarySkillWnd->SendMsg(nullptr, UM_SETINFO, reinterpret_cast<std::intptr_t>(&this->mercenarySkillWndInfo), 0, 0, 0);
     } else {
       window = this->mercenarySkillWnd;
     }
@@ -6883,16 +7043,16 @@ UIWindow* UIWindowMgr::EnsureWindow(int id) {
     window->Show(WINDOW_VISIBLE);
     break;
   case WID_ROMAPWND:
-    window = this->modal;
+    window = this->roMapWnd;
     if (window == nullptr) {
-      this->modal = new UIRoMapWnd();
-      window = this->modal;
+      this->roMapWnd = new UIRoMapWnd();
+      window = this->roMapWnd;
       window->SetSize(g_renderer->viewport.width, g_renderer->viewport.height);
       window->Move(0, 0);
       this->AddRendered(window);
     }
     window->Show(WINDOW_VISIBLE);
-    g_windowMgr.Promote(this->modal);
+    g_windowMgr.Promote(this->roMapWnd);
     g_windowMgr.Promote(this->navigationWnd);
     break;
   case WID_ESCOPTIONWND:
@@ -6978,7 +7138,7 @@ UIWindow* UIWindowMgr::EnsureWindow(int id) {
   case WID_MERCHANTMIRRORITEMWND_MODE_1:
     window = this->buyingShopMirrorItemWnd;
     if (window == nullptr) {
-      window = this->buyingShopMirrorItemWnd = new UIMerchantMirrorItemWnd(1);
+      window = this->buyingShopMirrorItemWnd = new UIMerchantMirrorItemWnd(MERCHANT_MIRROR_BUYING);
       window->SetSize(280, 120);
       window->Move(CenterOnViewportX(0), ScaleByScreenHeight(120));
       this->AddRendered(window);
@@ -7022,7 +7182,7 @@ UIWindow* UIWindowMgr::EnsureWindow(int id) {
   case WID_MERCHANTMIRRORITEMWND_MODE_2:
     window = this->purchaseMirrorItemWnd;
     if (window == nullptr) {
-      window = this->purchaseMirrorItemWnd = new UIMerchantMirrorItemWnd(2);
+      window = this->purchaseMirrorItemWnd = new UIMerchantMirrorItemWnd(MERCHANT_MIRROR_PURCHASE);
       window->SetSize(280, 120);
       window->Move(300, 0);
       this->AddRendered(window);
@@ -7129,7 +7289,7 @@ UIWindow* UIWindowMgr::EnsureWindow(int id) {
       window->SetSize(400, 317);
       window->Move(ScaleToViewportWidth(0), 147);
       this->AddRendered(window);
-      window->SendMsg(nullptr, UM_SETINFO, reinterpret_cast<std::intptr_t>(&this->clanInfoManageWndInfo.x), 0, 0, 0);
+      window->SendMsg(nullptr, UM_SETINFO, reinterpret_cast<std::intptr_t>(&this->clanInfoManageWndInfo), 0, 0, 0);
     }
     window->Show(WINDOW_VISIBLE);
     break;
@@ -7139,7 +7299,9 @@ UIWindow* UIWindowMgr::EnsureWindow(int id) {
       break;
     }
     if (this->LookupWindow(WID_GRADEENCHANTWND)) {
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_CANNOT_OPEN_BANKING_DURING_GRADE_ENCHANT)), 255, 0, 0, 0);
+      g_windowMgr.SendNotice(
+        UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_CANNOT_OPEN_BANKING_DURING_GRADE_ENCHANT)), 255, 0, 0, 0
+      );
       break;
     }
     if (this->LookupWindow(WID_ENCHANTUI)) {
@@ -7147,7 +7309,9 @@ UIWindow* UIWindowMgr::EnsureWindow(int id) {
       break;
     }
     if (this->LookupWindow(WID_EXPANDEDBARTERMARKETWND)) {
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_CANNOT_OPEN_BANKING_DURING_EXPANDED_BARTERMARKET)), 255, 0, 0, 0);
+      g_windowMgr.SendNotice(
+        UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_CANNOT_OPEN_BANKING_DURING_EXPANDED_BARTERMARKET)), 255, 0, 0, 0
+      );
       break;
     }
     if (g_windowMgr.LookupWindow(WID_RUNESYSTEMWND)) {
@@ -7328,7 +7492,7 @@ UIWindow* UIWindowMgr::EnsureWindow(int id) {
     if (this->miniMapWnd == nullptr) {
       window = new UIMiniMapWnd();
       this->miniMapWnd = static_cast<UIMiniMapWnd*>(window);
-      window->SetSize(this->miniMapWndInfo.expandedWidth, this->miniMapWndInfo.expandedHeight);
+      window->SetSize(this->miniMapWndInfo.width, this->miniMapWndInfo.height);
       window->SendMsg(nullptr, UM_SETINFO, reinterpret_cast<std::intptr_t>(&this->miniMapWndInfo), 0, 0, 0);
       window->Show(WINDOW_VISIBLE);
       this->AddRendered(window);
@@ -7465,7 +7629,9 @@ UIWindow* UIWindowMgr::EnsureWindow(int id) {
     if (this->LookupWindow(WID_PREVIEWEQUIPWND) == nullptr) {
       window = new UIPreviewEquipWnd();
       window->SetSize(280, 260);
-      window->Move(static_cast<int>((g_renderer->viewport.width - 280) * g_depthAverageHalf), static_cast<int>((g_renderer->viewport.height - 260) * g_depthAverageHalf));
+      window->Move(
+        static_cast<int>((g_renderer->viewport.width - 280) * g_depthAverageHalf), static_cast<int>((g_renderer->viewport.height - 260) * g_depthAverageHalf)
+      );
       window->SendMsg(nullptr, UM_SETINFO, reinterpret_cast<std::intptr_t>(&this->previewEquipWndInfo), 0, 0, 0);
       this->AddRendered(window);
     } else {
@@ -7643,7 +7809,9 @@ UIWindow* UIWindowMgr::EnsureWindow(int id) {
   case WID_EXPANDEDBARTERMARKETWND:
     if (this->LookupWindow(WID_BANK_NEWWND)) {
       g_windowMgr.CloseWindow(WID_BANK_NEWWND);
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_CLOSE_BANKING_FOR_EXPANDED_BARTERMARKET)), 255, 0, 0, 0);
+      g_windowMgr.SendNotice(
+        UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_CLOSE_BANKING_FOR_EXPANDED_BARTERMARKET)), 255, 0, 0, 0
+      );
     }
     if (this->LookupWindow(WID_EXPANDEDBARTERMARKETWND) == nullptr) {
       window = new UIExpandedBartermarketWnd();
@@ -7829,7 +7997,9 @@ UIWindow* UIWindowMgr::EnsureWindow(int id) {
       }
       window = new UIRuneSystemWnd();
       window->SetSize(910, 539);
-      window->Move(static_cast<int>((g_renderer->viewport.width - window->geometry.width) * 0.5), static_cast<int>((g_renderer->viewport.height - window->Height()) * 0.5));
+      window->Move(
+        static_cast<int>((g_renderer->viewport.width - window->geometry.width) * 0.5), static_cast<int>((g_renderer->viewport.height - window->Height()) * 0.5)
+      );
       this->AddRendered(window);
     }
     window->Show(WINDOW_VISIBLE);
@@ -7973,4 +8143,45 @@ void UIWindowMgr::CloseLookedUpWindow(WindowId id) {
       break;
     }
   }
+}
+
+// OFFSET: 0x00AA8110
+// FUNCTION: fn_17241
+void UIWindowMgr::CloseWindowExcept251(int id) {
+  if (id != 251) {
+    this->CloseWindow(id);
+  }
+}
+
+// OFFSET: 0x00AA8A90
+// FUNCTION: fn_17246
+void UIWindowMgr::RecordWindowPacket(int argument) {
+  if (Replay::Instance().state == REPLAY_STATE_RECORDING &&
+      Replay::Instance().header.options.Get(ReplayRecordOption::Item) &&
+      Replay::Instance().header.options.Get(ReplayRecordOption::BasicInfo) &&
+      Replay::Instance().header.options.Get(ReplayRecordOption::Status)) {
+#pragma pack(push, 1)
+    struct {
+      std::uint32_t header;
+      std::uint16_t length;
+      std::uint32_t value;
+    } packet;
+#pragma pack(pop)
+    static_assert(sizeof(packet) == 10);
+    packet.header = ReplayUiRecordHeader(REPLAY_UI_OPEN_WINDOW);
+    packet.length = 10;
+    packet.value = static_cast<std::uint32_t>(argument);
+    Replay::Instance().Record(packet.length, &packet, REPLAY_PACKET_TIME_CURRENT, 0);
+  }
+}
+
+// OFFSET: 0x00AA8F30
+// FUNCTION: fn_17250
+void UIWindowMgr::ClearPreviousMouseWnd() {
+  this->previousMouseWnd = nullptr;
+}
+
+// OFFSET: 0x00AA8F40
+// FUNCTION: fn_17251
+void UIWindowMgr::Nullsub370() {
 }

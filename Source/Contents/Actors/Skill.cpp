@@ -212,7 +212,7 @@ void CSkill::Render(int argument) {
 // FUNCTION: fn_24271
 __declspec(safebuffers) void CSkill::LaunchGroundEffects(int effectId, int, int duration) {
   if (g_effectMgr->HasAllocator(effectId)) {
-    g_effectMgr->Spawn(this->render.accountId, effectId, ZeroVector3d(), 0, -1, 1, 0);
+    g_effectMgr->Spawn(this->render.accountId, effectId, vector3d(), 0, -1, 1, 0);
   }
 
   unsigned interval = EffectLifetime(effectId) - 20;
@@ -419,7 +419,7 @@ void CSkill::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t b, 
       ActorDamageMessage damageMessage;
       damageMessage.time = timeGetTime();
       damageMessage.targetAid = targetAidValue;
-      damageMessage.action = 26;
+      damageMessage.action = AM_ATTACKED;
       damageMessage.damage = damage;
       damageMessage.attackerAid = attackerAid;
       damageMessage.cellX = cellX;
@@ -648,7 +648,9 @@ void CSkill::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t b, 
     }
     case UNT_MAGMA_ERUPTION: {
       const vector3d& player = g_modeMgr.GetGameMode()->scene->player->placement.position;
-      g_soundMgr->PlayWave("effect\\NC_MAGMA_ERUPTION.wav", this->placement.position.x - player.x, 0.0f, this->placement.position.z - player.z, 250, 40, 1.0f, 0);
+      g_soundMgr->PlayWave(
+        "effect\\NC_MAGMA_ERUPTION.wav", this->placement.position.x - player.x, 0.0f, this->placement.position.z - player.z, 250, 40, 1.0f, 0
+      );
       this->render.trackBounds = 0;
       break;
     }
@@ -750,8 +752,9 @@ void CSkill::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t b, 
         if (!g_effectMgr->Has(this->render.accountId, static_cast<int>(effectId))) {
           g_effectMgr->Retire(this->render.accountId, static_cast<int>(effectId));
         }
-        EffectLists* effects = g_effectMgr;
-        CEZ2STREffect* effect = static_cast<CEZ2STREffect*>(effects->Spawn(this->render.accountId, static_cast<int>(effectId), this->placement.position, 0, unit->level, 0, 0));
+        CEffectMgr* effects = g_effectMgr;
+        CEZ2STREffect* effect =
+          static_cast<CEZ2STREffect*>(effects->Spawn(this->render.accountId, static_cast<int>(effectId), this->placement.position, 0, unit->level, 0, 0));
         if (effect != nullptr) {
           effect->SetAngle(90.0f);
           effect->followCamera = 1;

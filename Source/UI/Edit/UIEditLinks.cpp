@@ -22,7 +22,7 @@ bool UIEditCtrl::RemoveInvalidLink(int type, std::list<UIWindow*>::iterator& ent
   std::string name;
 
   if (type == ID_NAVI_LINK) {
-    NavigationLinkParser* const parser = g_navigationLinkParser;
+    CTagMgr* const parser = g_navigationLinkParser;
     name = parser->FormatNavigationLink(static_cast<UINaviLinkButton*>(*entry)->Link(), false);
   }
 
@@ -187,7 +187,7 @@ void UIEditCtrl3::PlaceLinks(const std::string& value, int y, int line, int firs
 
       it = entry;
       auto* button = static_cast<UINaviLinkButton*>(*it);
-      NavigationLinkParser* parser = g_navigationLinkParser;
+      CTagMgr* parser = g_navigationLinkParser;
       const std::string name = parser->FormatNavigationLink(button->Link(), false);
       const std::string fitted = this->FitTextToWidth(name, this->geometry.width / 2);
       std::string display = "<";
@@ -248,7 +248,7 @@ void UIEditCtrl::UpdateLinks() {
       break;
     }
 
-    NavigationLinkParser* const parser = g_navigationLinkParser;
+    CTagMgr* const parser = g_navigationLinkParser;
     auto* button = static_cast<UINaviLinkButton*>(*entry);
     const std::string name = parser->FormatNavigationLink(button->Link(), false);
     const std::string fitted = this->FitTextToWidth(name, this->geometry.width / 2);
@@ -262,15 +262,13 @@ void UIEditCtrl::UpdateLinks() {
       prefix += head;
       std::string visible = head;
 
-      const int visibleOffset = this->firstVisible;
-      if (prefix.size() - 1 < static_cast<unsigned>(visibleOffset)) {
+      if (prefix.size() - 1 < static_cast<unsigned>(this->firstVisible)) {
         visible = prefix.substr(prefix.size() - 1);
       } else {
-        visible = prefix.substr(visibleOffset);
+        visible = prefix.substr(this->firstVisible);
       }
 
-      const int firstVisible = this->firstVisible;
-      if (firstVisible != 0 && prefix.size() <= static_cast<unsigned>(firstVisible)) {
+      if (this->firstVisible != 0 && prefix.size() <= static_cast<unsigned>(this->firstVisible)) {
         (*entry)->Move(1000, this->textY - 1);
       } else {
         (*entry)->Move(this->TextWidth(visible.c_str(), 0, 0, 12, 0, 0) + 2, this->textY - 1);
@@ -321,4 +319,3 @@ void UIChatEditCtrl::InsertItemTag(int tagId) {
   UIItemTagOnChat* const tags = this->itemTags;
   tags->taggedText = this->text;
 }
-

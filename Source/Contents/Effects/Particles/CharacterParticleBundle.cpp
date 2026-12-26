@@ -93,21 +93,10 @@ auto std::vector<EZ2STREmitter*, std::allocator<EZ2STREmitter*>>::_Emplace_reall
   return _Newvec + _Whereoff;
 }
 
-namespace {
-
-  // INLINED
-  static __forceinline vector3d TransformPoint(const matrix& transform, const vector3d point) {
-    return vector3d{point.x * transform.values[0] + point.y * transform.values[3] + point.z * transform.values[6] + transform.values[9],
-                    point.x * transform.values[1] + point.y * transform.values[4] + point.z * transform.values[7] + transform.values[10],
-                    point.x * transform.values[2] + point.y * transform.values[5] + point.z * transform.values[8] + transform.values[11]};
-  }
-
-}
-
 // OFFSET: 0x0040BD60
 // FUNCTION: fn_49172
 // GLOBAL: gl_24870
-std::unordered_map<int, std::vector<RadialGridPoint>> g_clawMarkRings;
+std::unordered_map<int, std::vector<ScreenPoint>> g_clawMarkRings;
 
 // OFFSET: 0x005A2E50
 // FUNCTION: fn_03122
@@ -125,12 +114,15 @@ void CChopChopClawMarks::UpdateParticlePosition(CEZ2STRParticle* particle) {
   if (particle) {
     const matrix& view = g_modeMgr.GetGameMode()->camera->frame.view;
     const matrix& inverse = g_modeMgr.GetGameMode()->camera->frame.inverse;
-    const vector3d origin = this->positionVector;
-    vector3d camera = TransformPoint(view, origin);
-    camera.x += this->offsetX;
-    camera.y -= this->offsetY;
-    camera += particle->offset;
-    particle->position = TransformPoint(inverse, camera);
+    const vector3d position = this->positionVector;
+    vector3d viewPosition;
+    viewPosition.MatrixMult(position, view);
+    viewPosition.x += this->offsetX;
+    viewPosition.y -= this->offsetY;
+    viewPosition += particle->offset;
+    vector3d worldPosition;
+    worldPosition.MatrixMult(viewPosition, inverse);
+    particle->position = worldPosition;
   }
 }
 
@@ -139,9 +131,9 @@ void CChopChopClawMarks::UpdateParticlePosition(CEZ2STRParticle* particle) {
 void CChopChopClawMarks::SpawnParticle() {
   CEZ2STRParticle* particle = static_cast<CEZ2STRParticle*>(CreateEZ2STRParticle(&this->positionVector, 5));
   if (particle) {
-    const std::vector<RadialGridPoint>& ring = this->GetRing(3);
-    RadialGridPoint point;
-    std::vector<RadialGridPoint>::const_iterator found;
+    const std::vector<ScreenPoint>& ring = this->GetRing(3);
+    ScreenPoint point;
+    std::vector<ScreenPoint>::const_iterator found;
     do {
       const int positiveX = std::ranges::max(rand() % 2, 0);
       const int x = std::max(rand() % 4, 1);
@@ -157,7 +149,7 @@ void CChopChopClawMarks::SpawnParticle() {
         signedY = y;
       }
       point.y = static_cast<float>(signedY);
-      found = std::find_if(ring.begin(), ring.end(), [&point](const RadialGridPoint& candidate) {
+      found = std::find_if(ring.begin(), ring.end(), [&point](const ScreenPoint& candidate) {
         return candidate.x == point.x && candidate.y == point.y;
       });
     } while (found == ring.end());
@@ -195,32 +187,32 @@ void CharacterParticleBundle::Close() {
 
 // OFFSET: 0x005A38E0
 // FUNCTION: fn_52217
-RadialGridPoint CChopChopClawMarks::PickRingPoint(int radius) {
-  const std::vector<RadialGridPoint>& ring = this->GetRing(radius);
+ScreenPoint CChopChopClawMarks::PickRingPoint(int radius) {
+  const std::vector<ScreenPoint>& ring = this->GetRing(radius);
   while (true) {
-    RadialGridPoint point{static_cast<float>(RandomSigned(radius)), static_cast<float>(RandomSigned(radius))};
-    const auto found = std::find_if(ring.begin(), ring.end(), [&point](const RadialGridPoint& candidate) {
+    ScreenPoint point{static_cast<float>(RandomSigned(radius)), static_cast<float>(RandomSigned(radius))};
+    const auto found = std::find_if(ring.begin(), ring.end(), [&point](const ScreenPoint& candidate) {
       return candidate.x == point.x && candidate.y == point.y;
     });
     if (found != ring.end()) {
-      return RadialGridPoint(point.x * 5.0f, point.y * 5.0f);
+      return ScreenPoint(point.x * 5.0f, point.y * 5.0f);
     }
   }
 }
 
 // OFFSET: 0x005A3A10
 // FUNCTION: fn_03134
-const std::vector<RadialGridPoint>& CChopChopClawMarks::GetRing(int radius) {
+const std::vector<ScreenPoint>& CChopChopClawMarks::GetRing(int radius) {
   const auto found = g_clawMarkRings.find(radius);
   if (found != g_clawMarkRings.end()) {
     return found->second;
   }
 
-  const std::vector<RadialGridPoint> outer = GenerateRadialGrid(RadialGridPoint{0.0f, 0.0f}, radius);
-  const std::vector<RadialGridPoint> inner = GenerateRadialGrid(RadialGridPoint{0.0f, 1.0f}, 1);
-  std::vector<RadialGridPoint> ring;
-  for (const RadialGridPoint& point : outer) {
-    const auto match = std::find_if(inner.begin(), inner.end(), [&point](const RadialGridPoint& other) {
+  const std::vector<ScreenPoint> outer = GenerateRadialGrid(ScreenPoint{0.0f, 0.0f}, radius);
+  const std::vector<ScreenPoint> inner = GenerateRadialGrid(ScreenPoint{0.0f, 1.0f}, 1);
+  std::vector<ScreenPoint> ring;
+  for (const ScreenPoint& point : outer) {
+    const auto match = std::find_if(inner.begin(), inner.end(), [&point](const ScreenPoint& other) {
       return point.x == other.x && point.y == other.y;
     });
     if (match == inner.end()) {

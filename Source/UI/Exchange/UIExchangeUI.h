@@ -96,7 +96,6 @@ public:
   void OnSelectSecondListItem(ExchangeUI::CUIItem* item, const ExchangeUI::CItemData& data);
 };
 
-
 #if defined(_WIN32) && !defined(_WIN64)
 static_assert(sizeof(ExchangeUI::CItemData) == 0x100);
 static_assert(offsetof(ExchangeUI::CItemData, frozen) == 0xFC);
@@ -117,7 +116,7 @@ void CUIListBoxEx<ExchangeUI::CUIItem, ExchangeUI::CItemData>::OnWheel(int value
 template <>
 void CUIListBoxEx<ExchangeUI::CUIItem, ExchangeUI::CItemData>::OnScroll(int position);
 template <>
-void CUIListBoxEx<ExchangeUI::CUIItem, ExchangeUI::CItemData>::AddNewItem();
+void CUIListBoxEx<ExchangeUI::CUIItem, ExchangeUI::CItemData>::RebuildItems();
 template <>
 void CUIListBoxEx<ExchangeUI::CUIItem, ExchangeUI::CItemData>::LoadSkin(bool resolveSkin);
 template <>

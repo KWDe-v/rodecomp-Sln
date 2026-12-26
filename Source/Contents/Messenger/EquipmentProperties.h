@@ -123,10 +123,7 @@ namespace EquipmentProperties {
     // INLINED
     CEquipment() : m_info(nullptr), m_pretend(false) {
     }
-    // OFFSET: 0x00689F30
-    // FUNCTION: fn_47494
-    explicit CEquipment(const int& id) : m_id(id), m_info(nullptr), m_pretend(false) {
-    }
+    explicit CEquipment(const int& id);
     virtual ~CEquipment();
     virtual void Load(bool force) = 0;
     virtual void Clear();
@@ -172,7 +169,8 @@ namespace EquipmentProperties {
     /* 0050 */ std::list<CEquipmentProperties*> m_children;
 
     explicit CEquipmentWearable(const ITEM_INFO* item);
-    // INLINED
+    // OFFSET: 0x0068B520
+    // FUNCTION: fn_52925
     ~CEquipmentWearable() override {
       for (CEquipmentProperties* property : this->m_children) {
         delete property;
@@ -184,8 +182,8 @@ namespace EquipmentProperties {
     int GetType() override;
 
     std::vector<CEquipmentAttachable>& GetAttachables();
-    __declspec(noinline) bool IsActive();
-    __declspec(noinline) bool UpdateActive();
+    bool IsActive();
+    bool UpdateActive();
     bool SetActive(bool active);
   };
 
@@ -231,17 +229,6 @@ inline unsigned int HashName(const char* text) {
     hash = ((hash << 5) + hash) + character;
   }
   return hash;
-}
-
-extern EquipmentProperties::CEquipmentPropertiesMgr* g_equipmentPropertiesMgr;
-
-// OFFSET: 0x0068D9F0
-// FUNCTION: fn_05654
-inline EquipmentProperties::CEquipmentPropertiesMgr* EquipmentProperties::CEquipmentPropertiesMgr::GetInstance() {
-  if (g_equipmentPropertiesMgr == nullptr) {
-    g_equipmentPropertiesMgr = new (std::nothrow) CEquipmentPropertiesMgr;
-  }
-  return g_equipmentPropertiesMgr;
 }
 
 #endif

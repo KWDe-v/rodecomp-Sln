@@ -2,7 +2,6 @@
 #include "Client/Mode/ModeMessage.h"
 #include "UI/Window/UIEnums.h"
 #include "UI/Window/WindowId.h"
-#include "UI/Window/UIEnums.h"
 
 #include "Client/Mode/CGameMode.h"
 #include "Client/Mode/ModeMgr.h"
@@ -83,4 +82,3 @@ UIRebirthWnd::UIRebirthWnd() : UIFrameWnd(0) {
 // OFFSET: 0x00914460
 // FUNCTION: fn_51304
 UIRebirthWnd::~UIRebirthWnd() = default;
-

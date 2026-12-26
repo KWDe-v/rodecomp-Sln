@@ -4,7 +4,6 @@
 #include "UI/Window/UIEnums.h"
 #include "UI/Edit/ItemDropCountMode.h"
 #include "UI/Window/WindowId.h"
-#include "UI/Window/UIEnums.h"
 
 #include "Client/Mode/CGameMode.h"
 #include "Client/Mode/CMode.h"
@@ -198,7 +197,6 @@ std::pair<bool, BarterMarketItem> UIBarterItemPurchaseWnd::GetBarterItemAt(int x
   return std::make_pair(false, BarterMarketItem());
 }
 
-
 // OFFSET: 0x00841850
 // FUNCTION: fn_52290
 bool UIBarterItemPurchaseWnd::HasInventoryItems(int itemId, int count) {
@@ -234,36 +232,6 @@ int UIBarterItemPurchaseWnd::GetInventoryItemCount(int itemId) {
     }
   }
   return 0;
-}
-
-// OFFSET: 0x00AE75C0
-// FUNCTION: fn_18076
-__declspec(noinline) ITEM_INFO BarterMarketItem::ToItemInfo() const {
-  ITEM_INFO item;
-  item.itemType = this->itemType;
-  item.quantity = this->value;
-  item.price = this->price;
-  item.itemId = this->name;
-  item.identified = 1;
-  item.location = this->location;
-  item.sprite = this->viewSprite;
-  return item;
-}
-
-// OFFSET: 0x00AE7660
-// FUNCTION: fn_18077
-__declspec(noinline) ITEM_INFO BarterMarketEntry::ToItemInfo() const {
-  ITEM_INFO item;
-  item.itemType = this->itemType;
-  item.quantity = this->value;
-  item.price = this->price;
-  item.itemId = this->name;
-  item.refiningLevel = this->refine;
-  item.identified = 1;
-  item.priceFactor = static_cast<std::uint16_t>(this->weight);
-  item.location = this->location;
-  item.sprite = this->viewSprite;
-  return item;
 }
 
 // OFFSET: 0x00843190
@@ -378,7 +346,8 @@ void UIBarterItemPurchaseWnd::OnMouseHover(int x, int y) {
   std::string text;
   BarterMarketItem item = found.second;
   ITEM_DESC description = FindItemDescription(item.currencyItemId);
-  text = static_cast<const std::string&>(FormatOwnedString(LookupMessage(MSI_BARTERITEM_NAME_COUNT), description.identifiedName, item.value * item.currencyAmount));
+  text =
+    static_cast<const std::string&>(FormatOwnedString(LookupMessage(MSI_BARTERITEM_NAME_COUNT), description.identifiedName, item.value * item.currencyAmount));
   CMode* tooltip = g_modeMgr.currentMode;
   ITEM_INFO info = item.ToItemInfo();
   if (tooltip) {
@@ -501,7 +470,7 @@ bool UIBarterItemPurchaseWnd::Purchase() {
 void UIBarterItemPurchaseWnd::OnCreate(int width, int height) {
   this->resizer = new UIResizer();
   this->resizer->SetSize(16, 16);
-  this->resizer->SetDirection(3);
+  this->resizer->SetDirection(RESIZE_BOTTOM);
   this->resizer->SetBitmapName("유저인터페이스\\btn_resize.bmp");
   this->resizer->Move(this->geometry.width - 15, this->geometry.height - 15);
   this->resizer->SetColors(0xFFFF00FF, 0xFFFF00FF);
@@ -608,17 +577,17 @@ int UIBarterItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intptr_
       return 0;
     }
 
-    const int amountById = g_barterMarketItemMgr->GetAmountById(mode->drag.barterId);
-    if (amountById < 0) {
+    const int weight = g_barterMarketItemMgr->GetWeightById(mode->drag.barterId);
+    if (weight < 0) {
       g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_EXCHANGED_FAILED)), 255, 0, 0, 0);
       mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
       break;
     }
 
-    if (amountById > 0) {
+    if (weight > 0) {
       const int available = g_session.m_maxWeight - g_session.m_weight;
-      const float remaining = static_cast<float>(available) - g_barterMarketItemMgr->GetTotalAmount();
-      if (static_cast<int>(remaining) / amountById < mode->drag.quantity) {
+      const float remaining = static_cast<float>(available) - g_barterMarketItemMgr->GetTotalWeight();
+      if (static_cast<int>(remaining) / weight < mode->drag.quantity) {
         g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_OVER_WEIGHT)), 255, 0, 0, 0);
         mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
         break;
@@ -808,7 +777,7 @@ int UIBartermarketWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
 void UIBartermarketWnd::OnCreate(int width, int height) {
   this->resizer = new UIResizer();
   this->resizer->SetSize(16, 16);
-  this->resizer->SetDirection(7);
+  this->resizer->SetDirection(RESIZE_BOTTOM_RIGHT);
   this->resizer->SetBitmapName("유저인터페이스\\btn_resize.bmp");
   this->resizer->Move(this->geometry.width - 15, this->geometry.height - 15);
   this->resizer->SetColors(0xFFFF00FF, 0xFFFF00FF);
@@ -998,18 +967,6 @@ UIBarterItemPurchaseWnd::UIBarterItemPurchaseWnd() : UIItemPurchaseWnd() {
 // OFFSET: 0x00840160
 // FUNCTION: fn_10539
 UIBartermarketWnd::UIBartermarketWnd() : UIItemShopWnd() {
-}
-
-struct PairStringIntDtor {
-  /* 0000 */ std::string first;
-  /* 0018 */ int second;
-
-  ~PairStringIntDtor();
-};
-
-// OFFSET: 0x008402A0
-// FUNCTION: fn_47698
-PairStringIntDtor::~PairStringIntDtor() {
 }
 
 // OFFSET: 0x008402F0

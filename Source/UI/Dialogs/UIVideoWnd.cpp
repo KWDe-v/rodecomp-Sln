@@ -1,7 +1,8 @@
 #include "Render/Renderer.h"
+#include "UI/Buttons/ButtonState.h"
+#include "UI/Dialogs/MessageBoxType.h"
 #include "UI/Window/UIEnums.h"
 #include "UI/Window/WindowId.h"
-#include "UI/Window/UIEnums.h"
 #include "UI/Dialogs/UIVideoWnd.h"
 
 #include "Contents/Tables/MessageTable.h"
@@ -41,7 +42,7 @@ UIVideoWnd::~UIVideoWnd() {
 
 // OFFSET: 0x00AB4060
 // FUNCTION: fn_17436
-UIVideoSkipButton::UIVideoSkipButton() : UIButton() {
+UISkipButton::UISkipButton() : UIButton() {
 }
 
 // OFFSET: 0x00AB4380
@@ -53,7 +54,7 @@ bool UIVideoWnd::IsFrameWnd() {
 // OFFSET: 0x00AB4390
 // FUNCTION: fn_17441
 void UIVideoWnd::OnCreate(int width, int height) {
-  UIVideoSkipButton* button = new UIVideoSkipButton();
+  UISkipButton* button = new UISkipButton();
   button->SetSize(127, 43);
   button->Move(width - button->geometry.width - 33, height - button->geometry.height - 110);
   button->SetId(ID_CLOSE_VIDEO);
@@ -62,12 +63,12 @@ void UIVideoWnd::OnCreate(int width, int height) {
 
 // OFFSET: 0x00AB4460
 // FUNCTION: fn_17442
-void UIVideoSkipButton::Paint() {
+void UISkipButton::Paint() {
   this->ClearSurface(0xFF000000);
   std::string text = "SKIP>";
   const int textWidth = this->TextWidth(text.c_str(), 0, 0, 30, 1, 0);
   const int textHeight = this->TextHeight(text.c_str(), 0, 0, 30, 1, 0);
-  const std::uint32_t color = this->geometry.state == 1 ? 0x4EC7FF : 0xFFFFFF;
+  const std::uint32_t color = this->geometry.state == BUTTON_STATE_HOVER ? 0x4EC7FF : 0xFFFFFF;
   this->DrawTextAt(static_cast<int>(static_cast<float>(this->geometry.width - textWidth) * 0.5f + 5.0f),
     static_cast<int>(static_cast<float>(this->geometry.height - textHeight) * 0.5f), text.c_str(), 0, 0, 30, color, 1, 0
   );
@@ -120,7 +121,7 @@ int UIVideoWnd::SendMsg(
     }
     break;
   case UM_CLOSE:
-    if (g_windowMgr.Confirm(LookupMessage(MSI_STOP_VIDEO), 2, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
+    if (g_windowMgr.Confirm(LookupMessage(MSI_STOP_VIDEO), MESSAGE_BOX_YES_NO, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
       g_windowMgr.CloseWindow(WID_VIDEOWND);
     }
     break;
@@ -132,7 +133,7 @@ int UIVideoWnd::SendMsg(
       }
 
       const BinkHandle* handle = this->m_movie->Handle();
-      this->m_texture = g_texMgr.CreateTexture(handle->width, handle->height, 4, false, false);
+      this->m_texture = g_texMgr.CreateTexture(handle->width, handle->height, TextureFormat::A8R8G8B8, false, false);
     }
     break;
   case UM_SET_VIDEO_VOLUME:

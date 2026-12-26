@@ -19,8 +19,6 @@ namespace {
   }
 }
 
-// INLINED
-CActRes::~CActRes() = default;
 // OFFSET: 0x00745FB0
 // FUNCTION: fn_07767
 CActRes::CActRes() {
@@ -98,8 +96,8 @@ bool CActRes::Load(const char* name) {
       file.Read(&cellCount, sizeof(cellCount));
       ActionFrame& frame = animation[frameIndex];
       frame.InitializeCells(cellCount);
-      std::memcpy(frame.rangeBounds, &range1, sizeof(range1));
-      std::memcpy(frame.rangeBounds + 4, &range2, sizeof(range2));
+      frame.range1 = range1;
+      frame.range2 = range2;
       if (this->maximumCells < cellCount) {
         this->maximumCells = cellCount;
       }
@@ -312,7 +310,7 @@ const ActionFrame& ActionAnimation::Frame(unsigned frame) const {
 
 // OFFSET: 0x00747370
 // FUNCTION: fn_07788
-unsigned CActRes::FrameCount(unsigned animation) const {
+int CActRes::FrameCount(unsigned animation) const {
   const auto& frames = this->Animation(animation).frames;
   return (std::max)(static_cast<unsigned>(frames.size()), 1u);
 }

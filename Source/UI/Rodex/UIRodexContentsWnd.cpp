@@ -143,7 +143,7 @@ void UIRodexContentsWnd::OnCreate(int, int) {
   this->AddBaseButton();
   this->AddCloseButton("", 0);
 
-  RodexMailStore* store = g_rodexMailStore;
+  CRodexSystemMgr* store = g_rodexMailStore;
   switch (store->inboxType) {
   case MAIL_INBOX_NORMAL: {
     RodexMailMap& mails = store->m_normalMails;
@@ -226,7 +226,10 @@ void UIRodexContentsWnd::Paint() {
     this->DrawItemAndQuantity(x, 309, *item, 0, 0);
     if (0 < item->grade) {
       this->DrawBitmap(
-        x, 321, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(FormatOwnedString("유저인터페이스\\grade_enchant\\grade_icon%d.bmp", item->grade).c_str()))),
+        x, 321,
+        static_cast<CBitmapRes*>(
+          ResourceMgr::Instance().Load(Resolve(FormatOwnedString("유저인터페이스\\grade_enchant\\grade_icon%d.bmp", item->grade).c_str()))
+        ),
         true
       );
     }
@@ -253,16 +256,12 @@ void UIRodexContentsWnd::OnMouseHover(int x, int y) {
     if (item.identified == 1 && item.optionCount != 0) {
       CMode* gameMode = g_modeMgr.currentMode;
       std::uint32_t color = g_session.GetItemNameColor(item);
-      int screenY = tooltipY;
-      int screenX = tooltipX;
-      gameMode->ShowTooltip(FormatOwnedString(LookupMessage(MSI_EA6), item.DisplayName(0).c_str(), item.optionCount).c_str(), screenX, screenY,
+      gameMode->ShowTooltip(FormatOwnedString(LookupMessage(MSI_EA6), item.DisplayName(0).c_str(), item.optionCount).c_str(), tooltipX, tooltipY,
                     color, 0, 1);
     } else {
       CMode* gameMode = g_modeMgr.currentMode;
       std::uint32_t color = g_session.GetItemNameColor(item);
-      int screenY = tooltipY;
-      int screenX = tooltipX;
-      gameMode->ShowTooltip(item.DisplayName(0).c_str(), screenX, screenY, color, 0, 1);
+      gameMode->ShowTooltip(item.DisplayName(0).c_str(), tooltipX, tooltipY, color, 0, 1);
     }
   }
 }

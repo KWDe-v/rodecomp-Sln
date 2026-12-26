@@ -3,7 +3,6 @@
 #include "Client/Mode/ModeMessage.h"
 #include "UI/Window/UIEnums.h"
 #include "UI/Window/WindowId.h"
-#include "UI/Window/UIEnums.h"
 
 #include "Client/Input/Mouse.h"
 #include "Client/Mode/CMode.h"
@@ -17,6 +16,7 @@
 #include "Render/Renderer.h"
 #include "UI/Buttons/UITextButton.h"
 #include "UI/Chat/UISubChatHisWnd.h"
+#include "UI/Dialogs/MessageBoxType.h"
 #include "UI/Edit/UIEditCtrl.h"
 #include "UI/Edit/UIItemTagCtrl.h"
 #include "UI/Lists/UIChatHisBox.h"
@@ -381,7 +381,7 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
 
       bool hasLink = false;
       std::string plain = RemoveTextColors(reinterpret_cast<const char*>(a));
-      NavigationLinkParser* parser = g_navigationLinkParser;
+      CTagMgr* parser = g_navigationLinkParser;
       if (parser->HasLink(plain)) {
         hasLink = true;
         lines.push_back(plain);
@@ -594,7 +594,7 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
       int totalArr[1] = {noSubCount + subCount};
       const int& total = totalArr[0];
       if (total == this->m_maxTabs) {
-        g_windowMgr.Confirm(LookupMessage(MSI_FAILED_ADD_TAB), 0, true, false, 0, "메시지", 280, 120, 0);
+        g_windowMgr.Confirm(LookupMessage(MSI_FAILED_ADD_TAB), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
         break;
       }
 
@@ -612,7 +612,9 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
         this->m_tabControl->AddTab(info.name.c_str(), "");
         this->m_tabWidth = this->m_tabControl->geometry.width / g_session.m_noSubChatWnds.size();
         UIChatHisBox* box = new UIChatHisBox();
-        static_cast<UIChatHisBox*>(box)->Configure(0, 0, this->geometry.width - 8, this->geometry.height - this->m_inputAreaHeight - this->m_inputOffsetY - 4, 0);
+        static_cast<UIChatHisBox*>(box)->Configure(
+          0, 0, this->geometry.width - 8, this->geometry.height - this->m_inputAreaHeight - this->m_inputOffsetY - 4, 0
+        );
         box->Move(-100 - this->geometry.width, -100);
         this->AddChild(box);
         this->m_tabs.push_back(box);
@@ -706,7 +708,7 @@ int UINewChatWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::i
     if (g_windowMgr.chatWndStickOn != 0) {
       int rows = a == 0 ? 1 : -1;
       if (this->geometry.state != 0) {
-        rows = static_cast<int>(this->geometry.state) + rows * 3;
+        rows = this->geometry.state + rows * 3;
       }
       if (rows > 0) {
         rows = rows / 3 * 3 + 1;

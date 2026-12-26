@@ -56,19 +56,21 @@ public:
   /* 00EA */ unsigned char bold;
 
 private:
-  std::pair<int, int> LinkPosition(unsigned position, unsigned addedLines);
+  std::pair<int, int> LinkPosition(int position, unsigned addedLines);
   bool AddItemLinks(std::string text, unsigned addedLines);
   void AddUrlLinks(std::string text, unsigned addedLines);
   void AddNaviLinks(std::string text, unsigned addedLines);
   bool AddQuestLinks(std::string text, unsigned addedLines);
   void AddTipLinks(std::string text, unsigned addedLines);
   void SplitTextLinkArguments(std::string text, UITextButton* button);
-  void AppendText(char* text, int width, int carriageReturns, int pixels);
   void Activate(UITextButton* button, int id);
 };
 
 class UITextViewEX : public UITextViewer {
 public:
+  // INLINED
+  ~UITextViewEX() override {
+  }
   UITextViewEX();
   void Configure(int x, int y, int width, int height, unsigned char transparent) override;
   void OnCreate(int width, int height) override;

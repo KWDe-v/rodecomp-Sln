@@ -111,13 +111,15 @@ int ChatRoomWndInfo::IsValid() const {
 // OFFSET: 0x009A5260
 // FUNCTION: fn_13624
 int ChooseWndInfo::IsValid() const {
-  return this->width == 280 && this->height == 120 && this->x >= 0 && this->x <= g_renderer->viewport.width - 280 && this->y >= 0 && this->y <= g_renderer->viewport.height - 120;
+  return this->width == 280 && this->height == 120 && this->x >= 0 && this->x <= g_renderer->viewport.width - 280 && this->y >= 0 &&
+         this->y <= g_renderer->viewport.height - 120;
 }
 
 // OFFSET: 0x009A52B0
 // FUNCTION: fn_13625
 int ClanWndInfo::IsValid() const {
-  return this->width == 400 && this->height == 317 && this->x >= 0 && this->x <= g_renderer->viewport.width - 400 && this->y >= 0 && this->y <= g_renderer->viewport.height - 317;
+  return this->width == 400 && this->height == 317 && this->x >= 0 && this->x <= g_renderer->viewport.width - 400 && this->y >= 0 &&
+         this->y <= g_renderer->viewport.height - 317;
 }
 
 // OFFSET: 0x009A5300
@@ -129,8 +131,9 @@ int CombinedCardItemCollectionWndInfo::IsValid() const {
 
 // OFFSET: 0x009A5350
 // FUNCTION: fn_51625
-int UnusedWndInfoA::IsValid() const {
-  return this->width == 260 && this->height == 175 && this->x >= 0 && this->x <= g_renderer->viewport.width - 260 && this->y >= 0 && this->y <= g_renderer->viewport.height - 175;
+int DetailLevelWndInfo::IsValid() const {
+  return this->width == 260 && this->height == 175 && this->x >= 0 && this->x <= g_renderer->viewport.width - 260 && this->y >= 0 &&
+         this->y <= g_renderer->viewport.height - 175;
 }
 
 // OFFSET: 0x009A53A0
@@ -168,7 +171,8 @@ int EquipWndInfo::IsValid() const {
 // OFFSET: 0x009A5460
 // FUNCTION: fn_13629
 int ExchangeAcceptWndInfo::IsValid() const {
-  return this->width == 280 && this->height == 120 && this->x >= 0 && this->x <= g_renderer->viewport.width - 280 && this->y >= 0 && this->y <= g_renderer->viewport.height - 120;
+  return this->width == 280 && this->height == 120 && this->x >= 0 && this->x <= g_renderer->viewport.width - 280 && this->y >= 0 &&
+         this->y <= g_renderer->viewport.height - 120;
 }
 
 // OFFSET: 0x009A54B0
@@ -210,7 +214,8 @@ int ItemCollectionWndInfo::IsValid() const {
 // OFFSET: 0x009A5620
 // FUNCTION: fn_13635
 int ItemCompositionWndInfo::IsValid() const {
-  return this->width == 200 && this->height == 200 && this->x >= 0 && this->x <= g_renderer->viewport.width - 200 && this->y >= 0 && this->y <= g_renderer->viewport.height - 200;
+  return this->width == 200 && this->height == 200 && this->x >= 0 && this->x <= g_renderer->viewport.width - 200 && this->y >= 0 &&
+         this->y <= g_renderer->viewport.height - 200;
 }
 
 // OFFSET: 0x009A5670
@@ -223,13 +228,15 @@ int ItemStoreFindWndInfo::IsValid() const {
 // OFFSET: 0x009A56C0
 // FUNCTION: fn_13637
 int ItemIdentifyWndInfo::IsValid() const {
-  return this->width == 200 && this->height == 200 && this->x >= 0 && this->x <= g_renderer->viewport.width - 200 && this->y >= 0 && this->y <= g_renderer->viewport.height - 200;
+  return this->width == 200 && this->height == 200 && this->x >= 0 && this->x <= g_renderer->viewport.width - 200 && this->y >= 0 &&
+         this->y <= g_renderer->viewport.height - 200;
 }
 
 // OFFSET: 0x009A5710
 // FUNCTION: fn_13638
 int ItemParamChangeDisplayWndInfo::IsValid() const {
-  return this->width == 280 && this->height == 34 && this->x >= 0 && this->x <= g_renderer->viewport.width - 280 && this->y >= 0 && this->y <= g_renderer->viewport.height - 34;
+  return this->width == 280 && this->height == 34 && this->x >= 0 && this->x <= g_renderer->viewport.width - 280 && this->y >= 0 &&
+         this->y <= g_renderer->viewport.height - 34;
 }
 
 // OFFSET: 0x009A5760
@@ -271,8 +278,8 @@ int ItemStoreFindSlotInfo::IsValid() const {
 // FUNCTION: fn_13644
 int ItemWndInfo::IsValid() const {
   return this->x >= 0 && this->x <= g_renderer->viewport.width - this->width && this->y >= 0 && this->y <= g_renderer->viewport.height - this->height &&
-         this->selectedTab >= 0 && this->selectedTab <= 3 && this->usableRows >= 0 && this->usableRows <= 3 &&
-         this->equipmentRows >= 0 && this->equipmentRows <= 3 && this->etcRows >= 0 && this->etcRows <= 4;
+         this->selectedTab >= 0 && this->selectedTab <= 3 && this->usableFilter >= 0 && this->usableFilter <= 3 &&
+         this->equipmentFilter >= 0 && this->equipmentFilter <= 3 && this->miscFilter >= 0 && this->miscFilter <= 4;
 }
 
 // OFFSET: 0x009A5940
@@ -285,8 +292,8 @@ int EntryQueueWndInfo::IsValid() const {
 // OFFSET: 0x009A5980
 // FUNCTION: fn_13646
 int MiniMapWndInfo::IsValid() const {
-  return this->expandedWidth > 0 && this->expandedHeight > 0 && this->width >= 0 && this->width <= g_renderer->viewport.width - this->expandedWidth &&
-         this->height >= 0 && this->height <= g_renderer->viewport.height - this->expandedHeight;
+  return this->width > 0 && this->height > 0 && this->x >= 0 && this->x <= g_renderer->viewport.width - this->width &&
+         this->y >= 0 && this->y <= g_renderer->viewport.height - this->height;
 }
 
 // OFFSET: 0x009A59C0
@@ -321,7 +328,10 @@ int MerchantItemShopWndInfo::IsValid(bool wide) const {
     return 0;
   }
 
-  if (this->height >= 120 && this->x >= 0 && this->x <= g_renderer->viewport.width - this->width && this->y >= 0 && this->y <= g_renderer->viewport.height - this->height) {
+  if (
+    this->height >= 120 && this->x >= 0 && this->x <= g_renderer->viewport.width - this->width && this->y >= 0 &&
+    this->y <= g_renderer->viewport.height - this->height
+  ) {
     return 1;
   }
 
@@ -345,14 +355,15 @@ int MerchantMirrorItemWndInfo::IsValid() const {
 // OFFSET: 0x009A5BA0
 // FUNCTION: fn_13653
 int MerchantShopMakeWndInfo::IsValid() const {
-  return this->width == 280 && this->height == 220 && this->x >= 0 && this->x <= g_renderer->viewport.width - 280 && this->y >= 0 && this->y <= g_renderer->viewport.height - 220;
+  return this->width == 280 && this->height == 220 && this->x >= 0 && this->x <= g_renderer->viewport.width - 280 && this->y >= 0 &&
+         this->y <= g_renderer->viewport.height - 220;
 }
 
 // OFFSET: 0x009A5BF0
 // FUNCTION: fn_13654
 int MessengerGroupWndInfo::IsValid() const {
-  return this->iconIndex <= 2 && this->width >= 243 && this->height >= 166 && this->x >= 0 && this->x <= g_renderer->viewport.width - this->width &&
-         this->y >= 0 && this->y <= g_renderer->viewport.height - this->height && (this->mode == 0 || this->mode == 1);
+  return this->sizeMode <= 2 && this->width >= 243 && this->height >= 166 && this->x >= 0 && this->x <= g_renderer->viewport.width - this->width &&
+         this->y >= 0 && this->y <= g_renderer->viewport.height - this->height && (this->mode == MESSENGER_TAB_FRIEND || this->mode == MESSENGER_TAB_PARTY);
 }
 
 // OFFSET: 0x009A5C50
@@ -367,12 +378,13 @@ int NCashWndInfo::IsValid() const {
 int NavigationWindowInfo::IsValid() const {
   const bool expanded = this->expanded;
   const bool validSize = this->width > 0 && ((expanded && this->x <= 272) || (!expanded && this->x <= 228)) && this->height > 0 && this->x <= 338;
-  return validSize && this->x >= 0 && this->x <= g_renderer->viewport.width - this->width && this->y >= 0 && this->y <= g_renderer->viewport.height - this->height;
+  return validSize && this->x >= 0 && this->x <= g_renderer->viewport.width - this->width && this->y >= 0 &&
+         this->y <= g_renderer->viewport.height - this->height;
 }
 
 // OFFSET: 0x009A5D00
 // FUNCTION: fn_13656
-int UnusedWndInfoB::IsValid() const {
+int OptionWndInfo::IsValid() const {
   return 0;
 }
 
@@ -407,7 +419,8 @@ int JobListWndInfo::IsValid() const {
 // OFFSET: 0x009A5E50
 // FUNCTION: fn_13661
 int PartySettingWndInfo::IsValid() const {
-  return this->width == 280 && this->height == 180 && this->x >= 0 && this->x <= g_renderer->viewport.width - 280 && this->y >= 0 && this->y <= g_renderer->viewport.height - 180;
+  return this->width == 280 && this->height == 180 && this->x >= 0 && this->x <= g_renderer->viewport.width - 280 && this->y >= 0 &&
+         this->y <= g_renderer->viewport.height - 180;
 }
 
 // OFFSET: 0x009A5EA0
@@ -453,14 +466,16 @@ int SayDialogWndInfo::IsValid() const {
 
 // OFFSET: 0x009A6070
 // FUNCTION: fn_51629
-int UnusedWndInfoC::IsValid() const {
-  return this->width == 140 && this->height == 30 && this->x >= 0 && this->x <= g_renderer->viewport.width - 140 && this->y >= 0 && this->y <= g_renderer->viewport.height - 30;
+int ShortenItemWndInfo::IsValid() const {
+  return this->width == 140 && this->height == 30 && this->x >= 0 && this->x <= g_renderer->viewport.width - 140 && this->y >= 0 &&
+         this->y <= g_renderer->viewport.height - 30;
 }
 
 // OFFSET: 0x009A60C0
 // FUNCTION: fn_51630
 int UnusedWndInfoD::IsValid() const {
-  return this->width == 140 && this->height == 30 && this->x >= 0 && this->x <= g_renderer->viewport.width - 140 && this->y >= 0 && this->y <= g_renderer->viewport.height - 30;
+  return this->width == 140 && this->height == 30 && this->x >= 0 && this->x <= g_renderer->viewport.width - 140 && this->y >= 0 &&
+         this->y <= g_renderer->viewport.height - 30;
 }
 
 // OFFSET: 0x009A6110
@@ -604,7 +619,7 @@ void CombinedCardItemCollectionWndInfo::Reset() {
 
 // OFFSET: 0x009A64D0
 // FUNCTION: fn_13684
-void UnusedWndInfoA::Reset() {
+void DetailLevelWndInfo::Reset() {
   this->x = 200;
   this->y = 200;
   this->width = 260;
@@ -779,9 +794,9 @@ void ItemWndInfo::Reset() {
   this->height = 120;
   this->expandedHeight = 120;
   this->selectedTab = 0;
-  this->usableRows = 3;
-  this->equipmentRows = 3;
-  this->etcRows = 4;
+  this->usableFilter = 3;
+  this->equipmentFilter = 3;
+  this->miscFilter = 4;
   this->visible = 0;
 }
 
@@ -797,12 +812,12 @@ void EntryQueueWndInfo::Reset() {
 // OFFSET: 0x009A6870
 // FUNCTION: fn_13704
 void MiniMapWndInfo::Reset() {
-  this->width = g_renderer->viewport.width - 536;
-  this->height = 190;
-  this->x = this->width;
+  this->x = g_renderer->viewport.width - 536;
   this->y = 190;
-  this->expandedWidth = 516;
-  this->expandedHeight = 559;
+  this->memoX = this->x;
+  this->memoY = 190;
+  this->width = 516;
+  this->height = 559;
   this->showMembers = 1;
   this->showQuests = 1;
   this->showTowns = 1;
@@ -876,11 +891,11 @@ void MerchantShopMakeWndInfo::Reset() {
 void MessengerGroupWndInfo::Reset() {
   this->width = 273;
   this->height = 326;
-  this->iconIndex = 0;
+  this->sizeMode = 0;
   this->x = 300;
   this->y = 200;
   this->visible = 0;
-  this->mode = 1;
+  this->mode = MESSENGER_TAB_PARTY;
 }
 
 // OFFSET: 0x009A69F0
@@ -904,7 +919,7 @@ void NavigationWindowInfo::Reset() {
 
 // OFFSET: 0x009A6A70
 // FUNCTION: fn_13714
-void UnusedWndInfoB::Reset() {
+void OptionWndInfo::Reset() {
   this->x = 185;
   this->y = 300;
   this->width = 250;
@@ -1014,7 +1029,7 @@ void SayDialogWndInfo::Reset() {
 
 // OFFSET: 0x009A6C50
 // FUNCTION: fn_13726
-void UnusedWndInfoC::Reset() {
+void ShortenItemWndInfo::Reset() {
   this->x = 185;
   this->y = 300;
   this->width = 140;
@@ -1190,7 +1205,7 @@ void UIWindowMgr::ResetUIRectInfo() {
   this->combinedCardItemCollectionWndInfo.Reset();
   this->itemParamChangeDisplayWndInfo.Reset();
   this->partySettingWndInfo.Reset();
-  this->unusedWndInfoA.Reset();
+  this->detailLevelWndInfo.Reset();
   this->guildWndInfo.Reset();
   this->m_whisperPlacement.Reset();
   this->itemCompositionWndInfo.Reset();

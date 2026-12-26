@@ -183,9 +183,9 @@ namespace EquipmentProperties {
     /* 0194 */ std::set<std::uint64_t> functionPairs;
     /* 019C */ std::unordered_map<int, EquipmentValueC> displayValues;
     /* 01BC */ std::unordered_map<int, std::unordered_map<unsigned int, std::unordered_map<unsigned int, float>>, CEquipmentValueHash> levelRates;
-    /* 01DC */ std::unordered_map<int, std::unordered_map<int, std::unordered_map<int, EquipmentEntryB, CEquipmentValueHash>, CEquipmentValueHash>, CEquipmentValueHash> categoryValues;
-
-    static CEquipmentPropertiesMgr* GetInstance();
+    /* 01DC */ std::unordered_map<
+      int, std::unordered_map<int, std::unordered_map<int, EquipmentEntryB, CEquipmentValueHash>, CEquipmentValueHash>, CEquipmentValueHash>
+      categoryValues;
 
     CEquipmentPropertiesMgr();
     virtual ~CEquipmentPropertiesMgr();
@@ -203,7 +203,7 @@ namespace EquipmentProperties {
     bool HasFunctionPair(const std::uint64_t& key);
     EquipmentPropertyDefinition* FindDefinition(const std::uint64_t& key);
     int GetRefiningBonus(const int& first, const unsigned int& second, const unsigned int& third);
-    __declspec(noinline) void SetCurrentEquipment(CEquipment* equipment);
+    void SetCurrentEquipment(CEquipment* equipment);
     void RefreshPretend();
     void NotifyWindow();
     __declspec(noinline) void RefreshShop();
@@ -213,7 +213,7 @@ namespace EquipmentProperties {
     void EquipItem(const int& itemId, bool notify);
     void UnequipItem(const int& itemId, bool notify);
     void UnequipWearable(const int& mask);
-    __declspec(noinline) void EquipWearable(const ITEM_INFO* item, bool notify);
+    void EquipWearable(const ITEM_INFO* item, bool notify);
     void AddExpansion(const int& kind, const int& itemId, bool notify);
     void RemoveExpansion(const int& kind, const int& itemId);
     void RefreshExpansion(const int& kind, const int& itemId);
@@ -238,5 +238,8 @@ static_assert(sizeof(EquipmentPropertyGroup) == 0x20);
 static_assert(offsetof(EquipmentProperties::CEquipmentPropertiesMgr, wearables) == 0x24);
 static_assert(sizeof(EquipmentProperties::CEquipmentPropertiesMgr) == 0x1FC);
 #endif
+
+template <>
+EquipmentProperties::CEquipmentPropertiesMgr* Singleton<EquipmentProperties::CEquipmentPropertiesMgr>::s_instance;
 
 #endif

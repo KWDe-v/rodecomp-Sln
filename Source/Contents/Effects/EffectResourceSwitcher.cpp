@@ -53,12 +53,12 @@ void EffectResourceSwitcher::RetireEffects() {
   }
 
   if (!this->sourceName.empty()) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Retire(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId(this->sourceName));
   }
 
   if (!this->targetName.empty()) {
-    EffectLists* effects = g_effectMgr;
+    CEffectMgr* effects = g_effectMgr;
     effects->Retire(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId(this->targetName));
   }
 }
@@ -129,7 +129,7 @@ void EffectResourceSwitcher::SetNames(const std::string& source, const std::stri
     return;
   }
 
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   this->effect = static_cast<CEZ2STREffectEx*>(
       effects->Spawn(actor->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId(this->sourceName), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0));
   this->spawnPosition = actor->placement.position;
@@ -169,8 +169,9 @@ void EffectResourceSwitcher::OnProcess() {
   CEZ2STREffectEx* previous = this->effect;
   this->sourceName = this->targetName;
   this->targetName = "";
-  EffectLists* effectMgr = g_effectMgr;
-  this->effect = static_cast<CEZ2STREffectEx*>(effectMgr->Spawn(0, CEZ2STREffectMgr::GetInstance()->EffectId(this->sourceName), this->spawnPosition, 0, -1, 0, 0));
+  CEffectMgr* effectMgr = g_effectMgr;
+  this->effect =
+    static_cast<CEZ2STREffectEx*>(effectMgr->Spawn(0, CEZ2STREffectMgr::GetInstance()->EffectId(this->sourceName), this->spawnPosition, 0, -1, 0, 0));
   this->active = 0;
   if (previous) {
     previous->EndLoop(0);
@@ -262,7 +263,7 @@ void EffectResourceSwitcher::SetDelay(int delay) {
 
 // OFFSET: 0x005A2540
 // FUNCTION: fn_03114
-void CEffect::SetResource(int) {
+void CEffect::SetResource(const char*) {
 }
 
 // OFFSET: 0x005A2550
@@ -271,8 +272,9 @@ void EffectResourceSwitcher::Switch() {
   CEZ2STREffectEx* previous = this->effect;
   this->sourceName = this->targetName;
   this->targetName = "";
-  EffectLists* effectMgr = g_effectMgr;
-  this->effect = static_cast<CEZ2STREffectEx*>(effectMgr->Spawn(0, CEZ2STREffectMgr::GetInstance()->EffectId(this->sourceName), this->spawnPosition, 0, -1, 0, 0));
+  CEffectMgr* effectMgr = g_effectMgr;
+  this->effect =
+    static_cast<CEZ2STREffectEx*>(effectMgr->Spawn(0, CEZ2STREffectMgr::GetInstance()->EffectId(this->sourceName), this->spawnPosition, 0, -1, 0, 0));
   this->active = 0;
   if (previous) {
     previous->EndLoop(0);
@@ -302,7 +304,7 @@ void CEZ2STREffectEx::Open() {
   particle->m_actorId = this->actor;
   particle->Load(info->name);
 
-  CEZ2STRParticle* emitter = static_cast<CEZ2STRParticle*>(particle);
+  CEZ2STRParticle* emitter = particle;
   const vector3d offset = {info->offsetX, info->offsetY, 0.0f};
   emitter->offset = offset;
   if (info->flags & 1) {
@@ -658,4 +660,3 @@ bool CEZ2STREffectMgr::Load() {
   std::for_each(records.begin(), records.end(), InfoInserter{this});
   return true;
 }
-

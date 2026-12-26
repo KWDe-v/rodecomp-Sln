@@ -2,7 +2,6 @@
 #include "Client/Mode/ModeMessage.h"
 #include "UI/Window/UIEnums.h"
 #include "UI/Window/WindowId.h"
-#include "UI/Window/UIEnums.h"
 #include "UI/Window/WindowPolicy.h"
 #include "UI/Login/UINewSelectCharWnd.h"
 #include "Client/Mode/ModeMgr.h"
@@ -45,7 +44,6 @@ UIDisplayCharacter::~UIDisplayCharacter() {
   this->m_jobs.clear();
 }
 
-
 // OFFSET: 0x00823A30
 // FUNCTION: fn_49290
 // OFFSET: 0x008241F0
@@ -53,7 +51,6 @@ UIDisplayCharacter::~UIDisplayCharacter() {
 UIMyStyleWnd::~UIMyStyleWnd() {
   this->SaveLikeList();
 }
-
 
 struct PACKET_CZ_CLOSE_UI_STYLINGSHOP {
   /* 0000 */ std::int16_t packetType;
@@ -1103,22 +1100,37 @@ bool UIShowInfoWnd::CheckPayment(const int& index, const int& zeny, const int& i
 void UIShowInfoWnd::GetPayment(const int& type, int* zeny, int* itemId, int* costumeItemId) {
   switch (type) {
   case STYLE_TABLE_HEAD_PALETTE:
-    g_session.m_hotkeyScript->Call("StylingShop_GetPayment_by_goods", "sd>ddd", this->m_display->GetStyleTable(type).c_str(), this->m_display->headPalette, zeny, itemId, costumeItemId);
+    g_session.m_hotkeyScript->Call(
+      "StylingShop_GetPayment_by_goods", "sd>ddd", this->m_display->GetStyleTable(type).c_str(), this->m_display->headPalette, zeny, itemId, costumeItemId
+    );
     break;
   case STYLE_TABLE_HEAD_STYLE:
-    g_session.m_hotkeyScript->Call("StylingShop_GetPayment_by_goods", "sd>ddd", this->m_display->GetStyleTable(type).c_str(), this->m_display->head, zeny, itemId, costumeItemId);
+    g_session.m_hotkeyScript->Call(
+      "StylingShop_GetPayment_by_goods", "sd>ddd", this->m_display->GetStyleTable(type).c_str(), this->m_display->head, zeny, itemId, costumeItemId
+    );
     break;
   case STYLE_TABLE_BODY_PALETTE:
-    g_session.m_hotkeyScript->Call("StylingShop_GetPayment_by_goods", "sd>ddd", this->m_display->GetStyleTable(type).c_str(), this->m_display->bodyStyle, zeny, itemId, costumeItemId);
+    g_session.m_hotkeyScript->Call(
+      "StylingShop_GetPayment_by_goods", "sd>ddd", this->m_display->GetStyleTable(type).c_str(), this->m_display->bodyStyle, zeny, itemId, costumeItemId
+    );
     break;
   case STYLE_TABLE_TOP_ACCESSORY:
-    g_session.m_hotkeyScript->Call("StylingShop_GetPayment_by_goods", "sd>ddd", this->m_display->GetStyleTable(type).c_str(), this->m_display->topAccessoryItemId, zeny, itemId, costumeItemId);
+    g_session.m_hotkeyScript->Call(
+      "StylingShop_GetPayment_by_goods", "sd>ddd", this->m_display->GetStyleTable(type).c_str(), this->m_display->topAccessoryItemId, zeny, itemId,
+      costumeItemId
+    );
     break;
   case STYLE_TABLE_MID_ACCESSORY:
-    g_session.m_hotkeyScript->Call("StylingShop_GetPayment_by_goods", "sd>ddd", this->m_display->GetStyleTable(type).c_str(), this->m_display->middleAccessoryItemId, zeny, itemId, costumeItemId);
+    g_session.m_hotkeyScript->Call(
+      "StylingShop_GetPayment_by_goods", "sd>ddd", this->m_display->GetStyleTable(type).c_str(), this->m_display->middleAccessoryItemId, zeny, itemId,
+      costumeItemId
+    );
     break;
   case STYLE_TABLE_BOTTOM_ACCESSORY:
-    g_session.m_hotkeyScript->Call("StylingShop_GetPayment_by_goods", "sd>ddd", this->m_display->GetStyleTable(type).c_str(), this->m_display->bottomAccessoryItemId, zeny, itemId, costumeItemId);
+    g_session.m_hotkeyScript->Call(
+      "StylingShop_GetPayment_by_goods", "sd>ddd", this->m_display->GetStyleTable(type).c_str(), this->m_display->bottomAccessoryItemId, zeny, itemId,
+      costumeItemId
+    );
     break;
   case STYLE_TABLE_BODY_STYLE:
     g_session.m_hotkeyScript->Call("StylingShop_GetPaymentChangeCostume", "dd>ddd", g_session.m_job, this->m_display->job, zeny, itemId, costumeItemId);
@@ -1250,7 +1262,6 @@ struct LikeStyle {
 // OFFSET: 0x0082A350
 // FUNCTION: fn_10361
 void UIMyStyleWnd::SaveLikeList() {
-  char formatted[512];
   char slotText[512];
   char text[512];
   std::string likeList = "";
@@ -1268,12 +1279,20 @@ void UIMyStyleWnd::SaveLikeList() {
     for (int i = 0; i < size; ++i) {
       switch (data[i]) {
       case '*':
-        if (_mbsstr(reinterpret_cast<const unsigned char*>(characterName), reinterpret_cast<const unsigned char*>(g_session.DecodePlayerName())) != nullptr || style.slotNum > 2) {
+        if (
+          _mbsstr(reinterpret_cast<const unsigned char*>(characterName), reinterpret_cast<const unsigned char*>(g_session.DecodePlayerName())) != nullptr ||
+          style.slotNum > 2
+        ) {
           break;
         }
         {
           memset(text, 0, sizeof(text));
-          sprintf_s(text, "characterName:%s\nslotNum:%d\nheadPaletteNum:%d\nheadStyle:%d\nbodyStyle:%d\nbodyPaletteNum:%d\ntopAccNum:%d\nmidAccNum:%d\nbottomAccNum:%d\nRobe:%d\n*\n", characterName, style.slotNum, style.headPaletteNum, style.headStyle, style.bodyStyle, style.bodyPaletteNum, style.topAccNum, style.midAccNum, style.bottomAccNum, style.robe);
+          sprintf_s(
+            text,
+            "characterName:%s\nslotNum:%d\nheadPaletteNum:%d\nheadStyle:%d\nbodyStyle:%d\nbodyPaletteNum:%d\ntopAccNum:%d\nmidAccNum:%d\nbottomAccNum:%d\nRobe:%d\n*\n",
+            characterName, style.slotNum, style.headPaletteNum, style.headStyle, style.bodyStyle, style.bodyPaletteNum, style.topAccNum, style.midAccNum,
+            style.bottomAccNum, style.robe
+          );
           likeList += text;
           SecureZeroMemory(&style, sizeof(style));
           style.slotNum = 3;
@@ -1340,7 +1359,12 @@ void UISlotOfMyStyleWnd::GetStyleText(char* text) {
   char formatted[512];
   memset(formatted, 0, sizeof(formatted));
   UIDisplayCharacter* display = this->m_display;
-  sprintf_s(formatted, "characterName:%s\nslotNum:%d\nheadPaletteNum:%d\nheadStyle:%d\nbodyStyle:%d\nbodyPaletteNum:%d\ntopAccNum:%d\nmidAccNum:%d\nbottomAccNum:%d\nRobe:%d\n*\n", g_session.DecodePlayerName(), display->slotNumber, display->headPalette, display->head, display->job, display->bodyStyle, display->topAccessory, display->middleAccessory, display->bottomAccessory, display->robe);
+  sprintf_s(
+    formatted,
+    "characterName:%s\nslotNum:%d\nheadPaletteNum:%d\nheadStyle:%d\nbodyStyle:%d\nbodyPaletteNum:%d\ntopAccNum:%d\nmidAccNum:%d\nbottomAccNum:%d\nRobe:%d\n*\n",
+    g_session.DecodePlayerName(), display->slotNumber, display->headPalette, display->head, display->job, display->bodyStyle, display->topAccessory,
+    display->middleAccessory, display->bottomAccessory, display->robe
+  );
   strcpy_s(text, 512, formatted);
 }
 
@@ -1538,7 +1562,10 @@ int UIStylingShopWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argum
   case STYLINGSHOP_TAB_ACCESSORY:
   case STYLINGSHOP_LAYOUT_2ND_COSTUME:
   case STYLINGSHOP_TAB_COSTUME_CHANGE:
-    if (g_session.IsTreeGroupThree(g_session.GetDisplayJob()) || g_session.IsTreeGroupTwo(g_session.GetDisplayJob()) || argument1 != STYLINGSHOP_TAB_COSTUME_CHANGE) {
+    if (
+      g_session.IsTreeGroupThree(g_session.GetDisplayJob()) || g_session.IsTreeGroupTwo(g_session.GetDisplayJob()) ||
+      argument1 != STYLINGSHOP_TAB_COSTUME_CHANGE
+    ) {
       std::map<UIWindow*, UIStylingshopTabParentWnd*>::iterator it;
       for (it = this->m_tabs.begin(); it != this->m_tabs.end(); ++it) {
         if (it->second->geometry.visible == 1) {
@@ -1624,7 +1651,6 @@ struct StyleChangeItem {
 #pragma pack(pop)
 
 #include "Client/Mode/CGameMode.h"
-#include "Client/Mode/ModeMgr.h"
 #include "Contents/Actors/Pc.h"
 #include "Contents/World/World.h"
 #include "UI/Text/UIStaticText.h"
@@ -1692,17 +1718,23 @@ void UIStylingShopWnd::OnCreate(int, int) {
 
   if (g_session.IsTreeGroupThree(g_session.GetDisplayJob()) == true || g_session.IsTreeGroupTwo(g_session.GetDisplayJob()) == 1) {
     UICostumeChangeWnd* costume = new UICostumeChangeWnd();
-    this->AddTab("유저인터페이스\\styleshop\\tab_2ndcostume_off.bmp", "유저인터페이스\\styleshop\\tab_2ndcostume_on_over.bmp", "유저인터페이스\\styleshop\\tab_2ndcostume_on.bmp", STYLINGSHOP_TAB_COSTUME_CHANGE,
-                 costume, LookupMessage(MSI_STYLING_SHOP_2NDCOSTUMEWND));
+    this->AddTab(
+      "유저인터페이스\\styleshop\\tab_2ndcostume_off.bmp", "유저인터페이스\\styleshop\\tab_2ndcostume_on_over.bmp",
+      "유저인터페이스\\styleshop\\tab_2ndcostume_on.bmp", STYLINGSHOP_TAB_COSTUME_CHANGE, costume, LookupMessage(MSI_STYLING_SHOP_2NDCOSTUMEWND)
+    );
   } else {
     UICostumeChangeWnd* costume = new UICostumeChangeWnd();
-    this->AddTab("유저인터페이스\\styleshop\\tab_2ndcostume_off.bmp", "유저인터페이스\\styleshop\\tab_2ndcostume_off.bmp", "유저인터페이스\\styleshop\\tab_2ndcostume_off.bmp", STYLINGSHOP_TAB_COSTUME_CHANGE,
-                 costume, LookupMessage(MSI_STYLING_SHOP_2NDCOSTUMEWND));
+    this->AddTab(
+      "유저인터페이스\\styleshop\\tab_2ndcostume_off.bmp", "유저인터페이스\\styleshop\\tab_2ndcostume_off.bmp",
+      "유저인터페이스\\styleshop\\tab_2ndcostume_off.bmp", STYLINGSHOP_TAB_COSTUME_CHANGE, costume, LookupMessage(MSI_STYLING_SHOP_2NDCOSTUMEWND)
+    );
   }
 
   UIMyStyleWnd* myStyle = new (std::nothrow) UIMyStyleWnd();
-  this->AddTab("유저인터페이스\\styleshop\\tab_favorite_off.bmp", "유저인터페이스\\styleshop\\tab_favorite_off_over.bmp", "유저인터페이스\\styleshop\\tab_favorite_on.bmp", STYLINGSHOP_TAB_FAVORITE,
-               myStyle, LookupMessage(MSI_STYLING_SHOP_LIKELISTWND));
+  this->AddTab(
+    "유저인터페이스\\styleshop\\tab_favorite_off.bmp", "유저인터페이스\\styleshop\\tab_favorite_off_over.bmp", "유저인터페이스\\styleshop\\tab_favorite_on.bmp",
+    STYLINGSHOP_TAB_FAVORITE, myStyle, LookupMessage(MSI_STYLING_SHOP_LIKELISTWND)
+  );
 
   this->m_preview = new UIDisplayCharacter();
   this->m_preview->SetSize(120, 120);
@@ -1966,7 +1998,9 @@ bool UIShowInfoWnd::SendStyleChange() {
         changed = true;
         int table = STYLE_TABLE_HEAD_PALETTE;
         int seq = 0;
-        g_session.m_hotkeyScript->Call("StylingShop_GetSeqnumber_by_goods", "sd>d", this->m_display->GetStyleTable(table).c_str(), this->m_display->headPalette, &seq);
+        g_session.m_hotkeyScript->Call(
+          "StylingShop_GetSeqnumber_by_goods", "sd>d", this->m_display->GetStyleTable(table).c_str(), this->m_display->headPalette, &seq
+        );
         value = seq;
       }
     } else if (type == STYLE_TABLE_HEAD_STYLE) {
@@ -1983,7 +2017,9 @@ bool UIShowInfoWnd::SendStyleChange() {
         changed = true;
         int table = STYLE_TABLE_BODY_PALETTE;
         int seq = 0;
-        g_session.m_hotkeyScript->Call("StylingShop_GetSeqnumber_by_goods", "sd>d", this->m_display->GetStyleTable(table).c_str(), this->m_display->bodyStyle, &seq);
+        g_session.m_hotkeyScript->Call(
+          "StylingShop_GetSeqnumber_by_goods", "sd>d", this->m_display->GetStyleTable(table).c_str(), this->m_display->bodyStyle, &seq
+        );
         kind = g_session.IsDoramJob(g_session.GetDisplayJob()) == true ? STYLE_CHANGE_DORAM_BODY_PALETTE : STYLE_CHANGE_BODY_PALETTE;
         value = seq;
       }
@@ -1992,7 +2028,9 @@ bool UIShowInfoWnd::SendStyleChange() {
         changed = true;
         int table = STYLE_TABLE_TOP_ACCESSORY;
         int seq = 0;
-        g_session.m_hotkeyScript->Call("StylingShop_GetSeqnumber_by_goods", "sd>d", this->m_display->GetStyleTable(table).c_str(), this->m_display->topAccessoryItemId, &seq);
+        g_session.m_hotkeyScript->Call(
+          "StylingShop_GetSeqnumber_by_goods", "sd>d", this->m_display->GetStyleTable(table).c_str(), this->m_display->topAccessoryItemId, &seq
+        );
         kind = STYLE_CHANGE_TOP_ACCESSORY;
         value = seq;
       }
@@ -2001,7 +2039,9 @@ bool UIShowInfoWnd::SendStyleChange() {
         changed = true;
         int table = STYLE_TABLE_MID_ACCESSORY;
         int seq = 0;
-        g_session.m_hotkeyScript->Call("StylingShop_GetSeqnumber_by_goods", "sd>d", this->m_display->GetStyleTable(table).c_str(), this->m_display->middleAccessoryItemId, &seq);
+        g_session.m_hotkeyScript->Call(
+          "StylingShop_GetSeqnumber_by_goods", "sd>d", this->m_display->GetStyleTable(table).c_str(), this->m_display->middleAccessoryItemId, &seq
+        );
         kind = STYLE_CHANGE_MID_ACCESSORY;
         value = seq;
       }
@@ -2010,7 +2050,9 @@ bool UIShowInfoWnd::SendStyleChange() {
         changed = true;
         int table = STYLE_TABLE_BOTTOM_ACCESSORY;
         int seq = 0;
-        g_session.m_hotkeyScript->Call("StylingShop_GetSeqnumber_by_goods", "sd>d", this->m_display->GetStyleTable(table).c_str(), this->m_display->bottomAccessoryItemId, &seq);
+        g_session.m_hotkeyScript->Call(
+          "StylingShop_GetSeqnumber_by_goods", "sd>d", this->m_display->GetStyleTable(table).c_str(), this->m_display->bottomAccessoryItemId, &seq
+        );
         kind = STYLE_CHANGE_BOTTOM_ACCESSORY;
         value = seq;
       }
@@ -2046,13 +2088,13 @@ void UIAccessoryShowCase::LoadAccessories(int, int) {
   int skipped = 0;
 
   g_session.m_hotkeyScript->Call("StylingShop_GetSizeInTable", "s>d", "TopAccessory", &count);
-  this->AddAccessories(loaded, skipped, "TopAccessory", count, 0);
+  this->AddAccessories(loaded, skipped, "TopAccessory", count, STYLING_ACCESSORY_TOP);
 
   g_session.m_hotkeyScript->Call("StylingShop_GetSizeInTable", "s>d", "MidAccessory", &count);
-  this->AddAccessories(loaded, skipped, "MidAccessory", count, 1);
+  this->AddAccessories(loaded, skipped, "MidAccessory", count, STYLING_ACCESSORY_MID);
 
   g_session.m_hotkeyScript->Call("StylingShop_GetSizeInTable", "s>d", "BottomAccessory", &count);
-  this->AddAccessories(loaded, skipped, "BottomAccessory", count, 2);
+  this->AddAccessories(loaded, skipped, "BottomAccessory", count, STYLING_ACCESSORY_LOW);
 }
 
 // OFFSET: 0x008267E0
@@ -2106,8 +2148,6 @@ void UIAccessoryShowCase::AddAccessories(int& loaded, int& skipped, const char* 
   }
 }
 
-#include "Contents/Items/ItemDescription.h"
-
 // OFFSET: 0x0082AAC0
 // FUNCTION: fn_10362
 void UIMyStyleWnd::LoadLikeList() {
@@ -2125,7 +2165,10 @@ void UIMyStyleWnd::LoadLikeList() {
     for (int i = 0; i < size; ++i) {
       switch (data[i]) {
       case '*': {
-        if (_mbsstr(reinterpret_cast<const unsigned char*>(characterName), reinterpret_cast<const unsigned char*>(g_session.DecodePlayerName())) == nullptr || style.slotNum > 2) {
+        if (
+          _mbsstr(reinterpret_cast<const unsigned char*>(characterName), reinterpret_cast<const unsigned char*>(g_session.DecodePlayerName())) == nullptr ||
+          style.slotNum > 2
+        ) {
           break;
         }
 
@@ -2260,7 +2303,11 @@ void UIMyStyleWnd::OnCreate(int, int) {
     this->rotateLeftButtons[i]->SetBitmap("유저인터페이스\\styleshop\\btn_rotatearrow_l_over.bmp", BUTTON_STATE_HOVER, 0);
     this->rotateLeftButtons[i]->SetBitmap("유저인터페이스\\styleshop\\btn_rotatearrow_l_press.bmp", BUTTON_STATE_PRESSED, 0);
     this->rotateLeftButtons[i]->SetSize(this->rotateLeftButtons[i]->BitmapWidth(), this->rotateLeftButtons[i]->BitmapHeight());
-    this->rotateLeftButtons[i]->Move(static_cast<int>(std::round(static_cast<float>(this->geometry.width) * (static_cast<float>(i) * 0.5f + 0.25f))) - this->rotateLeftButtons[i]->BitmapWidth(), 213);
+    this->rotateLeftButtons[i]->Move(
+      static_cast<int>(std::round(static_cast<float>(this->geometry.width) * (static_cast<float>(i) * 0.5f + 0.25f))) -
+        this->rotateLeftButtons[i]->BitmapWidth(),
+      213
+    );
     this->rotateLeftButtons[i]->SetId(ID_LEFT);
     if (this->m_slots[i] == nullptr) {
       this->rotateLeftButtons[i]->Enable(0);

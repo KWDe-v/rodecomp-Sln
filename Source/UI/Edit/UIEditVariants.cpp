@@ -1,6 +1,5 @@
 #include "UI/Window/UIEnums.h"
 #include "Client/Input/InputCharset.h"
-#include "UI/Window/UIEnums.h"
 #include "Client/Input/Language.h"
 #include "Contents/Skin/SkinMgr.h"
 #include "Render/Text/FontCache.h"
@@ -148,7 +147,7 @@ int UIEditCtrl3::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::in
   case UM_UPPUSH: {
     this->caretAtLineEnd = 0;
 
-    const unsigned count = static_cast<unsigned>(this->wrappedLines.size());
+    const unsigned count = this->wrappedLines.size();
     if (count > 1 || (count == 1 && this->lineBreaks[0])) {
       g_serverLanguage->Selection(this->anchor, this->cursor);
       if (this->verticalCursorStep > 0 && this->previousCursor == this->cursor && this->movingUp == 0) {
@@ -382,8 +381,9 @@ void UIEditCtrl3::OnCreate(int width, int height) {
 // OFFSET: 0x00863280
 // FUNCTION: fn_10906
 void UIEditCtrl3::Resize(int width, int height) {
+  constexpr int scrollBarInset = 10;
   this->UIWindow::Resize(width, height);
-  this->scrollBar->Move(this->geometry.width - 10, 0);
+  this->scrollBar->Move(this->geometry.width - scrollBarInset, 0);
   this->scrollBar->Resize(this->scrollBar->geometry.width, height);
   this->UpdateScrollBar();
 }
@@ -741,7 +741,7 @@ void UIEditCtrl4::OnBeginEdit() {
 }
 
 // INLINED
-static int SelectionLength(const CLanguageBase& language) {
+static int SelectionLength(const CLanguage& language) {
   return std::abs(language.cursor - language.anchor);
 }
 
@@ -1118,7 +1118,9 @@ void UIEditCtrlVarId::OnWheel(int value) {
 
 // OFFSET: 0x00864CE0
 // FUNCTION: fn_10915
-int UIEditCtrlVarId::SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) {
+int UIEditCtrlVarId::SendMsg(
+  UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4
+) {
   if (message != UM_DEFPUSH) {
     return UIEditCtrl::SendMsg(sender, message, argument1, argument2, argument3, argument4);
   }
@@ -1159,7 +1161,9 @@ void UIWhisperEditCtrl::SetText(const char* value) {
 
 // OFFSET: 0x00864D20
 // FUNCTION: fn_10916
-int UIEditCtrl_OldList::SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) {
+int UIEditCtrl_OldList::SendMsg(
+  UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4
+) {
   int step;
   switch (message) {
   case UM_UPPUSH:
@@ -1209,7 +1213,9 @@ void UIShowAndEditTimeCtrl::OnCreate(int, int) {
 
 // OFFSET: 0x008996B0
 // FUNCTION: fn_11556
-int UIShowAndEditTimeCtrl::SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) {
+int UIShowAndEditTimeCtrl::SendMsg(
+  UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4
+) {
   if (message == UM_COMMAND && argument1 == ID_OK) {
     for (int index = 0; index < 2; ++index) {
       if (sender == this->fields[index]) {
@@ -1274,7 +1280,6 @@ UIShowAndEditTimeCtrl::UIShowAndEditTimeCtrl() : UIWindow(0) {
   this->second = 0;
 }
 
-#include "UI/Edit/UIItemTagCtrl.h"
 #include "UI/Edit/UIEditPaint.inl"
 
 // OFFSET: 0x0085C4F0

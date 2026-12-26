@@ -378,14 +378,6 @@
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Client\Replay\Replay.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Client_Replay_Replay.cpp.obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="Source\Client\Replay\ReplayControl.cpp">
-      <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_Client_Replay_ReplayControl.cpp.obj</ObjectFileName>
-    </ClCompile>
-    <ClCompile Include="Source\Client\Replay\ReplayPacketRecorder.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Client\Replay\ReplayPacketRecorder.cpp.h" %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_Client_Replay_ReplayPacketRecorder.cpp.obj</ObjectFileName>
-    </ClCompile>
     <ClCompile Include="Source\Client\Session\Session.cpp">
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Client\Session\Session.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Client_Session_Session.cpp.obj</ObjectFileName>
@@ -418,10 +410,6 @@
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Actors\ActorComdatAnchors.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Actors_ActorComdatAnchors.cpp.obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="Source\Contents\Actors\ActorGeometry.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_Contents_Actors_ActorGeometry.cpp.obj</ObjectFileName>
-    </ClCompile>
     <ClCompile Include="Source\Contents\Actors\ActorNameCache.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Actors\ActorNameCache.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Actors_ActorNameCache.cpp.obj</ObjectFileName>
@@ -450,6 +438,10 @@
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Actors_AttackMotion.cpp.obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="Source\Contents\Actors\CharacterNpc.cpp">
+      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)Source_Contents_Actors_CharacterNpc.cpp.obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="Source\Contents\Actors\CharacterRender.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Actors\CharacterRender.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Actors_CharacterRender.cpp.obj</ObjectFileName>
@@ -458,9 +450,13 @@
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Actors\GameActor.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Actors_GameActor.cpp.obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="Source\Contents\Actors\GameObject.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Actors\GameObject.cpp.h" %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_Contents_Actors_GameObject.cpp.obj</ObjectFileName>
+    <ClCompile Include="Source\Contents\Actors\GameActorSkills.cpp">
+      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)Source_Contents_Actors_GameActorSkills.cpp.obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="Source\Contents\Actors\GrannyGameActor.cpp">
+      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)Source_Contents_Actors_GrannyGameActor.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Contents\Actors\GroundScope.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
@@ -474,10 +470,6 @@
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Actors\MercenaryAI.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Actors_MercenaryAI.cpp.obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="Source\Contents\Actors\MousePointer.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_Contents_Actors_MousePointer.cpp.obj</ObjectFileName>
-    </ClCompile>
     <ClCompile Include="Source\Contents\Actors\Player.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Actors\Player.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Actors_Player.cpp.obj</ObjectFileName>
@@ -485,14 +477,6 @@
     <ClCompile Include="Source\Contents\Actors\PlayerNameDictionary.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Actors\PlayerNameDictionary.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Actors_PlayerNameDictionary.cpp.obj</ObjectFileName>
-    </ClCompile>
-    <ClCompile Include="Source\Contents\Actors\RenderObject.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Actors\RenderObject.cpp.h" %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_Contents_Actors_RenderObject.cpp.obj</ObjectFileName>
-    </ClCompile>
-    <ClCompile Include="Source\Contents\Actors\RenderObjectState.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_Contents_Actors_RenderObjectState.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Contents\Actors\Resources\BodyResources.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
@@ -613,14 +597,6 @@
     <ClCompile Include="Source\Contents\Effects\Core\Effect.cpp">
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Effects\Core\Effect.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Effects_Core_Effect.cpp.obj</ObjectFileName>
-    </ClCompile>
-    <ClCompile Include="Source\Contents\Effects\Core\EffectActor.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_Contents_Effects_Core_EffectActor.cpp.obj</ObjectFileName>
-    </ClCompile>
-    <ClCompile Include="Source\Contents\Effects\Core\EffectAttachments.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_Contents_Effects_Core_EffectAttachments.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Contents\Effects\Core\EffectForceRender.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
@@ -943,7 +919,7 @@
       <ObjectFileName>$(IntDir)Source_Contents_Effects_Skills_NyanggrassEffect.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Contents\Effects\Skills\PartyMemberEffects.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Effects\Skills\PartyMemberEffects.cpp.h" %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Effects_Skills_PartyMemberEffects.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Contents\Effects\Skills\PokJukEffect.cpp">
@@ -1222,6 +1198,10 @@
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\InstantVar.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_InstantVar.cpp.obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="Source\Contents\Items\BarterMarketItem.cpp">
+      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)Source_Contents_Items_BarterMarketItem.cpp.obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="Source\Contents\Items\BarterMarketItemMgr.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Items\BarterMarketItemMgr.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Items_BarterMarketItemMgr.cpp.obj</ObjectFileName>
@@ -1242,10 +1222,6 @@
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Items_ItemDBToIDMgr.cpp.obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="Source\Contents\Items\ItemDescription.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Items\ItemDescription.cpp.h" %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_Contents_Items_ItemDescription.cpp.obj</ObjectFileName>
-    </ClCompile>
     <ClCompile Include="Source\Contents\Items\ItemInfo.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Items\ItemInfo.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Items_ItemInfo.cpp.obj</ObjectFileName>
@@ -1257,10 +1233,6 @@
     <ClCompile Include="Source\Contents\Items\ItemLink.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Items\ItemLink.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Items_ItemLink.cpp.obj</ObjectFileName>
-    </ClCompile>
-    <ClCompile Include="Source\Contents\Items\ItemNaming.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Items\ItemNaming.cpp.h" %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_Contents_Items_ItemNaming.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Contents\Items\ItemReformMgr.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Items\ItemReformMgr.cpp.h" %(AdditionalOptions)</AdditionalOptions>
@@ -1331,7 +1303,7 @@
       <ObjectFileName>$(IntDir)Source_Contents_Messenger_ClientMessenger.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Contents\Messenger\EquipmentProperties.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Messenger\EquipmentProperties.cpp.h" %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Zc:inline /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Messenger\EquipmentProperties.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Messenger_EquipmentProperties.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Contents\Messenger\EquipmentPropertyStore.cpp">
@@ -1341,6 +1313,10 @@
     <ClCompile Include="Source\Contents\Messenger\MessengerMember.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Messenger\MessengerMember.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Messenger_MessengerMember.cpp.obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="Source\Contents\Messenger\UIDragMiniPartyWnd.cpp">
+      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)Source_Contents_Messenger_UIDragMiniPartyWnd.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Contents\Messenger\WhisperBlockMgr.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Messenger\WhisperBlockMgr.cpp.h" %(AdditionalOptions)</AdditionalOptions>
@@ -1454,14 +1430,6 @@
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Movies\BinkMovies.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Movies_BinkMovies.cpp.obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="Source\Contents\Navigation\NavigationCandidates.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Navigation\NavigationCandidates.cpp.h" %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_Contents_Navigation_NavigationCandidates.cpp.obj</ObjectFileName>
-    </ClCompile>
-    <ClCompile Include="Source\Contents\Navigation\NavigationDestinations.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Navigation\NavigationDestinations.cpp.h" %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_Contents_Navigation_NavigationDestinations.cpp.obj</ObjectFileName>
-    </ClCompile>
     <ClCompile Include="Source\Contents\Navigation\NavigationGraph.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Navigation\NavigationGraph.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Navigation_NavigationGraph.cpp.obj</ObjectFileName>
@@ -1470,17 +1438,9 @@
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Navigation\NavigationLink.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Navigation_NavigationLink.cpp.obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="Source\Contents\Navigation\NavigationRequest.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Navigation\NavigationRequest.cpp.h" %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_Contents_Navigation_NavigationRequest.cpp.obj</ObjectFileName>
-    </ClCompile>
     <ClCompile Include="Source\Contents\Navigation\NavigationRoute.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Navigation\NavigationRoute.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Navigation_NavigationRoute.cpp.obj</ObjectFileName>
-    </ClCompile>
-    <ClCompile Include="Source\Contents\Navigation\NavigationSource.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Navigation\NavigationSource.cpp.h" %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_Contents_Navigation_NavigationSource.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Contents\Navigation\NpcLocationRadius.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Navigation\NpcLocationRadius.cpp.h" %(AdditionalOptions)</AdditionalOptions>
@@ -2178,10 +2138,6 @@
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Render_DX9_DeviceOwnerDX9.cpp.obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="Source\Render\DX9\DeviceRecoveryDX9.cpp">
-      <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_Render_DX9_DeviceRecoveryDX9.cpp.obj</ObjectFileName>
-    </ClCompile>
     <ClCompile Include="Source\Render\DX9\DeviceStateDX9.cpp">
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Render_DX9_DeviceStateDX9.cpp.obj</ObjectFileName>
@@ -2433,10 +2389,6 @@
     <ClCompile Include="Source\Resource\ResourceAliases.cpp">
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Resource\ResourceAliases.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Resource_ResourceAliases.cpp.obj</ObjectFileName>
-    </ClCompile>
-    <ClCompile Include="Source\Resource\ResourceFailures.cpp">
-      <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Resource\ResourceFailures.cpp.h" %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_Resource_ResourceFailures.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Resource\ResourceMgr.cpp">
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Resource\ResourceMgr.cpp.h" %(AdditionalOptions)</AdditionalOptions>
@@ -3186,6 +3138,10 @@
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_UI_Party_UIJobSlotButton.cpp.obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="Source\UI\Party\UIMiniPartyInfoWnd.cpp">
+      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)Source_UI_Party_UIMiniPartyInfoWnd.cpp.obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="Source\UI\Party\UIMiniPartyWnd.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\UI\Party\UIMiniPartyWnd.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_UI_Party_UIMiniPartyWnd.cpp.obj</ObjectFileName>
@@ -3290,10 +3246,6 @@
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_UI_Shop_MerchantShopRefresh.cpp.obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="Source\UI\Shop\PriceColor.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_UI_Shop_PriceColor.cpp.obj</ObjectFileName>
-    </ClCompile>
     <ClCompile Include="Source\UI\Shop\PriceCommission.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_UI_Shop_PriceCommission.cpp.obj</ObjectFileName>
@@ -3309,10 +3261,6 @@
     <ClCompile Include="Source\UI\Shop\UIMerchantShopTitle.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\UI\Shop\UIMerchantShopTitle.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_UI_Shop_UIMerchantShopTitle.cpp.obj</ObjectFileName>
-    </ClCompile>
-    <ClCompile Include="Source\UI\Shop\UISerachStoreInfoWnd.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\UI\Shop\UISerachStoreInfoWnd.cpp.h" %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_UI_Shop_UISerachStoreInfoWnd.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\UI\Shortcuts\NormalItemSlotLoad.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
@@ -3410,10 +3358,6 @@
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\UI\StylingShop\UIStylingShopWnd.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_UI_StylingShop_UIStylingShopWnd.cpp.obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="Source\UI\Text\ColoredText.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\UI\Text\ColoredText.cpp.h" %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_UI_Text_ColoredText.cpp.obj</ObjectFileName>
-    </ClCompile>
     <ClCompile Include="Source\UI\Text\ItemLinkDisplay.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\UI\Text\ItemLinkDisplay.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_UI_Text_ItemLinkDisplay.cpp.obj</ObjectFileName>
@@ -3421,10 +3365,6 @@
     <ClCompile Include="Source\UI\Text\PixelTextWrapping.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_UI_Text_PixelTextWrapping.cpp.obj</ObjectFileName>
-    </ClCompile>
-    <ClCompile Include="Source\UI\Text\TextLinkInfo.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\UI\Text\TextLinkInfo.cpp.h" %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_UI_Text_TextLinkInfo.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\UI\Text\TextMarkup.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\UI\Text\TextMarkup.cpp.h" %(AdditionalOptions)</AdditionalOptions>
@@ -3518,9 +3458,17 @@
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\UI\Window\UIControl.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_UI_Window_UIControl.cpp.obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="Source\UI\Window\UIEditBoxControl.cpp">
+      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)Source_UI_Window_UIEditBoxControl.cpp.obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="Source\UI\Window\UIFrameWnd.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\UI\Window\UIFrameWnd.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_UI_Window_UIFrameWnd.cpp.obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="Source\UI\Window\UIImageTextButtonControl.cpp">
+      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)Source_UI_Window_UIImageTextButtonControl.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\UI\Window\UIRadioItem.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\UI\Window\UIRadioItem.cpp.h" %(AdditionalOptions)</AdditionalOptions>
@@ -3538,6 +3486,10 @@
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_UI_Window_UITab.cpp.obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="Source\UI\Window\UITextButtonControl.cpp">
+      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\UI\Window\UITextButtonControl.cpp.h" %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)Source_UI_Window_UITextButtonControl.cpp.obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="Source\UI\Window\UIWindow.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\UI\Window\UIWindow.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_UI_Window_UIWindow.cpp.obj</ObjectFileName>
@@ -3550,17 +3502,9 @@
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\UI\Window\UIWindowMgr.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_UI_Window_UIWindowMgr.cpp.obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="Source\UI\Window\WindowAncestry.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\UI\Window\WindowAncestry.cpp.h" %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_UI_Window_WindowAncestry.cpp.obj</ObjectFileName>
-    </ClCompile>
     <ClCompile Include="Source\UI\Window\WindowBackground.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_UI_Window_WindowBackground.cpp.obj</ObjectFileName>
-    </ClCompile>
-    <ClCompile Include="Source\UI\Window\WindowBorder.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_UI_Window_WindowBorder.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\UI\Window\WindowDialogs.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\UI\Window\WindowDialogs.cpp.h" %(AdditionalOptions)</AdditionalOptions>
@@ -3602,10 +3546,6 @@
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\UI\Window\WindowRetirement.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_UI_Window_WindowRetirement.cpp.obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="Source\UI\Window\WindowSprite.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\UI\Window\WindowSprite.cpp.h" %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_UI_Window_WindowSprite.cpp.obj</ObjectFileName>
-    </ClCompile>
     <ClCompile Include="Source\UI\Window\WindowTitlebar.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_UI_Window_WindowTitlebar.cpp.obj</ObjectFileName>
@@ -3613,10 +3553,6 @@
     <ClCompile Include="Source\Utility\AES.cpp">
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Utility\AES.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Utility_AES.cpp.obj</ObjectFileName>
-    </ClCompile>
-    <ClCompile Include="Source\Utility\Async\AsyncDiagnostic.cpp">
-      <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_Utility_Async_AsyncDiagnostic.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Utility\Async\NAsyncWork.cpp">
       <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
@@ -4124,6 +4060,7 @@
     <ClInclude Include="Source\Client\Stove\StovePCSDK.h" />
     <ClInclude Include="Source\Contents\Achievement\AchievementMgr.h" />
     <ClInclude Include="Source\Contents\Actors\AccessoryId.h" />
+    <ClInclude Include="Source\Contents\Actors\ActorEntry.h" />
     <ClInclude Include="Source\Contents\Actors\ActorEnums.h" />
     <ClInclude Include="Source\Contents\Actors\ActorNameCard.h" />
     <ClInclude Include="Source\Contents\Actors\ActorPickNode.h" />
@@ -4244,6 +4181,7 @@
     <ClInclude Include="Source\Contents\Effects\Skills\MappillarEffect.h" />
     <ClInclude Include="Source\Contents\Effects\Skills\MonsterSkillEffects.h" />
     <ClInclude Include="Source\Contents\Effects\Skills\NyanggrassEffect.h" />
+    <ClInclude Include="Source\Contents\Effects\Skills\PartyMemberEffects.h" />
     <ClInclude Include="Source\Contents\Effects\Skills\PokJukEffect.h" />
     <ClInclude Include="Source\Contents\Effects\Skills\PowderingEffect.h" />
     <ClInclude Include="Source\Contents\Effects\Skills\RainbowEffect.h" />
@@ -4314,6 +4252,7 @@
     <ClInclude Include="Source\Contents\Items\ItemNaming.h" />
     <ClInclude Include="Source\Contents\Items\ItemReformMgr.h" />
     <ClInclude Include="Source\Contents\Items\ItemResources.h" />
+    <ClInclude Include="Source\Contents\Items\ItemSlotRecords.h" />
     <ClInclude Include="Source\Contents\Items\ItemType.h" />
     <ClInclude Include="Source\Contents\Items\JobCodeForItem.h" />
     <ClInclude Include="Source\Contents\Items\NeoPackageItemMgr.h" />
@@ -4348,6 +4287,7 @@
     <ClInclude Include="Source\Contents\Movies\BinkMovie.h" />
     <ClInclude Include="Source\Contents\Movies\OpeningMovie.h" />
     <ClInclude Include="Source\Contents\Movies\BinkMovies.h" />
+    <ClInclude Include="Source\Contents\Navigation\NaviCell.h" />
     <ClInclude Include="Source\Contents\Navigation\NavigationManager.h" />
     <ClInclude Include="Source\Contents\Party\AdvenPartyInfo.h" />
     <ClInclude Include="Source\Contents\Party\AdventurerAgencyMgr.h" />
@@ -4379,6 +4319,7 @@
     <ClInclude Include="Source\Contents\Skills\ClientSkills.h" />
     <ClInclude Include="Source\Contents\Skills\GraffiSkill.h" />
     <ClInclude Include="Source\Contents\Skills\PlayerSkillBundle.h" />
+    <ClInclude Include="Source\Contents\Skills\SkillActionForms.h" />
     <ClInclude Include="Source\Contents\Skills\SkillId.h" />
     <ClInclude Include="Source\Contents\Skills\SkillInfo.h" />
     <ClInclude Include="Source\Contents\Skills\SkillTreeScript.h" />
@@ -4390,6 +4331,7 @@
     <ClInclude Include="Source\Contents\Sound\SoundMgr.h" />
     <ClInclude Include="Source\Contents\Sprites\SpriteLayerDrawing.h" />
     <ClInclude Include="Source\Contents\Sprites\SpriteLayerOrder.h" />
+    <ClInclude Include="Source\Contents\Sprites\SpriteLayerResources.h" />
     <ClInclude Include="Source\Contents\Sprites\SpriteRidingOffset.h" />
     <ClInclude Include="Source\Contents\Sprites\SpriteRidingPolicy.h" />
     <ClInclude Include="Source\Contents\Store\MCStoreInfoBackup.h" />
@@ -4448,7 +4390,6 @@
     <ClInclude Include="Source\Linkage\Source\Client\Mode\LoginMode.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Client\Mode\ModeScreenshot.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Client\Replay\Replay.cpp.h" />
-    <ClInclude Include="Source\Linkage\Source\Client\Replay\ReplayPacketRecorder.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Client\Session\Session.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Client\Session\SessionAchievements.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Client\Session\SessionPredicates.cpp.h" />
@@ -4463,11 +4404,9 @@
     <ClInclude Include="Source\Linkage\Source\Contents\Actors\ActorPickNode.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Actors\CharacterRender.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Actors\GameActor.cpp.h" />
-    <ClInclude Include="Source\Linkage\Source\Contents\Actors\GameObject.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Actors\MercenaryAI.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Actors\Player.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Actors\PlayerNameDictionary.cpp.h" />
-    <ClInclude Include="Source\Linkage\Source\Contents\Actors\RenderObject.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Actors\Resources\EquipmentResources.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Actors\Resources\HeadResources.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Actors\Resources\RobeResources.cpp.h" />
@@ -4509,7 +4448,6 @@
     <ClInclude Include="Source\Linkage\Source\Contents\Effects\Skills\Level150Effect.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Effects\Skills\MeteorEffect.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Effects\Skills\MonsterSkillEffects.cpp.h" />
-    <ClInclude Include="Source\Linkage\Source\Contents\Effects\Skills\PartyMemberEffects.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Effects\Skills\PowderingEffect.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Emblems\EmblemCache.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Emblems\EmblemDataDownloadAsyncWork.cpp.h" />
@@ -4536,11 +4474,9 @@
     <ClInclude Include="Source\Linkage\Source\Contents\Items\ChangeMaterialMgr.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Items\ClientItemLists.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Items\EnchantMgr.cpp.h" />
-    <ClInclude Include="Source\Linkage\Source\Contents\Items\ItemDescription.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Items\ItemInfo.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Items\ItemInfoMgr.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Items\ItemLink.cpp.h" />
-    <ClInclude Include="Source\Linkage\Source\Contents\Items\ItemNaming.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Items\ItemReformMgr.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Items\ItemResources.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Items\JobCodeForItem.cpp.h" />
@@ -4570,13 +4506,9 @@
     <ClInclude Include="Source\Linkage\Source\Contents\Movement\Pathfinding.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Movement\TerrainPathSearch.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Movies\BinkMovies.cpp.h" />
-    <ClInclude Include="Source\Linkage\Source\Contents\Navigation\NavigationCandidates.cpp.h" />
-    <ClInclude Include="Source\Linkage\Source\Contents\Navigation\NavigationDestinations.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Navigation\NavigationGraph.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Navigation\NavigationLink.cpp.h" />
-    <ClInclude Include="Source\Linkage\Source\Contents\Navigation\NavigationRequest.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Navigation\NavigationRoute.cpp.h" />
-    <ClInclude Include="Source\Linkage\Source\Contents\Navigation\NavigationSource.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Navigation\NpcLocationRadius.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Party\AdventurerAgencyMgr.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Party\AgencyRequests.cpp.h" />
@@ -4681,7 +4613,6 @@
     <ClInclude Include="Source\Linkage\Source\Resource\Models\ModelResource.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Resource\Models\RmaResource.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Resource\ResourceAliases.cpp.h" />
-    <ClInclude Include="Source\Linkage\Source\Resource\ResourceFailures.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Resource\ResourceMgr.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Resource\Sprites\ActionResource.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Resource\Sprites\ImfResource.cpp.h" />
@@ -4809,7 +4740,6 @@
     <ClInclude Include="Source\Linkage\Source\UI\Shop\UIBartermarketWnd.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Shop\UIExpandedBartermarketWnd.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Shop\UIMerchantShopTitle.cpp.h" />
-    <ClInclude Include="Source\Linkage\Source\UI\Shop\UISerachStoreInfoWnd.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Shortcuts\ShortcutControls.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Shortcuts\ShortcutCooldowns.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Shortcuts\ShortcutDrop.cpp.h" />
@@ -4823,9 +4753,7 @@
     <ClInclude Include="Source\Linkage\Source\UI\Status\UIJobListWnd.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Status\UIPetEvolutionWnd.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\StylingShop\UIStylingShopWnd.cpp.h" />
-    <ClInclude Include="Source\Linkage\Source\UI\Text\ColoredText.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Text\ItemLinkDisplay.cpp.h" />
-    <ClInclude Include="Source\Linkage\Source\UI\Text\TextLinkInfo.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Text\TextMarkup.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Text\TextTagRegistry.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Text\UIBalloonText.cpp.h" />
@@ -4845,10 +4773,10 @@
     <ClInclude Include="Source\Linkage\Source\UI\Window\UIFrameWnd.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Window\UIRadioItem.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Window\UIRegisterMgr.cpp.h" />
+    <ClInclude Include="Source\Linkage\Source\UI\Window\UITextButtonControl.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Window\UIWindow.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Window\UIWindowFactory.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Window\UIWindowMgr.cpp.h" />
-    <ClInclude Include="Source\Linkage\Source\UI\Window\WindowAncestry.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Window\WindowDialogs.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Window\WindowFrameUpdate.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Window\WindowMgrState.cpp.h" />
@@ -4857,7 +4785,6 @@
     <ClInclude Include="Source\Linkage\Source\UI\Window\WindowOverlay.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Window\WindowRegistration.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Window\WindowRetirement.cpp.h" />
-    <ClInclude Include="Source\Linkage\Source\UI\Window\WindowSprite.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Utility\AES.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Utility\ClientUtility.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Utility\Async\NAsyncWorkMgr.cpp.h" />
@@ -4882,19 +4809,24 @@
     <ClInclude Include="Source\Network\Http\CURLMgr.h" />
     <ClInclude Include="Source\Network\Http\CURLPostHander.h" />
     <ClInclude Include="Source\Network\NIPAddr.h" />
+    <ClInclude Include="Source\Network\Packets\ActiveQuestPacket.h" />
     <ClInclude Include="Source\Network\Packets\ActorEntryPacket.h" />
     <ClInclude Include="Source\Network\Packets\ActorNamePacket.h" />
     <ClInclude Include="Source\Network\Packets\ClientOptionPacket.h" />
+    <ClInclude Include="Source\Network\Packets\ContactNpcPacket.h" />
     <ClInclude Include="Source\Network\Packets\ExecutableDigestPacket.h" />
     <ClInclude Include="Source\Network\Packets\GameTickPacket.h" />
+    <ClInclude Include="Source\Network\Packets\InventoryTabPacket.h" />
     <ClInclude Include="Source\Network\Packets\ModeResultEnums.h" />
     <ClInclude Include="Source\Network\Packets\NoticeEnums.h" />
     <ClInclude Include="Source\Network\Packets\PacketId.h" />
     <ClInclude Include="Source\Network\Packets\PacketLengths.h" />
     <ClInclude Include="Source\Network\Packets\PacketRegistrations.inc" />
     <ClInclude Include="Source\Network\Packets\PartyJoinPacket.h" />
+    <ClInclude Include="Source\Network\Packets\ProgressPacket.h" />
     <ClInclude Include="Source\Network\Packets\UiOpenPacket.h" />
     <ClInclude Include="Source\Network\Packets\UseSkillPacket.h" />
+    <ClInclude Include="Source\Network\Packets\ZoneEnterPacket.h" />
     <ClInclude Include="Source\Network\TextEncoding.h" />
     <ClInclude Include="Source\Render\Device\DeviceSelection.h" />
     <ClInclude Include="Source\Render\Device\Direct3DErrors.h" />
@@ -4974,7 +4906,6 @@
     <ClInclude Include="Source\Resource\MSGSTRINGID.h" />
     <ClInclude Include="Source\Resource\Resource.h" />
     <ClInclude Include="Source\Resource\ResourceByteReader.h" />
-    <ClInclude Include="Source\Resource\ResourceFailures.h" />
     <ClInclude Include="Source\Resource\ResourceMgr.h" />
     <ClInclude Include="Source\Resource\ResourcePreload.h" />
     <ClInclude Include="Source\Resource\Sprites\ActionResource.h" />
@@ -5256,7 +5187,6 @@
     <ClInclude Include="Source\UI\Rodex\UIRodexComposeWnd.h" />
     <ClInclude Include="Source\UI\Rodex\UIRodexContentsWnd.h" />
     <ClInclude Include="Source\UI\Rodex\UIRodexInboxWnd.h" />
-    <ClInclude Include="Source\UI\RuneSystem\UIRuneSystemWindows.h" />
     <ClInclude Include="Source\UI\RuneSystem\UIRuneSystemWnd.h" />
     <ClInclude Include="Source\UI\SelectPackageItemBox\SelectPackageItemBox.h" />
     <ClInclude Include="Source\UI\SelectPackageItemBox\UIPackageBoxNameList.h" />
@@ -5378,6 +5308,7 @@
     <ClInclude Include="Source\Utility\Math\AffineMatrix.h" />
     <ClInclude Include="Source\Utility\Math\ClientAngles.h" />
     <ClInclude Include="Source\Utility\Math\Int64Math.h" />
+    <ClInclude Include="Source\Utility\Math\Plane3d.h" />
     <ClInclude Include="Source\Utility\Math\RadialGrid.h" />
     <ClInclude Include="Source\Utility\Math\RayTriangle.h" />
     <ClInclude Include="Source\Utility\Math\Vector3d.h" />
@@ -5429,17 +5360,14 @@
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\decode_traits.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\detail\endian.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\detail\grisu3.hpp" />
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\detail\heap_string.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\detail\optional.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\detail\parse_number.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\detail\span.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\detail\string_view.hpp" />
+    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\detail\string_wrapper.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\detail\write_number.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\encode_json.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\encode_traits.hpp" />
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\extension_traits.hpp" />
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\item_event_reader.hpp" />
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\item_event_visitor.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\json.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\json_array.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\json_content_handler.hpp" />
@@ -5459,15 +5387,18 @@
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\json_type.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\json_type_traits.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\json_visitor.hpp" />
+    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\json_visitor2.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\pretty_print.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\ser_context.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\sink.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\source.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\source_adaptor.hpp" />
+    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\staj2_cursor.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\staj_cursor.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\staj_iterator.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\tag_type.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\text_source_adaptor.hpp" />
+    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\traits_extension.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\typed_array_view.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\unicode_traits.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons\uri.hpp" />
@@ -5486,10 +5417,10 @@
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\bson\encode_bson.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\cbor\cbor.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\cbor\cbor_cursor.hpp" />
+    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\cbor\cbor_cursor2.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\cbor\cbor_detail.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\cbor\cbor_encoder.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\cbor\cbor_error.hpp" />
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\cbor\cbor_event_reader.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\cbor\cbor_options.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\cbor\cbor_parser.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\cbor\cbor_reader.hpp" />
@@ -5520,26 +5451,25 @@
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonpath\jsonpath_utilities.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonpointer\jsonpointer.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonpointer\jsonpointer_error.hpp" />
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\compilation_context.hpp" />
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\draft7\keyword_factory.hpp" />
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\draft7\schema_draft7.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\format_validator.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\json_validator.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\jsonschema.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\jsonschema_error.hpp" />
+    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\jsonschema_version.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\keyword_validator.hpp" />
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\keywords.hpp" />
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\schema.hpp" />
+    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\keyword_validator_factory.hpp" />
+    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\schema_draft7.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\schema_location.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\schema_version.hpp" />
+    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\jsonschema\subschema.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\mergepatch\mergepatch.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\msgpack\decode_msgpack.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\msgpack\encode_msgpack.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\msgpack\msgpack.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\msgpack\msgpack_cursor.hpp" />
+    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\msgpack\msgpack_cursor2.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\msgpack\msgpack_encoder.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\msgpack\msgpack_error.hpp" />
-    <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\msgpack\msgpack_event_reader.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\msgpack\msgpack_options.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\msgpack\msgpack_parser.hpp" />
     <ClInclude Include="ThirdParty\jsoncons\include\jsoncons_ext\msgpack\msgpack_reader.hpp" />

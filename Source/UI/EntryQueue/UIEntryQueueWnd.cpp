@@ -466,8 +466,9 @@ void UIEntryQueueWnd::OnCreate(int width, int height) {
   g_entryQueueMgr->current = first->second;
 
   const char* labels[7] = {
-    LookupMessage(MSI_BATTLEFIELD_DP_TITLE), LookupMessage(MSI_BATTLEFIELD_DP_AIM), LookupMessage(MSI_BATTLEFIELD_DP_MEMBER), LookupMessage(MSI_BATTLEFIELD_DP_REQUIRED),
-    LookupMessage(MSI_BATTLEFIELD_DP_WIN), LookupMessage(MSI_BATTLEFIELD_DP_DRAW), LookupMessage(MSI_BATTLEFIELD_DP_LOSS),
+    LookupMessage(MSI_BATTLEFIELD_DP_TITLE),    LookupMessage(MSI_BATTLEFIELD_DP_AIM), LookupMessage(MSI_BATTLEFIELD_DP_MEMBER),
+    LookupMessage(MSI_BATTLEFIELD_DP_REQUIRED), LookupMessage(MSI_BATTLEFIELD_DP_WIN), LookupMessage(MSI_BATTLEFIELD_DP_DRAW),
+    LookupMessage(MSI_BATTLEFIELD_DP_LOSS),
   };
   int index = 0;
   for (int y = 165; y < 305; ++index, y += 20) {
@@ -537,7 +538,9 @@ void UIEntryQueueWnd::Paint() {
     }
   }
 
-  this->DrawShadowedText(10, 23, LookupMessage(MSI_BATTLEFIELD_LIST2), static_cast<int>(std::strlen(LookupMessage(MSI_BATTLEFIELD_LIST2))), 0, 0xC0C0C0, 0, 12, 0);
+  this->DrawShadowedText(
+    10, 23, LookupMessage(MSI_BATTLEFIELD_LIST2), static_cast<int>(std::strlen(LookupMessage(MSI_BATTLEFIELD_LIST2))), 0, 0xC0C0C0, 0, 12, 0
+  );
 }
 
 // OFFSET: 0x00BA7440
@@ -750,3 +753,32 @@ void UIEntryQueueHelpWnd::OnCreate(int width, int height) {
 // OFFSET: 0x00BA3990
 // FUNCTION: fn_51254
 UIEntryQueueHelpWnd::~UIEntryQueueHelpWnd() = default;
+
+namespace Concurrency {
+namespace details {
+
+class _UnrealizedChore;
+
+template <typename T>
+class Mailbox {
+private:
+  struct Segment;
+
+  class Slot {
+  private:
+    Slot(Segment* segment, unsigned int index);
+
+    /* 0000 */ Segment* m_segment;
+    /* 0004 */ unsigned int m_index;
+  };
+};
+
+// OFFSET: 0x00BA7BD0
+// FUNCTION: fn_19714
+template <>
+Mailbox<_UnrealizedChore>::Slot::Slot(Segment* segment, unsigned int index)
+    : m_segment(segment), m_index(index) {
+}
+
+}
+}

@@ -133,7 +133,7 @@ void CUIListBoxEx<EnchantUI::CUIEnchantItem, EnchantUI::CEnchantItemData>::Highl
 // OFFSET: 0x00A01FB0
 // FUNCTION: fn_14836
 template <>
-void CUIListBoxEx<EnchantUI::CUIEnchantItem, EnchantUI::CEnchantItemData>::AddNewItem() {
+void CUIListBoxEx<EnchantUI::CUIEnchantItem, EnchantUI::CEnchantItemData>::RebuildItems() {
   if (this->itemWidth <= 0 || this->rowHeight <= 0) {
     return;
   }
@@ -151,7 +151,7 @@ void CUIListBoxEx<EnchantUI::CUIEnchantItem, EnchantUI::CEnchantItemData>::AddNe
     }
     this->items.resize(count);
     for (EnchantUI::CUIEnchantItem*& slot : this->items) {
-      slot = this->CreateItem();
+      slot = this->AddNewItem();
     }
   }
 
@@ -162,7 +162,7 @@ void CUIListBoxEx<EnchantUI::CUIEnchantItem, EnchantUI::CEnchantItemData>::AddNe
 // OFFSET: 0x00A020C0
 // FUNCTION: fn_14837
 template <>
-void CUIListBoxEx<EnchantUI::CUITargetItem, ITEM_INFO>::AddNewItem() {
+void CUIListBoxEx<EnchantUI::CUITargetItem, ITEM_INFO>::RebuildItems() {
   if (this->itemWidth <= 0 || this->rowHeight <= 0) {
     return;
   }
@@ -180,7 +180,7 @@ void CUIListBoxEx<EnchantUI::CUITargetItem, ITEM_INFO>::AddNewItem() {
     }
     this->items.resize(count);
     for (EnchantUI::CUITargetItem*& slot : this->items) {
-      slot = this->CreateItem();
+      slot = this->AddNewItem();
     }
   }
 
@@ -316,7 +316,7 @@ void CUIEnchantItem::OnCreate(int width, int height) {
   this->name->Move(28, 9);
   this->name->SetText("");
   this->name->SetFitText(1);
-  this->name->SetAlign(0, 6);
+  this->name->SetAlign(TA_LEFT, TA_CENTER);
   {
     // GLOBAL: gl_25222
     this->name->SetFont(std::string(OBFUSCATE_TEXT("Gulim", 0x39FF7FB50DEB998FULL)));
@@ -354,7 +354,7 @@ void CUITargetItem::OnCreate(int width, int height) {
   this->targetText->Move(38, 23);
   this->targetText->SetText("");
   this->targetText->SetFitText(1);
-  this->targetText->SetAlign(0, 0);
+  this->targetText->SetAlign(TA_LEFT, TA_TOP);
   {
     // GLOBAL: gl_25224
     this->targetText->SetFont(std::string(OBFUSCATE_TEXT("Gulim", 0xC517FB932D95BB6DULL)));
@@ -416,7 +416,7 @@ void CUIIngredient::OnCreate(int width, int height) {
   this->ownedText->Move(30, 17);
   this->ownedText->SetText("");
   this->ownedText->SetFitText(0);
-  this->ownedText->SetAlign(6, 6);
+  this->ownedText->SetAlign(TA_CENTER, TA_CENTER);
   {
     // GLOBAL: gl_25227
     this->ownedText->SetFont(std::string(OBFUSCATE_TEXT("Gulim", 0xBF2B4B31397FF5A7ULL)));
@@ -433,7 +433,7 @@ void CUIIngredient::OnCreate(int width, int height) {
   this->requiredText->Move(30, 31);
   this->requiredText->SetText("");
   this->requiredText->SetFitText(0);
-  this->requiredText->SetAlign(6, 6);
+  this->requiredText->SetAlign(TA_CENTER, TA_CENTER);
   {
     // GLOBAL: gl_25228
     this->requiredText->SetFont(std::string(OBFUSCATE_TEXT("Gulim", 0x83EFBFBB37EDBDBDULL)));
@@ -669,7 +669,12 @@ void CUINormal::OnCreate(int width, int height) {
     // GLOBAL: gl_25232
     // GLOBAL: gl_25231
     // GLOBAL: gl_25230
-    firstButton->SetImages(std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_random_out.bmp", 0xF3CB6F7711A71B6DULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_random_pressed.bmp", 0x839B27DF8F5967B3ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_random_out.bmp", 0x9FED7DA189490D5DULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_random_disable.bmp", 0x452FEF0D7FC95565ULL)));
+    firstButton->SetImages(
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_random_out.bmp", 0xF3CB6F7711A71B6DULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_random_pressed.bmp", 0x839B27DF8F5967B3ULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_random_out.bmp", 0x9FED7DA189490D5DULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_random_disable.bmp", 0x452FEF0D7FC95565ULL))
+    );
   }
   this->tab->AddChild(firstButton);
 
@@ -683,7 +688,12 @@ void CUINormal::OnCreate(int width, int height) {
     // GLOBAL: gl_25236
     // GLOBAL: gl_25235
     // GLOBAL: gl_25234
-    secondButton->SetImages(std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_confirm_out.bmp", 0x176F138D5DD7F365ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_confirm_pressed.bmp", 0xFBD599E117C547C1ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_confirm_out.bmp", 0x0F41EBBDA32D1B17ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_confirm_disable.bmp", 0x2D51E3B7236175EDULL)));
+    secondButton->SetImages(
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_confirm_out.bmp", 0x176F138D5DD7F365ULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_confirm_pressed.bmp", 0xFBD599E117C547C1ULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_confirm_out.bmp", 0x0F41EBBDA32D1B17ULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_confirm_disable.bmp", 0x2D51E3B7236175EDULL))
+    );
   }
   this->tab->AddChild(secondButton);
 
@@ -713,7 +723,12 @@ void CUISlot::OnCreate(int width, int height) {
     // GLOBAL: gl_25191
     // GLOBAL: gl_25190
     // GLOBAL: gl_25189
-    this->radioButton->SetImages(std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\btn_socket_out.bmp", 0x23BBD58F8B5FF5C9ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\btn_socket_select.bmp", 0x0B7109397F6B1387ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\btn_socket_over.bmp", 0x03772763F96D9DA5ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\btn_socket_out.bmp", 0x17A9E5BF39AD4737ULL)));
+    this->radioButton->SetImages(
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\btn_socket_out.bmp", 0x23BBD58F8B5FF5C9ULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\btn_socket_select.bmp", 0x0B7109397F6B1387ULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\btn_socket_over.bmp", 0x03772763F96D9DA5ULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\btn_socket_out.bmp", 0x17A9E5BF39AD4737ULL))
+    );
   }
   {
     CUIRadioButton* radioButton = this->radioButton;
@@ -750,7 +765,10 @@ void CUISlot::OnCreate(int width, int height) {
   {
     // GLOBAL: gl_25195
     // GLOBAL: gl_25194
-    this->description->SetScrollBarButtonImages(std::string(OBFUSCATE_TEXT("유저인터페이스\\scroll0up.bmp", 0xCD8F077123FB7D6FULL)), std::string(OBFUSCATE_SOURCE_TEXT("유저인터페이스\\scroll0down.bmp", 0x9949BFD527532943ULL)));
+    this->description->SetScrollBarButtonImages(
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\scroll0up.bmp", 0xCD8F077123FB7D6FULL)),
+      std::string(OBFUSCATE_SOURCE_TEXT("유저인터페이스\\scroll0down.bmp", 0x9949BFD527532943ULL))
+    );
   }
   {
     // GLOBAL: gl_25196
@@ -760,7 +778,11 @@ void CUISlot::OnCreate(int width, int height) {
     // GLOBAL: gl_25199
     // GLOBAL: gl_25198
     // GLOBAL: gl_25197
-    this->description->SetScrollBarThumbImages(std::string(OBFUSCATE_TEXT("유저인터페이스\\scroll0bar_up.bmp", 0xD97D5DBDBB2F2709ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\scroll0bar_mid.bmp", 0xA5FD29D7AB6DC59FULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\scroll0bar_down.bmp", 0xF14F79170939C7F1ULL)));
+    this->description->SetScrollBarThumbImages(
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\scroll0bar_up.bmp", 0xD97D5DBDBB2F2709ULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\scroll0bar_mid.bmp", 0xA5FD29D7AB6DC59FULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\scroll0bar_down.bmp", 0xF14F79170939C7F1ULL))
+    );
   }
   this->AddChild(this->description);
 }
@@ -793,7 +815,12 @@ void CUIUpgrade::OnCreate(int width, int height) {
     // GLOBAL: gl_25242
     // GLOBAL: gl_25241
     // GLOBAL: gl_25240
-    firstButton->SetImages(std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_random_out.bmp", 0x4F99DF03C3EF31B7ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_random_pressed.bmp", 0x9171997D6963C9F7ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_random_out.bmp", 0xCFF3899D95AF355FULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_random_disable.bmp", 0xE52DF30DCBAF7125ULL)));
+    firstButton->SetImages(
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_random_out.bmp", 0x4F99DF03C3EF31B7ULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_random_pressed.bmp", 0x9171997D6963C9F7ULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_random_out.bmp", 0xCFF3899D95AF355FULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_random_disable.bmp", 0xE52DF30DCBAF7125ULL))
+    );
   }
   this->tab->AddChild(firstButton);
 
@@ -807,7 +834,12 @@ void CUIUpgrade::OnCreate(int width, int height) {
     // GLOBAL: gl_25246
     // GLOBAL: gl_25245
     // GLOBAL: gl_25244
-    secondButton->SetImages(std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_confirm_out.bmp", 0x4F637DC51307B759ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_confirm_pressed.bmp", 0x2DCB7567394DC1ABULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_confirm_out.bmp", 0xB39FA7917BCFBB8DULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_confirm_disable.bmp", 0x8D1D0FF1AF2B13F7ULL)));
+    secondButton->SetImages(
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_confirm_out.bmp", 0x4F637DC51307B759ULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_confirm_pressed.bmp", 0x2DCB7567394DC1ABULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_confirm_out.bmp", 0xB39FA7917BCFBB8DULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_confirm_disable.bmp", 0x8D1D0FF1AF2B13F7ULL))
+    );
   }
   this->tab->AddChild(secondButton);
 
@@ -851,7 +883,7 @@ void CUIUpgradeEnchantPage::SetSlot(int value) {
 // FUNCTION: fn_14972
 int CUIEnchantPage::FindEmptySlot() {
   const ITEM_INFO* info = this->gameItem->GetItemInfo();
-  const std::vector<int>& slots = this->enchantInfo->slots;
+  const std::vector<uint32_t>& slots = this->enchantInfo->slots;
   auto it = std::find_if(slots.begin(), slots.end(), [item = *info](int slot) {
     if (slot >= 4) {
       return true;
@@ -1419,9 +1451,10 @@ bool CUINormalPerfect::LoadEnchantList() {
 
   for (const auto& entry : (*option)->perfectEnchants) {
     const bool lackZeny = g_session.m_zeny < entry.second.cost;
-    const bool lackMaterial = std::any_of(entry.second.materials.begin(), entry.second.materials.end(), [](const std::pair<const int, int>& material) {
-      return static_cast<unsigned int>(g_session.GetInventoryItemCount(material.first)) < static_cast<unsigned int>(material.second);
-    });
+    const bool lackMaterial =
+      std::any_of(entry.second.materials.begin(), entry.second.materials.end(), [](const std::pair<const int, unsigned long>& material) {
+        return static_cast<unsigned int>(g_session.GetInventoryItemCount(material.first)) < material.second;
+      });
     const bool frozen = lackZeny || lackMaterial;
     this->enchantList->AddData({entry.first, frozen}, false);
   }
@@ -1717,9 +1750,10 @@ bool CUIUpgradePerfect::LoadEnchantList() {
 
   for (const auto& entry : base->second.enchants) {
     const bool lackZeny = g_session.m_zeny < entry.second.cost;
-    const bool lackMaterial = std::any_of(entry.second.materials.begin(), entry.second.materials.end(), [](const std::pair<const int, int>& material) {
-      return static_cast<unsigned int>(g_session.GetInventoryItemCount(material.first)) < static_cast<unsigned int>(material.second);
-    });
+    const bool lackMaterial =
+      std::any_of(entry.second.materials.begin(), entry.second.materials.end(), [](const std::pair<const int, unsigned long>& material) {
+        return static_cast<unsigned int>(g_session.GetInventoryItemCount(material.first)) < material.second;
+      });
     const bool frozen = lackZeny || lackMaterial;
     this->enchantList->AddData({entry.first, frozen}, false);
   }
@@ -1785,7 +1819,12 @@ void CUIEnchantPage::OnCreate(int width, int height) {
     // GLOBAL: gl_25262
     // GLOBAL: gl_25261
     // GLOBAL: gl_25260
-    this->enchantList->SetImages(std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\btn_enc_item.bmp", 0xAD075B8DB599F1CDULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\btn_enc_item_press.bmp", 0x2F8B0F37118D157FULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\btn_enc_item_over.bmp", 0x35E5656B5DEDCD75ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\btn_enc_item.bmp", 0x4941FD9F21BBB9FDULL)));
+    this->enchantList->SetImages(
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\btn_enc_item.bmp", 0xAD075B8DB599F1CDULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\btn_enc_item_press.bmp", 0x2F8B0F37118D157FULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\btn_enc_item_over.bmp", 0x35E5656B5DEDCD75ULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\btn_enc_item.bmp", 0x4941FD9F21BBB9FDULL))
+    );
   }
   {
     auto* const list = this->enchantList;
@@ -1798,7 +1837,10 @@ void CUIEnchantPage::OnCreate(int width, int height) {
   {
     // GLOBAL: gl_25265
     // GLOBAL: gl_25264
-    this->enchantList->SetScrollBarButtonImages(std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\scroll_arrow_up.bmp", 0xE7978FB5A94DD7FDULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\scroll_arrow_dowm.bmp", 0xB7FD8F670FC7B96BULL)));
+    this->enchantList->SetScrollBarButtonImages(
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\scroll_arrow_up.bmp", 0xE7978FB5A94DD7FDULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\scroll_arrow_dowm.bmp", 0xB7FD8F670FC7B96BULL))
+    );
   }
   {
     // GLOBAL: gl_25266
@@ -1808,7 +1850,7 @@ void CUIEnchantPage::OnCreate(int width, int height) {
     // GLOBAL: gl_25267
     this->enchantList->SetScrollBarThumbImage(std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\scroll_btn.bmp", 0x7115D9F973F913C9ULL)));
   }
-  this->enchantList->AddNewItem();
+  this->enchantList->RebuildItems();
   this->AddChild(this->enchantList);
 
   this->costText = new CUIStaticText;
@@ -1816,7 +1858,7 @@ void CUIEnchantPage::OnCreate(int width, int height) {
   this->costText->Move(150, 309);
   this->costText->SetText("");
   this->costText->SetFitText(0);
-  this->costText->SetAlign(2, 6);
+  this->costText->SetAlign(TA_RIGHT, TA_CENTER);
   {
     // GLOBAL: gl_25268
     this->costText->SetFont(std::string(OBFUSCATE_TEXT("Gulim", 0xE55723712993051DULL)));
@@ -1914,7 +1956,11 @@ void CUIEnchantUI::OnCreate(int width, int height) {
     // GLOBAL: gl_25284
     // GLOBAL: gl_25283
     // GLOBAL: gl_25282
-    this->titleBar->SetImages(std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\titlebar_left.bmp", 0x2FEB8739E5975BD1ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\titlebar_mid.bmp", 0x6BA1C1132F033B75ULL)), std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\titlebar_right.bmp", 0xA12DAB392545D72FULL)));
+    this->titleBar->SetImages(
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\titlebar_left.bmp", 0x2FEB8739E5975BD1ULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\titlebar_mid.bmp", 0x6BA1C1132F033B75ULL)),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\titlebar_right.bmp", 0xA12DAB392545D72FULL))
+    );
   }
   this->AddChild(this->titleBar);
 
@@ -1923,7 +1969,7 @@ void CUIEnchantUI::OnCreate(int width, int height) {
   title->Move(18, 0);
   title->SetText("");
   title->SetFitText(0);
-  title->SetAlign(0, 6);
+  title->SetAlign(TA_LEFT, TA_CENTER);
   {
     // GLOBAL: gl_25285
     title->SetFont(std::string(OBFUSCATE_TEXT("Gulim", 0x234977DDB54BC71DULL)));
@@ -1950,7 +1996,12 @@ void CUIEnchantUI::OnCreate(int width, int height) {
     // GLOBAL: gl_25288
     // GLOBAL: gl_25287
     // GLOBAL: gl_25286
-    closeButton->SetImages(std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\sys_close_off.bmp", 0xEF6D1D893F2B2DC5ULL)), OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\sys_close_on.bmp", 0x39A39F87DD5F535BULL), OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\sys_close_on.bmp", 0x6FE153231D879777ULL), std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\sys_close_off.bmp", 0xA597A7E7492B39D5ULL)));
+    closeButton->SetImages(
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\sys_close_off.bmp", 0xEF6D1D893F2B2DC5ULL)),
+      OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\sys_close_on.bmp", 0x39A39F87DD5F535BULL),
+      OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\sys_close_on.bmp", 0x6FE153231D879777ULL),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\basic_interface\\sys_close_off.bmp", 0xA597A7E7492B39D5ULL))
+    );
   }
   this->titleBar->SetSecondButton(closeButton);
 
@@ -1967,7 +2018,12 @@ void CUIEnchantUI::OnCreate(int width, int height) {
     // GLOBAL: gl_25292
     // GLOBAL: gl_25291
     // GLOBAL: gl_25290
-    this->targetList->SetImages(std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\bg_enc_gear.bmp", 0xFFABE3D5D1BBEF73ULL)), OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\bg_enc_gear_press.bmp", 0x0399459DAF454F0FULL), OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\bg_enc_gear_over.bmp", 0xD5A78DB38D8DAFABULL), std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\bg_enc_gear.bmp", 0x8783C33941E15117ULL)));
+    this->targetList->SetImages(
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\bg_enc_gear.bmp", 0xFFABE3D5D1BBEF73ULL)),
+      OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\bg_enc_gear_press.bmp", 0x0399459DAF454F0FULL),
+      OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\bg_enc_gear_over.bmp", 0xD5A78DB38D8DAFABULL),
+      std::string(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\bg_enc_gear.bmp", 0x8783C33941E15117ULL))
+    );
   }
   {
     auto* const list = this->targetList;
@@ -1980,7 +2036,10 @@ void CUIEnchantUI::OnCreate(int width, int height) {
   {
     // GLOBAL: gl_25295
     // GLOBAL: gl_25294
-    this->targetList->SetScrollBarButtonImages(OBFUSCATE_SOURCE_TEXT("유저인터페이스\\EnchantUI\\scroll_arrow_up.bmp", 0x271B45771F83DD9FULL), OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\scroll_arrow_dowm.bmp", 0xC70319B5EB61598FULL));
+    this->targetList->SetScrollBarButtonImages(
+      OBFUSCATE_SOURCE_TEXT("유저인터페이스\\EnchantUI\\scroll_arrow_up.bmp", 0x271B45771F83DD9FULL),
+      OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\scroll_arrow_dowm.bmp", 0xC70319B5EB61598FULL)
+    );
   }
   {
     // GLOBAL: gl_25296
@@ -1990,7 +2049,7 @@ void CUIEnchantUI::OnCreate(int width, int height) {
     // GLOBAL: gl_25297
     this->targetList->SetScrollBarThumbImage(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\scroll_btn.bmp", 0x01CB4F1DF9D3F931ULL));
   }
-  this->targetList->AddNewItem();
+  this->targetList->RebuildItems();
   this->AddChild(this->targetList);
 
   this->tab = new CUITab;
@@ -2008,7 +2067,12 @@ void CUIEnchantUI::OnCreate(int width, int height) {
     // GLOBAL: gl_25300
     // GLOBAL: gl_25299
     // GLOBAL: gl_25298
-    normalButton->SetImages(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_common_out.bmp", 0xC5B1BBCD9BC9C997ULL), OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_common_select.bmp", 0xC1BB8111EDD183E1ULL), OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_common_out.bmp", 0x1767DDE18D779D8BULL), OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_common_out.bmp", 0xE33F2FF779878559ULL));
+    normalButton->SetImages(
+      OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_common_out.bmp", 0xC5B1BBCD9BC9C997ULL),
+      OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_common_select.bmp", 0xC1BB8111EDD183E1ULL),
+      OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_common_out.bmp", 0x1767DDE18D779D8BULL),
+      OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_common_out.bmp", 0xE33F2FF779878559ULL)
+    );
   }
   this->tab->AddChild(normalButton);
 
@@ -2022,7 +2086,12 @@ void CUIEnchantUI::OnCreate(int width, int height) {
     // GLOBAL: gl_25304
     // GLOBAL: gl_25303
     // GLOBAL: gl_25302
-    upgradeButton->SetImages(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_grow_out.bmp", 0xF15F8785CDE369BFULL), OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_grow_select.bmp", 0x792FFD1325418FB5ULL), OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_grow_out.bmp", 0x49D33529F1556333ULL), OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_grow_out.bmp", 0x79E915E9AF6F55DDULL));
+    upgradeButton->SetImages(
+      OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_grow_out.bmp", 0xF15F8785CDE369BFULL),
+      OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_grow_select.bmp", 0x792FFD1325418FB5ULL),
+      OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_grow_out.bmp", 0x49D33529F1556333ULL),
+      OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_grow_out.bmp", 0x79E915E9AF6F55DDULL)
+    );
   }
   this->tab->AddChild(upgradeButton);
 
@@ -2036,7 +2105,12 @@ void CUIEnchantUI::OnCreate(int width, int height) {
     // GLOBAL: gl_25308
     // GLOBAL: gl_25307
     // GLOBAL: gl_25306
-    resetButton->SetImages(OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_reset_out.bmp", 0xB7AFBD2FD9FD7501ULL), OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_reset_select.bmp", 0x192D654D29337BE5ULL), OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_reset_out.bmp", 0xB3E307A5F753D5E3ULL), OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_reset_out.bmp", 0x0B23D10F2F49D72BULL));
+    resetButton->SetImages(
+      OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_reset_out.bmp", 0xB7AFBD2FD9FD7501ULL),
+      OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_reset_select.bmp", 0x192D654D29337BE5ULL),
+      OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_reset_out.bmp", 0xB3E307A5F753D5E3ULL),
+      OBFUSCATE_TEXT("유저인터페이스\\EnchantUI\\tab_enc_reset_out.bmp", 0x0B23D10F2F49D72BULL)
+    );
   }
   this->tab->AddChild(resetButton);
 
@@ -2091,7 +2165,9 @@ void CUIEnchantUI::OnCreate(int width, int height) {
   {
     // GLOBAL: gl_25316
     // GLOBAL: gl_25315
-    this->textViewer->SetScrollBarButtonImages(OBFUSCATE_TEXT("유저인터페이스\\scroll0up.bmp", 0x114901C7E37F6D49ULL), OBFUSCATE_TEXT("유저인터페이스\\scroll0down.bmp", 0x7D5D0F110B6B8371ULL));
+    this->textViewer->SetScrollBarButtonImages(
+      OBFUSCATE_TEXT("유저인터페이스\\scroll0up.bmp", 0x114901C7E37F6D49ULL), OBFUSCATE_TEXT("유저인터페이스\\scroll0down.bmp", 0x7D5D0F110B6B8371ULL)
+    );
   }
   {
     // GLOBAL: gl_25317
@@ -2101,7 +2177,10 @@ void CUIEnchantUI::OnCreate(int width, int height) {
     // GLOBAL: gl_25320
     // GLOBAL: gl_25319
     // GLOBAL: gl_25318
-    this->textViewer->SetScrollBarThumbImages(OBFUSCATE_TEXT("유저인터페이스\\scroll0bar_up.bmp", 0x3FA3AFA7035DE3FFULL), OBFUSCATE_TEXT("유저인터페이스\\scroll0bar_mid.bmp", 0x87E3D1C50D572DEFULL), OBFUSCATE_TEXT("유저인터페이스\\scroll0bar_down.bmp", 0x51BB39B763BBBD8DULL));
+    this->textViewer->SetScrollBarThumbImages(
+      OBFUSCATE_TEXT("유저인터페이스\\scroll0bar_up.bmp", 0x3FA3AFA7035DE3FFULL), OBFUSCATE_TEXT("유저인터페이스\\scroll0bar_mid.bmp", 0x87E3D1C50D572DEFULL),
+      OBFUSCATE_TEXT("유저인터페이스\\scroll0bar_down.bmp", 0x51BB39B763BBBD8DULL)
+    );
   }
   this->AddChild(this->textViewer);
 

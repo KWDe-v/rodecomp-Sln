@@ -12,7 +12,6 @@ inline std::list<unsigned long>::~list() noexcept {
 #include <vector>
 template __declspec(noinline) std::vector<unsigned int>::vector(const std::vector<unsigned int>&);
 template __declspec(noinline) void std::vector<unsigned int>::_Change_array(unsigned int* const, const std::size_t, const std::size_t);
-template __declspec(noinline) unsigned int* std::allocator<unsigned int>::allocate(const std::size_t);
 
 #include "Client/Application/Launcher.h"
 #include "Utility/Cipher/EncryptedName.h"
@@ -134,3 +133,17 @@ extern template CEnchantMgr* Singleton<CEnchantMgr>::GetInstance();
 // OFFSET: 0x004F83E0
 // FUNCTION: fn_52558
 template bool std::_Matcher<std::string::const_iterator, char, std::regex_traits<char>, std::string::const_iterator>::_Match_pat(std::_Node_base*);
+
+#include <functional>
+
+// OFFSET: 0x005AFE80
+// FUNCTION: fn_52509
+template std::function<CEfstAction*()>::~function() noexcept;
+
+// OFFSET: 0x005AFEE0
+// FUNCTION: fn_52504
+template std::function<CSkillAction*()>::~function() noexcept;
+
+// OFFSET: 0x005AFF40
+// FUNCTION: fn_52516
+template std::function<CSkillObjectAction*()>::~function() noexcept;

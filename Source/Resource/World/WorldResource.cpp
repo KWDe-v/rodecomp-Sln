@@ -47,10 +47,8 @@ namespace {
   }
 
   // INLINED
-  inline void SetLightColor(float color[3], vector3d value) {
-    color[0] = value.x;
-    color[1] = value.y;
-    color[2] = value.z;
+  inline void SetLightColor(vector3d& color, vector3d value) {
+    color = value;
   }
 }
 
@@ -317,9 +315,7 @@ bool C3dWorldRes::Load(const char* name) {
         auto* record = new WorldSoundRecord;
         std::strncpy(record->name, wire.name, 79);
         std::strncpy(record->file, wire.file, 79);
-        record->position[0] = wire.position.x;
-        record->position[1] = wire.position.y;
-        record->position[2] = wire.position.z;
+        record->position = wire.position;
         record->volume = wire.volume;
         record->width = wire.width;
         record->height = wire.height;
@@ -343,8 +339,8 @@ bool C3dWorldRes::Load(const char* name) {
   }
 
   input.Close();
-  SetLightColor(&g_weatherEffect.fog.r, this->ambient);
-  SetLightColor(&g_weatherEffect.color.r, this->diffuse);
+  SetLightColor(g_weatherEffect.fog, this->ambient);
+  SetLightColor(g_weatherEffect.color, this->diffuse);
   SetLightColor(g_weatherEffect.targetColor, this->diffuse);
 
   return true;

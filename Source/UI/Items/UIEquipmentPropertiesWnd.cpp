@@ -261,7 +261,7 @@ void CUIEquipmentPropertiesWnd::OnCreate(int width, int height) {
     const std::string top(OBFUSCATE_ARRAY_TEXT("유저인터페이스\\scroll0bar_up.bmp", 0x2FE993D1DDE1F197ULL, char));
     list->scrollBar->SetThumbImages(top, middle, bottom);
   }
-  this->list->AddNewItem();
+  this->list->RebuildItems();
   this->AddChild(this->list);
 
   this->tabs = new CUITab();
@@ -651,8 +651,10 @@ void CUIEquipmentPropertiesWnd::Paint() {
 // OFFSET: 0x00A0F1B0
 // FUNCTION: fn_15166
 void EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine::Paint() {
+  constexpr int labelColumnWidth = 44;
+  constexpr int separatorWidth = 1;
   this->ClearSurface((this->index & 1) ? this->oddRowColor : this->evenRowColor);
-  this->FillRegion(44, 0, 1, this->geometry.height, this->oddRowColor);
+  this->FillRegion(labelColumnWidth, 0, separatorWidth, this->geometry.height, this->oddRowColor);
 }
 
 // OFFSET: 0x00A0F1F0

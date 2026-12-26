@@ -1,6 +1,7 @@
 #include "Client/Application/ApplicationWindow.h"
 #include "Client/Mode/GameModeEnums.h"
 #include "Client/Mode/ModeMessage.h"
+#include "UI/Dialogs/MessageBoxType.h"
 #include "UI/Window/UIEnums.h"
 #include "UI/Window/WindowId.h"
 #include "Utility/Cipher/EncryptedName.h"
@@ -43,7 +44,9 @@ void OnStoveAllProductsFetched(Stove::PCSDK::CallbackResult callbackResult, cons
 void OnStoveInitialized(Stove::PCSDK::CallbackResult callbackResult);
 void OnStoveShutdown(Stove::PCSDK::CallbackResult callbackResult, Stove::PCSDK::Base::StovePCShutdown shutdown);
 void OnStovePurchaseStarted(Stove::PCSDK::CallbackResult callbackResult, Stove::PCSDK::IAP::StovePCPurchaseResult purchaseResult);
-void OnStovePurchaseConfirmed(Stove::PCSDK::CallbackResult callbackResult, bool purchased, int productCount, unsigned int count, int remainingCount, int resultCode);
+void OnStovePurchaseConfirmed(
+  Stove::PCSDK::CallbackResult callbackResult, bool purchased, int productCount, unsigned int count, int remainingCount, int resultCode
+);
 
 // STRING: st_01259
 const wchar_t g_stoveCategoryIdA[] = L"44C71118750747D";
@@ -160,6 +163,9 @@ struct ConfirmPurchaseCallback {
 // VTABLE: vt_01960
 class CUpdateWindowScheduler : public CSchedule {
 public:
+  // INLINED
+  ~CUpdateWindowScheduler() override {
+  }
   CUpdateWindowScheduler(const std::uint64_t& timestamp, const std::int64_t& interval, const WindowId& windowId, UIWindow* window, const int& scheduleType);
   void Process(const std::uint64_t& now) override;
 
@@ -182,7 +188,7 @@ CUpdateWindowScheduler::CUpdateWindowScheduler(const std::uint64_t& timestamp, c
 void CUpdateWindowScheduler::Process(const std::uint64_t&) {
   UIWindow* current = g_windowMgr.LookupWindow(this->windowId);
   if (current && current == this->window) {
-    current->SendMsg(nullptr, 60, 0, 0, 0, 0);
+    current->SendMsg(nullptr, UM_REFRESH, 0, 0, 0, 0);
   }
 
   this->active = false;
@@ -256,8 +262,8 @@ void ShutdownCallback::operator()(Stove::PCSDK::CallbackResult callbackResult, S
       const char* caption = OBFUSCATE_KEY_TEXT("메시지", 0x91E147EBBD47C39FULL);
       MessageBoxA(hWnd, message.c_str(), caption, MB_OK);
       g_modeMgr.currentMode->SendMsg(MM_QUIT, 0, 0, 0, 0);
-    } else if (g_modeMgr.state == 0) {
-      g_windowMgr.Confirm(message.c_str(), 0, true, true, 0, "메시지", 280, 120, 0);
+    } else if (g_modeMgr.state == MT_LOGIN) {
+      g_windowMgr.Confirm(message.c_str(), MESSAGE_BOX_OK, true, true, 0, "메시지", 280, 120, 0);
     } else {
       UIBroadcastBalloon* balloonWindow = g_modeMgr.GetGameMode()->EnsureBroadcastBalloon();
       if (balloonWindow != nullptr) {
@@ -308,8 +314,12 @@ void FetchProductsCallback::operator()(Stove::PCSDK::CallbackResult callbackResu
       const int guidQuantity = product.GetGuidQuantity();
       item.purchaseCount = product.GetPurchaseLimitCount() - guidQuantity;
       item.quantity = product.GetPurchaseLimitCount();
-      item.startTime = static_cast<__time32_t>(std::chrono::system_clock::to_time_t(std::chrono::system_clock::time_point(std::chrono::milliseconds(product.GetSaleBeginDate()))));
-      item.endTime = static_cast<__time32_t>(std::chrono::system_clock::to_time_t(std::chrono::system_clock::time_point(std::chrono::milliseconds(product.GetSaleEndDate()))));
+      item.startTime = static_cast<__time32_t>(
+        std::chrono::system_clock::to_time_t(std::chrono::system_clock::time_point(std::chrono::milliseconds(product.GetSaleBeginDate())))
+      );
+      item.endTime = static_cast<__time32_t>(
+        std::chrono::system_clock::to_time_t(std::chrono::system_clock::time_point(std::chrono::milliseconds(product.GetSaleEndDate())))
+      );
       g_session.AddInventoryCategoryItem(item, 9);
     }
   } else {
@@ -425,8 +435,12 @@ void CategoryProductsCallback::operator()(Stove::PCSDK::CallbackResult callbackR
         const int guidQuantity = product.GetGuidQuantity();
         item.purchaseCount = product.GetPurchaseLimitCount() - guidQuantity;
         item.quantity = product.GetPurchaseLimitCount();
-        item.startTime = static_cast<__time32_t>(std::chrono::system_clock::to_time_t(std::chrono::system_clock::time_point(std::chrono::milliseconds(product.GetSaleBeginDate()))));
-        item.endTime = static_cast<__time32_t>(std::chrono::system_clock::to_time_t(std::chrono::system_clock::time_point(std::chrono::milliseconds(product.GetSaleEndDate()))));
+        item.startTime = static_cast<__time32_t>(
+          std::chrono::system_clock::to_time_t(std::chrono::system_clock::time_point(std::chrono::milliseconds(product.GetSaleBeginDate())))
+        );
+        item.endTime = static_cast<__time32_t>(
+          std::chrono::system_clock::to_time_t(std::chrono::system_clock::time_point(std::chrono::milliseconds(product.GetSaleEndDate())))
+        );
         g_session.AddInventoryCategoryItem(item, 9);
       } else {
         if (product.GetPurchaseLimitCount() != 0 || 0 != product.GetSaleBeginDate() || 0 != product.GetSaleEndDate()) {
@@ -477,7 +491,10 @@ void InitializeCallback::operator()(Stove::PCSDK::CallbackResult callbackResult)
 // OFFSET: 0x0063D490
 // FUNCTION: fn_04790
 EncryptedName<129, 0x2D3B15774149D5DDULL>& PurchaseCheckingMessage::operator()() const {
-  OBFUSCATE_STRING_BODY("\xBE\xC6\xC0\xCC\xC5\xDB \xB1\xB8\xB8\xC5 \xC8\xAE\xC0\xCE \xC1\xDF\xC0\xD4\xB4\xCF\xB4\xD9....\x0A\x0A\x0A^ff0000\xC1\xD6\xC0\xC7! Stove \xC6\xE4\xC0\xCC\xC1\xF6\xBF\xA1\xBC\xAD \xB1\xB8\xB8\xC5 \xBF\xCF\xB7\xE1 \xC8\xC4 [\xC8\xAE\xC0\xCE] \xB9\xF6\xC6\xB0\xC0\xBB \xB4\xAD\xB7\xAF\xBE\xDF \xBE\xC6\xC0\xCC\xC5\xDB\xC0\xCC \xC1\xA4\xBB\xF3 \xC1\xF6\xB1\xDE\xB5\xCB\xB4\xCF\xB4\xD9.^000000", 0x2D3B15774149D5DDULL);
+  OBFUSCATE_STRING_BODY(
+    "\xBE\xC6\xC0\xCC\xC5\xDB \xB1\xB8\xB8\xC5 \xC8\xAE\xC0\xCE \xC1\xDF\xC0\xD4\xB4\xCF\xB4\xD9....\x0A\x0A\x0A^ff0000\xC1\xD6\xC0\xC7! Stove \xC6\xE4\xC0\xCC\xC1\xF6\xBF\xA1\xBC\xAD \xB1\xB8\xB8\xC5 \xBF\xCF\xB7\xE1 \xC8\xC4 [\xC8\xAE\xC0\xCE] \xB9\xF6\xC6\xB0\xC0\xBB \xB4\xAD\xB7\xAF\xBE\xDF \xBE\xC6\xC0\xCC\xC5\xDB\xC0\xCC \xC1\xA4\xBB\xF3 \xC1\xF6\xB1\xDE\xB5\xCB\xB4\xCF\xB4\xD9.^000000",
+    0x2D3B15774149D5DDULL
+  );
 }
 
 // OFFSET: 0x0063D5D0
@@ -618,12 +635,12 @@ void CStoveMgr::FetchUser() {
 // FUNCTION: fn_04799
 void CStoveMgr::StartPurchase(const std::vector<ITEM_INFO>& items) {
   Stove::PCSDK::IAP::StovePCStartPurchaseParam param;
-  param.CreateOrderProduct(static_cast<unsigned int>(items.size()));
+  param.CreateOrderProduct(items.size());
   int index = 0;
   for (const ITEM_INFO& item : items) {
     Stove::PCSDK::IAP::StovePCOrderProduct orderProduct;
     orderProduct.SetProductId(item.productId);
-    reinterpret_cast<Stove::PCSDK::IAP::StovePCChargeInfo&>(orderProduct).SetChargeDisplayDeductVal(static_cast<int>(item.price));
+    reinterpret_cast<Stove::PCSDK::IAP::StovePCChargeInfo&>(orderProduct).SetChargeDisplayDeductVal(item.price);
     reinterpret_cast<Stove::PCSDK::IAP::StovePCChargeInfo&>(orderProduct).SetChargeType(item.quantity);
     param.SetOrderProduct(index, &orderProduct);
     ++index;
@@ -652,7 +669,7 @@ void CStoveMgr::StartPurchase(const std::vector<ITEM_INFO>& items) {
     const auto& verbSource = verbSourceText.data;
     const char* verb = OBFUSCATE_DECRYPT(0x9B17C9EFDBB39F2FULL, verbSource);
     ShellExecuteA(nullptr, verb, file, parameters, nullptr, SW_SHOWNORMAL);
-    if (g_windowMgr.Confirm(PurchaseCheckingMessage()().Text(), 2, true, false, 0, "메시지", 250, 170, 0) == ID_YES) {
+    if (g_windowMgr.Confirm(PurchaseCheckingMessage()().Text(), MESSAGE_BOX_YES_NO, true, false, 0, "메시지", 250, 170, 0) == ID_YES) {
       IAP_ConfirmPurchase(this->m_purchaseId, OnStovePurchaseConfirmed);
       this->WaitForCallback();
     }

@@ -19,8 +19,6 @@ class UIEditCtrl;
 class UIListBoxNavi;
 class UIResizer;
 
-
-
 struct NavigationWindowInfo;
 
 class UINavigationWnd : public UIFrameWnd {
@@ -39,9 +37,9 @@ public:
   __declspec(noinline) void RefreshHeaderTexts(int mode);
   void RefreshRouteList();
   std::string MobAmountText(int flag);
-  void FillRouteList();
+  void FillSearchResults();
   bool LoadRoute(int index);
-  bool ClearHistory();
+  bool ClearRouteFiles();
   void ResetRouteColors();
   void AnimatePreview();
   void RestoreSearch();

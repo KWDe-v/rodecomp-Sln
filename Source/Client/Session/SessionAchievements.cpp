@@ -10,6 +10,7 @@
 
 #include "Resource/MSGSTRINGID.h"
 #include <algorithm>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -31,7 +32,6 @@ template __declspec(noinline) std::pair<int*, int*> std::_Partition_by_median_gu
 template __declspec(noinline) int* std::_Insertion_sort_unchecked<int*, JobTitleLess>(int* const, int* const, JobTitleLess);
 template __declspec(noinline) void std::_Make_heap_unchecked<int*, JobTitleLess>(int*, int*, JobTitleLess);
 template __declspec(noinline) void std::_Pop_heap_hole_by_index<int*, int, JobTitleLess>(int*, int, const int, int&&, JobTitleLess);
-
 
 // OFFSET: 0x00E05C10
 // FUNCTION: fn_23726
@@ -131,7 +131,7 @@ bool CSession::ToggleTrackedAchievement(int id) {
           objective.text = static_cast<const std::string&>(FormatOwnedString("- %s", info.rewards[i].text.c_str()));
         }
 
-        objective.completed = static_cast<int>(progress->objectives[i]) > 0;
+        objective.completed = progress->objectives[i] > 0;
       } else if (info.progressMode == 1) {
         std::string count = FormatOwnedString("(%d/%d)", progress->objectives[i], info.rewards[i].targetCount);
         if (info.rewards[i].text.size() + count.size() > 40) {
@@ -141,7 +141,7 @@ bool CSession::ToggleTrackedAchievement(int id) {
           objective.text = static_cast<const std::string&>(FormatOwnedString("- %s %s", info.rewards[i].text.c_str(), count.c_str()));
         }
 
-        objective.completed = static_cast<int>(progress->objectives[i]) == info.rewards[i].targetCount;
+        objective.completed = progress->objectives[i] == info.rewards[i].targetCount;
       }
 
       entry.objectives.push_back(objective);

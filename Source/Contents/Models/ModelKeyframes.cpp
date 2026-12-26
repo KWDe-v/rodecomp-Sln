@@ -137,21 +137,13 @@ void ModelQuaternionKeys::Add(int frame, float x, float y, float z, float angle)
 void LegacyScaleTrack::Add(int frame, float scaleX, float scaleY, float scaleZ, float x, float y, float z, float angle) {
   const float halfAngle = angle * 0.5f;
   const float sine = ClientSin(halfAngle);
-  ModelScaleKey key;
-  key.frame = frame;
-  key.scaleX = scaleX;
-  key.scaleY = scaleY;
-  key.scaleZ = scaleZ;
-  key.x = sine * x;
-  key.y = sine * y;
-  key.z = sine * z;
-  key.w = ClientCos(halfAngle);
+  ModelScaleKey key{frame, scaleX, scaleY, scaleZ, sine * x, sine * y, sine * z, ClientCos(halfAngle)};
   this->push_back(key);
 }
 
 // OFFSET: 0x005402A0
 // FUNCTION: fn_52112
-void ModelKeyList3::Add(ModelRotationKey& key) {
+void ModelRotationTrack::Add(ModelRotationKey& key) {
   this->emplace_back(key);
 }
 

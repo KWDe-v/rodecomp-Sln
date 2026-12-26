@@ -60,11 +60,11 @@ namespace {
   }
 
   // INLINED
-  __forceinline void GroundPosition(vector3d& world, const C3dNode* node, const float* matrix, const std::array<float, 3>& vertex) {
+  __forceinline void GroundPosition(vector3d& world, const C3dNode* node, const float* matrix, const vector3d& vertex) {
     const vector3d position{
-      ((vertex[1] * matrix[3] + vertex[0] * matrix[0]) + vertex[2] * matrix[6]) + matrix[9],
-      ((vertex[0] * matrix[1] + vertex[1] * matrix[4]) + vertex[2] * matrix[7]) + matrix[10],
-      ((vertex[0] * matrix[2] + vertex[1] * matrix[5]) + vertex[2] * matrix[8]) + matrix[11]};
+      ((vertex.y * matrix[3] + vertex.x * matrix[0]) + vertex.z * matrix[6]) + matrix[9],
+      ((vertex.x * matrix[1] + vertex.y * matrix[4]) + vertex.z * matrix[7]) + matrix[10],
+      ((vertex.x * matrix[2] + vertex.y * matrix[5]) + vertex.z * matrix[8]) + matrix[11]};
     world.x = position.x + node->model->GetPosition().x;
     world.y = position.y + node->model->GetPosition().y;
     world.z = position.z + node->model->GetPosition().z;
@@ -105,12 +105,13 @@ void C3dNode::OverrideColors() {
 
 // OFFSET: 0x00ABB450
 // FUNCTION: fn_17515
-void C3dNode::SampleGroundColors(const CRenderer*, const float* matrix, const GroundGeometry& ground) {
-  const std::array<float, 3>* vertices = this->mesh->vertices;
+void C3dNode::SampleGroundColors(const CRenderer*, const float* matrix, const C3dGround15& ground) {
+  const vector3d* vertices = this->mesh->vertices;
   const ModelFace* faces = this->mesh->faces;
 
   vector3d world;
   std::uint32_t sampled[3];
+  constexpr int faceColorComponentCount = static_cast<int>((sizeof(faces[0].vertices) / sizeof(faces[0].vertices[0])) * (sizeof(sampled) / sizeof(sampled[0])));
 
   for (int index = 0; index < this->mesh->faceCount; ++index) {
     const ModelFace& face = faces[index];
@@ -118,21 +119,21 @@ void C3dNode::SampleGroundColors(const CRenderer*, const float* matrix, const Gr
 
     GroundPosition(world, this, matrix, vertices[face.vertices[0]]);
     ground.WorldColor(world, sampled);
-    this->faceValues[index * 9] = AddChannel(sampled[0], (state.colors[0] >> 16) & 255u);
-    this->faceValues[index * 9 + 1] = AddChannel(sampled[1], (state.colors[0] >> 8) & 255u);
-    this->faceValues[index * 9 + 2] = AddChannel(sampled[2], state.colors[0] & 255u);
+    this->faceValues[index * faceColorComponentCount] = AddChannel(sampled[0], (state.colors[0] >> 16) & 255u);
+    this->faceValues[index * faceColorComponentCount + 1] = AddChannel(sampled[1], (state.colors[0] >> 8) & 255u);
+    this->faceValues[index * faceColorComponentCount + 2] = AddChannel(sampled[2], state.colors[0] & 255u);
 
     GroundPosition(world, this, matrix, vertices[face.vertices[1]]);
     ground.WorldColor(world, sampled);
-    this->faceValues[index * 9 + 3] = AddChannel(sampled[0], (state.colors[1] >> 16) & 255u);
-    this->faceValues[index * 9 + 4] = AddChannel(sampled[1], (state.colors[1] >> 8) & 255u);
-    this->faceValues[index * 9 + 5] = AddChannel(sampled[2], state.colors[1] & 255u);
+    this->faceValues[index * faceColorComponentCount + 3] = AddChannel(sampled[0], (state.colors[1] >> 16) & 255u);
+    this->faceValues[index * faceColorComponentCount + 4] = AddChannel(sampled[1], (state.colors[1] >> 8) & 255u);
+    this->faceValues[index * faceColorComponentCount + 5] = AddChannel(sampled[2], state.colors[1] & 255u);
 
     GroundPosition(world, this, matrix, vertices[face.vertices[2]]);
     ground.WorldColor(world, sampled);
-    this->faceValues[index * 9 + 6] = AddChannel(sampled[0], (state.colors[2] >> 16) & 255u);
-    this->faceValues[index * 9 + 7] = AddChannel(sampled[1], (state.colors[2] >> 8) & 255u);
-    this->faceValues[index * 9 + 8] = AddChannel(sampled[2], state.colors[2] & 255u);
+    this->faceValues[index * faceColorComponentCount + 6] = AddChannel(sampled[0], (state.colors[2] >> 16) & 255u);
+    this->faceValues[index * faceColorComponentCount + 7] = AddChannel(sampled[1], (state.colors[2] >> 8) & 255u);
+    this->faceValues[index * faceColorComponentCount + 8] = AddChannel(sampled[2], state.colors[2] & 255u);
   }
 }
 
@@ -149,7 +150,7 @@ void C3dNode::Prepare(const float* matrix, const float* direction, const float* 
   case MODEL_SHADE_SMOOTH: {
     const ModelFace* faces = this->mesh->faces;
     textureVertices = this->mesh->textureVertices;
-    const ShadeVector* normals = this->mesh->vertexNormals;
+    const vector3d* normals = this->mesh->vertexNormals;
     for (int index = 0; index < this->mesh->faceCount; ++index) {
       for (int corner = 0; corner < 3; ++corner) {
         float light[3];
@@ -163,12 +164,12 @@ void C3dNode::Prepare(const float* matrix, const float* direction, const float* 
     ModelMesh* mesh = this->mesh;
     const ModelFace* faces = mesh->faces;
     textureVertices = mesh->textureVertices;
-    const ShadeVector* normals = mesh->faceNormals;
+    const vector3d* normals = mesh->faceNormals;
     for (int index = 0; index < this->mesh->faceCount; ++index) {
       float light[3];
       Light(&normals[index].x, rotation, direction, diffuse, ambient, light);
 
-      for (unsigned corner = 0; corner < 3; ++corner) {
+      for (int corner = 0; corner < 3; ++corner) {
         const float red = light[0];
         const float green = light[1];
         const float blue = light[2];
@@ -186,7 +187,7 @@ void C3dNode::Prepare(const float* matrix, const float* direction, const float* 
   }
   case MODEL_SHADE_UNLIT: {
     for (int index = 0; index < this->mesh->faceCount; ++index) {
-      for (unsigned corner = 0; corner < 3; ++corner) {
+      for (int corner = 0; corner < 3; ++corner) {
         g_modelFaceColors[index * 3 + corner].value = this->model->color;
         g_modelFaceColors[index * 3 + corner].a = static_cast<unsigned char>(this->alpha * 255.0f);
       }
@@ -209,21 +210,21 @@ void C3dNode::Prepare(const float* matrix, const float* direction, const float* 
     const float v = static_cast<float>(static_cast<double>(image->ImageHeight())) / static_cast<float>(static_cast<double>(image->TextureHeight()));
 
     while (face != end && face->texture == texture) {
-      for (unsigned corner = 0; corner < 3; ++corner) {
+      for (int corner = 0; corner < 3; ++corner) {
         state->colors[corner] = colors[corner].value;
       }
 
       if (this->mesh->textureVertexCount == 0) {
-        for (unsigned corner = 0; corner < 3; ++corner) {
+        for (int corner = 0; corner < 3; ++corner) {
           float* uv = state->uv[corner];
           uv[0] = u;
           uv[1] = v;
         }
       } else {
-        for (unsigned corner = 0; corner < 3; ++corner) {
-          const ModelTextureVertex& uv = textureVertices[face->textureVertices[corner]];
-          const float scaledU = u * uv.u;
-          const float scaledV = v * uv.v;
+        for (int corner = 0; corner < 3; ++corner) {
+          const std::uint16_t vertex = face->textureVertices[corner];
+          const float scaledU = u * textureVertices[vertex].u;
+          const float scaledV = v * textureVertices[vertex].v;
           state->uv[corner][0] = scaledU;
           state->uv[corner][1] = scaledV;
         }
@@ -237,7 +238,7 @@ void C3dNode::Prepare(const float* matrix, const float* direction, const float* 
 
   this->SampleGroundColors(g_renderer, combined.values, *g_modeMgr.GetGameMode()->scene->ground);
 
-  for (C3dNode* child : this->children) {
-    child->Prepare(combined.values, direction, diffuse, ambient, shade);
+  for (std::list<C3dNode*>::iterator it = this->children.begin(); it != this->children.end(); ++it) {
+    (*it)->Prepare(combined.values, direction, diffuse, ambient, shade);
   }
 }

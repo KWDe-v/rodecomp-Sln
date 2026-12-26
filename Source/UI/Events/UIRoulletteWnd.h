@@ -10,7 +10,7 @@ class UIBitmapButton;
 class UISpriteButton;
 class UIStaticText;
 
-extern int g_effectDetailLevel;
+extern unsigned int g_effectDetailLevel;
 
 class UIRoulletteWnd : public UIFrameWnd {
 public:
@@ -26,7 +26,6 @@ public:
   int CoinType() const;
   __declspec(noinline) ITEM_INFO ItemAt(int x, int y);
   __declspec(noinline) void UpdateButtons();
-
 
   /* 00B4 */ UIBitmapButton* m_startButton;
   /* 00B8 */ UISpriteButton* m_startSprite;

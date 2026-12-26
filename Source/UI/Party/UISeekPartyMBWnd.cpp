@@ -37,7 +37,7 @@ struct PACKET_CZ_PARTY_BOOKING_REQ_REGISTER {
 
 // OFFSET: 0x00945E60
 // FUNCTION: fn_46632
-void UISeekPartyMBWnd::LoadSubTypeOptions(int region) {
+void UISeekPartyMBWnd::FillMapCombo(int region) {
   this->m_mapCombo->Clear();
 
   auto found = this->m_regionMaps.find(region);
@@ -154,7 +154,7 @@ int UISeekPartyMBWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, st
     break;
   case UM_COMBOBOX_SELECTED:
     if (sender == this->m_regionCombo) {
-      this->LoadSubTypeOptions(a + 2);
+      this->FillMapCombo(a + 2);
 
       this->m_region = static_cast<short>(a);
       this->m_mapCombo->Select(0);
@@ -189,7 +189,7 @@ void UISeekPartyMBWnd::CreateJobChecks() {
     } else {
       check->Move(180, 99 + (i - 8) * 25);
     }
-    check->SetChecked(0);
+    check->SetChecked(CHECKBOX_UNCHECKED);
     check->SetHidden(true);
     check->m_disabled = 1;
     this->AddChild(check);
@@ -206,7 +206,7 @@ void UISeekPartyMBWnd::CreateJobChecks() {
       } else {
         check->Move(180, 99 + (i - 8) * 25);
       }
-      check->SetChecked(0);
+      check->SetChecked(CHECKBOX_UNCHECKED);
       check->SetHidden(true);
       check->m_disabled = 1;
       this->AddChild(check);
@@ -276,8 +276,9 @@ void UISeekPartyMBWnd::ShowJobCategory(int category) {
 // OFFSET: 0x00911EE0
 // FUNCTION: fn_12524
 UISeekPartyMBWnd::UISeekPartyMBWnd()
-    : UIFrameWnd(0), m_titleText(nullptr), m_levelText(nullptr), mapLabel(nullptr), jobLabel(nullptr), m_levelEdit(nullptr), m_regionCombo(nullptr), m_mapCombo(nullptr), m_jobCategoryCombo(nullptr),
-      m_jobChecks(), m_regionMaps(), cancelButton(nullptr), confirmButton(nullptr), m_jobCategory(-1), m_mapIndex(0), m_restoreHeight(0), m_minimized(0) {
+    : UIFrameWnd(0), m_titleText(nullptr), m_levelText(nullptr), mapLabel(nullptr), jobLabel(nullptr), m_levelEdit(nullptr), m_regionCombo(nullptr),
+      m_mapCombo(nullptr), m_jobCategoryCombo(nullptr), m_jobChecks(), m_regionMaps(), cancelButton(nullptr), confirmButton(nullptr), m_jobCategory(-1),
+      m_mapIndex(0), m_restoreHeight(0), m_minimized(0) {
 }
 
 // OFFSET: 0x009146D0
@@ -428,7 +429,11 @@ void UISeekPartyMBWnd::LoadRegionMaps() {
     MapInfo mapInfo = {};
     std::vector<SeekPartyMapEntry> maps;
     for (int index = 1;; ++index) {
-      if (g_session.m_hotkeyScript->Call("queryMapInfo", "dd>ddsddd", region, index, &mapInfo.id, &mapInfo.level, &mapInfo.name, &mapInfo.red, &mapInfo.green, &mapInfo.blue)) {
+      if (
+        g_session.m_hotkeyScript->Call(
+          "queryMapInfo", "dd>ddsddd", region, index, &mapInfo.id, &mapInfo.level, &mapInfo.name, &mapInfo.red, &mapInfo.green, &mapInfo.blue
+        )
+      ) {
         if (!mapInfo.name) {
           break;
         }

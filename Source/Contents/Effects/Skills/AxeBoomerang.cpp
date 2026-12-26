@@ -18,10 +18,6 @@
 // OFFSET: 0x006F5820
 // FUNCTION: fn_06837
 CAxeBoomerang::CAxeBoomerang() : CEffect(EF_NONE) {
-  this->particlePosition.x = 0.0f;
-  this->particlePosition.y = 0.0f;
-  this->particlePosition.z = 0.0f;
-  this->launchPosition.x = 0.0f;
   this->rotationParameter = 0;
   this->launchPosition = vector3d{0.0f, 0.0f, 0.0f};
 }
@@ -68,7 +64,7 @@ void CAxeBoomerang::Open() {
   }
 
   particle->m_loop = true;
-  this->emitter = static_cast<CEZ2STRParticle*>(particle);
+  this->emitter = particle;
   this->alive = 1;
   this->returning = 0;
   this->processCount = 0;
@@ -123,7 +119,10 @@ __forceinline void CAxeBoomerang::UpdateParticle(CEZ2STRParticle* emitter) {
   matrix rotation;
   rotation.MakeYRotation(angle);
 
-  const vector3d delta{this->launchPosition.x - actor->placement.position.x, this->launchPosition.y - actor->placement.position.y, this->launchPosition.z - actor->placement.position.z};
+  const vector3d delta{
+    this->launchPosition.x - actor->placement.position.x, this->launchPosition.y - actor->placement.position.y,
+    this->launchPosition.z - actor->placement.position.z
+  };
   const float invDist = 1.0f / SquareRoot(delta.y * delta.y + delta.x * delta.x + delta.z * delta.z);
   const vector3d target = actor->placement.position;
   const vector3d launch = this->launchPosition;

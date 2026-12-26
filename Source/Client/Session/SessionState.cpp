@@ -218,7 +218,7 @@ bool CSession::EquipSwapCostumeItem(const ITEM_INFO& item) {
   if (g_windowMgr.equipWnd) {
     g_windowMgr.equipWnd->NotifyEquipmentChanged();
   }
-  RefreshItemWindows(&g_windowMgr);
+  g_windowMgr.RefreshItemWindows();
   return true;
 }
 
@@ -248,7 +248,7 @@ __declspec(safebuffers) void CSession::UnequipSwapEquippedItem(const ITEM_INFO& 
   if (g_windowMgr.equipWnd) {
     g_windowMgr.equipWnd->NotifyEquipmentChanged();
   }
-  RefreshItemWindows(&g_windowMgr);
+  g_windowMgr.RefreshItemWindows();
 }
 
 // OFFSET: 0x00E3D960
@@ -259,7 +259,10 @@ void CSession::UnequipSwapCostumeItem(const ITEM_INFO& item) {
     ITEM_INFO equipped = g_session.FindItemByIdentity(item.itemIndex, location);
     if (equipped.itemIndex > 0) {
       const char* message = LookupMessage(MSI_ITEM_IS_REMOVED);
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(FormatOwnedString("%s%s", equipped.DisplayName(0).c_str(), message).c_str()), 0xFF, CHAT_MESSAGE_EQUIP, 0, 0);
+      g_windowMgr.SendNotice(
+        UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(FormatOwnedString("%s%s", equipped.DisplayName(0).c_str(), message).c_str()), 0xFF,
+        CHAT_MESSAGE_EQUIP, 0, 0
+      );
     }
     this->SetSwapArrowIndex(0);
   } else {
@@ -282,7 +285,7 @@ void CSession::UnequipSwapCostumeItem(const ITEM_INFO& item) {
   if (g_windowMgr.equipWnd) {
     g_windowMgr.equipWnd->NotifyEquipmentChanged();
   }
-  RefreshItemWindows(&g_windowMgr);
+  g_windowMgr.RefreshItemWindows();
 }
 
 // OFFSET: 0x00E49200
@@ -335,7 +338,9 @@ void CSession::SetSwapArrowIndex(std::uint32_t value) {
     return;
   }
 
-  const auto it = std::find_if(g_activeSkillEffects.begin(), g_activeSkillEffects.end(), [](const ActiveSkillEffect& effect) { return effect.id == EFST_CLIENT_ONLY_EQUIP_ARROW; });
+  const auto it = std::find_if(g_activeSkillEffects.begin(), g_activeSkillEffects.end(), [](const ActiveSkillEffect& effect) {
+    return effect.id == EFST_CLIENT_ONLY_EQUIP_ARROW;
+  });
   if (it == g_activeSkillEffects.end()) {
     if (value) {
       ActiveSkillEffect effect;
@@ -351,7 +356,7 @@ void CSession::SetSwapArrowIndex(std::uint32_t value) {
 
 // OFFSET: 0x00E49930
 // FUNCTION: fn_24238
-void CSession::ResolvePendingActorName(std::uint32_t id, const char* name) {
+void CSession::ResolvePendingActorName(unsigned long id, const char* name) {
   if (!name || std::strlen(name) == 0) {
     return;
   }
@@ -368,7 +373,7 @@ void CSession::ResolvePendingActorName(std::uint32_t id, const char* name) {
 
   chat->SendMsg(nullptr, UM_RESOLVE_PLAYER_TAGS, reinterpret_cast<std::intptr_t>(name), 0, 0, 0);
   g_windowMgr.SendNotice(UIM_RESOLVE_PLAYER_TAGS, reinterpret_cast<std::intptr_t>(name), 0, 0, 0, 0);
-  this->pendingActorNames.ids.erase(static_cast<std::uint32_t>(id));
+  this->pendingActorNames.ids.erase(id);
 }
 
 // OFFSET: 0x00E1A5E0

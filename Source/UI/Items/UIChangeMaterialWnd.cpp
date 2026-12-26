@@ -102,8 +102,8 @@ UIChangeMaterialWnd::UIChangeMaterialWnd()
 // OFFSET: 0x005E0560
 // FUNCTION: fn_03862
 UIChangeMaterialWnd_List::UIChangeMaterialWnd_List()
-    : UIFrameWnd(0), rowHeight(27), scrollBarWidth(16), m_selectedIndex(0), m_hoverIndex(0), m_scrollOffset(0), m_previousScrollOffset(0), m_scrollBar(nullptr), m_items(),
-      m_entries() {
+    : UIFrameWnd(0), rowHeight(27), scrollBarWidth(16), m_selectedIndex(0), m_hoverIndex(0), m_scrollOffset(0), m_previousScrollOffset(0), m_scrollBar(nullptr),
+      m_items(), m_entries() {
 }
 
 // OFFSET: 0x005E0650
@@ -150,6 +150,15 @@ void UIChangeMaterialWnd_List::SelectNextItem(int delta) {
   }
 
   this->SetSelectedIndex(targetIndex);
+}
+
+// OFFSET: 0x005E11E0
+// FUNCTION: fn_03873
+static std::string ItemDisplayName(int id) {
+  ITEM_INFO item;
+  item.SetItemId(id);
+  item.identified = 1;
+  return item.DisplayName(0);
 }
 
 // OFFSET: 0x005E1120

@@ -8,7 +8,7 @@
 #include <string>
 
 // GLOBAL: gl_24703
-EquipmentResourceMgr* g_equipmentResourceMgr;
+CUIResourceMgr* g_equipmentResourceMgr;
 // GLOBAL: gl_24539
 const char* g_equipmentResourceExtensions[2] = {"act", "spr"};
 
@@ -167,8 +167,11 @@ static const std::string SexNameOf(int sex) {
 
 // OFFSET: 0x00BAB110
 // FUNCTION: fn_19751
-std::string EquipmentResourceMgr::GetHeadName(int type, int job, int sex, int* head) {
-  if (job < JT_NOVICE || (job > JT_SUMMER2 && job < JT_MON_BEGIN) || (job > JT_MON_BEGIN && job < JT_MONSTER_LAST) || (job >= JT_EXTENDED_JOB_NAME_START && job < JT_EXTENDED_JOB_NAME_END)) {
+std::string CUIResourceMgr::GetHeadName(int type, int job, int sex, int* head) {
+  if (
+    job < JT_NOVICE || (job > JT_SUMMER2 && job < JT_MON_BEGIN) || (job > JT_MON_BEGIN && job < JT_MONSTER_LAST) ||
+    (job >= JT_EXTENDED_JOB_NAME_START && job < JT_EXTENDED_JOB_NAME_END)
+  ) {
     job = 0;
   }
 
@@ -203,7 +206,9 @@ std::string EquipmentResourceMgr::GetHeadName(int type, int job, int sex, int* h
 
   sexName = SexNameOf(sex);
   result = static_cast<const std::string&>(this->GetBodyRacePrefix(job)) +
-           static_cast<const std::string&>(FormatOwnedString("\\머리통\\%s\\%s_%s.%s", sexName.c_str(), headName.c_str(), sexName.c_str(), g_equipmentResourceExtensions[type]));
+           static_cast<const std::string&>(
+             FormatOwnedString("\\머리통\\%s\\%s_%s.%s", sexName.c_str(), headName.c_str(), sexName.c_str(), g_equipmentResourceExtensions[type])
+           );
   return result;
 }
 
@@ -255,7 +260,7 @@ std::string CSession::GetHeadActName(int job, int sex, int* head) {
 // OFFSET: 0x00DDCDC0
 // FUNCTION: fn_23374
 std::string CSession::GetPlayerHeadActName() {
-  EquipmentResourceMgr* const mgr = g_equipmentResourceMgr;
+  CUIResourceMgr* const mgr = g_equipmentResourceMgr;
   return mgr->GetHeadName(0, this->GetDisplayJob(), this->GetCurrentSex(), &this->m_head);
 }
 
@@ -328,7 +333,7 @@ std::string CSession::GetHeadSprName(int job, int sex, int* head) {
 // OFFSET: 0x00DDD050
 // FUNCTION: fn_23378
 std::string CSession::GetPlayerHeadSprName() {
-  EquipmentResourceMgr* resources = g_equipmentResourceMgr;
+  CUIResourceMgr* resources = g_equipmentResourceMgr;
   const int sex = this->GetCurrentSex();
   const int job = this->GetDisplayJob();
   return resources->GetHeadName(1, job, sex, &this->m_head);

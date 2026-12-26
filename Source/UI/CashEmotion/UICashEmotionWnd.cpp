@@ -39,6 +39,7 @@
 #include "UI/Buttons/UISpriteButton.h"
 #include "UI/Buttons/ButtonState.h"
 #include "UI/CashEmotion/UICashEmotionPiece.h"
+#include "UI/Dialogs/MessageBoxType.h"
 #include "UI/Lists/UIScrollBar.h"
 #include "UI/Lists/ScrollBarState.h"
 #include "UI/Window/UIFrameWnd.h"
@@ -338,7 +339,9 @@ void UICashEmotionListChildWnd_Abstract::OnWheel(int delta) {
 
 // OFFSET: 0x007C3B10
 // FUNCTION: fn_09345
-int UICashEmotionListChildWnd_Abstract::SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) {
+int UICashEmotionListChildWnd_Abstract::SendMsg(
+  UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4
+) {
   switch (message) {
   case UM_SCROLLVERT:
     this->scrollPosition += argument1;
@@ -480,7 +483,9 @@ void UICashEmotionListChildWnd_Basic::OnProcess() {
 
 // OFFSET: 0x007C4490
 // FUNCTION: fn_09356
-int UICashEmotionListChildWnd_Basic::SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) {
+int UICashEmotionListChildWnd_Basic::SendMsg(
+  UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4
+) {
   ICashEmotionAction* action;
   switch (message) {
   case UM_CASH_EMOTION_ACTIVATE:
@@ -609,7 +614,9 @@ void UICashEmotionListChildWnd_Purchase::Paint() {
 
 // OFFSET: 0x007C52B0
 // FUNCTION: fn_09370
-int UICashEmotionListChildWnd_Purchase::SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) {
+int UICashEmotionListChildWnd_Purchase::SendMsg(
+  UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4
+) {
   if (message != UM_CASH_EMOTION_ACTIVATE) {
     return UICashEmotionListChildWnd_Abstract::SendMsg(sender, message, argument1, argument2, argument3, argument4);
   }
@@ -734,7 +741,9 @@ void UICashEmotionListChildWnd_Search::Paint() {
 
 // OFFSET: 0x007C5DA0
 // FUNCTION: fn_09385
-int UICashEmotionListChildWnd_Search::SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) {
+int UICashEmotionListChildWnd_Search::SendMsg(
+  UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4
+) {
   if (message != UM_CASH_EMOTION_ACTIVATE) {
     return UICashEmotionListChildWnd_Abstract::SendMsg(sender, message, argument1, argument2, argument3, argument4);
   }
@@ -860,7 +869,9 @@ void UICashEmotionListChildWnd_UnPurchased::SelectPack(int packId) {
 
 // OFFSET: 0x007C6AC0
 // FUNCTION: fn_09396
-int UICashEmotionListChildWnd_UnPurchased::SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) {
+int UICashEmotionListChildWnd_UnPurchased::SendMsg(
+  UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4
+) {
   if (message != UM_CASH_EMOTION_SELECT_PACK) {
     return UICashEmotionListChildWnd_Abstract::SendMsg(sender, message, argument1, argument2, argument3, argument4);
   }
@@ -1186,7 +1197,9 @@ void UICashEmotionListWnd::RestartExpirySchedule() {
 
 // OFFSET: 0x007C8170
 // FUNCTION: fn_09417
-int UICashEmotionListWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) {
+int UICashEmotionListWnd::SendMsg(
+  UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4
+) {
   switch (message) {
   case UM_DEFPUSH:
     this->RefreshCurrentList();
@@ -1230,25 +1243,22 @@ int UICashEmotionListWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a
       break;
 
     case ID_RADIOBTN: {
-      std::map<char, UIWindow*>::iterator current;
-      const char tab = this->m_tab;
-      if (tab != CASH_EMOTION_TAB_NONE) {
-        current = this->m_tabs.find(tab);
+      if (this->m_tab != CASH_EMOTION_TAB_NONE) {
+        auto current = this->m_tabs.find(this->m_tab);
         if (current == this->m_tabs.end() || sender == current->second) {
           break;
         }
       }
 
       char selected = 0;
-      for (auto it = this->m_tabs.begin(), end = this->m_tabs.end(); it != end; ++it) {
-        const auto tab = *it;
+      std::for_each(this->m_tabs.begin(), this->m_tabs.end(), [&](const auto tab) {
         if (sender == tab.second) {
           tab.second->SendMsg(nullptr, UM_SETSTATE, 1, 0, 0, 0);
           selected = tab.first;
         } else {
           tab.second->SendMsg(nullptr, UM_SETSTATE, 0, 0, 0, 0);
         }
-      }
+      });
       this->SetTab(selected);
       break;
     }
@@ -1275,7 +1285,9 @@ int UICashEmotionListWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a
 
         const bool free = price == 0;
         if (!free && g_session.GetInventoryItemCount(g_cashEmotionMgr->purchaseItemId) < price) {
-          g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(g_simpleStringMgr->GetString("EMSG_EMOTION_EXPANTION_NOT_ENOUGH_NYANGVINE")), 255, 0, 0, 0);
+          g_windowMgr.SendNotice(
+            UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(g_simpleStringMgr->GetString("EMSG_EMOTION_EXPANTION_NOT_ENOUGH_NYANGVINE")), 255, 0, 0, 0
+          );
           break;
         }
 
@@ -1298,7 +1310,7 @@ int UICashEmotionListWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a
         }
 
         UINormalMB* box = new UINormalMB();
-        box->Create(nullptr, text.c_str(), 2, true, nullptr, 280, 128, nullptr);
+        box->Create(nullptr, text.c_str(), MESSAGE_BOX_YES_NO, true, nullptr, 280, 128, nullptr);
         box->m_keepOpen = 1;
         g_windowMgr.AddRendered(box);
         if (g_windowMgr.RunModal(box) == ID_YES) {
@@ -1312,7 +1324,10 @@ int UICashEmotionListWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a
         break;
       }
 
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(g_simpleStringMgr->GetString("EMSG_EMOTION_EXPANTION_NOT_ENOUGH_BASICSKILL_LEVEL")), 255, 0, 0, 0);
+      g_windowMgr.SendNotice(
+        UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(g_simpleStringMgr->GetString("EMSG_EMOTION_EXPANTION_NOT_ENOUGH_BASICSKILL_LEVEL")), 255, 0, 0,
+        0
+      );
       break;
     }
     }
@@ -1338,7 +1353,7 @@ int UICashEmotionListWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a
 // OFFSET: 0x007C8800
 // FUNCTION: fn_09418
 void UICashEmotionListWnd::SetTab(char tab) {
-  if (tab == this->m_tab || tab == CASH_EMOTION_TAB_NONE) {
+  if (tab == this->m_tab || CASH_EMOTION_TAB_NONE == tab) {
     return;
   }
 
@@ -2691,7 +2706,7 @@ void UICashEmotionSprBtn::PaintSelected() {
       this->frameIndex = 0;
     }
 
-    if (static_cast<int>(action->FrameCount(this->animationIndex)) <= this->frameIndex) {
+    if (action->FrameCount(this->animationIndex) <= this->frameIndex) {
       this->frameIndex = 0;
     }
   }
@@ -2902,7 +2917,7 @@ void UISpriteButton::Paint() {
       this->frameIndex = 0;
     }
 
-    if (this->frameIndex >= static_cast<int>(action->FrameCount(this->animationIndex))) {
+    if (this->frameIndex >= action->FrameCount(this->animationIndex)) {
       this->frameIndex = 0;
     }
   }
@@ -2998,17 +3013,6 @@ void UISpriteButton::SetSprite(const char* name) {
 // OFFSET: 0x0084FE00
 // FUNCTION: fn_10666
 UIHeadsprButton::UIHeadsprButton() : UISpriteButton() {
-}
-
-using AllocTreeUiWindowPointNode = std::allocator<std::_Tree_node<std::pair<UIWindow* const, tagPOINT>, void*>>;
-
-struct TreeUiWindowPointNodeAllocDtor : std::_Tree_temp_node_alloc<AllocTreeUiWindowPointNode> {
-  ~TreeUiWindowPointNodeAllocDtor();
-};
-
-// OFFSET: 0x007CC3F0
-// FUNCTION: fn_52560
-TreeUiWindowPointNodeAllocDtor::~TreeUiWindowPointNodeAllocDtor() {
 }
 
 // OFFSET: 0x007CB6B0

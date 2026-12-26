@@ -1,7 +1,6 @@
 #include "Contents/Hotkeys/InterfaceHotkey.h"
 #include "UI/Window/UIEnums.h"
 #include "UI/Window/WindowId.h"
-#include "UI/Window/UIEnums.h"
 #include "Client/Mode/CMode.h"
 #include "Client/Mode/ModeMgr.h"
 #include "Render/Text/FontCache.h"
@@ -12,6 +11,7 @@
 #include "UI/Edit/UIItemTagCtrl.h"
 #include "Client/Session/Session.h"
 #include "Contents/Hotkeys/UserHotkeyMgr.h"
+#include "Contents/Hotkeys/UserHotkeyScript.h"
 #include "Contents/Skills/AutomaticSkills.h"
 #include "Contents/Skills/SkillId.h"
 #include "Contents/Tables/MessageTable.h"
@@ -20,6 +20,7 @@
 #include "UI/Buttons/UIButton.h"
 #include "UI/Buttons/UICheckBox.h"
 #include "UI/Buttons/ButtonState.h"
+#include "UI/Dialogs/MessageBoxType.h"
 #include "UI/Lists/UITabControl.h"
 #include "UI/Text/ColoredText.h"
 #include "UI/Text/UIBalloonText.h"
@@ -53,7 +54,7 @@ void UINewChatWnd::ToggleInput() {
     this->m_inputEdit->SetText("");
 
     if (!g_windowMgr.chatModeChanged) {
-      this->ResizeRows(static_cast<int>(this->geometry.state));
+      this->ResizeRows(this->geometry.state);
     }
 
     g_windowMgr.SetPressedWindowRoot(this->m_inputEdit);
@@ -82,7 +83,9 @@ void UIHotKeyWnd::OnCreate(int, int) {
   this->m_tabs->Move(this->m_horizontalMargin, this->m_verticalMargin + this->m_titleHeight);
   this->AddChild(this->m_tabs);
 
-  const char* tabs[4] = {LookupMessage(MSI_HOTKEYWND_TAB1), LookupMessage(MSI_HOTKEYWND_SKILLBAR2), LookupMessage(MSI_HOTKEYWND_TAB2), LookupMessage(MSI_HOTKEYWND_TAB3)};
+  const char* tabs[4] = {
+    LookupMessage(MSI_HOTKEYWND_TAB1), LookupMessage(MSI_HOTKEYWND_SKILLBAR2), LookupMessage(MSI_HOTKEYWND_TAB2), LookupMessage(MSI_HOTKEYWND_TAB3)
+  };
   for (int index = 0; index < 4; ++index) {
     this->m_tabs->AddTab(tabs[index], "");
   }
@@ -213,7 +216,6 @@ void UIHotKeyWnd::SaveHotkeys() {
     g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(message), 0xFFFF, CHAT_MESSAGE_GENERAL, 0, 0);
   }
 }
-
 
 // OFFSET: 0x0091BD80
 // FUNCTION: fn_12609
@@ -346,7 +348,7 @@ void UISerachStoreInfoWnd::OnMouseHover(int x, int y) {
     return;
   }
 
-  if ((x > 160 && x < 330) || (x > 5 && x < 50) || static_cast<unsigned int>(x - 51) <= 108) {
+  if ((x > 160 && x < 330) || (x > 5 && x < 50) || (x >= 51 && x <= 159)) {
     const int column = (x - 40) / 32;
     const int row = (y - 17) / 32;
     int screenX = column * 32 + 40;
@@ -354,7 +356,7 @@ void UISerachStoreInfoWnd::OnMouseHover(int x, int y) {
     this->ToScreen(screenX, screenY);
 
     std::string text;
-    if (static_cast<unsigned int>(x - 51) <= 108) {
+    if (x >= 51 && x <= 159) {
       const auto entry = g_session.storeSearchResults.begin() + (this->m_page - 1) * 10 + this->m_hoverRow;
       if (entry != g_session.storeSearchResults.end()) {
         text.assign(entry->storeName);
@@ -377,12 +379,6 @@ void UISerachStoreInfoWnd::OnMouseHover(int x, int y) {
 
   this->Invalidate();
 }
-
-
-
-
-
-
 
 // OFFSET: 0x0092BEC0
 // FUNCTION: fn_12663
@@ -662,7 +658,7 @@ int UIHotKeyWnd::CheckHotkeyConflict() {
         }
 
         StringFormat(message, sizeof(message), static_cast<std::size_t>(-1), LookupMessage(MSI_HOTKEYWND_NOTICE4), info.description.c_str());
-        if (g_windowMgr.Confirm(message, 2, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
+        if (g_windowMgr.Confirm(message, MESSAGE_BOX_YES_NO, true, false, 0, "메시지", 280, 120, 0) == ID_YES) {
           info.key1 = 0;
           info.key2 = 0;
           info.text = "";

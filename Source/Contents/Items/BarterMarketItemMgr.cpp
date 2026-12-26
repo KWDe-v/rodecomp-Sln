@@ -13,6 +13,7 @@
 #include <list>
 #include <map>
 #include <new>
+#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -24,62 +25,13 @@ inline std::multimap<int, ITEM_INFO>::_Mybase::~_Tree() noexcept {
   this->_Get_scary()->_Erase_head(this->_Getal());
 }
 
-struct BarterTreeTempNodeAlloc : std::_Alloc_construct_ptr<std::allocator<std::_Tree_node<std::pair<const int, int>, void*>>> {
-  ~BarterTreeTempNodeAlloc();
-};
-
 // OFFSET: 0x005D7410
 // FUNCTION: fn_52512
-BarterTreeTempNodeAlloc::~BarterTreeTempNodeAlloc() {
-}
+template std::_Tree_temp_node<std::allocator<std::_Tree_node<std::pair<const int, int>, void*>>>::~_Tree_temp_node() noexcept;
 
 // OFFSET: 0x005D7460
 // FUNCTION: fn_52513
-template <>
-inline std::_Tree_temp_node<std::allocator<std::_Tree_node<std::pair<const int, int>, void*>>>::~_Tree_temp_node() {
-  if (this->_Ptr) {
-    std::_Destroy_in_place(this->_Ptr->_Left);
-    std::_Destroy_in_place(this->_Ptr->_Parent);
-    std::_Destroy_in_place(this->_Ptr->_Right);
-    std::allocator_traits<std::allocator<std::_Tree_node<std::pair<const int, int>, void*>>>::destroy(this->_Al, std::addressof(this->_Ptr->_Myval));
-  }
-}
-
-struct BarterTreeNode {
-  /* 0000 */ BarterTreeNode* left;
-  /* 0004 */ BarterTreeNode* parent;
-  /* 0008 */ BarterTreeNode* right;
-  /* 000C */ unsigned char color;
-  /* 000D */ unsigned char isnil;
-  /* 0010 */ int key;
-  /* 0014 */ int value;
-};
-
-struct BarterTree {
-  /* 0000 */ BarterTreeNode* head;
-  /* 0004 */ std::size_t size;
-
-  void EraseSubtree(BarterTree* owner, BarterTreeNode* node) noexcept;
-  void Clear() noexcept;
-  __declspec(noinline) ~BarterTree();
-};
-
-struct BarterIntMap : BarterTree {
-  __declspec(noinline) ~BarterIntMap();
-};
-
-// FOLDED: fn_47476
-__declspec(noinline) BarterIntMap::~BarterIntMap() {}
-
-struct BarterTotalsMap : BarterTree {
-  ~BarterTotalsMap() noexcept;
-};
-
-struct BarterTreeIterator {
-  /* 0000 */ BarterTreeNode* node;
-
-  BarterTreeIterator& operator++();
-};
+template std::_Tree_temp_node_alloc<std::allocator<std::_Tree_node<std::pair<const int, int>, void*>>>::~_Tree_temp_node_alloc() noexcept;
 
 // GLOBAL: gl_24814
 CBarterMarketItemMgr* g_barterMarketItemMgr;
@@ -250,64 +202,6 @@ bool CBarterMarketItemMgr::HasItemByName(std::string name)
   return false;
 }
 
-// OFFSET: 0x005D6F60
-// FUNCTION: fn_03717
-void BarterTree::EraseSubtree(BarterTree* owner, BarterTreeNode* root) noexcept
-{
-  BarterTreeNode* node = root;
-  while (node->isnil == 0) {
-    EraseSubtree(owner, node->right);
-    BarterTreeNode* erased = node;
-    node = node->left;
-    std::allocator<BarterTreeNode>().deallocate(erased, 1);
-  }
-}
-
-// OFFSET: 0x005D7390
-// FUNCTION: fn_03720
-__declspec(noinline) BarterTree::~BarterTree()
-{
-  EraseSubtree(this, this->head->parent);
-  std::allocator<BarterTreeNode>().deallocate(this->head, 1);
-}
-
-// FOLDED: fn_47476
-BarterTotalsMap::~BarterTotalsMap() noexcept
-{
-}
-
-// OFFSET: 0x005D84F0
-// FUNCTION: fn_03743
-void BarterTree::Clear() noexcept
-{
-  BarterTreeNode* head = this->head;
-  EraseSubtree(this, head->parent);
-  head->parent = head;
-  head->left = head;
-  head->right = head;
-  this->size = 0;
-}
-
-// OFFSET: 0x005D9630
-// FUNCTION: fn_03756
-BarterTreeIterator& BarterTreeIterator::operator++()
-{
-  if (this->node->right->isnil != 0) {
-    BarterTreeNode* parent;
-    while ((parent = this->node->parent)->isnil == 0 && this->node == parent->right) {
-      this->node = parent;
-    }
-    this->node = parent;
-  } else {
-    BarterTreeNode* child = this->node->right;
-    while (child->left->isnil == 0) {
-      child = child->left;
-    }
-    this->node = child;
-  }
-  return *this;
-}
-
 // OFFSET: 0x005D7F10
 // FUNCTION: fn_03730
 int CBarterMarketItemMgr::GetValueById(int id)
@@ -395,7 +289,7 @@ int CBarterMarketItemMgr::GetAllItemValueByName(std::string name)
 
 // OFFSET: 0x005D8250
 // FUNCTION: fn_03738
-int CBarterMarketItemMgr::GetAmountById(int id)
+int CBarterMarketItemMgr::GetWeightById(int id)
 {
   for (std::list<BarterMarketItem>::iterator it = this->items.begin(); it != this->items.end(); ++it) {
     if (id == it->id) {
@@ -414,7 +308,7 @@ std::map<int, int>* CBarterMarketItemMgr::GetTotals()
 
 // OFFSET: 0x005D8290
 // FUNCTION: fn_03740
-float CBarterMarketItemMgr::GetTotalAmount()
+float CBarterMarketItemMgr::GetTotalWeight()
 {
   float total = 0.0f;
   for (std::list<BarterMarketItem>::iterator it = this->allItems.begin(); it != this->allItems.end(); ++it) {
@@ -664,7 +558,7 @@ int CExpandedBarterMarketItemMgr::GetItemValueById(int id)
 
 // OFFSET: 0x005DA5E0
 // FUNCTION: fn_03768
-float CExpandedBarterMarketItemMgr::GetItemFactorById(int id)
+float CExpandedBarterMarketItemMgr::GetItemWeightById(int id)
 {
   for (std::vector<BarterMarketEntry>::iterator it = this->items.begin(); it != this->items.end(); ++it) {
     if (id == it->id) {
@@ -709,7 +603,7 @@ std::vector<BarterChunk16>* CExpandedBarterMarketItemMgr::GetChunks()
 
 // OFFSET: 0x005DA680
 // FUNCTION: fn_03773
-float CExpandedBarterMarketItemMgr::GetWeightedTotal()
+float CExpandedBarterMarketItemMgr::GetTotalWeight()
 {
   float total = 0.0f;
   for (std::vector<BarterMarketEntry>::iterator it = this->entries.begin(); it != this->entries.end(); ++it) {

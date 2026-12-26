@@ -10,7 +10,6 @@
 #include "Client/Mode/GameModeEnums.h"
 #include "Render/Text/FontCache.h"
 #include "Contents/Items/ItemType.h"
-#include "UI/Window/UIEnums.h"
 #include "Client/Input/InputCharset.h"
 #include "Client/Input/Language.h"
 #include "Client/Input/Mouse.h"
@@ -709,12 +708,14 @@ void UIBmpTextButton2::DrawLabels() {
     int shadowY = 0;
 
     if (x == -1000) {
-      const int width = this->TextWidth(this->labels[index].text.c_str(), this->labels[index].text.size(), 0, this->labels[index].height, this->labels[index].bold, 0);
+      const int width =
+        this->TextWidth(this->labels[index].text.c_str(), this->labels[index].text.size(), 0, this->labels[index].height, this->labels[index].bold, 0);
       x = static_cast<int>((this->geometry.width - width) * 0.5);
     }
 
     if (y == -1000) {
-      const int height = this->TextHeight(this->labels[index].text.c_str(), this->labels[index].text.size(), 0, this->labels[index].height, this->labels[index].bold, 0);
+      const int height =
+        this->TextHeight(this->labels[index].text.c_str(), this->labels[index].text.size(), 0, this->labels[index].height, this->labels[index].bold, 0);
       y = static_cast<int>((this->geometry.height - height) * 0.5);
     }
 
@@ -925,7 +926,9 @@ int UIEditCtrl3::DecodeLinkNumber(std::string text) {
 
 // OFFSET: 0x008603D0
 // FUNCTION: fn_10899
-void UIEditCtrl3::DecodeLinkOptions(std::vector<unsigned int>& options, const char* text, int& position, const int& length, const char& separator, const char& alternate) {
+void UIEditCtrl3::DecodeLinkOptions(
+  std::vector<int>& options, const char* text, int& position, const int& length, const char& separator, const char& alternate
+) {
   std::string value("");
   for (++position; position < length + 1; ++position) {
     const char byte = text[position];
@@ -947,7 +950,7 @@ void UIEditCtrl3::DecodeLinkOptions(std::vector<unsigned int>& options, const ch
 int UIEditCtrl3::DecodeLinkCards(std::vector<int>& fields, const char* text, int& position, const char& separator, const int& length, int index) {
   std::string value("");
   int count = 1;
-  std::vector<unsigned int> cards;
+  std::vector<int> cards;
   bool done = false;
   while (++position < length + 1) {
     const char byte = text[position];
@@ -1411,7 +1414,7 @@ void UIEditCtrl3::DecodeLinkFields(const std::string& link, std::vector<int>& fi
 
   std::string value = "";
   int optionCount = 0;
-  std::vector<unsigned int> options;
+  std::vector<int> options;
   int cardCount = 0;
 
   fields.reserve(23);

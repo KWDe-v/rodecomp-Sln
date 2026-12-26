@@ -63,9 +63,7 @@ public:
   /* 0094 */ unsigned char dirty;
   /* 0095 */ unsigned char padding_0095[3];
   /* 0098 */ OrientedBounds oriented;
-  /* 00D4 */ BoundsCorner corners[8];
-  /* 0134 */ float minimum[3];
-  /* 0140 */ float maximum[3];
+  /* 0134 */ BoundingBox bounds;
   /* 014C */ unsigned char enabled;
   /* 014D */ unsigned char padding_014D[3];
   /* 0150 */ unsigned renderFrame;
@@ -80,8 +78,6 @@ public:
   /* 016C */ int shade;
 
 protected:
-  template <bool Modern>
-  void FinishBounds(const BoundingBox& bounds);
   bool Reversed() const;
 };
 

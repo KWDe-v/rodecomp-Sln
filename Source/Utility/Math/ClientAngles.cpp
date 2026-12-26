@@ -29,12 +29,12 @@ namespace {
     float z[4];
     for (unsigned row = 0, index = 0; row < 4; ++row, index += 3) {
       float vref = *(values + index);
-      float tmp0 = *(values + index + 1);
-      y[row] = tmp0;
-      float tmp1 = vref;
-      x[row] = tmp1;
-      float tmp2 = *(values + index + 2);
-      z[row] = tmp2;
+      float yValue = *(values + index + 1);
+      y[row] = yValue;
+      float xValue = vref;
+      x[row] = xValue;
+      float zValue = *(values + index + 2);
+      z[row] = zValue;
     }
 
     for (unsigned row = 0, index = 0; row < 4; ++row, index += 3) {
@@ -126,7 +126,7 @@ void matrix::AppendXRotation(float radians) {
 // OFFSET: 0x00553270
 // FUNCTION: fn_02017
 void matrix::AppendYRotation(float radians) {
-  matrix temp;
+  matrix composed;
   matrix rotation;
   rotation.MakeYRotation(radians);
   auto compose = [](matrix& result, const matrix& first, const matrix& second) {
@@ -143,18 +143,18 @@ void matrix::AppendYRotation(float radians) {
       result.values[6] = first.values[6] * second.values[0] + first.values[7] * second.values[3] + first.values[8] * second.values[6];
       result.values[9] = first.values[9] * second.values[0] + first.values[10] * second.values[3] + first.values[11] * second.values[6] + second.values[9];
   };
-  compose(temp, *this, rotation);
-  *this = temp;
+  compose(composed, *this, rotation);
+  *this = composed;
 }
 
 // OFFSET: 0x00553570
 // FUNCTION: fn_02018
 void matrix::AppendZRotation(float radians) {
-  matrix temp;
+  matrix composed;
   matrix rotation;
   rotation.MakeZRotation(radians);
-  temp.Compose(*this, rotation);
-  *this = temp;
+  composed.Compose(*this, rotation);
+  *this = composed;
 }
 
 // OFFSET: 0x005550C0
@@ -178,12 +178,15 @@ void matrix::SetScale(float x, float y, float z) {
 // OFFSET: 0x005528C0
 // FUNCTION: fn_51721
 void EulerToQuaternion(RotationQuaternion& result, float yaw, float pitch, float roll) {
-  const float sinYaw = ClientSin(yaw * 0.5f);
-  const float sinPitch = ClientSin(pitch * 0.5f);
-  const float sinRoll = ClientSin(roll * 0.5f);
-  const float cosYaw = ClientCos(yaw * 0.5f);
-  const float cosPitch = ClientCos(pitch * 0.5f);
-  const float cosRoll = ClientCos(roll * 0.5f);
+  const float halfYaw = yaw * 0.5f;
+  const float sinYaw = ClientSin(halfYaw);
+  const float halfPitch = pitch * 0.5f;
+  const float sinPitch = ClientSin(halfPitch);
+  const float halfRoll = roll * 0.5f;
+  const float sinRoll = ClientSin(halfRoll);
+  const float cosYaw = ClientCos(halfYaw);
+  const float cosPitch = ClientCos(halfPitch);
+  const float cosRoll = ClientCos(halfRoll);
 
   result.x = sinRoll * cosPitch * cosYaw - cosRoll * sinPitch * sinYaw;
   result.y = cosRoll * sinPitch * cosYaw + sinRoll * cosPitch * sinYaw;
@@ -194,25 +197,25 @@ void EulerToQuaternion(RotationQuaternion& result, float yaw, float pitch, float
 // OFFSET: 0x005529C0
 // FUNCTION: fn_02014
 void matrix::AppendScale(float x, float y, float z) {
-  matrix temp;
+  matrix composed;
   matrix scale;
   scale.SetScale(x, y, z);
   auto compose = [](matrix& result, const matrix& first, const matrix& second) {
-      result.values[1] = first.values[0] * second.values[1] + first.values[1] * second.values[4] + first.values[2] * second.values[7];
-      result.values[4] = first.values[3] * second.values[1] + first.values[4] * second.values[4] + first.values[5] * second.values[7];
-      result.values[7] = first.values[6] * second.values[1] + first.values[7] * second.values[4] + first.values[8] * second.values[7];
-      result.values[10] = first.values[9] * second.values[1] + first.values[10] * second.values[4] + first.values[11] * second.values[7] + second.values[10];
-      result.values[0] = first.values[0] * second.values[0] + first.values[1] * second.values[3] + first.values[2] * second.values[6];
-      result.values[3] = first.values[3] * second.values[0] + first.values[4] * second.values[3] + first.values[5] * second.values[6];
-      result.values[6] = first.values[6] * second.values[0] + first.values[7] * second.values[3] + first.values[8] * second.values[6];
-      result.values[9] = first.values[9] * second.values[0] + first.values[10] * second.values[3] + first.values[11] * second.values[6] + second.values[9];
-      result.values[2] = first.values[0] * second.values[2] + first.values[1] * second.values[5] + first.values[2] * second.values[8];
-      result.values[5] = first.values[3] * second.values[2] + first.values[4] * second.values[5] + first.values[5] * second.values[8];
-      result.values[8] = first.values[6] * second.values[2] + first.values[7] * second.values[5] + first.values[8] * second.values[8];
-      result.values[11] = first.values[9] * second.values[2] + first.values[10] * second.values[5] + first.values[11] * second.values[8] + second.values[11];
+      result.v12 = first.v11 * second.v12 + first.v12 * second.v22 + first.v13 * second.v32;
+      result.v22 = first.v21 * second.v12 + first.v22 * second.v22 + first.v23 * second.v32;
+      result.v32 = first.v31 * second.v12 + first.v32 * second.v22 + first.v33 * second.v32;
+      result.v42 = first.v41 * second.v12 + first.v42 * second.v22 + first.v43 * second.v32 + second.v42;
+      result.v11 = first.v11 * second.v11 + first.v12 * second.v21 + first.v13 * second.v31;
+      result.v21 = first.v21 * second.v11 + first.v22 * second.v21 + first.v23 * second.v31;
+      result.v31 = first.v31 * second.v11 + first.v32 * second.v21 + first.v33 * second.v31;
+      result.v41 = first.v41 * second.v11 + first.v42 * second.v21 + first.v43 * second.v31 + second.v41;
+      result.v13 = first.v11 * second.v13 + first.v12 * second.v23 + first.v13 * second.v33;
+      result.v23 = first.v21 * second.v13 + first.v22 * second.v23 + first.v23 * second.v33;
+      result.v33 = first.v31 * second.v13 + first.v32 * second.v23 + first.v33 * second.v33;
+      result.v43 = first.v41 * second.v13 + first.v42 * second.v23 + first.v43 * second.v33 + second.v43;
   };
-  compose(temp, *this, scale);
-  *this = temp;
+  compose(composed, *this, scale);
+  *this = composed;
 }
 
 // OFFSET: 0x00552CA0
@@ -220,92 +223,86 @@ void matrix::AppendScale(float x, float y, float z) {
 void matrix::AppendTranslate(const float* position) {
   matrix& self = *this;
   float x[4], y[4], z[4];
-  float* vref12 = this->values;
+  float* resultValues = this->values;
   float* values = self.values;
-  float (&yref)[4] = y;
-  float (&xref)[4] = x;
-  float* xp = x;
-  float (&zref)[4] = z;
-  float* yp = y;
-  float* zp = z;
-  float pos1 = position[1];
-  float pos0 = position[0];
-  float pos2 = position[2];
+  float (&yValues)[4] = y;
+  float (&xValues)[4] = x;
+  float* xPtr = x;
+  float (&zValues)[4] = z;
+  float* yPtr = y;
+  float* zPtr = z;
+  float positionY = position[1];
+  float positionX = position[0];
+  float positionZ = position[2];
   matrix translation;
-  matrix& tp = translation;
-  std::memcpy(tp.values, g_identityMatrix, sizeof(tp.values));
-  float pos[3]{pos0, pos1, pos2};
-  const float& posRef = pos[0];
-  float* tv2 = tp.values;
-  *(tv2 + 9) = posRef;
-  const float& posRef1 = pos[1];
-  *(tv2 + 10) = posRef1;
-  *(tv2 + 11) = pos[2];
-  const float* rotation = translation.values;
-  const float* rref12 = translation.values;
-  float r4 = rref12[4];
-  const float& r3 = rref12[3];
-  const float& r7 = rotation[7];
-  const float& r5 = rref12[5];
-  const float& r6 = rotation[6];
-  const float& r1 = rotation[1];
-  const float& r8 = rotation[8];
-  const float& r0 = rotation[0];
+  matrix& translationRef = translation;
+  std::memcpy(translationRef.values, g_identityMatrix, sizeof(translationRef.values));
+  float pos[3]{positionX, positionY, positionZ};
+  const float& posX = pos[0];
+  float* translationWritable = translationRef.values;
+  *(translationWritable + 9) = posX;
+  const float& posY = pos[1];
+  *(translationWritable + 10) = posY;
+  *(translationWritable + 11) = pos[2];
+  const float* translationConst = translation.values;
+  const float* translationValues = translation.values;
+  float v22 = translationValues[4];
+  const float& v21 = translationValues[3];
+  const float& v32 = translationConst[7];
+  const float& v23 = translationValues[5];
+  const float& v31 = translationConst[6];
+  const float& v12 = translationConst[1];
+  const float& v33 = translationConst[8];
+  const float& v11 = translationConst[0];
   unsigned index = 0;
-  const float& r2 = rotation[2];
+  const float& v13 = translationConst[2];
   for (int row = 0; row <= 3; row++, index += 3) {
-    float vref = *(values + index);
-    float tmp0 = *(values + index + 1);
-    yref[row] = tmp0;
-    float tmp1 = vref;
-    xp[row] = tmp1;
-    float tmp2 = *(values + index + 2);
-    zref[row] = tmp2;
+    float rowX = *(values + index);
+    float yValue = *(values + index + 1);
+    yValues[row] = yValue;
+    float xValue = rowX;
+    xPtr[row] = xValue;
+    float zValue = *(values + index + 2);
+    zValues[row] = zValue;
   }
   index = 0;
   for (int row = 0; row <= 3; ++row, index += 3) {
-    float xr2 = xref[row];
-    float yr2 = yp[row];
-    float zr2 = zref[row];
-    float tmp0 = xr2 * r0 + yr2 * r3;
-    tmp0 += zr2 * r6;
-    values[index] = (tmp0);
-    float xr = xref[row];
-    float yr = yp[row];
-    float zr = zref[row];
-    float tmp = xr * r1 + yr * r4;
-    tmp += zr * r7;
-    *(values + index + 1) = (tmp);
-    float tmp2 = xr2 * r2 + yr2 * r5;
-    tmp2 += zr2 * r8;
-    vref12[index + 2] = (tmp2);
+    float xr2 = xValues[row];
+    float yr2 = yPtr[row];
+    float zr2 = zValues[row];
+    const float newX = (xr2 * v11 + yr2 * v21) + zr2 * v31;
+    values[index] = (newX);
+    const float newY = (xr2 * v12 + yr2 * v22) + zr2 * v32;
+    *(values + index + 1) = (newY);
+    const float newZ = (xr2 * v13 + yr2 * v23) + zr2 * v33;
+    resultValues[index + 2] = (newZ);
   }
-  const float& r9 = rref12[9];
-  const float& r10 = rref12[10];
-  const float& r11 = rref12[11];
-  float& t9 = values[9];
-  float& t10 = values[10];
-  float& t11 = values[11];
-  vref12[9] = (r9 + t9);
-  vref12[10] = (r10 + t10);
-  vref12[11] = (r11 + t11);
+  const float& v41 = translationValues[9];
+  const float& v42 = translationValues[10];
+  const float& v43 = translationValues[11];
+  float& resultV41 = values[9];
+  float& resultV42 = values[10];
+  float& resultV43 = values[11];
+  resultValues[9] = (v41 + resultV41);
+  resultValues[10] = (v42 + resultV42);
+  resultValues[11] = (v43 + resultV43);
 }
 
 // OFFSET: 0x005554B0
 // FUNCTION: fn_02037
 void matrix::Compose(const matrix& first, const matrix& second) {
-  values[0] = first.values[0] * second.values[0] + first.values[1] * second.values[3] + first.values[2] * second.values[6];
-  values[3] = first.values[3] * second.values[0] + first.values[4] * second.values[3] + first.values[5] * second.values[6];
-  values[6] = first.values[6] * second.values[0] + first.values[7] * second.values[3] + first.values[8] * second.values[6];
-  values[9] = first.values[9] * second.values[0] + first.values[10] * second.values[3] + first.values[11] * second.values[6] + second.values[9];
-  values[1] = first.values[0] * second.values[1] + first.values[1] * second.values[4] + first.values[2] * second.values[7];
-  values[4] = first.values[3] * second.values[1] + first.values[4] * second.values[4] + first.values[5] * second.values[7];
-  values[7] = first.values[6] * second.values[1] + first.values[7] * second.values[4] + first.values[8] * second.values[7];
-  values[10] = first.values[9] * second.values[1] + first.values[10] * second.values[4] + first.values[11] * second.values[7] + second.values[10];
-  values[2] = first.values[0] * second.values[2] + first.values[1] * second.values[5] + first.values[2] * second.values[8];
-  values[5] = first.values[3] * second.values[2] + first.values[4] * second.values[5] + first.values[5] * second.values[8];
-  values[8] = first.values[6] * second.values[2] + first.values[7] * second.values[5] + first.values[8] * second.values[8];
-  values[11] = first.values[9] * second.values[2] + first.values[10] * second.values[5] + first.values[11] * second.values[8] + second.values[11];
+  v11 = first.v11 * second.v11 + first.v12 * second.v21 + first.v13 * second.v31;
+  v21 = first.v21 * second.v11 + first.v22 * second.v21 + first.v23 * second.v31;
+  v31 = first.v31 * second.v11 + first.v32 * second.v21 + first.v33 * second.v31;
+  v41 = first.v41 * second.v11 + first.v42 * second.v21 + first.v43 * second.v31 + second.v41;
+  v12 = first.v11 * second.v12 + first.v12 * second.v22 + first.v13 * second.v32;
+  v22 = first.v21 * second.v12 + first.v22 * second.v22 + first.v23 * second.v32;
+  v32 = first.v31 * second.v12 + first.v32 * second.v22 + first.v33 * second.v32;
+  v42 = first.v41 * second.v12 + first.v42 * second.v22 + first.v43 * second.v32 + second.v42;
+  v13 = first.v11 * second.v13 + first.v12 * second.v23 + first.v13 * second.v33;
+  v23 = first.v21 * second.v13 + first.v22 * second.v23 + first.v23 * second.v33;
+  v33 = first.v31 * second.v13 + first.v32 * second.v23 + first.v33 * second.v33;
+  v43 = first.v41 * second.v13 + first.v42 * second.v23 + first.v43 * second.v33 + second.v43;
 }
 
 // OFFSET: 0x00554920
@@ -459,11 +456,12 @@ RotationQuaternion SlerpQuaternion(double amount, const RotationQuaternion& firs
     secondWeight = static_cast<float>(amount);
   }
 
-  RotationQuaternion result;
-  result.w = firstWeight * first.w + secondWeight * end.w;
-  result.x = firstWeight * first.x + secondWeight * end.x;
-  result.y = firstWeight * first.y + secondWeight * end.y;
-  result.z = firstWeight * first.z + secondWeight * end.z;
+  RotationQuaternion result{
+    firstWeight * first.w + secondWeight * end.w,
+    firstWeight * first.x + secondWeight * end.x,
+    firstWeight * first.y + secondWeight * end.y,
+    firstWeight * first.z + secondWeight * end.z,
+  };
   return result;
 }
 
@@ -678,19 +676,19 @@ void QuaternionToMatrix(matrix& result, const RotationQuaternion& quaternion) {
   const float wy = quaternion.w * quaternion.y;
   const float wz = quaternion.w * quaternion.z;
 
-  result.values[0] = 1.0f - 2.0f * (yy + zz);
-  result.values[1] = 2.0f * (xy - wz);
-  result.values[2] = 2.0f * (xz + wy);
+  result.v11 = 1.0f - 2.0f * (yy + zz);
+  result.v12 = 2.0f * (xy - wz);
+  result.v13 = 2.0f * (xz + wy);
 
-  result.values[3] = 2.0f * (xy + wz);
-  result.values[4] = 1.0f - 2.0f * (xx + zz);
-  result.values[5] = 2.0f * (yz - wx);
+  result.v21 = 2.0f * (xy + wz);
+  result.v22 = 1.0f - 2.0f * (xx + zz);
+  result.v23 = 2.0f * (yz - wx);
 
-  result.values[6] = 2.0f * (xz - wy);
-  result.values[7] = 2.0f * (yz + wx);
-  result.values[8] = 1.0f - 2.0f * (xx + yy);
+  result.v31 = 2.0f * (xz - wy);
+  result.v32 = 2.0f * (yz + wx);
+  result.v33 = 1.0f - 2.0f * (xx + yy);
 
-  result.values[9] = result.values[10] = result.values[11] = 0.0f;
+  result.v41 = result.v42 = result.v43 = 0.0f;
 }
 
 // OFFSET: 0x005560D0
@@ -734,22 +732,22 @@ void matrix::MakeInverseScaled(const matrix& source) {
 // OFFSET: 0x00556A70
 // FUNCTION: fn_48538
 void matrix::MakeView(const vector3d& from, const vector3d& viewDir, const vector3d& up, const vector3d& right) {
-  m[0][0] = right.x;
-  m[1][0] = right.y;
-  m[2][0] = right.z;
-  m[0][1] = up.x;
-  m[1][1] = up.y;
-  m[2][1] = up.z;
-  m[0][2] = viewDir.x;
-  m[1][2] = viewDir.y;
-  m[2][2] = viewDir.z;
-  m[3][0] = DotProduct(right, from);
-  m[3][1] = DotProduct(up, from);
-  m[3][2] = DotProduct(viewDir, from);
+  v11 = right.x;
+  v21 = right.y;
+  v31 = right.z;
+  v12 = up.x;
+  v22 = up.y;
+  v32 = up.z;
+  v13 = viewDir.x;
+  v23 = viewDir.y;
+  v33 = viewDir.z;
+  v41 = DotProduct(right, from);
+  v42 = DotProduct(up, from);
+  v43 = DotProduct(viewDir, from);
 
-  m[3][0] = -m[3][0];
-  m[3][1] = -m[3][1];
-  m[3][2] = -m[3][2];
+  v41 = -v41;
+  v42 = -v42;
+  v43 = -v43;
 }
 
 // OFFSET: 0x00555830
@@ -771,22 +769,23 @@ void matrix::PrependTranslate(const float* position) {
 // OFFSET: 0x00554900
 // FUNCTION: fn_51451
 void vector3d::SetThirdColumn(const matrix& source) {
-  this->x = source.values[2];
-  this->y = source.values[5];
-  this->z = source.values[8];
+  this->x = source.v13;
+  this->y = source.v23;
+  this->z = source.v33;
 }
 
 // OFFSET: 0x005556D0
 // FUNCTION: fn_51456
 void matrix::MakeNormalized(const matrix& source) {
-  const float firstScale = SquareRoot(source.values[0] * source.values[0] + source.values[1] * source.values[1] + source.values[2] * source.values[2]);
-  const float secondScale = SquareRoot(source.values[3] * source.values[3] + source.values[4] * source.values[4] + source.values[5] * source.values[5]);
-  const float thirdScale = SquareRoot(source.values[6] * source.values[6] + source.values[7] * source.values[7] + source.values[8] * source.values[8]);
+  const float firstScale = SquareRoot(source.v11 * source.v11 + source.v12 * source.v12 + source.v13 * source.v13);
+  const float secondScale = SquareRoot(source.v21 * source.v21 + source.v22 * source.v22 + source.v23 * source.v23);
+  const float thirdScale = SquareRoot(source.v31 * source.v31 + source.v32 * source.v32 + source.v33 * source.v33);
 
-  for (int i = 0; i < 4; ++i) {
-    values[i * 3] = source.values[i * 3] / firstScale;
-    values[i * 3 + 1] = source.values[i * 3 + 1] / secondScale;
-    values[i * 3 + 2] = source.values[i * 3 + 2] / thirdScale;
+  constexpr int rowCount = static_cast<int>(sizeof(m) / sizeof(m[0]));
+  for (int i = 0; i < rowCount; ++i) {
+    m[i][0] = source.m[i][0] / firstScale;
+    m[i][1] = source.m[i][1] / secondScale;
+    m[i][2] = source.m[i][2] / thirdScale;
   }
 }
 
@@ -850,18 +849,18 @@ float SquaredDistanceToLine(const ray3d& ray, const vector3d& point) {
 // OFFSET: 0x00556A10
 // FUNCTION: fn_51473
 void matrix::MakeWorld(const vector3d& from, const vector3d& viewDir, const vector3d& up, const vector3d& right) {
-  m[0][0] = right.x;
-  m[0][1] = right.y;
-  m[0][2] = right.z;
-  m[1][0] = up.x;
-  m[1][1] = up.y;
-  m[1][2] = up.z;
-  m[2][0] = viewDir.x;
-  m[2][1] = viewDir.y;
-  m[2][2] = viewDir.z;
-  m[3][0] = from.x;
-  m[3][1] = from.y;
-  m[3][2] = from.z;
+  v11 = right.x;
+  v12 = right.y;
+  v13 = right.z;
+  v21 = up.x;
+  v22 = up.y;
+  v23 = up.z;
+  v31 = viewDir.x;
+  v32 = viewDir.y;
+  v33 = viewDir.z;
+  v41 = from.x;
+  v42 = from.y;
+  v43 = from.z;
 }
 
 // OFFSET: 0x00556320
@@ -957,16 +956,16 @@ void matrix::MakeYAxisBasis(vector3d direction) {
   CrossProduct(viewDir, right, direction);
   Normalize(viewDir);
 
-  m[0][0] = right.x;
-  m[0][1] = right.y;
-  m[0][2] = right.z;
-  m[1][0] = direction.x;
-  m[1][1] = direction.y;
-  m[1][2] = direction.z;
-  m[2][0] = viewDir.x;
-  m[2][1] = viewDir.y;
-  m[2][2] = viewDir.z;
-  m[3][0] = 0.0f;
-  m[3][1] = 0.0f;
-  m[3][2] = 0.0f;
+  v11 = right.x;
+  v12 = right.y;
+  v13 = right.z;
+  v21 = direction.x;
+  v22 = direction.y;
+  v23 = direction.z;
+  v31 = viewDir.x;
+  v32 = viewDir.y;
+  v33 = viewDir.z;
+  v41 = 0.0f;
+  v42 = 0.0f;
+  v43 = 0.0f;
 }

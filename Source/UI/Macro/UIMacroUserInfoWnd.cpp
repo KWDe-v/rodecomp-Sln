@@ -8,15 +8,8 @@
 #include "Client/Mode/ModeMgr.h"
 #include "Client/Session/Session.h"
 #include "Contents/Actors/GameActor.h"
-#include "Client/Mode/CGameMode.h"
-#include "Client/Mode/ModeMgr.h"
-#include "Client/Session/Session.h"
-#include "Contents/Actors/GameActor.h"
 #include "Contents/Map/MapInfoMgr.h"
 #include "Contents/Tables/MessageTable.h"
-#include "Contents/World/World.h"
-#include "Network/Connection/Connection.h"
-#include "Network/Packets/PacketLengths.h"
 #include "Contents/World/World.h"
 #include "Network/Connection/Connection.h"
 #include "Network/Packets/PacketLengths.h"
@@ -25,7 +18,7 @@
 #include "UI/Buttons/UICheckBox.h"
 #include "UI/Buttons/UIRadioBtn.h"
 #include "UI/Buttons/UITextButton.h"
-#include "UI/Buttons/ButtonState.h"
+#include "UI/Dialogs/MessageBoxType.h"
 #include "UI/Edit/UIEditCtrl.h"
 #include "UI/Layout/SnapMgr.h"
 #include "Contents/UserData/NormalItemSlots.h"
@@ -403,7 +396,9 @@ bool UIMacroReporterWnd::ValidateTarget(unsigned char notify) {
   std::string text = this->m_target;
   if (text.empty() || text.size() - 4 > 4) {
     if (notify == 1) {
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(FormatOwnedString("%s", LookupMessage(MSI_MACRO_REPORTER_WRONG_NUMBER)).c_str()), 0xFF, 0, 0, 0);
+      g_windowMgr.SendNotice(
+        UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(FormatOwnedString("%s", LookupMessage(MSI_MACRO_REPORTER_WRONG_NUMBER)).c_str()), 0xFF, 0, 0, 0
+      );
     }
     return false;
   }
@@ -416,7 +411,9 @@ bool UIMacroReporterWnd::ValidateTarget(unsigned char notify) {
 
   if (value == 0 && text.compare(buffer) != 0) {
     if (notify == 1) {
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(FormatOwnedString("%s", LookupMessage(MSI_MACRO_REPORTER_WRONG_NUMBER)).c_str()), 0xFF, 0, 0, 0);
+      g_windowMgr.SendNotice(
+        UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(FormatOwnedString("%s", LookupMessage(MSI_MACRO_REPORTER_WRONG_NUMBER)).c_str()), 0xFF, 0, 0, 0
+      );
     }
     return false;
   }
@@ -431,7 +428,9 @@ bool UIMacroReporterWnd::ValidateTarget(unsigned char notify) {
 
   if (text.compare(buffer) != 0) {
     if (notify == 1) {
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(FormatOwnedString("%s", LookupMessage(MSI_MACRO_REPORTER_WRONG_NUMBER)).c_str()), 0xFF, 0, 0, 0);
+      g_windowMgr.SendNotice(
+        UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(FormatOwnedString("%s", LookupMessage(MSI_MACRO_REPORTER_WRONG_NUMBER)).c_str()), 0xFF, 0, 0, 0
+      );
     }
     return false;
   }
@@ -519,8 +518,14 @@ void UIMacroReporterWnd::OnCreate(int, int) {
   this->m_reportButton->SetId(ID_SEND);
   this->AddChild(this->m_reportButton);
 
-  std::string labels[4] = {LookupMessage(MSI_MACRO_REPORTER_SELECT_MODE_CHAR), LookupMessage(MSI_MACRO_REPORTER_SELECT_MODE_CELL), LookupMessage(MSI_MACRO_REPORTER_SELECT_MODE_MAP), LookupMessage(MSI_MACRO_REPORTER_SELECT_MODE_QUIZ)};
-  std::string tooltips[4] = {LookupMessage(MSI_MACRO_REPORTER_TOOLTIP_CHAR), LookupMessage(MSI_MACRO_REPORTER_TOOLTIP_CELL), LookupMessage(MSI_MACRO_REPORTER_TOOLTIP_MAP), LookupMessage(MSI_MACRO_REPORTER_TOOLTIP_QUIZ)};
+  std::string labels[4] = {
+    LookupMessage(MSI_MACRO_REPORTER_SELECT_MODE_CHAR), LookupMessage(MSI_MACRO_REPORTER_SELECT_MODE_CELL), LookupMessage(MSI_MACRO_REPORTER_SELECT_MODE_MAP),
+    LookupMessage(MSI_MACRO_REPORTER_SELECT_MODE_QUIZ)
+  };
+  std::string tooltips[4] = {
+    LookupMessage(MSI_MACRO_REPORTER_TOOLTIP_CHAR), LookupMessage(MSI_MACRO_REPORTER_TOOLTIP_CELL), LookupMessage(MSI_MACRO_REPORTER_TOOLTIP_MAP),
+    LookupMessage(MSI_MACRO_REPORTER_TOOLTIP_QUIZ)
+  };
 
   int index = 0;
   for (; index < 2; ++index) {
@@ -658,7 +663,9 @@ int UIMacroReporterWnd::SendMsg(
       if (entry != this->m_entries.end()) {
         this->m_entries.erase(entry);
       }
-      auto row = std::find_if(this->m_rows.begin(), this->m_rows.end(), [sender](const std::pair<UIBitmapButton*, UITextButton*>& item) { return sender == item.first; });
+      auto row = std::find_if(this->m_rows.begin(), this->m_rows.end(), [sender](const std::pair<UIBitmapButton*, UITextButton*>& item) {
+        return sender == item.first;
+      });
       if (row != this->m_rows.end()) {
         SetDisabledState(row->first, 1);
         UIButton* first = row->first;
@@ -718,14 +725,15 @@ int UIMacroReporterWnd::SendMsg(
           GetRagConnection().Send(length, buffer);
         }
       } else {
-        std::vector<unsigned int> accounts;
+        std::vector<unsigned long> accounts;
         for (auto it = this->m_entries.begin(); it != this->m_entries.end(); ++it) {
           if (accounts.end() == std::find(accounts.begin(), accounts.end(), it->id)) {
             accounts.push_back(it->id);
           }
         }
-        const int result = g_windowMgr
-                             .Confirm(FormatOwnedString(LookupMessage(MSI_MACRO_REPORTER), accounts.size()).c_str(), 2, false, false, 0, "메시지", 280, 120, 0);
+        const int result = g_windowMgr.Confirm(
+          FormatOwnedString(LookupMessage(MSI_MACRO_REPORTER), accounts.size()).c_str(), MESSAGE_BOX_YES_NO, false, false, 0, "메시지", 280, 120, 0
+        );
         if (result == ID_NO) {
           break;
         }
@@ -752,11 +760,11 @@ int UIMacroReporterWnd::SendMsg(
       if (this->activeOnly == 1) {
         if (this->m_mode == MACRO_REPORT_MODE_CHARACTER || this->m_mode == MACRO_REPORT_MODE_CELL) {
           if (argument2 == MACRO_REPORT_MODE_MAP || argument2 == MACRO_REPORT_MODE_QUIZ) {
-            this->activeCheckBox->SetChecked(0);
+            this->activeCheckBox->SetChecked(CHECKBOX_UNCHECKED);
           }
         } else if (this->m_mode == MACRO_REPORT_MODE_MAP || this->m_mode == MACRO_REPORT_MODE_QUIZ) {
           if (argument2 == MACRO_REPORT_MODE_CHARACTER || argument2 == MACRO_REPORT_MODE_CELL) {
-            this->activeCheckBox->SetChecked(0);
+            this->activeCheckBox->SetChecked(CHECKBOX_UNCHECKED);
           }
         }
       }

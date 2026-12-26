@@ -26,7 +26,7 @@
 
 // OFFSET: 0x00821040
 // FUNCTION: fn_10254
-__declspec(noinline) C3DCooRendering::C3DCooRendering() : window(nullptr) {
+C3DCooRendering::C3DCooRendering() : window(nullptr) {
 }
 
 // OFFSET: 0x008210A0
@@ -36,7 +36,7 @@ CBmpObjWnd::CBmpObjWnd() : UIWindow(0) {
 
 // OFFSET: 0x00821120
 // FUNCTION: fn_10256
-__declspec(noinline) CIcon::CIcon() {
+CIcon::CIcon() {
 }
 
 // OFFSET: 0x00821180
@@ -172,7 +172,7 @@ bool C3DCooRendering::OnProcess() {
 bool CIcon::OnProcess() {
   const float frame = this->GetElapsedFrames();
   this->render.previousAnimation = this->render.animation;
-  this->render.curMotion = static_cast<int>(frame / this->render.speed) % static_cast<int>(this->GetActRes()->FrameCount(this->render.previousAnimation));
+  this->render.curMotion = static_cast<int>(frame / this->render.speed) % this->GetActRes()->FrameCount(this->render.previousAnimation);
   return true;
 }
 
@@ -237,7 +237,7 @@ void CSignBoardWnd::UpdateText() {
 
 // OFFSET: 0x00822310
 // FUNCTION: fn_10276
-__declspec(noinline) void C3DCooRendering::SetBoard(const std::string& text, const std::string& color) {
+void C3DCooRendering::SetBoard(const std::string& text, const std::string& color) {
   static_cast<CSignBoardWnd*>(this->window)->boardText = text;
   static_cast<CSignBoardWnd*>(this->window)->colorText = color;
   CSignBoardWnd* board = static_cast<CSignBoardWnd*>(this->window);
@@ -246,7 +246,7 @@ __declspec(noinline) void C3DCooRendering::SetBoard(const std::string& text, con
 
 // OFFSET: 0x00822390
 // FUNCTION: fn_10277
-__declspec(noinline) void C3DCooRendering::SetWindowImage(const std::string& name) {
+void C3DCooRendering::SetWindowImage(const std::string& name) {
   if (this->window == nullptr) {
     return;
   }

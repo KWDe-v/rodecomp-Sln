@@ -74,15 +74,6 @@ CEnchantMgr::CEnchantMgr() {
   m_inputBlocked = true;
 }
 
-// INLINED
-__forceinline CItemDBToIDMgr* ItemDbToIdMgr() {
-  if (!g_itemDbToIdMgr) {
-    g_itemDbToIdMgr = new (std::nothrow) CItemDBToIDMgr;
-  }
-
-  return g_itemDbToIdMgr;
-}
-
 // OFFSET: 0x00681880
 // FUNCTION: fn_47480
 CEnchantMgr::~CEnchantMgr() {
@@ -130,6 +121,39 @@ void CEnchantMgr::OpenEnchant(uint64_t group) {
   }
 }
 
+// INLINED
+static __forceinline int EnchantSuccessEffectId(int packetType) {
+  switch (packetType) {
+  case ID_CZ_REQUEST_RANDOM_ENCHANT:
+  case ID_CZ_REQUEST_PERFECT_ENCHANT:
+    return EF_UI_ENCHANT_SUCCESS;
+  case ID_CZ_REQUEST_UPGRADE_ENCHANT:
+  case ID_CZ_REQ_UPGRADE_RANDOM_ENCHANT:
+  case ID_CZ_REQ_UPGRADE_PERFECT_ENCHANT:
+    return EF_UI_LEVELUP_SUCCESS;
+  case ID_CZ_REQUEST_RESET_ENCHANT:
+    return EF_UI_RESET_SUCCESS;
+  default:
+    return 0;
+  }
+}
+
+// INLINED
+static __forceinline int EnchantFailEffectId(int packetType) {
+  switch (packetType) {
+  case ID_CZ_REQUEST_RANDOM_ENCHANT:
+  case ID_CZ_REQUEST_PERFECT_ENCHANT:
+  case ID_CZ_REQUEST_UPGRADE_ENCHANT:
+  case ID_CZ_REQ_UPGRADE_RANDOM_ENCHANT:
+  case ID_CZ_REQ_UPGRADE_PERFECT_ENCHANT:
+    return EF_UI_ENCHANT_FAIL;
+  case ID_CZ_REQUEST_RESET_ENCHANT:
+    return EF_UI_RESET_FAIL;
+  default:
+    return 0;
+  }
+}
+
 // OFFSET: 0x006841D0
 // FUNCTION: fn_05551
 void CEnchantMgr::HandleEnchantResult(int messageId, int itemId) {
@@ -159,47 +183,13 @@ void CEnchantMgr::HandleEnchantResult(int messageId, int itemId) {
 
     g_session.UpdateInventoryItem(item, 1);
     const int16_t packetType = this->m_request.packetType;
-    const vector3d position = {0.0f, 0.0f, 0.0f};
-    int effect;
-    EffectLists* effectMgr = g_effectMgr;
-    switch (packetType) {
-    case ID_CZ_REQUEST_RANDOM_ENCHANT:
-    case ID_CZ_REQUEST_PERFECT_ENCHANT:
-      effect = EF_UI_ENCHANT_SUCCESS;
-      break;
-    case ID_CZ_REQUEST_UPGRADE_ENCHANT:
-    case ID_CZ_REQ_UPGRADE_RANDOM_ENCHANT:
-    case ID_CZ_REQ_UPGRADE_PERFECT_ENCHANT:
-      effect = EF_UI_LEVELUP_SUCCESS;
-      break;
-    case ID_CZ_REQUEST_RESET_ENCHANT:
-      effect = EF_UI_RESET_SUCCESS;
-      break;
-    default:
-      effect = 0;
-      break;
-    }
-    effectMgr->Spawn(g_session.m_aid, effect, ZeroVector3d(position), 0, -1, 0, 0);
+    CEffectMgr* effectMgr = g_effectMgr;
+    vector3d position;
+    effectMgr->Spawn(g_session.m_aid, EnchantSuccessEffectId(packetType), position, 0, -1, 0, 0);
   } else if (messageId == MSI_ENCHANT_FAILED) {
-    const vector3d position = {0.0f, 0.0f, 0.0f};
-    int effect;
-    EffectLists* effectMgr = g_effectMgr;
-    switch (this->m_request.packetType) {
-    case ID_CZ_REQUEST_RANDOM_ENCHANT:
-    case ID_CZ_REQUEST_PERFECT_ENCHANT:
-    case ID_CZ_REQUEST_UPGRADE_ENCHANT:
-    case ID_CZ_REQ_UPGRADE_RANDOM_ENCHANT:
-    case ID_CZ_REQ_UPGRADE_PERFECT_ENCHANT:
-      effect = EF_UI_ENCHANT_FAIL;
-      break;
-    case ID_CZ_REQUEST_RESET_ENCHANT:
-      effect = EF_UI_RESET_FAIL;
-      break;
-    default:
-      effect = 0;
-      break;
-    }
-    effectMgr->Spawn(g_session.m_aid, effect, ZeroVector3d(position), 0, -1, 0, 0);
+    CEffectMgr* effectMgr = g_effectMgr;
+    vector3d position;
+    effectMgr->Spawn(g_session.m_aid, EnchantFailEffectId(this->m_request.packetType), position, 0, -1, 0, 0);
   } else {
     g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(messageId)), 0xFF, 0, 0, 0);
   }
@@ -313,11 +303,11 @@ void CEnchantMgr::RequestUpgradeRandomEnchant(uint64_t group, int16_t index, int
 // FUNCTION: fn_46505
 void CEnchantMgr::AddRandomUpgradeEnchant(uint64_t group, uint32_t optionKey, const std::string& baseItemName, const std::string& itemName,
                                          uint64_t rate) {
-  const int baseItemId = ItemDbToIdMgr()->GetItemID(baseItemName);
+  const int baseItemId = CItemDBToIDMgr::GetInstance()->GetItemID(baseItemName);
   if (baseItemId == ITEMID_NONE) {
     return;
   }
-  const int itemId = ItemDbToIdMgr()->GetItemID(itemName);
+  const int itemId = CItemDBToIDMgr::GetInstance()->GetItemID(itemName);
   if (itemId == ITEMID_NONE) {
     return;
   }
@@ -327,7 +317,7 @@ void CEnchantMgr::AddRandomUpgradeEnchant(uint64_t group, uint32_t optionKey, co
 // OFFSET: 0x00682660
 // FUNCTION: fn_46492
 void CEnchantMgr::AddTargetItem(uint64_t group, const std::string& itemName) {
-  int itemId = ItemDbToIdMgr()->GetItemID(itemName);
+  int itemId = CItemDBToIDMgr::GetInstance()->GetItemID(itemName);
   if (itemId != ITEMID_NONE) {
     m_enchants[group].targetItems.push_back(itemId);
   }
@@ -370,7 +360,7 @@ void CEnchantMgr::SetGradeBonus(uint64_t group, uint32_t optionKey, const std::m
 // FUNCTION: fn_46498
 void CEnchantMgr::SetRandomUpgradeRequire(uint64_t group, uint32_t optionKey, const std::string& itemName, uint64_t cost,
                                                  const std::map<std::string, int>& materials) {
-  int itemId = ItemDbToIdMgr()->GetItemID(itemName);
+  int itemId = CItemDBToIDMgr::GetInstance()->GetItemID(itemName);
   if (itemId != ITEMID_NONE) {
     m_enchants[group].options[optionKey].randomUpgrades[itemId].require.cost = cost;
     m_enchants[group].options[optionKey].randomUpgrades[itemId].require.materials = ConvertMaterials(materials);
@@ -395,7 +385,7 @@ void CEnchantMgr::SetReset(uint64_t group, bool enabled, uint64_t rate, uint64_t
 
 // OFFSET: 0x00684E50
 // FUNCTION: fn_46501
-void CEnchantMgr::SetSlotOrder(uint64_t group, const std::vector<int>& slots) {
+void CEnchantMgr::SetSlotOrder(uint64_t group, const std::vector<uint32_t>& slots) {
   m_enchants[group].slots = slots;
 }
 
@@ -499,7 +489,7 @@ int L_ApproveRandomOption(lua_State* L) {
 // FUNCTION: fn_05572
 int L_GetSlotCount(lua_State* L) {
   if (lua_tostring(L, -1) != nullptr) {
-    int itemId = ItemDbToIdMgr()->GetItemID(lua_tostring(L, -1));
+    int itemId = CItemDBToIDMgr::GetInstance()->GetItemID(lua_tostring(L, -1));
     if (itemId != ITEMID_NONE) {
       ITEM_INFO item;
       item.SetItemId(itemId);
@@ -613,7 +603,7 @@ int L_SetSlotOrder(lua_State* L) {
   }
 
   uint64_t id = static_cast<uint64_t>(lua_tonumber(L, -2));
-  std::vector<int> slots;
+  std::vector<uint32_t> slots;
   lua_pushnil(L);
   while (lua_next(L, -2) != 0) {
     slots.push_back(static_cast<uint32_t>(lua_tonumber(L, -1)));
@@ -661,7 +651,7 @@ void EnchantMgrNullSub() {
 // FUNCTION: fn_05537
 void CEnchantMgr::AddPerfectEnchant(uint64_t group, uint32_t optionKey, const std::string& itemName, uint64_t cost,
                                     const std::map<std::string, int>& materials) {
-  int itemId = ItemDbToIdMgr()->GetItemID(itemName);
+  int itemId = CItemDBToIDMgr::GetInstance()->GetItemID(itemName);
   if (itemId != ITEMID_NONE) {
     m_enchants[group].options[optionKey].perfectEnchants[itemId].cost = cost;
     m_enchants[group].options[optionKey].perfectEnchants[itemId].materials = ConvertMaterials(materials);
@@ -672,12 +662,12 @@ void CEnchantMgr::AddPerfectEnchant(uint64_t group, uint32_t optionKey, const st
 // FUNCTION: fn_05538
 void CEnchantMgr::AddPerfectUpgradeEnchant(uint64_t group, uint32_t optionKey, const std::string& baseItemName, const std::string& itemName,
                                            uint64_t cost, const std::map<std::string, int>& materials) {
-  int baseItemId = ItemDbToIdMgr()->GetItemID(baseItemName);
+  int baseItemId = CItemDBToIDMgr::GetInstance()->GetItemID(baseItemName);
   if (baseItemId == ITEMID_NONE) {
     return;
   }
 
-  int itemId = ItemDbToIdMgr()->GetItemID(itemName);
+  int itemId = CItemDBToIDMgr::GetInstance()->GetItemID(itemName);
   if (itemId == ITEMID_NONE) {
     return;
   }
@@ -733,10 +723,10 @@ EnchantInfo* CEnchantMgr::GetEnchantInfo(uint64_t group) {
 
 // OFFSET: 0x00682A00
 // FUNCTION: fn_05542
-std::map<int, int> CEnchantMgr::ConvertMaterials(std::map<std::string, int> materials) {
-  std::map<int, int> result;
+std::map<int, unsigned long> CEnchantMgr::ConvertMaterials(std::map<std::string, int> materials) {
+  std::map<int, unsigned long> result;
   for (auto it = materials.begin(); it != materials.end(); ++it) {
-    int itemId = ItemDbToIdMgr()->GetItemID(it->first);
+    int itemId = CItemDBToIDMgr::GetInstance()->GetItemID(it->first);
     if (itemId != ITEMID_NONE) {
       result[itemId] = it->second;
     }
@@ -786,7 +776,7 @@ bool CEnchantMgr::Init() {
 void CEnchantMgr::SetEnchant(uint64_t group, uint32_t optionKey, uint32_t slot, const std::map<std::string, uint64_t>& enchants) {
   std::map<int, uint64_t> items;
   for (auto it = enchants.begin(); it != enchants.end(); ++it) {
-    int itemId = ItemDbToIdMgr()->GetItemID(it->first);
+    int itemId = CItemDBToIDMgr::GetInstance()->GetItemID(it->first);
     if (itemId != ITEMID_NONE) {
       items[itemId] = it->second;
     }

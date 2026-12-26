@@ -45,12 +45,14 @@ ITEM_INFO* CUIGameItem::GetItemInfo() {
 // OFFSET: 0x009E7330
 // FUNCTION: fn_14479
 void CUIGameItem::Paint() {
+  constexpr unsigned short nativeScalePercent = 100;
+  constexpr int overlayTop = 12;
   this->ClearSurface(0xFFFF00FF);
   if (this->image == nullptr) {
     return;
   }
 
-  if (100 != this->scale) {
+  if (nativeScalePercent != this->scale) {
     if (this->transparent) {
       this->DrawAuxiliaryScaled(1, 0, 0, this->geometry.width, this->geometry.height, this->image, 1, false);
     } else {
@@ -63,7 +65,7 @@ void CUIGameItem::Paint() {
   }
 
   if (this->showOverlay && this->overlay) {
-    this->DrawBitmap(0, 12, this->overlay, true);
+    this->DrawBitmap(0, overlayTop, this->overlay, true);
   }
 }
 
@@ -177,7 +179,8 @@ void CUIGameItem::SetItem(const ITEM_INFO& item) {
   this->image = CResPtr<CBitmapRes>(static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(path)));
 
   if (0 < item.grade) {
-    this->overlay = CResPtr<CBitmapRes>(static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(std::format("유저인터페이스\\grade_enchant\\grade_icon{}.bmp", item.grade))));
+    this->overlay =
+      CResPtr<CBitmapRes>(static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(std::format("유저인터페이스\\grade_enchant\\grade_icon{}.bmp", item.grade))));
   }
 
   this->Invalidate();

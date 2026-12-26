@@ -110,7 +110,7 @@ void SpriteLayerRenderer::Render(const float* matrix, int blendMode, char blendV
       continue;
     }
 
-    if (this->pc->render.curMotion >= static_cast<int>(action->FrameCount(animation))) {
+    if (this->pc->render.curMotion >= action->FrameCount(animation)) {
       continue;
     }
 
@@ -409,7 +409,7 @@ SpriteLayerCell SpriteLayerRenderer::ResolveCell(
 
       offset.first += this->swingX;
       int offsetY = offset.second;
-      if (IsIgnoredRidingState(this->layerViews[layer], this->pc->GetEffectiveJob(-1), this->pc->render.animation, reinterpret_cast<const bool&>(this->pc->isRiding)) == true) {
+      if (IsIgnoredRidingState(this->layerViews[layer], this->pc->GetEffectiveJob(-1), this->pc->render.animation, this->pc->isRiding) == true) {
         offsetY += SpriteRidingOffset(
           bodyFrame, this->pc->render.previousAnimation, this->pc->render.curMotion, this->pc->GetEffectiveJob(-1), this->pc->sex,
           this->pc->GetBodyCostume()
@@ -468,7 +468,7 @@ std::pair<int, int> SpriteLayerRenderer::GetItemOffset(int layer) {
 const std::uint32_t* SpriteLayerRenderer::GetPalette(int layer, CSprRes* sprite, CActRes*) {
   switch (layer) {
     case SPRITE_LAYER_BODY:
-      if (static_cast<int>(this->pc->render.bodyPalette) > 0) {
+      if (this->pc->render.bodyPalette > 0) {
         return static_cast<CPaletteRes*>(ResourceMgr::Instance().Load(this->pc->objectName))->palette;
       }
       break;
@@ -541,7 +541,8 @@ void SpriteLayerRenderer::DrawLayer(
     const std::pair<int, int> itemOffset = this->GetItemOffset(layer);
     offsetX += itemOffset.first;
     offsetY += itemOffset.second;
-    const SpriteLayerCell resolved = this->ResolveCell(layer, cell, cellIndex, resources.sprite, resources.action, frame, image, animation, frameIndex, replaced);
+    const SpriteLayerCell resolved =
+      this->ResolveCell(layer, cell, cellIndex, resources.sprite, resources.action, frame, image, animation, frameIndex, replaced);
     offsetX += resolved.offsetX;
     offsetY += resolved.offsetY;
     auto& pcRef = this->pc;
@@ -755,7 +756,7 @@ bool SpriteLayerRenderer::ShouldDrawLayer(int layer) const {
       const int job = this->pc->GetEffectiveJob(-1);
       return job != JT_MADOGEAR && job != JT_MADOGEAR_H && job != JT_MADOGEAR_B;
     }
-    if ((layer == SPRITE_LAYER_WEAPON || layer == SPRITE_LAYER_WEAPON_EFFECT) && this->pc->isRiding == 1) {
+    if ((layer == SPRITE_LAYER_WEAPON || layer == SPRITE_LAYER_WEAPON_EFFECT) && this->pc->isRiding == true) {
       return false;
     }
   }

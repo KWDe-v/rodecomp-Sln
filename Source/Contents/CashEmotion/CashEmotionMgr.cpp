@@ -551,7 +551,7 @@ const char* CCashEmotionMgr::GetPackTitle(int packId) {
 
 // OFFSET: 0x0059A110
 // FUNCTION: fn_02954
-__declspec(noinline) int CCashEmotionMgr::GetPackPrice(int packId) {
+int CCashEmotionMgr::GetPackPrice(int packId) {
   auto it = this->packs.find(packId);
   if (this->packs.end() == it) {
     return -1;
@@ -1400,7 +1400,8 @@ int CCashEmotionMgr::InsertEmotionMsgListTable(lua_State* state) {
   const int count = luaL_checkinteger(state, 4);
 
   for (int index = 5; index < count + 5; ++index) {
-    std::string name = raw ? static_cast<const std::string&>(std::string(luaL_checkstring(state, index))) : FromUtf8(luaL_checkstring(state, index), g_textCodePage);
+    std::string name =
+      raw ? static_cast<const std::string&>(std::string(luaL_checkstring(state, index))) : FromUtf8(luaL_checkstring(state, index), g_textCodePage);
 
     g_cashEmotionMgr->AddSearchKey(packId, emotionId, name.c_str());
 

@@ -1,6 +1,5 @@
 #include "UI/Edit/UIEditBoxEx.h"
 #include "UI/Window/UIEnums.h"
-#include "UI/Window/UIEnums.h"
 #include "Network/TextEncoding.h"
 #include "UI/Buttons/UIButton.h"
 #include "UI/Lists/UIScrollBar.h"
@@ -185,7 +184,8 @@ void CUIEditBoxEx::Paint() {
   if (this->borderWidth > 0) {
     this->ClearSurface(this->borderColor);
     const int border = this->borderWidth;
-    this->FillRegion(border, border, this->geometry.width - border * 2, this->geometry.height - border * 2, this->backgroundColor);
+    const int borderExtent = border * 2;
+    this->FillRegion(border, border, this->geometry.width - borderExtent, this->geometry.height - borderExtent, this->backgroundColor);
   } else {
     this->ClearSurface(this->backgroundColor);
   }
@@ -227,7 +227,6 @@ void CUIEditCtrlEx::UpdateScrollBar() {
 #include "Client/Input/InputCharset.h"
 #include "Client/Input/Language.h"
 #include "UI/Window/UIWindowMgr.h"
-#include <algorithm>
 
 // OFFSET: 0x009E5050
 // FUNCTION: fn_14446
@@ -302,9 +301,9 @@ void CUIEditCtrlEx::Synchronize() {
     }
 
     const EditLine& current = this->lines[this->line];
-    const auto fullLength = [&current] { return static_cast<int>(current.text.size()) + (current.hasCarriageReturn ? 2 : 0); };
     if (current.hasCarriageReturn != 0 || this->wrapPending == 0) {
-      if (remaining == fullLength() &&static_cast<std::size_t>(this->line) < this->lines.size() - 1) {
+      if (remaining == static_cast<int>(current.text.size()) + (current.hasCarriageReturn ? 2 : 0) &&
+          static_cast<std::size_t>(this->line) < this->lines.size() - 1) {
         this->column = 0;
         this->line++;
       }
@@ -395,21 +394,17 @@ void CUIEditBoxEx::SetBackgroundColor(std::uint32_t color) {
   this->Invalidate();
 }
 
-#include "Client/Input/Language.h"
 #include "UI/Chat/UINewChatWnd.h"
 #include "UI/Window/InputFocus.h"
-#include "UI/Window/UIWindowMgr.h"
 
 // INLINED
-static int SelectionLength(const CLanguageBase& language) {
+static int SelectionLength(const CLanguage& language) {
   return std::abs(language.cursor - language.anchor);
 }
 
 // OFFSET: 0x009E4BF0
 // FUNCTION: fn_14444
 void CUIEditCtrlEx::HandleKeyDown(int key, std::intptr_t lparam) {
-  UIWindow* const chatWindow = ChatWindow() ? ChatWindow()->m_suggestions : nullptr;
-
   switch (key) {
   case VK_LEFT:
     if (g_serverLanguage->cursor >= 2 && g_serverLanguage->cursor - 1 < this->text.size()) {
@@ -730,8 +725,6 @@ void CUIEditBoxEx::Create(int width, int height, bool withScrollBar) {
   this->AddChild(this->edit);
   this->SetSize(width, height);
 }
-
-#include "UI/Window/UIWindowMgr.h"
 
 // OFFSET: 0x009E4660
 // FUNCTION: fn_14435

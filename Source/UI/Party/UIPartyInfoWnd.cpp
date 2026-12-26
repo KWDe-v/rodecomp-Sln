@@ -13,13 +13,6 @@
 
 #include "Resource/MSGSTRINGID.h"
 
-// OFFSET: 0x007BAE20
-// FUNCTION: fn_09277
-UIPartyInfoWnd::UIPartyInfoWnd()
-    : UIBitmapButton(), tanker(0), dealer(0), healer(0), assist(0) {
-  this->m_drawLabel = 0;
-}
-
 // OFFSET: 0x007BB370
 // FUNCTION: fn_45804
 UIPartyInfoWnd::~UIPartyInfoWnd() = default;
@@ -167,5 +160,8 @@ void UIPartyInfoWnd::OnRBtnUp(int, int) {
 
   std::string code("");
   code = g_session.ShortcutFilename(this->info.characterId);
-  g_windowMgr.SendNotice(UIM_MAKE_WHISPER_WINDOW, reinterpret_cast<std::intptr_t>(name.c_str()), reinterpret_cast<std::intptr_t>(relationship), reinterpret_cast<std::intptr_t>(code.c_str()), 0, 0);
+  g_windowMgr.SendNotice(
+    UIM_MAKE_WHISPER_WINDOW, reinterpret_cast<std::intptr_t>(name.c_str()), reinterpret_cast<std::intptr_t>(relationship),
+    reinterpret_cast<std::intptr_t>(code.c_str()), 0, 0
+  );
 }

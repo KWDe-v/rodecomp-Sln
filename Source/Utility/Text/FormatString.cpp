@@ -34,11 +34,12 @@ namespace {
   public:
     // OFFSET: 0x00733F00
     // FUNCTION: fn_07592
-    __declspec(noinline) ThreadSafeBuffer() {
+    ThreadSafeBuffer() {
       InitializeCriticalSection(&this->m_criticalSection);
     }
 
-    // INLINED
+    // OFFSET: 0x00734160
+    // FUNCTION: fn_52936
     virtual ~ThreadSafeBuffer() {
       DeleteCriticalSection(&this->m_criticalSection);
     }

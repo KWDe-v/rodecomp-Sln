@@ -19,7 +19,7 @@ bool CDummyEffectLauncher::OnProcess() {
 // FUNCTION: fn_24296
 __declspec(safebuffers) void CDummyEffectLauncher::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t b, std::int64_t c, std::int64_t d, std::int64_t e, std::int64_t f, std::int64_t g) {
   if (message != AM_SETPOS) {
-    this->EffectActor::SendMsg(sender, message, b, c, d, e, 0, 0);
+    this->CAbleToMakeEffect::SendMsg(sender, message, b, c, d, e, 0, 0);
     return;
   }
 
@@ -29,7 +29,7 @@ __declspec(safebuffers) void CDummyEffectLauncher::SendMsg(CGameObject* sender, 
   this->placement.position.z = position->z;
   this->render.visible = 0;
   this->render.motionStartTime = timeGetTime();
-  EffectLists* effects = g_effectMgr;
+  CEffectMgr* effects = g_effectMgr;
   if (effects->Spawn(0, static_cast<int>(c), this->placement.position, 0, -1, 0, 0) != nullptr) {
     return;
   }

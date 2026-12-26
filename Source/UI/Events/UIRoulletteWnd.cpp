@@ -35,7 +35,7 @@
 #include <cstdio>
 
 // GLOBAL: gl_24881
-int g_effectDetailLevel;
+unsigned int g_effectDetailLevel;
 
 namespace {
 #pragma pack(push, 1)
@@ -317,7 +317,7 @@ void UIRoulletteWnd::OnProcess() {
     this->m_prizeButton->SetState(BUTTON_STATE_PRESSED);
   }
 
-  if (g_modeMgr.currentMode->cursorAction != 2 || g_rouletteMgr->m_spinning == 1) {
+  if (g_modeMgr.currentMode->cursorAction != CURSOR_ACTION_BUTTON || g_rouletteMgr->m_spinning == 1) {
     this->m_startSprite->Move(-100, -100);
     this->m_prizeSprite->Move(-100, -100);
     this->m_stageArrow->Move(-100, -100);
@@ -442,7 +442,7 @@ void UIRoulletteWnd::UpdateButtons() {
 // OFFSET: 0x0080CE40
 // FUNCTION: fn_10094
 int UIRoulletteWnd::CoinType() const {
-  const RouletteMgr* roulette = g_rouletteMgr;
+  const CRoulletteMgr* roulette = g_rouletteMgr;
   int type = 0;
 
   if (roulette->m_resultShown == 1) {

@@ -2,6 +2,7 @@
 #include "Contents/Actors/GameActor.h"
 #include "Contents/Actors/Resources/EquipmentResourceMgr.h"
 #include "Contents/Items/ItemId.h"
+#include "UI/Dialogs/MessageBoxType.h"
 #include "UI/Window/WindowId.h"
 #include "UI/Window/UIEnums.h"
 #include "Client/Mode/ModeMgr.h"
@@ -174,7 +175,7 @@ CSkillInfo CSession::LookupAdditionalSkill(std::uint32_t id) const {
 // OFFSET: 0x00E087E0
 // FUNCTION: fn_52079
 CRes* CSession::LoadAccessoryAction(int sex, std::string accessoryName) {
-  EquipmentResourceMgr* const mgr = g_equipmentResourceMgr;
+  CUIResourceMgr* const mgr = g_equipmentResourceMgr;
   const std::string name = mgr->GetNamedAccessoryResourceName(0, sex, accessoryName);
   return ResourceMgr::Instance().Load(name.c_str());
 }
@@ -182,20 +183,38 @@ CRes* CSession::LoadAccessoryAction(int sex, std::string accessoryName) {
 // OFFSET: 0x00E16620
 // FUNCTION: fn_52081
 CRes* CSession::LoadAccessorySprite(int sex, std::string accessoryName) {
-  EquipmentResourceMgr* const mgr = g_equipmentResourceMgr;
+  CUIResourceMgr* const mgr = g_equipmentResourceMgr;
   const std::string name = mgr->GetNamedAccessoryResourceName(1, sex, accessoryName);
   return ResourceMgr::Instance().Load(name.c_str());
+}
+
+// OFFSET: 0x00E1DCA0
+// FUNCTION: fn_23875
+int CSession::IsHomunculusSkill(unsigned id) const {
+  return id >= HOMUN_BEGIN && id < HOMUN_LAST;
+}
+
+// OFFSET: 0x00E1DD20
+// FUNCTION: fn_23878
+int CSession::IsMercenarySkill(unsigned id) const {
+  if (id >= MERCENARY_BEGIN && id < MERCENARY_LAST) {
+    return 1;
+  }
+  if (id >= ELEMENTAL_BEGIN && id <= EM_EL_DEADLY_POISON) {
+    return 1;
+  }
+  return 0;
 }
 
 // OFFSET: 0x00E088A0
 // FUNCTION: fn_23767
 CSkillInfo CSession::LookupSkill(std::uint32_t id) {
   CSkillInfo skill(0);
-  if (id - 8000u <= 60) {
+  if (g_session.IsHomunculusSkill(id)) {
     skill = g_session.LookupHomunSkill(id);
-  } else if (id - 8200u <= 41 || id - 8400u <= 57) {
+  } else if (g_session.IsMercenarySkill(id)) {
     skill = g_session.LookupMercSkill(id);
-  } else if (id - 10000u <= 19) {
+  } else if (id >= GD_APPROVAL && id < GD_LAST) {
     skill = g_session.LookupAdditionalSkill(id);
   } else {
     skill = g_session.m_skillBundle.Lookup(id);
@@ -692,7 +711,7 @@ void CSession::DeleteProhibitionLog(std::uint32_t aid, std::uint32_t minutes) {
     message = "채팅 로그 삭제 성공";
   }
 
-  g_windowMgr.Confirm(message, 0, true, false, 0, "메시지", 280, 120, 0);
+  g_windowMgr.Confirm(message, MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
 }
 
 // OFFSET: 0x00E08690
@@ -889,23 +908,18 @@ CSkillInfo CSession::HomunSkillAt(int index) const {
   return CSkillInfo(-1);
 }
 
-// INLINED
-static inline bool IsSkillInRange(std::uint32_t id, std::uint32_t first, std::uint32_t last) {
-  return id >= first && id < last;
-}
-
 // OFFSET: 0x00E12A70
 // FUNCTION: fn_52233
 CSkillInfo* CSession::FindOwnedSkill(std::uint32_t id) {
-  if (IsSkillInRange(id, HOMUN_BEGIN, HOMUN_LAST)) {
+  if (g_session.IsHomunculusSkill(id)) {
     return g_session.FindHomunSkill(id);
   }
 
-  if (IsSkillInRange(id, MERCENARY_BEGIN, MERCENARY_LAST) || IsSkillInRange(id, ELEMENTAL_BEGIN, EM_EL_DEADLY_POISON + 1)) {
+  if (g_session.IsMercenarySkill(id)) {
     return g_session.FindMercSkill(id);
   }
 
-  if (IsSkillInRange(id, GD_APPROVAL, GD_LAST)) {
+  if (id >= GD_APPROVAL && id < GD_LAST) {
     return g_session.FindAdditionalSkill(id);
   }
 
@@ -946,29 +960,6 @@ void CSession::ResetCostumeItems() {
   this->RequestBasicInfoRefresh();
 }
 
-// OFFSET: 0x00E08B40
-// FUNCTION: fn_23770
-float CSession::GetSkillFactor(int job) const {
-  if ((job < JT_NOVICE_B || job > JT_THIEF_B) && job != JT_SUPERNOVICE_B && job != JT_SUPERNOVICE2_B &&
-      static_cast<unsigned>(job - JT_KNIGHT_B) > JT_CHICKEN2_B - JT_KNIGHT_B && static_cast<unsigned>(job - JT_RUNE_KNIGHT_B) > JT_MADOGEAR_B - JT_RUNE_KNIGHT_B &&
-      static_cast<unsigned>(job - JT_PORING_NOVICE_B) > JT_DOG_CHASER_B - JT_PORING_NOVICE_B && (job < JT_SHEEP_PRIEST_B || job > JT_PIG_BLACKSMITH_B) &&
-      job != JT_PORING_SNOVICE2_B && static_cast<unsigned>(job - JT_PIG_MECHANIC_B) > JT_LION_CRUSADER_B - JT_PIG_MECHANIC_B && job != JT_DO_SUMMONER_B &&
-      static_cast<unsigned>(job - JT_NINJA_B) > JT_STAR2_B - JT_NINJA_B && job != JT_STAR_EMPEROR_B && job != JT_SOUL_REAPER_B && job != JT_STAR2_EMPEROR_B &&
-      job != JT_HAETAE_STAR_EMPEROR_B && job != JT_HAETAE_SOUL_REAPER_B && job != JT_DRUID_B && job != JT_KARNOS_B) {
-    return 1.0f;
-  }
-
-  if (g_session.IsDoramJob(job) == true) {
-    return 0.8f;
-  }
-
-  if ((job >= JT_NOVICE_B && job <= JT_THIEF_B) || job == JT_SUPERNOVICE_B || job == JT_SUPERNOVICE2_B) {
-    return 0.75f;
-  }
-
-  return 0.82f;
-}
-
 // OFFSET: 0x00E08480
 // FUNCTION: fn_48666
 void CSession::DeleteSkill(std::uint32_t id) {
@@ -999,11 +990,11 @@ void CSession::ClearAdditionalShortcutSkills() {
 // OFFSET: 0x00E089A0
 // FUNCTION: fn_23768
 int CSession::SkillLevel(int id) const {
-  if (id - 8000u <= 60u) {
+  if (g_session.IsHomunculusSkill(id)) {
     return g_session.HomunSkillLevel(id);
   }
 
-  if (id - 8200u <= 41u || id - 8400u <= 57u) {
+  if (g_session.IsMercenarySkill(id)) {
     return g_session.MercSkillLevel(id);
   }
 
@@ -1119,7 +1110,7 @@ void CSession::RestoreSelectionItems() {
   }
 
   if (restored) {
-    RefreshItemWindows(&g_windowMgr);
+    g_windowMgr.RefreshItemWindows();
   }
 }
 
@@ -1132,7 +1123,7 @@ void CSession::ReturnStackedItem(int index, int count) {
       this->selectionItems[slot].quantity = count;
       g_session.AddInventoryItem(this->selectionItems[slot], 0);
       this->selectionItems[slot].quantity = quantity - count;
-      RefreshItemWindows(&g_windowMgr);
+      g_windowMgr.RefreshItemWindows();
       break;
     }
   }

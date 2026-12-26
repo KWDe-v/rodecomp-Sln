@@ -18,12 +18,11 @@
 #include "Utility/Math/AffineMatrix.h"
 #include "Utility/Math/Vector3d.h"
 
-
 // OFFSET: 0x00B4DAE0
 // FUNCTION: fn_18979
 CEffect::CEffect(int value)
-    : id(value), position{0.0f, 0.0f, 0.0f}, sourcePosition{0.0f, 0.0f, 0.0f}, actor(0), sourceActor(0), frame(0), effectLifetime(60), effectArgument(1), outsideRange(0), range(130),
-      effectLevel(-1) {
+    : id(value), position{0.0f, 0.0f, 0.0f}, sourcePosition{0.0f, 0.0f, 0.0f}, actor(0), sourceActor(0), frame(0), effectLifetime(60), effectArgument(1),
+      outsideRange(0), range(130), effectLevel(-1) {
   this->retained = 0;
   this->forceRender = 0;
   this->headAttached = 0;
@@ -150,8 +149,8 @@ void CEffect::ProcessEvents() {
     switch (event->kind) {
     case EFFECT_EVENT_SOUND:
       if (!event->text.empty()) {
-        g_soundMgr->PlayWave(event->text.c_str(), this->position[0] - player.x, event->argument,
-                             this->position[2] - player.z, 250, 40, 1.0f, 0);
+        g_soundMgr->PlayWave(event->text.c_str(), this->positionVector.x - player.x, event->argument,
+                             this->positionVector.z - player.z, 250, 40, 1.0f, 0);
       }
       break;
     case EFFECT_EVENT_QUAKE:
@@ -204,9 +203,9 @@ vector3d PlayerPosition() {
 void CEffect::CheckRange() {
   vector3d player;
   player = PlayerPosition();
-  const float x = player.x - this->position[0];
-  const float y = player.y - this->position[1];
-  const float z = player.z - this->position[2];
+  const float x = player.x - this->positionVector.x;
+  const float y = player.y - this->positionVector.y;
+  const float z = player.z - this->positionVector.z;
   const float distance = SquareRoot(y * y + x * x + z * z);
   this->outsideRange = !(distance < static_cast<float>(this->range));
 }
@@ -216,9 +215,9 @@ void CEffect::CheckRange() {
 bool CEffect::InRange() {
   vector3d player;
   player = PlayerPosition();
-  const float x = player.x - this->position[0];
-  const float y = player.y - this->position[1];
-  const float z = player.z - this->position[2];
+  const float x = player.x - this->positionVector.x;
+  const float y = player.y - this->positionVector.y;
+  const float z = player.z - this->positionVector.z;
   return SquareRoot(y * y + x * x + z * z) < static_cast<float>(this->range);
 }
 
@@ -240,7 +239,7 @@ bool CEffect::IsFinished() const {
 
 // OFFSET: 0x00B249A0
 // FUNCTION: fn_18773
-void EffectLists::ClearRetired() {
+void CEffectMgr::ClearRetired() {
   for (auto effect = this->retired.begin(); effect != this->retired.end(); ++effect) {
     (*effect)->Close();
     delete *effect;

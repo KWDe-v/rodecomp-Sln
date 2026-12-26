@@ -32,7 +32,6 @@
 #include <windows.h>
 #include <timeapi.h>
 
-
 // GLOBAL: gl_24975
 bool g_msgEffectShowSpecial = true;
 
@@ -46,13 +45,6 @@ static void ClearVector(vector3d& vector) {
 // OFFSET: 0x00E4A550
 // FUNCTION: fn_24255
 CMsgEffect::CMsgEffect() {
-  this->m_drift.x = 0.0f;
-  this->m_drift.y = 0.0f;
-  this->m_drift.z = 0.0f;
-  this->origin.x = 0.0f;
-  this->origin.y = 0.0f;
-  this->origin.z = 0.0f;
-  this->m_velocity.x = 0.0f;
   this->Initialize();
 }
 
@@ -76,7 +68,9 @@ void CMsgEffect::Initialize() {
   this->m_digit = 0;
   this->activeMotion = 0;
   this->motionInitialized = 1;
-  ClearVector(this->m_drift);
+  this->m_drift.x = 0.0f;
+  this->m_drift.y = 0.0f;
+  this->m_drift.z = 0.0f;
   ClearVector(this->m_velocity);
   this->m_visible = true;
 }
@@ -302,7 +296,7 @@ bool CMsgEffect::OnProcess() {
     case MET_WARG:
     case MET_BABY_WARG: {
       CActRes* action = this->GetActRes();
-      const int frames = static_cast<int>(action->FrameCount(this->render.previousAnimation));
+      const int frames = action->FrameCount(this->render.previousAnimation);
       if (frames == 0) {
         return true;
       }
@@ -347,8 +341,8 @@ bool CMsgEffect::OnProcess() {
                              this->placement.position.z - player->placement.position.z, 250, 40, 1.0f, 0);
       }
       ++this->render.curMotion;
-      if (this->render.curMotion >= static_cast<int>(this->GetActRes()->FrameCount(this->render.previousAnimation))) {
-        this->render.curMotion = static_cast<int>(this->GetActRes()->FrameCount(this->render.previousAnimation)) - 1;
+      if (this->render.curMotion >= this->GetActRes()->FrameCount(this->render.previousAnimation)) {
+        this->render.curMotion = this->GetActRes()->FrameCount(this->render.previousAnimation) - 1;
       }
       this->SetColor(250, -1, -1, -1);
       this->render.scale = 1.2f;
@@ -425,8 +419,8 @@ bool CMsgEffect::OnProcess() {
         this->render.scale = 1.0f;
       }
       CActRes* action = this->GetActRes();
-      if (this->render.curMotion < static_cast<int>(action->FrameCount(this->render.previousAnimation)) - 1) {
-        const int frames = static_cast<int>(action->FrameCount(this->render.previousAnimation));
+      if (this->render.curMotion < action->FrameCount(this->render.previousAnimation) - 1) {
+        const int frames = action->FrameCount(this->render.previousAnimation);
         this->render.curMotion = static_cast<int>(elapsed * g_depthAverageHalf) % frames;
       }
       this->SetColor(static_cast<int>(255.0f - elapsed * 3.45f), -1, -1, -1);
@@ -446,7 +440,7 @@ bool CMsgEffect::OnProcess() {
     case MET_QUEST_MARKER_10: {
       CActRes* action = this->GetActRes();
       elapsed = this->GetElapsedFrames();
-      const int frames = static_cast<int>(action->FrameCount(this->render.previousAnimation));
+      const int frames = action->FrameCount(this->render.previousAnimation);
       if (frames == 0) {
         return true;
       }
@@ -460,7 +454,7 @@ bool CMsgEffect::OnProcess() {
     case MET_LUCKY_EFFECT: {
       CActRes* action = this->GetActRes();
       elapsed = this->GetElapsedFrames();
-      const int frames = static_cast<int>(action->FrameCount(this->render.previousAnimation));
+      const int frames = action->FrameCount(this->render.previousAnimation);
       if (frames == 0) {
         return true;
       }
@@ -488,7 +482,7 @@ bool CMsgEffect::OnProcess() {
     case MET_ICEBREAKEFFECT: {
       elapsed = this->GetElapsedFrames();
       CActRes* action = this->GetActRes();
-      const int frames = static_cast<int>(action->FrameCount(this->render.previousAnimation));
+      const int frames = action->FrameCount(this->render.previousAnimation);
       const float motion = elapsed * 1.2f;
       this->render.curMotion = static_cast<int>(motion) % frames;
       if (motion / static_cast<float>(frames) >= 1.0f) {
@@ -508,7 +502,7 @@ bool CMsgEffect::OnProcess() {
     case MET_MISFORTUNE_EFFECT: {
       elapsed = this->GetElapsedFrames();
       CActRes* action = this->GetActRes();
-      const int frames = static_cast<int>(action->FrameCount(this->render.previousAnimation));
+      const int frames = action->FrameCount(this->render.previousAnimation);
       this->render.curMotion = static_cast<int>(elapsed / this->render.speed) % frames;
       return true;
     }
@@ -557,7 +551,7 @@ bool CMsgEffect::OnProcess() {
       }
       {
         CActRes* action = this->GetActRes();
-        const int frames = static_cast<int>(action->FrameCount(this->render.previousAnimation));
+        const int frames = action->FrameCount(this->render.previousAnimation);
         int tick = this->processTick;
         if (tick % static_cast<int>(this->render.speed) == 0) {
           if (this->motionInitialized != 0) {
@@ -807,7 +801,7 @@ bool CSkill::OnProcess() {
 
   case UNT_EVILLAND:
     if (!this->m_hasEffect) {
-      EffectLists* effects = g_effectMgr;
+      CEffectMgr* effects = g_effectMgr;
       if (effects->Spawn(this->skillAid, EF_EVILLAND, this->placement.position, 0, this->range * 2, 0, 0)) {
         this->m_hasEffect = true;
       }
@@ -846,7 +840,7 @@ bool CSkill::OnProcess() {
 
   case UNT_CLOUD_KILL:
     if (!this->m_hasEffect) {
-      EffectLists* effects = g_effectMgr;
+      CEffectMgr* effects = g_effectMgr;
       if (effects->Spawn(this->skillAid, EF_CLOUD_KILL, this->placement.position, 0, -1, 0, 0)) {
         this->m_hasEffect = true;
         this->m_effectId = EF_CLOUD_KILL;
@@ -1674,7 +1668,7 @@ void CMsgEffect::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t
         this->activeMotion = 1;
         this->processTick = 0;
       } else {
-        this->EffectActor::SendMsg(sender, message, b, c, d, e, 0, 0);
+        this->CAbleToMakeEffect::SendMsg(sender, message, b, c, d, e, 0, 0);
       }
       return;
 
@@ -1836,7 +1830,7 @@ void CMsgEffect::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t
         this->render.state = MSGEFFECT_STATE_RED_EMOTION;
         this->render.color = 0xFFFF0000;
       } else {
-        this->SetAction(static_cast<unsigned>(d), 4, MT_ONETIME);
+        this->SetAction(static_cast<int>(d), 4, MT_ONETIME);
       }
 
       switch (this->m_type) {
@@ -1902,5 +1896,5 @@ void CMsgEffect::SendMsg(CGameObject* sender, std::int64_t message, std::int64_t
     }
   }
 
-  this->EffectActor::SendMsg(sender, message, b, c, d, e, 0, 0);
+  this->CAbleToMakeEffect::SendMsg(sender, message, b, c, d, e, 0, 0);
 }

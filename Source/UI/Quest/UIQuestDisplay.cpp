@@ -2,7 +2,6 @@
 #include "Resource/Json/JsonCppLoader.h"
 #include "UI/Window/UIEnums.h"
 #include "UI/Window/WindowId.h"
-#include "UI/Window/UIEnums.h"
 #include "UI/Quest/UIQuestDisplay.h"
 #include "Client/Input/Mouse.h"
 #include "Contents/Tables/MessageTable.h"
@@ -20,17 +19,10 @@
 #include "Utility/Text/FormatString.h"
 
 #include "Resource/MSGSTRINGID.h"
+#include "Network/Packets/ActiveQuestPacket.h"
 #include "Network/Packets/PacketId.h"
 #include <algorithm>
 #include <cstring>
-
-#pragma pack(push, 1)
-struct PACKET_CZ_ACTIVE_QUEST {
-  short packetType;
-  unsigned int questId;
-  unsigned char active;
-};
-#pragma pack(pop)
 
 // OFFSET: 0x00948D10
 // FUNCTION: fn_12881
@@ -77,7 +69,7 @@ void UIQuestDisplay::Paint() {
     if (g_windowMgr.chatWnd) {
       description = g_windowMgr.chatWnd->ConvertChat(description);
     }
-    NavigationLinkParser* parser = g_navigationLinkParser;
+    CTagMgr* parser = g_navigationLinkParser;
     description = parser->DisplayNavigationLink(description);
     description = DisplayQuestTextTag(description);
 
@@ -102,7 +94,9 @@ void UIQuestDisplay::Paint() {
           } else if (0 != info.m_huntMinLevel[index] && 0 == info.m_huntMaxLevel[index]) {
             hunt = static_cast<const std::string&>(FormatOwnedString("%s Lv.%d▲", info.m_huntName[index], info.m_huntMinLevel[index]));
           } else {
-            hunt = static_cast<const std::string&>(FormatOwnedString("%s Lv.%d~Lv.%d", info.m_huntName[index], info.m_huntMinLevel[index], info.m_huntMaxLevel[index]));
+            hunt = static_cast<const std::string&>(
+              FormatOwnedString("%s Lv.%d~Lv.%d", info.m_huntName[index], info.m_huntMinLevel[index], info.m_huntMaxLevel[index])
+            );
           }
         } else {
           const int maxLevel = info.m_huntMaxLevel[index];
@@ -120,7 +114,7 @@ void UIQuestDisplay::Paint() {
         if (g_windowMgr.chatWnd) {
           description = g_windowMgr.chatWnd->ConvertChat(description);
         }
-        NavigationLinkParser* linkParser = g_navigationLinkParser;
+        CTagMgr* linkParser = g_navigationLinkParser;
         description = linkParser->DisplayNavigationLink(description);
         description = DisplayQuestTextTag(description);
 

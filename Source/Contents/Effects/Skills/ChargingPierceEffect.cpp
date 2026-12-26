@@ -30,6 +30,20 @@ static void MatrixMult(vector3d& result, const vector3d& v, const float* m) {
 }
 
 // INLINED
+static __forceinline vector3d TransformPoint(const matrix& transform, const vector3d point) {
+  vector3d result;
+  result.MatrixMult(point, transform);
+  return result;
+}
+
+// INLINED
+static __forceinline vector3d TransformVector(const matrix& transform, const vector3d& point) {
+  vector3d result;
+  result.MatrixMult(point, transform);
+  return result;
+}
+
+// INLINED
 static __forceinline bool IsParticleActive(const CEZ2STRParticle* particle) {
   if (0.0f == particle->life) {
     return true;
@@ -84,7 +98,7 @@ void CChargingPierceNewEffect::SetCount(int count) {
 
 // OFFSET: 0x007036B0
 // FUNCTION: fn_46209
-__declspec(noinline) void CChargingPierceEffect::SetCount(std::uint64_t count) {
+void CChargingPierceEffect::SetCount(std::uint64_t count) {
   if (count > 10) {
     return;
   }
@@ -268,7 +282,7 @@ void CChargingPierceEffect::OnProcess() {
 
 // OFFSET: 0x00704580
 // FUNCTION: fn_46211
-__declspec(noinline) void CChargingPierceEffect::UpdateParticle(CEZ2STRParticle* particle, int index) {
+void CChargingPierceEffect::UpdateParticle(CEZ2STRParticle* particle, int index) {
   if (!particle) {
     return;
   }
@@ -282,18 +296,17 @@ __declspec(noinline) void CChargingPierceEffect::UpdateParticle(CEZ2STRParticle*
     height = -13.0f - static_cast<float>(actor->MountType() ? 3 : 0);
   }
 
-  const vector3d origin = this->positionVector;
-  const float* view = g_modeMgr.GetGameMode()->camera->frame.view.values;
-  const float* inverse = g_modeMgr.GetGameMode()->camera->frame.inverse.values;
-  vector3d viewPos;
-  MatrixMult(viewPos, origin, view);
-  viewPos.x += this->offsets[index].x;
-  viewPos.y += height + this->offsets[index].y;
-  vector3d worldPos;
-  MatrixMult(worldPos, viewPos, inverse);
-  particle->position.x = worldPos.x;
-  particle->position.y = worldPos.y;
-  particle->position.z = worldPos.z;
+  const vector3d position = this->positionVector;
+  const matrix& view = g_modeMgr.GetGameMode()->camera->frame.view;
+  const matrix& inverse = g_modeMgr.GetGameMode()->camera->frame.inverse;
+  vector3d viewPosition;
+  viewPosition = TransformVector(view, position);
+  viewPosition.x += this->offsets[index].x;
+  viewPosition.y += height + this->offsets[index].y;
+  const vector3d worldPosition = TransformPoint(inverse, viewPosition);
+  particle->position.x = worldPosition.x;
+  particle->position.y = worldPosition.y;
+  particle->position.z = worldPosition.z;
   particle->Process(0.0f, 0.0f, 0.0f);
   ++particle->elapsedFrames;
 }
@@ -392,7 +405,7 @@ void CChargingPierceNewEffect::Render() {
 
 // OFFSET: 0x00704BF0
 // FUNCTION: fn_46212
-__declspec(noinline) void CChargingPierceNewEffect::RenderParticle(CEZ2STRParticle* particle) {
+void CChargingPierceNewEffect::RenderParticle(CEZ2STRParticle* particle) {
   if (particle) {
     particle->DrawScreen(g_modeMgr.GetGameMode()->camera->frame.view);
   }

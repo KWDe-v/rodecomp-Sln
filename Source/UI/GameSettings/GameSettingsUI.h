@@ -23,7 +23,7 @@ class CUIStaticText;
 class CUIImageButton;
 class CUITextButton;
 
-extern int g_textureDetailLevel;
+extern unsigned int g_textureDetailLevel;
 extern int g_textureFiltering;
 extern int g_configuredRenderBackend;
 extern bool g_restartClient;
@@ -34,7 +34,14 @@ public:
   explicit CUIComboBox()
       : CUIControl(), display(), button(), dropDownButton(), listBox(nullptr), width(), itemHeight(0), visibleItems(1), onSelect(), onChange() {
   }
-  // INLINED
+  // OFFSET: 0x00A19DC0
+  // FUNCTION: fn_52940
+  // OFFSET: 0x00A19EC0
+  // FUNCTION: fn_52941
+  // OFFSET: 0x00A19FC0
+  // FUNCTION: fn_52942
+  // OFFSET: 0x00A1A0C0
+  // FUNCTION: fn_52943
   ~CUIComboBox() override {
     if (this->listBox != nullptr) {
       if (g_windowMgr.IsDropDownChild(this->listBox)) {
@@ -79,11 +86,7 @@ class CUIOptionItem;
 class CUIGroup : public CUIControl {
 public:
   // INLINED
-  explicit CUIGroup() : CUIControl(), m_title(nullptr) {
-  }
-
-  // INLINED
-  explicit CUIGroup(int) : CUIControl() {
+  CUIGroup() {
   }
 
   // OFFSET: 0x00A3D780
@@ -141,18 +144,18 @@ public:
   int GetPendingBackend();
   void LoadAdapters();
   void LoadModes();
-  void OnAdapterSelect(CUIComboItem* item, const RenderAdapter& adapter);
-  void OnModeSelect(CUIComboItem* item, const DisplayMode& mode);
-  void BindAdapterItem(CUIComboItem* item, const RenderAdapter& adapter);
-  void BindModeItem(CUIComboItem* item, const DisplayMode& mode);
+  void OnAdapterSelect(CUIComboItem* item, const RenderAdapterInfo& adapter);
+  void OnModeSelect(CUIComboItem* item, const RenderResolutionInfo& mode);
+  void BindAdapterItem(CUIComboItem* item, const RenderAdapterInfo& adapter);
+  void BindModeItem(CUIComboItem* item, const RenderResolutionInfo& mode);
 
-  /* 0084 */ CUIComboBox<CUIComboItem, RenderAdapter>* m_adapterCombo;
+  /* 0084 */ CUIComboBox<CUIComboItem, RenderAdapterInfo>* m_adapterCombo;
   /* 0088 */ CUIStaticText* m_modeText;
-  /* 008C */ CUIComboBox<CUIComboItem, DisplayMode>* m_modeCombo;
-  /* 0090 */ RenderAdapter m_adapter;
-  /* 00F8 */ RenderAdapter m_pendingAdapter;
-  /* 0160 */ DisplayMode m_mode;
-  /* 0184 */ DisplayMode m_pendingMode;
+  /* 008C */ CUIComboBox<CUIComboItem, RenderResolutionInfo>* m_modeCombo;
+  /* 0090 */ RenderAdapterInfo m_adapter;
+  /* 00F8 */ RenderAdapterInfo m_pendingAdapter;
+  /* 0160 */ RenderResolutionInfo m_mode;
+  /* 0184 */ RenderResolutionInfo m_pendingMode;
 };
 
 class CUIGroupGraphicsAPI : public CUIGroup {
@@ -165,10 +168,10 @@ public:
   void ApplyBackend();
   void Refresh() override;
   void LoadBackends();
-  void OnSelect(CUIComboItem* item, const RenderBackend& backend);
-  void BindItem(CUIComboItem* item, const RenderBackend& backend);
+  void OnSelect(CUIComboItem* item, const RenderSystemInfo& backend);
+  void BindItem(CUIComboItem* item, const RenderSystemInfo& backend);
 
-  /* 0084 */ CUIComboBox<CUIComboItem, RenderBackend>* m_combo;
+  /* 0084 */ CUIComboBox<CUIComboItem, RenderSystemInfo>* m_combo;
   /* 0088 */ int m_backend;
   /* 008C */ int m_pendingBackend;
 };
@@ -270,6 +273,9 @@ public:
 
 class CUIGroupSpriteDetailLevel : public CUIGroup {
 public:
+  // INLINED
+  ~CUIGroupSpriteDetailLevel() override {
+  }
   __declspec(noinline) CUIGroupSpriteDetailLevel();
   bool IsModified();
   void OnCreate(int width, int height) override;
@@ -410,6 +416,9 @@ public:
 
 class CUIGameSettingsUI : public CUIFrameWnd {
 public:
+  // INLINED
+  ~CUIGameSettingsUI() override {
+  }
   __declspec(noinline) CUIGameSettingsUI();
 
   void OnCreate(int width, int height) override;
@@ -445,6 +454,5 @@ public:
   /* 00F8 */ CUIImageButton* m_applyButton;
   /* 00FC */ CUIImageButton* m_closeButton;
 };
-
 
 #endif

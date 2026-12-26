@@ -8,12 +8,67 @@
 #include <algorithm>
 
 namespace {
-  struct NormalVector {
+  struct GroundVector {
     // INLINED
-    NormalVector() : values{0.0f, 0.0f, 0.0f} {
+    GroundVector(float x = 0.0f, float y = 0.0f, float z = 0.0f) : x(x), y(y), z(z) {
     }
 
-    /* 0000 */ float values[3];
+    // INLINED
+    void Set(float x, float y, float z) {
+      this->x = x;
+      this->y = y;
+      this->z = z;
+    }
+
+    // INLINED
+    GroundVector& operator+=(const GroundVector& other) {
+      this->x += other.x;
+      this->y += other.y;
+      this->z += other.z;
+      return *this;
+    }
+
+    // INLINED
+    void CrossProduct(const GroundVector& a, const GroundVector& b) {
+      this->x = a.y * b.z - a.z * b.y;
+      this->y = a.z * b.x - a.x * b.z;
+      this->z = a.x * b.y - a.y * b.x;
+    }
+
+    // INLINED
+    void Normalize() {
+      const float inverse = 1.0f / SquareRoot(this->x * this->x + this->y * this->y + this->z * this->z);
+      this->x *= inverse;
+      this->y *= inverse;
+      this->z *= inverse;
+    }
+
+    // INLINED
+    float DotProduct(const GroundVector& other) const {
+      return this->x * other.x + this->y * other.y + this->z * other.z;
+    }
+
+    /* 0000 */ float x;
+    /* 0004 */ float y;
+    /* 0008 */ float z;
+  };
+
+  static_assert(sizeof(GroundVector) == 12);
+
+  // INLINED
+  GroundVector operator-(const GroundVector& a, const GroundVector& b) {
+    GroundVector result;
+    result.Set(a.x - b.x, a.y - b.y, a.z - b.z);
+    return result;
+  }
+
+  struct CellCorner : vector3d {
+    // INLINED
+    void Set(float x, float y, float z) {
+      this->x = x;
+      this->y = y;
+      this->z = z;
+    }
   };
 
   struct CellNormals {
@@ -21,12 +76,13 @@ namespace {
     // FUNCTION: fn_45866
     CellNormals() = default;
 
-    /* 0000 */ NormalVector faces[2];
-    /* 0018 */ NormalVector side2;
-    /* 0024 */ NormalVector side1;
+    /* 0000 */ GroundVector faces[2];
+    /* 0018 */ GroundVector side2;
+    /* 0024 */ GroundVector side1;
   };
 
   enum GroundDirection {
+    CENTER,
     NORTHWEST,
     NORTH,
     NORTHEAST,
@@ -38,87 +94,60 @@ namespace {
     DIRECTION_COUNT,
   };
 
-  struct GroundNeighbor {
-    /* 0000 */ const GroundCell* cell;
-    /* 0004 */ const CellNormals* normals;
-  };
-
   // INLINED
-  void NormalizeGroundNormal(float* vector) {
-    const float length = SquareRoot(vector[1] * vector[1] + vector[0] * vector[0] + vector[2] * vector[2]);
-    const float inverse = 1.0f / length;
-    vector[0] = inverse * vector[0];
-    vector[1] = inverse * vector[1];
-    vector[2] = inverse * vector[2];
+  float NonNegative(float value) {
+    return value > 0.0f ? value : 0.0f;
   }
 
   // INLINED
-  void Add(float* result, const float* value) {
-    result[0] = result[0] + value[0];
-    result[1] = result[1] + value[1];
-    result[2] = result[2] + value[2];
+  float ClampShade(float value) {
+    return value < 1.0f ? value : 1.0f;
+  }
+
+  // INLINED
+  void SetPosition(float* position, float x, float y, float z) {
+    position[0] = x;
+    position[1] = y;
+    position[2] = z;
+  }
+
+  // INLINED
+  void SetUV(float& u, float& v, float x, float y) {
+    u = x;
+    v = y;
   }
 
   // INLINED
   __forceinline void SetTileCoordinates(GroundQuad& tile, const GroundTileRecord& tileRecord, GroundLightmapSet& lightmapSet) {
-    const float scaleU = static_cast<float>(tile.texture->ImageWidth()) / static_cast<float>(tile.texture->TextureWidth());
-    const float scaleV = static_cast<float>(tile.texture->ImageHeight()) / static_cast<float>(tile.texture->TextureHeight());
+    const float width = static_cast<float>(tile.texture->ImageWidth());
+    const float textureWidth = static_cast<float>(tile.texture->TextureWidth());
+    const float height = static_cast<float>(tile.texture->ImageHeight());
+    const float textureHeight = static_cast<float>(tile.texture->TextureHeight());
+    const float scaleU = width / textureWidth;
+    const float scaleV = height / textureHeight;
+    SetUV(tile.vertices[0].u, tile.vertices[0].v, tileRecord.u[0] * scaleU, tileRecord.v[0] * scaleV);
+    SetUV(tile.vertices[1].u, tile.vertices[1].v, tileRecord.u[1] * scaleU, tileRecord.v[1] * scaleV);
+    SetUV(tile.vertices[2].u, tile.vertices[2].v, tileRecord.u[2] * scaleU, tileRecord.v[2] * scaleV);
+    SetUV(tile.vertices[3].u, tile.vertices[3].v, tileRecord.u[3] * scaleU, tileRecord.v[3] * scaleV);
+    tile.lightmap = &lightmapSet.lightmaps[tileRecord.lightmap];
+    tile.lightmapTexture = tile.lightmap->texture;
+    const GroundLightmap& lightmap = *tile.lightmap;
 
-    for (int corner = 0; corner < 4; ++corner) {
-      const float u = scaleU * tileRecord.u[corner];
-      const float v = scaleV * tileRecord.v[corner];
-      tile.vertices[corner].u = u;
-      tile.vertices[corner].v = v;
-    }
-
-    GroundLightmap* lightmap = &lightmapSet.lightmaps[tileRecord.lightmap];
-    tile.lightmap = lightmap;
-    tile.lightmapTexture = lightmap->texture;
-
-    for (int corner = 0; corner < 4; ++corner) {
-      const float lightV = lightmap->uv[corner][1];
-      const float lightU = lightmap->uv[corner][0];
-      tile.vertices[corner].lightU = lightU;
-      tile.vertices[corner].lightV = lightV;
-    }
-  }
-
-  union VertexColor {
-    /* 0000 */ std::uint32_t value;
-    struct {
-      /* 0000 */ unsigned char blue;
-      /* 0001 */ unsigned char green;
-      /* 0002 */ unsigned char red;
-      /* 0003 */ unsigned char alpha;
-    };
-  };
-
-  // INLINED
-  __forceinline void SetPoint(float* point, float x, float y, float z) {
-    point[0] = x;
-    point[1] = y;
-    point[2] = z;
+    SetUV(tile.vertices[0].lightU, tile.vertices[0].lightV, lightmap.uv[0][0], lightmap.uv[0][1]);
+    SetUV(tile.vertices[1].lightU, tile.vertices[1].lightV, lightmap.uv[1][0], lightmap.uv[1][1]);
+    SetUV(tile.vertices[2].lightU, tile.vertices[2].lightV, lightmap.uv[2][0], lightmap.uv[2][1]);
+    SetUV(tile.vertices[3].lightU, tile.vertices[3].lightV, lightmap.uv[3][0], lightmap.uv[3][1]);
   }
 
   // INLINED
-  __forceinline void TriangleNormal(float* normal, const float* a, const float* b, const float* c) {
-    const float v[3] = {c[0] - a[0], c[1] - a[1], c[2] - a[2]};
-    const float u[3] = {c[0] - b[0], c[1] - b[1], c[2] - b[2]};
-    SetPoint(normal, u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]);
-  }
-
-  // INLINED
-  __forceinline void Shade(VertexColor& color, float red, float green, float blue) {
-    color.alpha = 0xFF;
-    color.red = static_cast<unsigned char>(color.red * red);
-    color.green = static_cast<unsigned char>(color.green * green);
-    color.blue = static_cast<unsigned char>(color.blue * blue);
+  GroundCell* CellAt(C3dGround15& ground, int column, int row) {
+    return &ground.cells[row * ground.width + column];
   }
 }
 
 // OFFSET: 0x00ABD7D0
 // FUNCTION: fn_45862
-GroundBase::GroundBase() {
+C3dGround::C3dGround() {
   this->waterTexture = nullptr;
   this->cellSize = 10.0f;
   this->waterLevel = 0.0f;
@@ -134,19 +163,16 @@ GroundBase::GroundBase() {
 
 // OFFSET: 0x00ABDCA0
 // FUNCTION: fn_45863
-GroundBase::~GroundBase() = default;
+C3dGround::~C3dGround() = default;
 
 // OFFSET: 0x00ABD640
 // FUNCTION: fn_17546
-GroundGeometry::GroundGeometry() : waterColumns(1), waterRows(1) {
+C3dGround15::C3dGround15() : waterColumns(1), waterRows(1) {
 }
-
-// INLINED
-GroundGeometry::~GroundGeometry() = default;
 
 // OFFSET: 0x00AC3010
 // FUNCTION: fn_17595
-void GroundGeometry::ClearGeometry() {
+void C3dGround15::ClearGeometry() {
   this->tiles.clear();
   this->lighting.clear();
   this->cells.clear();
@@ -154,7 +180,7 @@ void GroundGeometry::ClearGeometry() {
 
 // OFFSET: 0x00AC0200
 // FUNCTION: fn_17563
-void GroundGeometry::Reset(int columns, int rows) {
+void C3dGround15::Reset(int columns, int rows) {
   this->ClearGeometry();
   this->width = columns;
   this->height = rows;
@@ -167,12 +193,17 @@ void GroundGeometry::Reset(int columns, int rows) {
 
 // OFFSET: 0x00AC0350
 // FUNCTION: fn_17564
-void GroundBase::Reset(int, int) {
+void C3dGround::Reset(int, int) {
 }
 
 // OFFSET: 0x00ABDEF0
 // FUNCTION: fn_17556
-void GroundGeometry::Build(CGndRes& resource, const float* lightDirection, const float* diffuse, const float* ambient) {
+void C3dGround15::Build(CGndRes& resource, const float* lightDirection, const float* diffuse, const float* ambient) {
+  const GroundVector& light = reinterpret_cast<const GroundVector&>(*lightDirection);
+  int row;
+  int column;
+  int corner;
+
   this->loaded = resource.loaded;
   this->Reset(resource.width, resource.height);
   CellNormals* normals = new CellNormals[resource.width * resource.height];
@@ -181,70 +212,102 @@ void GroundGeometry::Build(CGndRes& resource, const float* lightDirection, const
   this->tiles.clear();
   this->tiles.resize(static_cast<unsigned>(resource.tileCount));
 
-  for (int row = 0; row < this->height; ++row) {
-    for (int column = 0; column < this->width; ++column) {
-      GroundCell& cell = this->cells[row * this->width + column];
+  for (row = 0; row < this->height; ++row) {
+    for (column = 0; column < this->width; ++column) {
       const GroundCellRecord& record = resource.cells[row * this->width + column];
       CellNormals& cellNormals = normals[row * this->width + column];
+      GroundCell& cell = this->cells[row * this->width + column];
 
-      for (int corner = 0; corner <= 3; ++corner) {
+      for (corner = 0; corner <= 3; ++corner) {
         cell.heights[corner] = record.heights[corner];
       }
 
-      SetPoint(cell.corners[0], static_cast<float>(column - this->width / 2) * this->cellSize, 0.0f, static_cast<float>(row - this->height / 2) * this->cellSize);
-      SetPoint(cell.corners[1], static_cast<float>(column - this->width / 2 + 1) * this->cellSize, 0.0f, static_cast<float>(row - this->height / 2) * this->cellSize);
-      SetPoint(cell.corners[2], static_cast<float>(column - this->width / 2) * this->cellSize, 0.0f, static_cast<float>(row - this->height / 2 + 1) * this->cellSize);
-      SetPoint(cell.corners[3], static_cast<float>(column - this->width / 2 + 1) * this->cellSize, 0.0f, static_cast<float>(row - this->height / 2 + 1) * this->cellSize);
+      reinterpret_cast<CellCorner&>(cell.corners[0]).Set(
+        static_cast<float>(column - this->width / 2) * this->cellSize, 0.0f, static_cast<float>(row - this->height / 2) * this->cellSize
+      );
+      reinterpret_cast<CellCorner&>(cell.corners[1]).Set(
+        static_cast<float>(column + 1 - this->width / 2) * this->cellSize, 0.0f, static_cast<float>(row - this->height / 2) * this->cellSize
+      );
+      reinterpret_cast<CellCorner&>(cell.corners[2]).Set(
+        static_cast<float>(column - this->width / 2) * this->cellSize, 0.0f, static_cast<float>(row + 1 - this->height / 2) * this->cellSize
+      );
+      reinterpret_cast<CellCorner&>(cell.corners[3]).Set(
+        static_cast<float>(column + 1 - this->width / 2) * this->cellSize, 0.0f, static_cast<float>(row + 1 - this->height / 2) * this->cellSize
+      );
 
-      const int topIndex = record.tiles[0];
+      const int& topIndex = record.tiles[0];
 
       if (topIndex >= 0 && topIndex < resource.tileCount) {
         GroundQuad& tile = this->tiles[topIndex];
         const GroundTileRecord& tileRecord = resource.tiles[topIndex];
         tile.color = tileRecord.color;
         tile.texture = g_texMgr.Load(resource.textureNames[tileRecord.texture], 0, false, true, false);
-        SetPoint(tile.vertices[0].position, static_cast<float>(column - this->width / 2) * this->cellSize, cell.heights[0], static_cast<float>(row - this->height / 2) * this->cellSize);
-        SetPoint(tile.vertices[1].position, static_cast<float>(column - this->width / 2 + 1) * this->cellSize, cell.heights[1], static_cast<float>(row - this->height / 2) * this->cellSize);
-        SetPoint(tile.vertices[2].position, static_cast<float>(column - this->width / 2) * this->cellSize, cell.heights[2], static_cast<float>(row - this->height / 2 + 1) * this->cellSize);
-        SetPoint(tile.vertices[3].position, static_cast<float>(column - this->width / 2 + 1) * this->cellSize, cell.heights[3], static_cast<float>(row - this->height / 2 + 1) * this->cellSize);
+        SetPosition(
+          tile.vertices[0].position, static_cast<float>(column - this->width / 2) * this->cellSize, cell.heights[0],
+          static_cast<float>(row - this->height / 2) * this->cellSize
+        );
+        SetPosition(
+          tile.vertices[1].position, static_cast<float>(column + 1 - this->width / 2) * this->cellSize, cell.heights[1],
+          static_cast<float>(row - this->height / 2) * this->cellSize
+        );
+        SetPosition(
+          tile.vertices[2].position, static_cast<float>(column - this->width / 2) * this->cellSize, cell.heights[2],
+          static_cast<float>(row + 1 - this->height / 2) * this->cellSize
+        );
+        SetPosition(
+          tile.vertices[3].position, static_cast<float>(column + 1 - this->width / 2) * this->cellSize, cell.heights[3],
+          static_cast<float>(row + 1 - this->height / 2) * this->cellSize
+        );
         SetTileCoordinates(tile, tileRecord, this->lightmapSet);
 
-        for (int channel = 0; channel < 3; ++channel) {
-          const int value = 2 * tile.lightmap->color[channel];
-          cell.color[channel] = value > 255 ? 255 : static_cast<unsigned char>(value);
+        for (corner = 0; corner < 3; ++corner) {
+          const int value = 2 * tile.lightmap->color[corner];
+          cell.color[corner] = value > 255 ? 255 : static_cast<unsigned char>(value);
         }
 
-        NormalVector points[4];
-        SetPoint(points[0].values, 0.0f, cell.heights[0], 0.0f);
-        SetPoint(points[1].values, this->cellSize, cell.heights[1], 0.0f);
-        SetPoint(points[2].values, 0.0f, cell.heights[2], this->cellSize);
-        SetPoint(points[3].values, this->cellSize, cell.heights[3], this->cellSize);
-        TriangleNormal(cellNormals.faces[0].values, points[0].values, points[1].values, points[2].values);
-        NormalizeGroundNormal(cellNormals.faces[0].values);
-        TriangleNormal(cellNormals.faces[1].values, points[2].values, points[1].values, points[3].values);
-        NormalizeGroundNormal(cellNormals.faces[1].values);
+        GroundVector points[4];
+        points[0].Set(0.0f, cell.heights[0], 0.0f);
+        points[1].Set(this->cellSize, cell.heights[1], 0.0f);
+        points[2].Set(0.0f, cell.heights[2], this->cellSize);
+        points[3].Set(this->cellSize, cell.heights[3], this->cellSize);
+        cellNormals.faces[0].CrossProduct(points[2] - points[1], points[2] - points[0]);
+        cellNormals.faces[0].Normalize();
+        cellNormals.faces[1].CrossProduct(points[3] - points[1], points[3] - points[2]);
+        cellNormals.faces[1].Normalize();
         cell.top = &tile;
       }
 
       if (row < this->height - 1) {
         const GroundCellRecord& below = resource.cells[(row + 1) * this->width + column];
-        const int sideIndex = record.tiles[1];
+        const int& sideIndex = record.tiles[1];
 
         if (sideIndex >= 0 && sideIndex < resource.tileCount) {
           GroundQuad& tile = this->tiles[sideIndex];
           const GroundTileRecord& tileRecord = resource.tiles[sideIndex];
           tile.color = tileRecord.color;
           tile.texture = g_texMgr.Load(resource.textureNames[tileRecord.texture], 0, false, true, false);
-          SetPoint(tile.vertices[0].position, static_cast<float>(column - this->width / 2) * this->cellSize, record.heights[2], static_cast<float>(row - this->height / 2 + 1) * this->cellSize);
-          SetPoint(tile.vertices[1].position, static_cast<float>(column - this->width / 2 + 1) * this->cellSize, record.heights[3], static_cast<float>(row - this->height / 2 + 1) * this->cellSize);
-          SetPoint(tile.vertices[2].position, static_cast<float>(column - this->width / 2) * this->cellSize, below.heights[0], static_cast<float>(row - this->height / 2 + 1) * this->cellSize);
-          SetPoint(tile.vertices[3].position, static_cast<float>(column - this->width / 2 + 1) * this->cellSize, below.heights[1], static_cast<float>(row - this->height / 2 + 1) * this->cellSize);
+          SetPosition(
+            tile.vertices[0].position, static_cast<float>(column - this->width / 2) * this->cellSize, record.heights[2],
+            static_cast<float>(row + 1 - this->height / 2) * this->cellSize
+          );
+          SetPosition(
+            tile.vertices[1].position, static_cast<float>(column + 1 - this->width / 2) * this->cellSize, record.heights[3],
+            static_cast<float>(row + 1 - this->height / 2) * this->cellSize
+          );
+          SetPosition(
+            tile.vertices[2].position, static_cast<float>(column - this->width / 2) * this->cellSize, below.heights[0],
+            static_cast<float>(row + 1 - this->height / 2) * this->cellSize
+          );
+          SetPosition(
+            tile.vertices[3].position, static_cast<float>(column + 1 - this->width / 2) * this->cellSize, below.heights[1],
+            static_cast<float>(row + 1 - this->height / 2) * this->cellSize
+          );
           SetTileCoordinates(tile, tileRecord, this->lightmapSet);
 
           if (below.heights[0] > record.heights[2]) {
-            SetPoint(cellNormals.side2.values, 0.0f, 0.0f, -1.0f);
+            cellNormals.side2.Set(0.0f, 0.0f, -1.0f);
           } else {
-            SetPoint(cellNormals.side2.values, 0.0f, 0.0f, 1.0f);
+            cellNormals.side2.Set(0.0f, 0.0f, 1.0f);
           }
 
           cell.side2 = &tile;
@@ -253,25 +316,37 @@ void GroundGeometry::Build(CGndRes& resource, const float* lightDirection, const
 
       if (column < this->width - 1) {
         const GroundCellRecord& right = resource.cells[row * this->width + column + 1];
-        const int sideIndex = record.tiles[2];
+        const int& sideIndex = record.tiles[2];
 
         if (sideIndex >= 0 && sideIndex < resource.tileCount) {
-          const GroundTileRecord& tileRecord = resource.tiles[sideIndex];
           GroundQuad& tile = this->tiles[sideIndex];
+          const GroundTileRecord& tileRecord = resource.tiles[sideIndex];
           tile.color = tileRecord.color;
           tile.texture = g_texMgr.Load(resource.textureNames[tileRecord.texture], 0, false, true, false);
-          SetPoint(tile.vertices[0].position, static_cast<float>(column - this->width / 2 + 1) * this->cellSize, record.heights[3], static_cast<float>(row - this->height / 2 + 1) * this->cellSize);
-          SetPoint(tile.vertices[1].position, static_cast<float>(column - this->width / 2 + 1) * this->cellSize, record.heights[1], static_cast<float>(row - this->height / 2) * this->cellSize);
-          SetPoint(tile.vertices[2].position, static_cast<float>(column - this->width / 2 + 1) * this->cellSize, right.heights[2], static_cast<float>(row - this->height / 2 + 1) * this->cellSize);
-          SetPoint(tile.vertices[3].position, static_cast<float>(column - this->width / 2 + 1) * this->cellSize, right.heights[0], static_cast<float>(row - this->height / 2) * this->cellSize);
+          SetPosition(
+            tile.vertices[0].position, static_cast<float>(column + 1 - this->width / 2) * this->cellSize, record.heights[3],
+            static_cast<float>(row + 1 - this->height / 2) * this->cellSize
+          );
+          SetPosition(
+            tile.vertices[1].position, static_cast<float>(column + 1 - this->width / 2) * this->cellSize, record.heights[1],
+            static_cast<float>(row - this->height / 2) * this->cellSize
+          );
+          SetPosition(
+            tile.vertices[2].position, static_cast<float>(column + 1 - this->width / 2) * this->cellSize, right.heights[2],
+            static_cast<float>(row + 1 - this->height / 2) * this->cellSize
+          );
+          SetPosition(
+            tile.vertices[3].position, static_cast<float>(column + 1 - this->width / 2) * this->cellSize, right.heights[0],
+            static_cast<float>(row - this->height / 2) * this->cellSize
+          );
           SetTileCoordinates(tile, tileRecord, this->lightmapSet);
 
           cell.frame = 0xFFFFFFFFu;
 
           if (right.heights[0] > record.heights[2]) {
-            SetPoint(cellNormals.side1.values, -1.0f, 0.0f, 0.0f);
+            cellNormals.side1.Set(-1.0f, 0.0f, 0.0f);
           } else {
-            SetPoint(cellNormals.side1.values, 1.0f, 0.0f, 0.0f);
+            cellNormals.side1.Set(1.0f, 0.0f, 0.0f);
           }
 
           cell.side1 = &tile;
@@ -280,251 +355,264 @@ void GroundGeometry::Build(CGndRes& resource, const float* lightDirection, const
     }
   }
 
-  for (int row = 0; row < this->height; ++row) {
-    for (int column = 0; column < this->width; ++column) {
-      GroundCell* cells = this->cells.data();
-      const int index = row * this->width + column;
-      GroundCell& cell = cells[index];
-      const CellNormals& cellNormals = normals[index];
-      NormalVector smooth[4];
-      VertexColor color;
-      GroundNeighbor neighbors[DIRECTION_COUNT];
-
+  for (row = 0; row < this->height; ++row) {
+    for (column = 0; column < this->width; ++column) {
+      CellNormals* neighborNormals[DIRECTION_COUNT];
+      GroundCell* neighborCells[DIRECTION_COUNT];
+      neighborCells[CENTER] = CellAt(*this, column, row);
+      GroundCell* cell = neighborCells[CENTER];
+      neighborNormals[CENTER] = &normals[row * this->width + column];
+      GroundVector smooth[4];
       if (column >= 1 && row >= 1) {
-        const int neighbor = (row - 1) * this->width + column - 1;
-        neighbors[NORTHWEST].cell = &cells[neighbor];
-        neighbors[NORTHWEST].normals = &normals[neighbor];
+        neighborCells[NORTHWEST] = CellAt(*this, column - 1, row - 1);
+        neighborNormals[NORTHWEST] = &normals[column - 1 + (row - 1) * this->width];
       } else {
-        neighbors[NORTHWEST].normals = nullptr;
-        neighbors[NORTHWEST].cell = nullptr;
+        neighborNormals[NORTHWEST] = nullptr;
+        neighborCells[NORTHWEST] = nullptr;
       }
 
       if (row >= 1) {
-        const int neighbor = (row - 1) * this->width + column;
-        neighbors[NORTH].cell = &cells[neighbor];
-        neighbors[NORTH].normals = &normals[neighbor];
+        neighborCells[NORTH] = CellAt(*this, column, row - 1);
+        neighborNormals[NORTH] = &normals[column + (row - 1) * this->width];
       } else {
-        neighbors[NORTH].normals = nullptr;
-        neighbors[NORTH].cell = nullptr;
+        neighborNormals[NORTH] = nullptr;
+        neighborCells[NORTH] = nullptr;
       }
 
       if (column < this->width - 1 && row >= 1) {
-        const int neighbor = (row - 1) * this->width + column + 1;
-        neighbors[NORTHEAST].cell = &cells[neighbor];
-        neighbors[NORTHEAST].normals = &normals[neighbor];
+        neighborCells[NORTHEAST] = CellAt(*this, column + 1, row - 1);
+        neighborNormals[NORTHEAST] = &normals[column + 1 + (row - 1) * this->width];
       } else {
-        neighbors[NORTHEAST].normals = nullptr;
-        neighbors[NORTHEAST].cell = nullptr;
+        neighborNormals[NORTHEAST] = nullptr;
+        neighborCells[NORTHEAST] = nullptr;
       }
 
       if (column >= 1) {
-        const int neighbor = row * this->width + column - 1;
-        neighbors[WEST].cell = &cells[neighbor];
-        neighbors[WEST].normals = &normals[neighbor];
+        neighborCells[WEST] = CellAt(*this, column - 1, row);
+        neighborNormals[WEST] = &normals[column - 1 + row * this->width];
       } else {
-        neighbors[WEST].normals = nullptr;
-        neighbors[WEST].cell = nullptr;
+        neighborNormals[WEST] = nullptr;
+        neighborCells[WEST] = nullptr;
       }
 
       if (column < this->width - 1) {
-        const int neighbor = row * this->width + column + 1;
-        neighbors[EAST].cell = &cells[neighbor];
-        neighbors[EAST].normals = &normals[neighbor];
+        neighborCells[EAST] = CellAt(*this, column + 1, row);
+        neighborNormals[EAST] = &normals[column + 1 + row * this->width];
       } else {
-        neighbors[EAST].normals = nullptr;
-        neighbors[EAST].cell = nullptr;
+        neighborNormals[EAST] = nullptr;
+        neighborCells[EAST] = nullptr;
       }
 
       if (column >= 1 && row < this->height - 1) {
-        const int neighbor = (row + 1) * this->width + column - 1;
-        neighbors[SOUTHWEST].cell = &cells[neighbor];
-        neighbors[SOUTHWEST].normals = &normals[neighbor];
+        neighborCells[SOUTHWEST] = CellAt(*this, column - 1, row + 1);
+        neighborNormals[SOUTHWEST] = &normals[column - 1 + (row + 1) * this->width];
       } else {
-        neighbors[SOUTHWEST].normals = nullptr;
-        neighbors[SOUTHWEST].cell = nullptr;
+        neighborNormals[SOUTHWEST] = nullptr;
+        neighborCells[SOUTHWEST] = nullptr;
       }
 
       if (row < this->height - 1) {
-        const int neighbor = (row + 1) * this->width + column;
-        neighbors[SOUTH].cell = &cells[neighbor];
-        neighbors[SOUTH].normals = &normals[neighbor];
+        neighborCells[SOUTH] = CellAt(*this, column, row + 1);
+        neighborNormals[SOUTH] = &normals[column + (row + 1) * this->width];
       } else {
-        neighbors[SOUTH].normals = nullptr;
-        neighbors[SOUTH].cell = nullptr;
+        neighborNormals[SOUTH] = nullptr;
+        neighborCells[SOUTH] = nullptr;
       }
 
       if (column < this->width - 1 && row < this->height - 1) {
-        const int neighbor = (row + 1) * this->width + column + 1;
-        neighbors[SOUTHEAST].cell = &cells[neighbor];
-        neighbors[SOUTHEAST].normals = &normals[neighbor];
+        neighborCells[SOUTHEAST] = CellAt(*this, column + 1, row + 1);
+        neighborNormals[SOUTHEAST] = &normals[column + 1 + (row + 1) * this->width];
       } else {
-        neighbors[SOUTHEAST].normals = nullptr;
-        neighbors[SOUTHEAST].cell = nullptr;
+        neighborNormals[SOUTHEAST] = nullptr;
+        neighborCells[SOUTHEAST] = nullptr;
       }
 
-      SetPoint(smooth[0].values, 0.0f, 0.0f, 0.0f);
-      Add(smooth[0].values, cellNormals.faces[0].values);
-
-      if (neighbors[NORTH].cell && neighbors[NORTH].cell->heights[2] == cell.heights[0]) {
-        Add(smooth[0].values, neighbors[NORTH].normals->faces[0].values);
-        Add(smooth[0].values, neighbors[NORTH].normals->faces[1].values);
-      }
-
-      if (neighbors[WEST].cell && neighbors[WEST].cell->heights[1] == cell.heights[0]) {
-        Add(smooth[0].values, neighbors[WEST].normals->faces[0].values);
-        Add(smooth[0].values, neighbors[WEST].normals->faces[1].values);
-      }
-
-      if (neighbors[NORTHWEST].cell && neighbors[NORTHWEST].cell->heights[3] == cell.heights[0]) {
-        Add(smooth[0].values, neighbors[NORTHWEST].normals->faces[1].values);
-      }
-
-      SetPoint(smooth[1].values, 0.0f, 0.0f, 0.0f);
-      Add(smooth[1].values, cellNormals.faces[0].values);
-      Add(smooth[1].values, cellNormals.faces[1].values);
-
-      if (neighbors[EAST].cell && neighbors[EAST].cell->heights[0] == cell.heights[1]) {
-        Add(smooth[1].values, neighbors[EAST].normals->faces[0].values);
-      }
-
-      if (neighbors[NORTH].cell && neighbors[NORTH].cell->heights[3] == cell.heights[1]) {
-        Add(smooth[1].values, neighbors[NORTH].normals->faces[1].values);
-      }
-
-      if (neighbors[NORTHEAST].cell && neighbors[NORTHEAST].cell->heights[2] == cell.heights[1]) {
-        Add(smooth[1].values, neighbors[NORTHEAST].normals->faces[0].values);
-        Add(smooth[1].values, neighbors[NORTHEAST].normals->faces[1].values);
-      }
-
-      SetPoint(smooth[2].values, 0.0f, 0.0f, 0.0f);
-      Add(smooth[2].values, cellNormals.faces[0].values);
-      Add(smooth[2].values, cellNormals.faces[1].values);
-
-      if (neighbors[WEST].cell && neighbors[WEST].cell->heights[3] == cell.heights[2]) {
-        Add(smooth[2].values, neighbors[WEST].normals->faces[1].values);
-      }
-
-      if (neighbors[SOUTH].cell && neighbors[SOUTH].cell->heights[0] == cell.heights[2]) {
-        Add(smooth[2].values, neighbors[SOUTH].normals->faces[0].values);
-      }
-
-      if (neighbors[SOUTHWEST].cell && neighbors[SOUTHWEST].cell->heights[1] == cell.heights[2]) {
-        Add(smooth[2].values, neighbors[SOUTHWEST].normals->faces[0].values);
-        Add(smooth[2].values, neighbors[SOUTHWEST].normals->faces[1].values);
-      }
-
-      SetPoint(smooth[3].values, 0.0f, 0.0f, 0.0f);
-      Add(smooth[3].values, cellNormals.faces[0].values);
-
-      if (neighbors[EAST].cell && neighbors[EAST].cell->heights[2] == cell.heights[3]) {
-        Add(smooth[3].values, neighbors[EAST].normals->faces[0].values);
-        Add(smooth[3].values, neighbors[EAST].normals->faces[1].values);
-      }
-
-      if (neighbors[SOUTH].cell && neighbors[SOUTH].cell->heights[1] == cell.heights[3]) {
-        Add(smooth[3].values, neighbors[SOUTH].normals->faces[0].values);
-        Add(smooth[3].values, neighbors[SOUTH].normals->faces[1].values);
-      }
-
-      if (neighbors[SOUTHEAST].cell && neighbors[SOUTHEAST].cell->heights[0] == cell.heights[3]) {
-        Add(smooth[3].values, neighbors[SOUTHEAST].normals->faces[0].values);
-      }
-
-      if (cell.top) {
-        for (int corner = 0; corner < 4; ++corner) {
-          float* normal = smooth[corner].values;
-          NormalizeGroundNormal(normal);
-          const float dot = normal[1] * lightDirection[1] + normal[0] * lightDirection[0] + normal[2] * lightDirection[2];
-          const float amount = dot > 0.0f ? dot : 0.0f;
-          const float red = std::min(1.0f, amount * diffuse[0] + ambient[0]);
-          const float green = std::min(1.0f, amount * diffuse[1] + ambient[1]);
-          const float blue = std::min(1.0f, amount * diffuse[2] + ambient[2]);
-          color.value = 0xFFFFFFFFu;
-          const GroundCell* source = nullptr;
-
-          switch (corner) {
-          case 0:
-            color.value = cells[index].top->color;
-            break;
-          case 1:
-            source = neighbors[EAST].cell;
-            break;
-          case 2:
-            source = neighbors[SOUTH].cell;
-            break;
-          case 3:
-            source = neighbors[SOUTHEAST].cell;
-            break;
-          }
-
-          if (source && source->top) {
-            color.value = source->top->color;
-          }
-
-          Shade(color, red, green, blue);
-          cells[index].top->vertices[corner].color = color.value;
+      smooth[0].Set(0.0f, 0.0f, 0.0f);
+      smooth[0] += neighborNormals[CENTER]->faces[0];
+      if (neighborCells[NORTH]) {
+        if (neighborCells[NORTH]->heights[2] == cell->heights[0]) {
+          smooth[0] += neighborNormals[NORTH]->faces[0];
+          smooth[0] += neighborNormals[NORTH]->faces[1];
         }
       }
 
-      if (cells[index].side2) {
-        for (int corner = 0; corner < 4; ++corner) {
-          const float* normal = cellNormals.side2.values;
-          const float dot = lightDirection[1] * normal[1] + normal[0] * lightDirection[0] + lightDirection[2] * normal[2];
-          const float amount = dot > 0.0f ? dot : 0.0f;
-          const float red = std::min(1.0f, amount * diffuse[0] + ambient[0]);
-          const float green = std::min(1.0f, amount * diffuse[1] + ambient[1]);
-          const float blue = std::min(1.0f, amount * diffuse[2] + ambient[2]);
-          color.value = 0xFFFFFFFFu;
-          const GroundCell* source = nullptr;
-
-          switch (corner) {
-          case 0:
-          case 2:
-            source = neighbors[SOUTH].cell;
-            break;
-          case 1:
-          case 3:
-            source = neighbors[SOUTHEAST].cell;
-            break;
-          }
-
-          if (source && source->top) {
-            color.value = source->top->color;
-          }
-
-          Shade(color, red, green, blue);
-          cells[index].side2->vertices[corner].color = color.value;
+      if (neighborCells[WEST]) {
+        if (neighborCells[WEST]->heights[1] == cell->heights[0]) {
+          smooth[0] += neighborNormals[WEST]->faces[0];
+          smooth[0] += neighborNormals[WEST]->faces[1];
         }
       }
 
-      if (cells[index].side1) {
-        for (int corner = 0; corner < 4; ++corner) {
-          const float* normal = cellNormals.side1.values;
-          const float dot = lightDirection[1] * normal[1] + normal[0] * lightDirection[0] + lightDirection[2] * normal[2];
-          const float amount = dot > 0.0f ? dot : 0.0f;
-          const float red = std::min(1.0f, amount * diffuse[0] + ambient[0]);
-          const float green = std::min(1.0f, amount * diffuse[1] + ambient[1]);
-          const float blue = std::min(1.0f, amount * diffuse[2] + ambient[2]);
-          color.value = 0xFFFFFFFFu;
-          const GroundCell* source = nullptr;
+      if (neighborCells[NORTHWEST]) {
+        if (neighborCells[NORTHWEST] && neighborCells[NORTHWEST]->heights[3] == cell->heights[0]) {
+          smooth[0] += neighborNormals[NORTHWEST]->faces[1];
+        }
+      }
 
+      smooth[1].Set(0.0f, 0.0f, 0.0f);
+      smooth[1] += neighborNormals[CENTER]->faces[0];
+      smooth[1] += neighborNormals[CENTER]->faces[1];
+      if (neighborCells[EAST]) {
+        if (neighborCells[EAST]->heights[0] == cell->heights[1]) {
+          smooth[1] += neighborNormals[EAST]->faces[0];
+        }
+      }
+
+      if (neighborCells[NORTH]) {
+        if (neighborCells[NORTH]->heights[3] == cell->heights[1]) {
+          smooth[1] += neighborNormals[NORTH]->faces[1];
+        }
+      }
+
+      if (neighborCells[NORTHEAST]) {
+        if (neighborCells[NORTHEAST]->heights[2] == cell->heights[1]) {
+          smooth[1] += neighborNormals[NORTHEAST]->faces[0];
+          smooth[1] += neighborNormals[NORTHEAST]->faces[1];
+        }
+      }
+
+      smooth[2].Set(0.0f, 0.0f, 0.0f);
+      smooth[2] += neighborNormals[CENTER]->faces[0];
+      smooth[2] += neighborNormals[CENTER]->faces[1];
+      if (neighborCells[WEST]) {
+        if (neighborCells[WEST]->heights[3] == cell->heights[2]) {
+          smooth[2] += neighborNormals[WEST]->faces[1];
+        }
+      }
+
+      if (neighborCells[SOUTH]) {
+        if (neighborCells[SOUTH]->heights[0] == cell->heights[2]) {
+          smooth[2] += neighborNormals[SOUTH]->faces[0];
+        }
+      }
+
+      if (neighborCells[SOUTHWEST]) {
+        if (neighborCells[SOUTHWEST]->heights[1] == cell->heights[2]) {
+          smooth[2] += neighborNormals[SOUTHWEST]->faces[0];
+          smooth[2] += neighborNormals[SOUTHWEST]->faces[1];
+        }
+      }
+
+      smooth[3].Set(0.0f, 0.0f, 0.0f);
+      smooth[3] += neighborNormals[CENTER]->faces[0];
+      if (neighborCells[EAST]) {
+        if (neighborCells[EAST]->heights[2] == cell->heights[3]) {
+          smooth[3] += neighborNormals[EAST]->faces[0];
+          smooth[3] += neighborNormals[EAST]->faces[1];
+        }
+      }
+
+      if (neighborCells[SOUTH]) {
+        if (neighborCells[SOUTH]->heights[1] == cell->heights[3]) {
+          smooth[3] += neighborNormals[SOUTH]->faces[0];
+          smooth[3] += neighborNormals[SOUTH]->faces[1];
+        }
+      }
+
+      if (neighborCells[SOUTHEAST]) {
+        if (neighborCells[SOUTHEAST]->heights[0] == cell->heights[3]) {
+          smooth[3] += neighborNormals[SOUTHEAST]->faces[0];
+        }
+      }
+
+      float red, green, blue;
+      if (cell->top) {
+        for (corner = 0; corner < 4; ++corner) {
+          smooth[corner].Normalize();
+          const float intensity = NonNegative(smooth[corner].DotProduct(light));
+          red = ClampShade(intensity * diffuse[0] + ambient[0]);
+          green = ClampShade(intensity * diffuse[1] + ambient[1]);
+          blue = ClampShade(intensity * diffuse[2] + ambient[2]);
+          GroundCornerColor color;
+          color.argb = 0xFFFFFFFFu;
+          switch (corner) {
+          case 0:
+            color.argb = neighborCells[CENTER]->top->color;
+            break;
+          case 1:
+            if (neighborCells[EAST] && neighborCells[EAST]->top) {
+              color.argb = neighborCells[EAST]->top->color;
+            }
+            break;
+          case 2:
+            if (neighborCells[SOUTH] && neighborCells[SOUTH]->top) {
+              color.argb = neighborCells[SOUTH]->top->color;
+            }
+            break;
+          case 3:
+            if (neighborCells[SOUTHEAST] && neighborCells[SOUTHEAST]->top) {
+              color.argb = neighborCells[SOUTHEAST]->top->color;
+            }
+            break;
+          }
+
+          color.a = 255;
+          color.r = static_cast<unsigned char>(color.r * red);
+          color.g = static_cast<unsigned char>(color.g * green);
+          color.b = static_cast<unsigned char>(color.b * blue);
+          cell->top->vertices[corner].color = color.argb;
+        }
+      }
+
+      if (cell->side2) {
+        for (corner = 0; corner < 4; ++corner) {
+          const float intensity = NonNegative(neighborNormals[CENTER]->side2.DotProduct(light));
+          red = ClampShade(intensity * diffuse[0] + ambient[0]);
+          green = ClampShade(intensity * diffuse[1] + ambient[1]);
+          blue = ClampShade(intensity * diffuse[2] + ambient[2]);
+          GroundCornerColor color;
+          color.argb = 0xFFFFFFFFu;
           switch (corner) {
           case 0:
           case 2:
-            source = neighbors[SOUTHEAST].cell;
+            if (neighborCells[SOUTH] && neighborCells[SOUTH]->top) {
+              color.argb = neighborCells[SOUTH]->top->color;
+            }
             break;
           case 1:
           case 3:
-            source = neighbors[EAST].cell;
+            if (neighborCells[SOUTHEAST] && neighborCells[SOUTHEAST]->top) {
+              color.argb = neighborCells[SOUTHEAST]->top->color;
+            }
             break;
           }
 
-          if (source && source->top) {
-            color.value = source->top->color;
+          color.a = 255;
+          color.r = static_cast<unsigned char>(color.r * red);
+          color.g = static_cast<unsigned char>(color.g * green);
+          color.b = static_cast<unsigned char>(color.b * blue);
+          cell->side2->vertices[corner].color = color.argb;
+        }
+      }
+
+      if (cell->side1) {
+        for (corner = 0; corner < 4; ++corner) {
+          const float intensity = NonNegative(neighborNormals[CENTER]->side1.DotProduct(light));
+          red = ClampShade(intensity * diffuse[0] + ambient[0]);
+          green = ClampShade(intensity * diffuse[1] + ambient[1]);
+          blue = ClampShade(intensity * diffuse[2] + ambient[2]);
+          GroundCornerColor color;
+          color.argb = 0xFFFFFFFFu;
+          switch (corner) {
+          case 0:
+          case 2:
+            if (neighborCells[SOUTHEAST] && neighborCells[SOUTHEAST]->top) {
+              color.argb = neighborCells[SOUTHEAST]->top->color;
+            }
+            break;
+          case 1:
+          case 3:
+            if (neighborCells[EAST] && neighborCells[EAST]->top) {
+              color.argb = neighborCells[EAST]->top->color;
+            }
+            break;
           }
 
-          Shade(color, red, green, blue);
-          cells[index].side1->vertices[corner].color = color.value;
+          color.a = 255;
+          color.r = static_cast<unsigned char>(color.r * red);
+          color.g = static_cast<unsigned char>(color.g * green);
+          color.b = static_cast<unsigned char>(color.b * blue);
+          cell->side1->vertices[corner].color = color.argb;
         }
       }
     }
@@ -535,52 +623,52 @@ void GroundGeometry::Build(CGndRes& resource, const float* lightDirection, const
 
 // OFFSET: 0x00ABFB00
 // FUNCTION: fn_17557
-void GroundBase::Build(CGndRes&, const float*, const float*, const float*) {
+void C3dGround::Build(CGndRes&, const float*, const float*, const float*) {
 }
 
 // OFFSET: 0x00AC0990
 // FUNCTION: fn_17566
-void GroundGeometry::RenderLod(int) {
+void C3dGround15::RenderLod(int) {
 }
 
 // OFFSET: 0x00AC09A0
 // FUNCTION: fn_17567
-void GroundBase::RenderLod(int) {
+void C3dGround::RenderLod(int) {
 }
 
 // OFFSET: 0x00AC1510
 // FUNCTION: fn_17582
-void GroundBase::UpdateWater() {
+void C3dGround::UpdateWater() {
 }
 
 // OFFSET: 0x00AC1520
 // FUNCTION: fn_17583
-bool GroundGeometry::IsNewVer() {
+bool C3dGround15::IsNewVer() {
   return true;
 }
 
 // OFFSET: 0x00AC3080
 // FUNCTION: fn_17598
-void GroundBase::SetGndRiseAmount(float, int, int) {
+void C3dGround::SetGndRiseAmount(float, int, int) {
 }
 
 // OFFSET: 0x00AC1530
 // FUNCTION: fn_17584
-bool GroundBase::IsNewVer() {
+bool C3dGround::IsNewVer() {
   return false;
 }
 
 // OFFSET: 0x00AC3030
 // FUNCTION: fn_17596
-void GroundBase::ClearGeometry() {
+void C3dGround::ClearGeometry() {
 }
 
 // OFFSET: 0x00AC3370
 // FUNCTION: fn_17601
-void GroundBase::ImportWater(const CGndRes&) {
+void C3dGround::ImportWater(const CGndRes&) {
 }
 
 // OFFSET: 0x00AC38A0
 // FUNCTION: fn_17605
-void GroundBase::DrawTerrainOverlay(const float*, int, int, std::uint32_t, CTexture*) const {
+void C3dGround::DrawTerrainOverlay(const float*, int, int, std::uint32_t, CTexture*) const {
 }

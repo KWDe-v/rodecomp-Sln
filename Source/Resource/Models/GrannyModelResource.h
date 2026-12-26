@@ -165,7 +165,8 @@ __declspec(dllimport) void WINAPI GrannyDeformVertices(
 __declspec(dllimport) std::int32_t WINAPI GrannyGetMeshBytesPerIndex(const granny_mesh* mesh);
 __declspec(dllimport) const void* WINAPI GrannyGetMeshIndices(const granny_mesh* mesh);
 __declspec(dllimport) void WINAPI GrannySetModelClock(granny_model_instance* instance, float seconds);
-__declspec(dllimport) void WINAPI GrannySampleModelAnimations(granny_model_instance* instance, std::int32_t firstBone, std::int32_t boneCount, granny_local_pose* pose);
+__declspec(dllimport) void WINAPI
+GrannySampleModelAnimations(granny_model_instance* instance, std::int32_t firstBone, std::int32_t boneCount, granny_local_pose* pose);
 __declspec(dllimport) void WINAPI GrannyBuildWorldPose(
   const granny_skeleton* skeleton, std::int32_t firstBone, std::int32_t boneCount, const granny_local_pose* localPose, const float* offset,
   granny_world_pose* worldPose
@@ -234,7 +235,7 @@ struct GrannyHairPivot {
   /* 0000 */ int layer;
   /* 0004 */ int mesh;
   /* 0008 */ matrix transform;
-  /* 0038 */ ZeroVector3d position;
+  /* 0038 */ vector3d position;
 };
 
 static_assert(sizeof(GrannyHairPivot) == 0x44);
@@ -281,7 +282,7 @@ public:
   /* 0288 */ void* deformBuffer;
   /* 028C */ char fileName[MAX_PATH];
   /* 0390 */ const granny_model* model;
-  /* 0394 */ float position[3];
+  /* 0394 */ vector3d position;
   /* 03A0 */ float baseHeight;
   /* 03A4 */ float topHeight;
   /* 03A8 */ GrannyAnimationLibrary* animations;

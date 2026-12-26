@@ -96,7 +96,7 @@ enum TexturedClassChangeKind : char {
   TCC_UNDEAD_MAGIC_CIRCLE = 105,
 };
 
-struct EffectActor;
+class CAbleToMakeEffect;
 class TextureCache;
 struct CEffectPrim;
 struct matrix;
@@ -472,7 +472,6 @@ struct CRagEffect : CRenderObject {
   void TurnUndead();
   void WaterBallBurst();
 
-  void ErasePrimitiveRange(std::list<EffectPrimitiveState*>::iterator* out, std::list<EffectPrimitiveState*>::iterator first, std::list<EffectPrimitiveState*>::iterator last);
   void RedParticleSpray(int count);
   void Hit5();
   void Hit6();
@@ -530,7 +529,7 @@ struct CRagEffect : CRenderObject {
   virtual bool OnProcess2();
   virtual bool OnProcess3();
   virtual void SendMsg(CGameObject* sender, std::int64_t message, std::int64_t first, std::int64_t second, std::int64_t third);
-  virtual void Init(EffectActor* parent, int id, vector3d deltaPos);
+  virtual void Init(CAbleToMakeEffect* parent, int id, vector3d deltaPos);
   void LoadScene(const char* name);
   virtual int GetDuration();
   void Sight2();
@@ -544,7 +543,7 @@ struct CRagEffect : CRenderObject {
   void ElementalOrbitSquares(char kind);
   virtual void SetStateDuration(int duration);
 
-  /* 0138 */ EffectActor* parent;
+  /* 0138 */ CRenderObject* parent;
   /* 013C */ float param[4];
   /* 014C */ float longitude;
   /* 0150 */ float latitude;
@@ -555,7 +554,7 @@ struct CRagEffect : CRenderObject {
   /* 0164 */ std::uint32_t isDirection;
   /* 0168 */ int type;
   /* 016C */ int level;
-  /* 0170 */ std::uint32_t flag;
+  /* 0170 */ int flag;
   /* 0174 */ int count;
   /* 0178 */ std::int32_t stateCnt;
   /* 017C */ int duration;
@@ -578,11 +577,10 @@ struct CRagEffect : CRenderObject {
   /* 11C88 */ std::int32_t colorChannels[4];
   /* 11C98 */ unsigned char forceRender;
   /* 11C99 */ unsigned char padding_11C99[3];
-  /* 11C9C */ std::uint32_t tag;
+  /* 11C9C */ int tag;
   /* 11CA0 */ unsigned char visibilityFlags;
   /* 11CA1 */ unsigned char padding_11CA1[7];
 };
-
 
 #if defined(_WIN32) && !defined(_WIN64)
 static_assert(sizeof(CRagEffect) == 0x11CA8);

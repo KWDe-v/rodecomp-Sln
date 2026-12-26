@@ -32,7 +32,9 @@ namespace {
   // INLINED
   void DrawGradeIcon(UIWindow& window, int x, int y, const ITEM_INFO& item) {
     window.DrawBitmap(
-      x, y, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(FormatOwnedString("유저인터페이스\\grade_enchant\\grade_icon%d.bmp", item.grade).c_str()))), true
+      x, y,
+      static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(FormatOwnedString("유저인터페이스\\grade_enchant\\grade_icon%d.bmp", item.grade).c_str()))),
+      true
     );
   }
 
@@ -57,11 +59,10 @@ __forceinline void UIShortCutWnd::DrawShortcutItem(int x, int y, const ITEM_INFO
 // FUNCTION: fn_12680
 void UIShortCutWnd::Paint() {
   UIWindow& window = *this;
-  const ShortcutGrid& grid = this->m_grid;
   CBitmapRes* frame = Load("유저인터페이스\\Shortcut\\shortcut_frame.bmp");
 
   int frameRow = 0;
-  for (; frameRow < grid.rows; ++frameRow) {
+  for (; frameRow < this->m_grid.rows; ++frameRow) {
     window.DrawBitmap(0, frameRow * 33, frame, false);
   }
 
@@ -69,8 +70,8 @@ void UIShortCutWnd::Paint() {
     window.DrawBitmap(0, frameRow * 33, Load("유저인터페이스\\Shortcut\\shortcut_frame_item.bmp"), false);
   }
 
-  if (grid.row != -1 && grid.hovered != -1) {
-    const int x = ((grid.hovered * 29) + 16);
+  if (this->m_grid.row != -1 && this->m_grid.hovered != -1) {
+    const int x = ((this->m_grid.hovered * 29) + 16);
     const int page = g_session.m_hotkeyPage;
     const SkinPaletteCell cell{2, 2};
     window.FillRegion(x, page * 33 + 5, 24, 24, g_skinInfo.PaletteColor(cell, g_skinInfo.Selected()));
@@ -78,7 +79,7 @@ void UIShortCutWnd::Paint() {
 
   g_session.m_mainCooldownIcons.clear();
 
-  for (int row = 0; row < grid.rows; ++row) {
+  for (int row = 0; row < this->m_grid.rows; ++row) {
     for (int column = 0; column < 9; ++column) {
       const int index = ((row * 9) + column);
       if (index >= 36) {
@@ -140,13 +141,13 @@ void UIShortCutWnd::Paint() {
       ITEM_INFO item = g_session.LookupClientItem(static_cast<int>(itemId), 1);
       if (item.itemIndex > 0) {
         const int x = 16 + 29 * column;
-        const int y = ((grid.rows * 33) + 4);
+        const int y = ((this->m_grid.rows * 33) + 4);
         this->DrawShortcutItem(x, y, item, item.identified);
       }
     }
   }
 
-  for (int row = 0; row < grid.rows; ++row) {
+  for (int row = 0; row < this->m_grid.rows; ++row) {
     DrawRowNumber(window, row);
   }
 
@@ -171,7 +172,7 @@ void UIShortCutWnd::Paint() {
       }
 
       for (auto state = entry->main.begin(); state != entry->main.end(); ++state) {
-        g_cooldownOwner->Draw(0, 0, 12, 12, *state, grid.rows * 33 + 4, window.geometry.x, window.geometry.y);
+        g_cooldownOwner->Draw(0, 0, 12, 12, *state, this->m_grid.rows * 33 + 4, window.geometry.x, window.geometry.y);
       }
 
       ++entry;

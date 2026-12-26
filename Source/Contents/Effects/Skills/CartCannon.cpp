@@ -14,15 +14,6 @@
 // OFFSET: 0x006FA900
 // FUNCTION: fn_06894
 CCartCannon::CCartCannon() : CEffect(EF_NONE) {
-  this->currentPosition.x = 0.0f;
-  this->currentPosition.y = 0.0f;
-  this->currentPosition.z = 0.0f;
-  this->stepDelta.x = 0.0f;
-  this->stepDelta.y = 0.0f;
-  this->stepDelta.z = 0.0f;
-  this->startPosition.x = 0.0f;
-  this->startPosition.y = 0.0f;
-  this->startPosition.z = 0.0f;
   this->rotationParameter = 0;
 }
 
@@ -41,9 +32,7 @@ void CCartCannon::Close() {
 // FUNCTION: fn_06897
 void CCartCannon::Open() {
   vector3d& current = this->currentPosition;
-  current.x = this->positionVector.x;
-  current.y = this->positionVector.y;
-  current.z = this->positionVector.z;
+  current = this->positionVector;
 
   CEZ2STRParticle* particle = static_cast<CEZ2STRParticle*>(CreateEZ2STRParticle(&current, 5));
   if (g_serviceOptions.Get(TT_MIN_EFFECT_ON_OFF)) {
@@ -92,9 +81,7 @@ void CCartCannon::Open() {
   current.z = moved.z;
   this->startPosition.z = moved.z;
 
-  this->positionVector.x = moved.x;
-  this->positionVector.y = moved.y;
-  this->positionVector.z = moved.z;
+  this->positionVector = moved;
 
   CGameMode* mode = g_modeMgr.GetGameMode();
   const float angle = static_cast<float>(atan2(static_cast<double>(target.z - this->currentPosition.z), static_cast<double>(target.x - current.x)));
@@ -134,9 +121,7 @@ void CCartCannon::OnProcess() {
     this->currentPosition.y = step * this->stepDelta.y + this->startPosition.y;
     this->currentPosition.z = step * this->stepDelta.z + this->startPosition.z;
 
-    this->positionVector.x = this->currentPosition.x;
-    this->positionVector.y = this->currentPosition.y;
-    this->positionVector.z = this->currentPosition.z;
+    this->positionVector = this->currentPosition;
 
     particle->position = this->currentPosition;
     particle->Process(0.0f, 0.0f, 0.0f);
@@ -156,9 +141,7 @@ void CCartCannon::UpdateParticle(CEZ2STRParticle* particle) {
   this->currentPosition.x = step * this->stepDelta.x + this->startPosition.x;
   this->currentPosition.y = step * this->stepDelta.y + this->startPosition.y;
   this->currentPosition.z = step * this->stepDelta.z + this->startPosition.z;
-  this->positionVector.x = this->currentPosition.x;
-  this->positionVector.y = this->currentPosition.y;
-  this->positionVector.z = this->currentPosition.z;
+  this->positionVector = this->currentPosition;
 
   particle->position = this->currentPosition;
   particle->Process(0.0f, 0.0f, 0.0f);
