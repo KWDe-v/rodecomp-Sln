@@ -48,7 +48,7 @@ constexpr std::vector<myGPack::PakEntry>::~vector() noexcept;
 #include <zlib.h>
 extern template std::vector<unsigned char>::vector(const std::size_t, const std::allocator<unsigned char>&);
 template void std::vector<unsigned char>::_Buy_nonzero(const std::size_t);
-template __declspec(noinline) void std::vector<unsigned char>::_Change_array(unsigned char* const, const std::size_t, const std::size_t);
+template void std::vector<unsigned char>::_Change_array(unsigned char* const, const std::size_t, const std::size_t);
 
 using PakDecryptCallable = bool (*)(std::string_view, std::span<const std::uint8_t, 60>, std::span<const std::uint8_t, 16>, std::span<const std::uint8_t>, std::span<std::uint8_t>);
 using PakDecryptImpl = std::_Func_impl_no_alloc<
@@ -512,7 +512,7 @@ std::shared_ptr<PakAuxiliaryCipherGostDecryption> std::make_shared<PakAuxiliaryC
 template <>
 // OFFSET: 0x00656590
 // FUNCTION: fn_45536
-__declspec(noinline) std::shared_ptr<PakAuxiliaryCipherGostEncryption> std::make_shared<PakAuxiliaryCipherGostEncryption>() {
+std::shared_ptr<PakAuxiliaryCipherGostEncryption> std::make_shared<PakAuxiliaryCipherGostEncryption>() {
   const auto _Rx = new std::_Ref_count_obj2<PakAuxiliaryCipherGostEncryption>();
   std::shared_ptr<PakAuxiliaryCipherGostEncryption> _Ret;
   _Ret._Set_ptr_rep_and_enable_shared(std::addressof(_Rx->_Storage._Value), _Rx);
@@ -521,7 +521,7 @@ __declspec(noinline) std::shared_ptr<PakAuxiliaryCipherGostEncryption> std::make
 template <>
 // OFFSET: 0x00656650
 // FUNCTION: fn_45537
-__declspec(noinline) std::shared_ptr<PakAuxiliaryCipherThreeWay> std::make_shared<PakAuxiliaryCipherThreeWay>() {
+std::shared_ptr<PakAuxiliaryCipherThreeWay> std::make_shared<PakAuxiliaryCipherThreeWay>() {
   const auto _Rx = new std::_Ref_count_obj2<PakAuxiliaryCipherThreeWay>();
   std::shared_ptr<PakAuxiliaryCipherThreeWay> _Ret;
   _Ret._Set_ptr_rep_and_enable_shared(std::addressof(_Rx->_Storage._Value), _Rx);

@@ -72,8 +72,7 @@ constexpr void std::vector<std::pair<unsigned int,unsigned int>,std::allocator<s
 }
 
 template __declspec(noinline) bool std::string_view::_Equal(const std::string_view) const noexcept;
-template __declspec(noinline) std::list<std::string>::const_iterator std::find<std::list<std::string>::const_iterator, std::string_view>(std::list<std::string>::const_iterator, const std::list<std::string>::const_iterator, const std::string_view&);
-
+extern template std::list<std::string>::const_iterator std::find<std::list<std::string>::const_iterator, std::string_view>(std::list<std::string>::const_iterator, const std::list<std::string>::const_iterator, const std::string_view&); 
 template <>
 // OFFSET: 0x0067D3C0
 // FUNCTION: fn_05472
@@ -1017,7 +1016,7 @@ inline auto std::_Tree_val<std::_Tree_simple_types<std::pair<const unsigned long
     return _Erasednode;
 }
 
-template __declspec(noinline) std::_Tree_node<std::pair<const unsigned long, RenewQuestRecommendedInfo>, void*>* std::_Tree_val<std::_Tree_simple_types<std::pair<const unsigned long, RenewQuestRecommendedInfo>>>::_Extract(std::_Tree_unchecked_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<const unsigned long, RenewQuestRecommendedInfo>>>, std::_Iterator_base0>) noexcept;
+template std::_Tree_node<std::pair<const unsigned long, RenewQuestRecommendedInfo>, void*>* std::_Tree_val<std::_Tree_simple_types<std::pair<const unsigned long, RenewQuestRecommendedInfo>>>::_Extract(std::_Tree_unchecked_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<const unsigned long, RenewQuestRecommendedInfo>>>, std::_Iterator_base0>) noexcept;
 
 template <>
 // OFFSET: 0x0067E2A0

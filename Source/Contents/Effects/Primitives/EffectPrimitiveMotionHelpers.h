@@ -22,7 +22,7 @@ namespace {
   }
 
   // INLINED
-  __forceinline int ClampedRandom(int range) {
+  inline int ClampedRandom(int range) {
     const int value = rand() % range;
     return value >= 0 ? value : 0;
   }
@@ -50,13 +50,13 @@ namespace {
   }
 
   // INLINED
-  __forceinline void FollowMaster(CEffectPrim& particle) {
+  inline void FollowMaster(CEffectPrim& particle) {
     const CRagEffect* master = particle.master;
     particle.placement.position = master->placement.position;
   }
 
   // INLINED
-  __forceinline int SafeRandom(int range) {
+  inline int SafeRandom(int range) {
     if (range == 0) {
       return 0;
     }
@@ -70,7 +70,7 @@ namespace {
   }
 
   // INLINED
-  __forceinline void DriftSlotAngles(EffectPrimitiveSlot& slot, int count, float rise = 1.0f, float fall = 1.0f) {
+  inline void DriftSlotAngles(EffectPrimitiveSlot& slot, int count, float rise = 1.0f, float fall = 1.0f) {
     for (int axis = 0; axis < count * 2; axis += 2) {
       if (slot.height[axis + 1] > slot.height[axis]) {
         slot.height[axis] += rise;
@@ -97,7 +97,7 @@ namespace {
   }
 
   // INLINED
-  __forceinline void RaiseFanHeights(EffectPrimitiveSlot& slot, float step) {
+  inline void RaiseFanHeights(EffectPrimitiveSlot& slot, float step) {
     slot.height[1] += step;
 
     if (slot.height[1] >= 70.0f) {

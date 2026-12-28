@@ -27,7 +27,7 @@ constexpr auto std::vector<SessionRecord6178Entry,std::allocator<SessionRecord61
 #include <vector>
 
 extern template int std::_Traits_compare<std::char_traits<char>>(const char*, std::size_t, const char*, std::size_t) noexcept;
-template __declspec(noinline) int std::_Traits_compare<std::char_traits<char>>(const char*, std::size_t, const char*, std::size_t) noexcept;
+template int std::_Traits_compare<std::char_traits<char>>(const char*, std::size_t, const char*, std::size_t) noexcept;
 template std::string& std::string::assign(const char*, const std::size_t);
 template std::vector<SessionRecord6178Entry>::~vector() noexcept;
 template __declspec(noinline) std::pair<std::_Tree_node<std::pair<const int, SessionRecord6144>, void*>*, bool> std::map<int, SessionRecord6144>::_Mybase::_Emplace<std::pair<int, SessionRecord6144>>(std::pair<int, SessionRecord6144>&&);
@@ -131,8 +131,8 @@ constexpr auto std::vector<SessionRecord6178Entry,std::allocator<SessionRecord61
 #include <algorithm>
 #include <string>
 #include <vector>
-template __declspec(noinline) int* std::allocator<int>::allocate(const std::size_t);
-template __declspec(noinline) void std::vector<int>::_Change_array(int* const, const std::size_t, const std::size_t);
+template int* std::allocator<int>::allocate(const std::size_t);
+template void std::vector<int>::_Change_array(int* const, const std::size_t, const std::size_t);
 
 template <>
 template <>
@@ -237,4 +237,4 @@ inline auto std::_Tree<std::_Tmap_traits<int,SessionRecord6144,std::less<int>,st
   }
   return {_Where, _Ok};
 }
-template __forceinline std::basic_string<char>::~basic_string();
+template std::basic_string<char>::~basic_string();

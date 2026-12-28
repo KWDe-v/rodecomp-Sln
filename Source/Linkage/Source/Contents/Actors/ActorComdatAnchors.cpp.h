@@ -63,3 +63,37 @@ template std::list<CUserHotkeyMgr::Hotkey>::list(const std::list<CUserHotkeyMgr:
 // OFFSET: 0x00519A50
 // FUNCTION: fn_47700
 template std::_Tree_temp_node_alloc<std::allocator<std::_Tree_node<std::pair<const std::string, int>, void*>>>::~_Tree_temp_node_alloc() noexcept;
+
+#include "Contents/Actors/ActorNameCard.h"
+#include "Contents/Effects/Core/EffectMemoryPool.h"
+#include "Contents/Effects/Core/EffectMemoryMgr.h"
+
+template std::string& std::string::operator=(const char* const);
+
+template void std::vector<char>::_Change_array(char* const, const std::size_t, const std::size_t);
+
+#include "Render/Primitives/RenderVertexPool.h"
+template void std::wstring::reserve(size_type);
+template std::string::basic_string(const char* const);
+template std::vector<RenderVertexPool::Vertex>::~vector();
+
+template std::string& std::string::assign(const std::string&);
+
+template std::string std::operator+(const std::string&, const std::string&);
+
+#include "UI/Lists/UIListBoxID.h"
+template std::_Tree_find_result<std::map<int, IdListLine>::_Mybase::_Nodeptr> std::map<int, IdListLine>::_Mybase::_Find_lower_bound<int>(const int&) const;
+#include "Contents/Messenger/EquipmentPropertiesMgr.h"
+template EquipmentProperties::CEquipmentPropertiesMgr* Singleton<EquipmentProperties::CEquipmentPropertiesMgr>::GetInstance();
+
+#include "Contents/Navigation/NavigationManager.h"
+template std::vector<int>* std::allocator<std::vector<int>>::allocate(const std::size_t);
+template std::string* std::allocator<std::string>::allocate(const std::size_t);
+template NaviCell* std::allocator<NaviCell>::allocate(const std::size_t);
+template void std::vector<NaviCell>::_Change_array(NaviCell* const, const std::size_t, const std::size_t);
+template void std::vector<NaviCell>::_Umove_if_noexcept(NaviCell*, NaviCell*, NaviCell*);
+template NaviCell* std::vector<NaviCell>::_Umove(NaviCell*, NaviCell*, NaviCell*);
+template std::vector<char>::vector(const std::size_t, const char&, const std::allocator<char>&);
+#include <algorithm>
+#include "UI/Shortcuts/ShortcutDropPredicates.h"
+template std::list<CooldownState>::iterator std::list<CooldownState>::erase(std::list<CooldownState>::const_iterator) noexcept;

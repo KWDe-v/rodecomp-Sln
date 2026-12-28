@@ -97,105 +97,106 @@ std::map<TALKTYPE, int> g_optionHotkeys = {{TT_HIDE_PLAYER_ON_OFF, 59}, {TT_HIDE
 // GLOBAL: gl_25229
 bool g_restartClient;
 
+namespace GameSettingsUI {
 // OFFSET: 0x00A3D610
 // FUNCTION: fn_49307
 // OFFSET: 0x00A3DE40
 // FUNCTION: fn_15910
-GameSettingsUI::CUIBasicPage::~CUIBasicPage() = default;
+CUIBasicPage::~CUIBasicPage() = default;
 
 // OFFSET: 0x00A3D670
 // FUNCTION: fn_49308
 // OFFSET: 0x00A3DEB0
 // FUNCTION: fn_15911
-GameSettingsUI::CUIComboItem::~CUIComboItem() = default;
+CUIComboItem::~CUIComboItem() = default;
 
 // OFFSET: 0x00A3D720
 // FUNCTION: fn_49309
 // OFFSET: 0x00A3DFA0
 // FUNCTION: fn_15913
-GameSettingsUI::CUIGraphicsPage::~CUIGraphicsPage() = default;
+CUIGraphicsPage::~CUIGraphicsPage() = default;
 
 // OFFSET: 0x00A3D7D0
 // FUNCTION: fn_49310
 // OFFSET: 0x00A3E080
 // FUNCTION: fn_15915
-GameSettingsUI::CUIGroupEmblem::~CUIGroupEmblem() = default;
+CUIGroupEmblem::~CUIGroupEmblem() = default;
 
 // OFFSET: 0x00A3D830
 // FUNCTION: fn_49311
 // OFFSET: 0x00A3E0F0
 // FUNCTION: fn_15916
-GameSettingsUI::CUIGroupFullscreen::~CUIGroupFullscreen() = default;
+CUIGroupFullscreen::~CUIGroupFullscreen() = default;
 
 // OFFSET: 0x00A3D890
 // FUNCTION: fn_49312
 // OFFSET: 0x00A3E160
 // FUNCTION: fn_15917
-GameSettingsUI::CUIGroupGraphics::~CUIGroupGraphics() = default;
+CUIGroupGraphics::~CUIGroupGraphics() = default;
 
 // OFFSET: 0x00A3D970
 // FUNCTION: fn_49313
 // OFFSET: 0x00A3E260
 // FUNCTION: fn_15918
-GameSettingsUI::CUIGroupGraphicsAPI::~CUIGroupGraphicsAPI() = default;
+CUIGroupGraphicsAPI::~CUIGroupGraphicsAPI() = default;
 
 // OFFSET: 0x00A3D9D0
 // FUNCTION: fn_49314
 // OFFSET: 0x00A3E2D0
 // FUNCTION: fn_15919
-GameSettingsUI::CUIGroupLogInOut::~CUIGroupLogInOut() = default;
+CUIGroupLogInOut::~CUIGroupLogInOut() = default;
 
 // OFFSET: 0x00A3DA30
 // FUNCTION: fn_49315
 // OFFSET: 0x00A3E340
 // FUNCTION: fn_15920
-GameSettingsUI::CUIGroupProcessPriority::~CUIGroupProcessPriority() = default;
+CUIGroupProcessPriority::~CUIGroupProcessPriority() = default;
 
 // OFFSET: 0x00A3DA90
 // FUNCTION: fn_49316
 // OFFSET: 0x00A3E3B0
 // FUNCTION: fn_15921
-GameSettingsUI::CUIGroupRodexSpam::~CUIGroupRodexSpam() = default;
+CUIGroupRodexSpam::~CUIGroupRodexSpam() = default;
 
 // OFFSET: 0x00A3DAF0
 // FUNCTION: fn_49317
 // OFFSET: 0x00A3E420
 // FUNCTION: fn_15922
-GameSettingsUI::CUIGroupSkin::~CUIGroupSkin() = default;
+CUIGroupSkin::~CUIGroupSkin() = default;
 
 // OFFSET: 0x00A3DB50
 // FUNCTION: fn_49318
 // OFFSET: 0x00A3E490
 // FUNCTION: fn_15923
-GameSettingsUI::CUIGroupSound::~CUIGroupSound() = default;
+CUIGroupSound::~CUIGroupSound() = default;
 
 // OFFSET: 0x00A3DC10
 // FUNCTION: fn_49319
 // OFFSET: 0x00A3E570
 // FUNCTION: fn_15925
-GameSettingsUI::CUIGroupTextureDetailLevel::~CUIGroupTextureDetailLevel() = default;
+CUIGroupTextureDetailLevel::~CUIGroupTextureDetailLevel() = default;
 
 // OFFSET: 0x00A3DC70
 // FUNCTION: fn_49321
 // OFFSET: 0x00A3E5E0
 // FUNCTION: fn_15926
-GameSettingsUI::CUIGroupTrilinear::~CUIGroupTrilinear() = default;
+CUIGroupTrilinear::~CUIGroupTrilinear() = default;
 
 // OFFSET: 0x00A3DCD0
 // FUNCTION: fn_49320
 // OFFSET: 0x00A3E650
 // FUNCTION: fn_15927
-GameSettingsUI::CUIListPage::~CUIListPage() = default;
+CUIListPage::~CUIListPage() = default;
 
 // OFFSET: 0x00A3DD30
 // FUNCTION: fn_49322
 // OFFSET: 0x00A3E6C0
 // FUNCTION: fn_15928
-GameSettingsUI::CUIOptionItem::~CUIOptionItem() = default;
+CUIOptionItem::~CUIOptionItem() = default;
 
 // OFFSET: 0x00A2C3C0
 // FUNCTION: fn_15400
-void GameSettingsUI::CUIGroupSkin::OnCreate(int width, int height) {
+void CUIGroupSkin::OnCreate(int width, int height) {
   this->m_title = new CUIStaticText();
   this->m_title->SetSize(75, 13);
   this->m_title->Move(19, 12);
@@ -226,6 +227,10 @@ void GameSettingsUI::CUIGroupSkin::OnCreate(int width, int height) {
   });
   this->AddChild(combo);
 }
+}
+
+using GameSettingsUI::CUIComboItem;
+using GameSettingsUI::CUIOptionItem;
 
 // OFFSET: 0x00A344D0
 // FUNCTION: fn_15407
@@ -281,7 +286,7 @@ template <class T, class D> int CUIComboBox<T, D>::AddItem(const D& value, bool 
 // OFFSET: 0x00A3E7A0
 // FUNCTION: fn_52222
 template <>
-int CUIComboBox<GameSettingsUI::CUIComboItem, RenderAdapterInfo>::AddItem(const RenderAdapterInfo& value, bool refresh) {
+int CUIComboBox<CUIComboItem, RenderAdapterInfo>::AddItem(const RenderAdapterInfo& value, bool refresh) {
   const int index = this->listBox->AddData(value, false);
   if (refresh) {
     this->UpdateListHeight();
@@ -292,7 +297,7 @@ int CUIComboBox<GameSettingsUI::CUIComboItem, RenderAdapterInfo>::AddItem(const 
 // OFFSET: 0x00A3E880
 // FUNCTION: fn_52224
 template <>
-int CUIComboBox<GameSettingsUI::CUIComboItem, RenderResolutionInfo>::AddItem(const RenderResolutionInfo& value, bool refresh) {
+int CUIComboBox<CUIComboItem, RenderResolutionInfo>::AddItem(const RenderResolutionInfo& value, bool refresh) {
   const int index = this->listBox->AddData(value, false);
   if (refresh) {
     this->UpdateListHeight();
@@ -303,7 +308,7 @@ int CUIComboBox<GameSettingsUI::CUIComboItem, RenderResolutionInfo>::AddItem(con
 // OFFSET: 0x00A3E980
 // FUNCTION: fn_52226
 template <>
-int CUIComboBox<GameSettingsUI::CUIComboItem, RenderSystemInfo>::AddItem(const RenderSystemInfo& value, bool refresh) {
+int CUIComboBox<CUIComboItem, RenderSystemInfo>::AddItem(const RenderSystemInfo& value, bool refresh) {
   const int index = this->listBox->AddData(value, false);
   if (refresh) {
     this->UpdateListHeight();
@@ -460,25 +465,14 @@ void CUIComboBox<T, D>::SetButton(int width, int height, const std::string& norm
   }
 }
 
-// OFFSET: 0x00A3C440
-// FUNCTION: fn_15887
-__declspec(noinline) GameSettingsUI::CUIComboItem::CUIComboItem() : CUIListItem(), m_text(nullptr) {
-}
-
-// OFFSET: 0x00A3CF80
-// FUNCTION: fn_15903
-__declspec(noinline) GameSettingsUI::CUIOptionItem::CUIOptionItem()
-    : CUIListItem(), m_check(nullptr), m_runButton(nullptr), m_label(nullptr), m_description(nullptr), m_optionId(static_cast<TALKTYPE>(300)) {
-}
-
 // OFFSET: 0x00A37070
 // FUNCTION: fn_52416
 template <>
-void CUIListBoxEx<GameSettingsUI::CUIOptionItem, TALKTYPE>::SelectItem(CUIListItem* item) {
+void CUIListBoxEx<CUIOptionItem, TALKTYPE>::SelectItem(CUIListItem* item) {
   if (this->layoutFlag) {
     return;
   }
-  for (GameSettingsUI::CUIOptionItem* other : this->items) {
+  for (CUIOptionItem* other : this->items) {
     if (item != other) {
       other->SetSelected(0);
     }
@@ -487,7 +481,7 @@ void CUIListBoxEx<GameSettingsUI::CUIOptionItem, TALKTYPE>::SelectItem(CUIListIt
   if (item->index == this->selected && this->selectionFlag) {
     return;
   }
-  GameSettingsUI::CUIOptionItem* selectedItem = dynamic_cast<GameSettingsUI::CUIOptionItem*>(item);
+  CUIOptionItem* selectedItem = dynamic_cast<CUIOptionItem*>(item);
   if (!selectedItem) {
     return;
   }
@@ -504,7 +498,7 @@ void CUIListBoxEx<GameSettingsUI::CUIOptionItem, TALKTYPE>::SelectItem(CUIListIt
 // OFFSET: 0x00A1F1C0
 // FUNCTION: fn_52343
 template <>
-std::optional<TALKTYPE*> CUIListBoxEx<GameSettingsUI::CUIOptionItem, TALKTYPE>::SelectedData() {
+std::optional<TALKTYPE*> CUIListBoxEx<CUIOptionItem, TALKTYPE>::SelectedData() {
   const int index = this->selected;
   if (index >= 0 && index < this->data.size()) {
     auto node = this->data.begin();
@@ -517,7 +511,7 @@ std::optional<TALKTYPE*> CUIListBoxEx<GameSettingsUI::CUIOptionItem, TALKTYPE>::
 // OFFSET: 0x00A1F210
 // FUNCTION: fn_15384
 template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderAdapterInfo>::OnCreate(int width, int height) {
+void CUIListBoxEx<CUIComboItem, RenderAdapterInfo>::OnCreate(int width, int height) {
   this->scrollBar = new CUIVScrollBar();
   this->scrollBar->Show(WINDOW_HIDDEN);
   this->scrollBar->SetOnChange([this](int position) { this->OnScroll(position); });
@@ -527,7 +521,7 @@ void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderAdapterInfo>::OnCreate(int
 // OFFSET: 0x00A1F2E0
 // FUNCTION: fn_15385
 template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderResolutionInfo>::OnCreate(int width, int height) {
+void CUIListBoxEx<CUIComboItem, RenderResolutionInfo>::OnCreate(int width, int height) {
   this->scrollBar = new CUIVScrollBar();
   this->scrollBar->Show(WINDOW_HIDDEN);
   this->scrollBar->SetOnChange([this](int position) { this->OnScroll(position); });
@@ -537,7 +531,7 @@ void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderResolutionInfo>::OnCreate(
 // OFFSET: 0x00A1F3B0
 // FUNCTION: fn_15386
 template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderSystemInfo>::OnCreate(int width, int height) {
+void CUIListBoxEx<CUIComboItem, RenderSystemInfo>::OnCreate(int width, int height) {
   this->scrollBar = new CUIVScrollBar();
   this->scrollBar->Show(WINDOW_HIDDEN);
   this->scrollBar->SetOnChange([this](int position) { this->OnScroll(position); });
@@ -547,7 +541,7 @@ void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderSystemInfo>::OnCreate(int 
 // OFFSET: 0x00A1F480
 // FUNCTION: fn_15387
 template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, std::string>::OnCreate(int width, int height) {
+void CUIListBoxEx<CUIComboItem, std::string>::OnCreate(int width, int height) {
   this->scrollBar = new CUIVScrollBar();
   this->scrollBar->Show(WINDOW_HIDDEN);
   this->scrollBar->SetOnChange([this](int position) { this->OnScroll(position); });
@@ -557,7 +551,7 @@ void CUIListBoxEx<GameSettingsUI::CUIComboItem, std::string>::OnCreate(int width
 // OFFSET: 0x00A1F550
 // FUNCTION: fn_15388
 template <>
-void CUIListBoxEx<GameSettingsUI::CUIOptionItem, TALKTYPE>::OnCreate(int width, int height) {
+void CUIListBoxEx<CUIOptionItem, TALKTYPE>::OnCreate(int width, int height) {
   this->scrollBar = new CUIVScrollBar();
   this->scrollBar->Show(WINDOW_HIDDEN);
   this->scrollBar->SetOnChange([this](int position) { this->OnScroll(position); });
@@ -824,66 +818,11 @@ void CUIPage::OnInit() {
   }
 }
 
-// OFFSET: 0x00A3F360
-// FUNCTION: fn_15942
-void CUIGroupSound::SetBgmEnabled(bool enabled) {
-  const unsigned char previous = g_serviceOptions.Get(TT_MUSIC_ON_OFF);
-  this->m_bgmSlider->SetTransparent(!enabled);
-  CUIVScrollBar* const slider = this->m_bgmSlider;
-  slider->dragging = !enabled;
-  slider->Invalidate();
-  g_serviceOptions.Set(TT_MUSIC_ON_OFF, enabled);
-  if (previous != enabled) {
-    g_modeMgr.currentMode->SendMsg(MM_REFRESH_MUSIC, 0, 0, 0, 0);
-  }
-}
 
-// OFFSET: 0x00A3F3D0
-// FUNCTION: fn_15943
-void CUIGroupSound::SetBgmVolume(int volume) {
-  g_soundMgr->SetVolume(volume);
-  CSoundMgr* soundMgr = g_soundMgr;
-  soundMgr->SetTargetVolume(soundMgr->Volume());
-  this->m_bgmSlider->SetThumbTooltip(std::to_string(g_soundMgr->Volume()));
-}
 
-// OFFSET: 0x00A3F480
-// FUNCTION: fn_50933
-void CUIGroupSound::SetEffectEnabled(bool enabled) {
-  this->m_effectSlider->SetTransparent(!enabled);
-  CUIVScrollBar* const slider = this->m_effectSlider;
-  slider->dragging = !enabled;
-  slider->Invalidate();
-  g_serviceOptions.Set(TT_EFFECT_SOUND_ON_OFF, enabled);
-}
 
-// OFFSET: 0x00A3F4C0
-// FUNCTION: fn_15944
-void CUIGroupSound::SetEffectVolume(int volume) {
-  g_soundMgr->SetSampleVolume(volume);
-  g_soundMgr->Set3DVolume(volume);
-  this->m_effectSlider->SetThumbTooltip(std::to_string(g_soundMgr->sampleVolume));
-}
 
-// OFFSET: 0x00A3F560
-// FUNCTION: fn_15945
-void CUIGroupEmblem::SetEnabled(bool enabled) {
-  g_serviceOptions.Set(TT_EMBLEM_FRAME_ON_OFF, enabled);
-  g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
-  g_windowMgr.SendNotice(
-    UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(enabled ? MSI_EMBLEM_FRAME_DRAW_ON : MSI_EMBLEM_FRAME_DRAW_OFF)), 0x64FFFF, 0, 0, 0
-  );
-}
 
-// OFFSET: 0x00A3F5C0
-// FUNCTION: fn_15946
-void CUIGroupLogInOut::SetEnabled(bool enabled) {
-  g_serviceOptions.Set(TT_LOGINOUT_ON_OFF, enabled);
-  g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
-  g_windowMgr.SendNotice(
-    UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(enabled ? MSI_LOGINOUT_ON : MSI_LOGINOUT_OFF)), 0x64FFFF, 0, 0, 0
-  );
-}
 
 // OFFSET: 0x00A3F620
 // FUNCTION: fn_52228
@@ -955,11 +894,6 @@ inline bool CUIGraphicsPage::HasPendingChanges() {
          this->m_textureDetailLevel->IsModified() || this->m_trilinear->IsModified();
 }
 
-// OFFSET: 0x00A401C0
-// FUNCTION: fn_15966
-bool CUIGraphicsPage::IsModified() {
-  return this->m_graphicsApi->IsModified() || this->m_graphics->IsModified() || this->m_fullscreen->IsModified();
-}
 
 // OFFSET: 0x00A40270
 // FUNCTION: fn_15968
@@ -1016,59 +950,37 @@ void CUIGroupSound::OnEffectScroll(int position) {
 // FUNCTION: fn_16032
 void CUIGroupEmblem::Refresh() {
   const bool enabled = g_serviceOptions.Get(TT_EMBLEM_FRAME_ON_OFF);
-  auto* const onButton = this->m_onButton;
-  onButton->checked = enabled;
-  onButton->Invalidate();
-  auto* const offButton = this->m_offButton;
-  offButton->checked = !enabled;
-  offButton->Invalidate();
+  this->m_onButton->SetChecked(enabled);
+  this->m_offButton->SetChecked(!enabled);
 }
 
 // OFFSET: 0x00A436A0
 // FUNCTION: fn_16033
 void CUIGroupFullscreen::Refresh() {
-  auto* const onButton = this->m_onButton;
-  onButton->checked = g_configuredFullscreen != 0;
-  onButton->Invalidate();
-  auto* const offButton = this->m_offButton;
-  offButton->checked = g_configuredFullscreen == 0;
-  offButton->Invalidate();
+  this->m_onButton->SetChecked(g_configuredFullscreen != 0);
+  this->m_offButton->SetChecked(g_configuredFullscreen == 0);
 }
 
 // OFFSET: 0x00A43700
 // FUNCTION: fn_16036
 void CUIGroupLogInOut::Refresh() {
-  auto* const onButton = this->m_onButton;
-  onButton->checked = g_serviceOptions.Get(TT_LOGINOUT_ON_OFF);
-  onButton->Invalidate();
-  auto* const offButton = this->m_offButton;
-  offButton->checked = !g_serviceOptions.Get(TT_LOGINOUT_ON_OFF);
-  offButton->Invalidate();
+  this->m_onButton->SetChecked(g_serviceOptions.Get(TT_LOGINOUT_ON_OFF));
+  this->m_offButton->SetChecked(!g_serviceOptions.Get(TT_LOGINOUT_ON_OFF));
 }
 
 // OFFSET: 0x00A43760
 // FUNCTION: fn_16037
 void CUIGroupProcessPriority::Refresh() {
-  auto* const highButton = this->m_highButton;
-  highButton->checked = g_session.m_priorityClass == HIGH_PRIORITY_CLASS;
-  highButton->Invalidate();
-  auto* const normalButton = this->m_normalButton;
-  normalButton->checked = g_session.m_priorityClass == NORMAL_PRIORITY_CLASS;
-  normalButton->Invalidate();
-  auto* const idleButton = this->m_idleButton;
-  idleButton->checked = g_session.m_priorityClass == IDLE_PRIORITY_CLASS;
-  idleButton->Invalidate();
+  this->m_highButton->SetChecked(g_session.m_priorityClass == HIGH_PRIORITY_CLASS);
+  this->m_normalButton->SetChecked(g_session.m_priorityClass == NORMAL_PRIORITY_CLASS);
+  this->m_idleButton->SetChecked(g_session.m_priorityClass == IDLE_PRIORITY_CLASS);
 }
 
 // OFFSET: 0x00A437D0
 // FUNCTION: fn_16038
 void CUIGroupRodexSpam::Refresh() {
-  auto* const onButton = this->m_onButton;
-  onButton->checked = g_session.m_rodexSpamFilter;
-  onButton->Invalidate();
-  auto* const offButton = this->m_offButton;
-  offButton->checked = !g_session.m_rodexSpamFilter;
-  offButton->Invalidate();
+  this->m_onButton->SetChecked(g_session.m_rodexSpamFilter);
+  this->m_offButton->SetChecked(!g_session.m_rodexSpamFilter);
 }
 
 // OFFSET: 0x00A43810
@@ -1098,9 +1010,7 @@ void CUIGroupSound::Refresh() {
   CUIVScrollBar* const bgmSlider = this->m_bgmSlider;
   bgmSlider->dragging = bgmMuted;
   bgmSlider->Invalidate();
-  CUICheckBox* const bgmMute = this->m_bgmMute;
-  bgmMute->checked = bgmMuted;
-  bgmMute->Invalidate();
+  this->m_bgmMute->SetChecked(bgmMuted);
 
   this->m_effectSlider->SetTotal(135);
   this->m_effectSlider->SetVisible(this->m_effectSlider->PositionFromOffset(8));
@@ -1112,9 +1022,7 @@ void CUIGroupSound::Refresh() {
   CUIVScrollBar* const effectSlider = this->m_effectSlider;
   effectSlider->dragging = effectMuted;
   effectSlider->Invalidate();
-  CUICheckBox* const effectMute = this->m_effectMute;
-  effectMute->checked = effectMuted;
-  effectMute->Invalidate();
+  this->m_effectMute->SetChecked(effectMuted);
 }
 
 // OFFSET: 0x00A43A40
@@ -1136,12 +1044,8 @@ void CUIGroupTextureDetailLevel::Refresh() {
 // OFFSET: 0x00A43AC0
 // FUNCTION: fn_16043
 void CUIGroupTrilinear::Refresh() {
-  auto* const onButton = this->m_onButton;
-  onButton->checked = g_textureFiltering != 0;
-  onButton->Invalidate();
-  auto* const offButton = this->m_offButton;
-  offButton->checked = g_textureFiltering == 0;
-  offButton->Invalidate();
+  this->m_onButton->SetChecked(g_textureFiltering != 0);
+  this->m_offButton->SetChecked(g_textureFiltering == 0);
 }
 
 // OFFSET: 0x00A43B70
@@ -1153,12 +1057,6 @@ void CUIPage::Refresh() {
 }
 }
 
-// OFFSET: 0x00A3C4A0
-// FUNCTION: fn_15888
-CUIGameSettingsUI::CUIGameSettingsUI()
-    : CUIFrameWnd(), m_titleBar(nullptr), m_currentPage(nullptr), m_graphicsPage(nullptr), m_pages(), m_tab(nullptr), m_resetButton(nullptr),
-      m_applyButton(nullptr), m_closeButton(nullptr) {
-}
 
 // OFFSET: 0x00A1EE20
 // FUNCTION: fn_15383
@@ -1215,13 +1113,6 @@ void CUIGameSettingsUI::OnTitleClose() {
   g_windowMgr.CloseWindow(WID_GAMESETTINGSUI);
 }
 
-// OFFSET: 0x00A40240
-// FUNCTION: fn_15967
-__declspec(noinline) bool CUIGameSettingsUI::IsTab4Selected() {
-  const int id = this->m_tab->current ? this->m_tab->current->geometry.id : -1;
-  return id == 4;
-}
-
 // OFFSET: 0x00A43380
 // FUNCTION: fn_16024
 void CUIGameSettingsUI::OnBasicTabClick() {
@@ -1247,19 +1138,21 @@ void CUIGameSettingsUI::OnEtcTabClick() {
 void CUIGameSettingsUI::OnGraphicsTabClick() {
 }
 
+namespace GameSettingsUI {
 // OFFSET: 0x00A42FC0
 // FUNCTION: fn_16019
-void GameSettingsUI::CUIGroupGraphicsAPI::ApplyBackend() {
+void CUIGroupGraphicsAPI::ApplyBackend() {
   this->m_backend = this->m_pendingBackend;
   g_configuredRenderBackend = this->m_pendingBackend;
 }
 
 // OFFSET: 0x00A404D0
 // FUNCTION: fn_15973
-void GameSettingsUI::CUIGroupProcessPriority::Apply() {
+void CUIGroupProcessPriority::Apply() {
   g_session.m_priorityClass = NORMAL_PRIORITY_CLASS;
   HANDLE process = GetCurrentProcess();
   SetPriorityClass(process, NORMAL_PRIORITY_CLASS);
+}
 }
 
 // OFFSET: 0x00A421E0
@@ -1270,15 +1163,10 @@ void CUIGameSettingsUI::UpdateApplyButton() {
   this->m_applyButton->Show(visible);
 }
 
-// OFFSET: 0x00A41E10
-// FUNCTION: fn_45466
-__declspec(noinline) void CUIGameSettingsUI::SelectTab4() {
-  this->m_tab->Select(static_cast<CUITabButton*>(this->m_tab->FindChildById(4)));
-}
-
+namespace GameSettingsUI {
 // OFFSET: 0x00A41E50
 // FUNCTION: fn_16004
-void GameSettingsUI::CUIGroupFullscreen::OnSelect(CUIRadioButton* button) {
+void CUIGroupFullscreen::OnSelect(CUIRadioButton* button) {
   CUIGameSettingsUI* wnd = dynamic_cast<CUIGameSettingsUI*>(g_windowMgr.LookupWindow(WID_GAMESETTINGSUI));
   if (wnd) {
     wnd->UpdateApplyButton();
@@ -1287,7 +1175,7 @@ void GameSettingsUI::CUIGroupFullscreen::OnSelect(CUIRadioButton* button) {
 
 // OFFSET: 0x00A41FA0
 // FUNCTION: fn_16008
-void GameSettingsUI::CUIGroupTrilinear::OnSelect(CUIRadioButton* button) {
+void CUIGroupTrilinear::OnSelect(CUIRadioButton* button) {
   CUIGameSettingsUI* wnd = dynamic_cast<CUIGameSettingsUI*>(g_windowMgr.LookupWindow(WID_GAMESETTINGSUI));
   if (wnd) {
     wnd->UpdateApplyButton();
@@ -1296,7 +1184,7 @@ void GameSettingsUI::CUIGroupTrilinear::OnSelect(CUIRadioButton* button) {
 
 // OFFSET: 0x00A43000
 // FUNCTION: fn_16022
-void GameSettingsUI::CUIGroupSpriteDetailLevel::OnScroll(int position) {
+void CUIGroupSpriteDetailLevel::OnScroll(int position) {
   CUIGameSettingsUI* wnd = dynamic_cast<CUIGameSettingsUI*>(g_windowMgr.LookupWindow(WID_GAMESETTINGSUI));
   if (wnd) {
     wnd->UpdateApplyButton();
@@ -1305,11 +1193,12 @@ void GameSettingsUI::CUIGroupSpriteDetailLevel::OnScroll(int position) {
 
 // OFFSET: 0x00A43040
 // FUNCTION: fn_16023
-void GameSettingsUI::CUIGroupTextureDetailLevel::OnScroll(int position) {
+void CUIGroupTextureDetailLevel::OnScroll(int position) {
   CUIGameSettingsUI* wnd = dynamic_cast<CUIGameSettingsUI*>(g_windowMgr.LookupWindow(WID_GAMESETTINGSUI));
   if (wnd) {
     wnd->UpdateApplyButton();
   }
+}
 }
 
 // OFFSET: 0x00A433D0
@@ -1319,40 +1208,42 @@ void CUIGameSettingsUI::OnTabChanged(UIWindow* window) {
   this->UpdateApplyButton();
 }
 
+namespace GameSettingsUI {
 // OFFSET: 0x00A3F9B0
 // FUNCTION: fn_15952
-void GameSettingsUI::CUIGroupGraphics::BindAdapterItem(CUIComboItem* item, const RenderAdapterInfo& adapter) {
+void CUIGroupGraphics::BindAdapterItem(CUIComboItem* item, const RenderAdapterInfo& adapter) {
   item->m_text->SetText(adapter.description);
 }
 
 // OFFSET: 0x00A3FA90
 // FUNCTION: fn_15954
-void GameSettingsUI::CUIGroupGraphics::BindModeItem(CUIComboItem* item, const RenderResolutionInfo& mode) {
+void CUIGroupGraphics::BindModeItem(CUIComboItem* item, const RenderResolutionInfo& mode) {
   item->m_text->SetText(mode.description);
 }
 
 // OFFSET: 0x00A3FB20
 // FUNCTION: fn_15956
-void GameSettingsUI::CUIGroupGraphicsAPI::BindItem(CUIComboItem* item, const RenderSystemInfo& backend) {
+void CUIGroupGraphicsAPI::BindItem(CUIComboItem* item, const RenderSystemInfo& backend) {
   item->m_text->SetText(backend.name);
 }
 
 // OFFSET: 0x00A3FBA0
 // FUNCTION: fn_15958
-void GameSettingsUI::CUIGroupSkin::BindItem(CUIComboItem* item, const std::string& name) {
+void CUIGroupSkin::BindItem(CUIComboItem* item, const std::string& name) {
   item->m_text->SetText(name.c_str(), name.size());
 }
 
 // OFFSET: 0x00A41C60
 // FUNCTION: fn_15996
-void GameSettingsUI::CUIGroupSpriteDetailLevel::OnInit() {
+void CUIGroupSpriteDetailLevel::OnInit() {
   this->m_title->SetText(LookupMessage(MSI_SPRITE_RESOLUTION));
 }
 
 // OFFSET: 0x00A41CA0
 // FUNCTION: fn_15997
-void GameSettingsUI::CUIGroupTextureDetailLevel::OnInit() {
+void CUIGroupTextureDetailLevel::OnInit() {
   this->m_title->SetText(LookupMessage(MSI_TEXTURE_RESOLUTION));
+}
 }
 
 // OFFSET: 0x00AA2760
@@ -1380,7 +1271,7 @@ CUIFrameWnd* CreateGameSettingsUI() {
 
 struct UIRegistration {
   // INLINED
-  __forceinline UIRegistration(int id, std::function<CUIFrameWnd*()> factory) {
+  inline UIRegistration(int id, std::function<CUIFrameWnd*()> factory) {
     Singleton<CUIRegisterMgr>::GetInstance()->Register(id, factory);
   }
 };
@@ -1393,7 +1284,7 @@ static UIRegistration s_registration(10014, CreateGameSettingsUI);
 // FUNCTION: fn_16044
 bool GameSettingsUI::CUIListPage::SetOptionChecked(int id) {
   auto& items = this->m_optionList->items;
-  auto found = std::find_if(items.begin(), items.end(), [id](GameSettingsUI::CUIOptionItem* item) { return id == item->m_optionId; });
+  auto found = std::find_if(items.begin(), items.end(), [id](CUIOptionItem* item) { return id == item->m_optionId; });
   if (found == items.end()) {
     return false;
   }
@@ -1415,9 +1306,10 @@ void CUIGameSettingsUI::RefreshOption(int id) {
   this->m_currentPage->CUIPage::Refresh();
 }
 
+namespace GameSettingsUI {
 // OFFSET: 0x00A41120
 // FUNCTION: fn_15987
-void GameSettingsUI::CUIGroupEmblem::OnInit() {
+void CUIGroupEmblem::OnInit() {
   this->m_title->SetText(LookupMessage(MSI_GAME_SETTINGS_EMBLEM_FRAME));
   this->m_onText->SetText(LookupMessage(MSI_GAME_SETTINGS_SHOW));
   this->m_offText->SetText(LookupMessage(MSI_GAME_SETTINGS_HIDE));
@@ -1425,7 +1317,7 @@ void GameSettingsUI::CUIGroupEmblem::OnInit() {
 
 // OFFSET: 0x00A411C0
 // FUNCTION: fn_15988
-void GameSettingsUI::CUIGroupFullscreen::OnInit() {
+void CUIGroupFullscreen::OnInit() {
   this->m_title->SetText(LookupMessage(MSI_GAME_SETTINGS_SCREEN_MODE));
   this->m_onText->SetText(LookupMessage(MSI_GAME_SETTINGS_FULLSCREEN_MODE));
   this->m_offText->SetText(LookupMessage(MSI_GAME_SETTINGS_WINDOW_MODE));
@@ -1433,7 +1325,7 @@ void GameSettingsUI::CUIGroupFullscreen::OnInit() {
 
 // OFFSET: 0x00A41260
 // FUNCTION: fn_15989
-void GameSettingsUI::CUIGroupGraphics::OnInit() {
+void CUIGroupGraphics::OnInit() {
   this->m_title->SetText(LookupMessage(MSI_GRAPHIC_SETTING_DEVICE_SET));
   this->m_modeText->SetText(LookupMessage(MSI_GRAPHIC_SETTING_RESOLUTION_SET));
   GetRenderSystemHolder();
@@ -1445,7 +1337,7 @@ void GameSettingsUI::CUIGroupGraphics::OnInit() {
 
 // OFFSET: 0x00A41510
 // FUNCTION: fn_15990
-void GameSettingsUI::CUIGroupGraphicsAPI::OnInit() {
+void CUIGroupGraphicsAPI::OnInit() {
   this->m_title->SetText(LookupMessage(MSI_GRAPHIC_SETTING_RENDER_SYSTEM));
   const int backend = GetRenderSystemHolder()->Backend();
   this->m_pendingBackend = backend;
@@ -1454,7 +1346,7 @@ void GameSettingsUI::CUIGroupGraphicsAPI::OnInit() {
 
 // OFFSET: 0x00A41710
 // FUNCTION: fn_15992
-void GameSettingsUI::CUIGroupProcessPriority::OnInit() {
+void CUIGroupProcessPriority::OnInit() {
   this->m_title->SetText(LookupMessage(MSI_GAME_SETTINGS_PROCESS_PRIORITY));
   this->m_highText->SetText(LookupMessage(MSI_GAME_SETTINGS_PROCESS_PRIORITY_HIGH));
   this->m_highText->SetTooltip(LookupMessage(MSI_GAME_SETTINGS_PROCESS_PRIORITY_HIGH_TOOLTIP));
@@ -1466,17 +1358,18 @@ void GameSettingsUI::CUIGroupProcessPriority::OnInit() {
 
 // OFFSET: 0x00A41870
 // FUNCTION: fn_15993
-void GameSettingsUI::CUIGroupRodexSpam::OnInit() {
+void CUIGroupRodexSpam::OnInit() {
   this->m_title->SetText(LookupMessage(MSI_MAIL));
   this->m_onText->SetText(LookupMessage(MSI_GAME_SETTINGS_RODEX_SPAM_OFF));
   this->m_offText->SetText(LookupMessage(MSI_GAME_SETTINGS_RODEX_SPAM_ON));
+}
 }
 
 // OFFSET: 0x00A34810
 // FUNCTION: fn_52344
 template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, std::string>::HighlightItem(CUIListItem* item) {
-  for (GameSettingsUI::CUIComboItem* other : this->items) {
+void CUIListBoxEx<CUIComboItem, std::string>::HighlightItem(CUIListItem* item) {
+  for (CUIComboItem* other : this->items) {
     other->SetHighlighted(item == other);
   }
 }
@@ -1484,8 +1377,8 @@ void CUIListBoxEx<GameSettingsUI::CUIComboItem, std::string>::HighlightItem(CUIL
 // OFFSET: 0x00A34860
 // FUNCTION: fn_52345
 template <>
-void CUIListBoxEx<GameSettingsUI::CUIOptionItem, TALKTYPE>::HighlightItem(CUIListItem* item) {
-  for (GameSettingsUI::CUIOptionItem* other : this->items) {
+void CUIListBoxEx<CUIOptionItem, TALKTYPE>::HighlightItem(CUIListItem* item) {
+  for (CUIOptionItem* other : this->items) {
     other->SetHighlighted(item == other);
   }
 }
@@ -1501,7 +1394,7 @@ void GameSettingsUI::CUIGroupTrilinear::OnInit() {
 // OFFSET: 0x00A1F080
 // FUNCTION: fn_52326
 template <>
-std::optional<RenderAdapterInfo*> CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderAdapterInfo>::SelectedData() {
+std::optional<RenderAdapterInfo*> CUIListBoxEx<CUIComboItem, RenderAdapterInfo>::SelectedData() {
   const int index = this->selected;
   if (index >= 0 && index < this->data.size()) {
     auto node = this->data.begin();
@@ -1514,7 +1407,7 @@ std::optional<RenderAdapterInfo*> CUIListBoxEx<GameSettingsUI::CUIComboItem, Ren
 // OFFSET: 0x00A1F0D0
 // FUNCTION: fn_52327
 template <>
-std::optional<RenderResolutionInfo*> CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderResolutionInfo>::SelectedData() {
+std::optional<RenderResolutionInfo*> CUIListBoxEx<CUIComboItem, RenderResolutionInfo>::SelectedData() {
   const int index = this->selected;
   if (index >= 0 && index < this->data.size()) {
     auto node = this->data.begin();
@@ -1527,7 +1420,7 @@ std::optional<RenderResolutionInfo*> CUIListBoxEx<GameSettingsUI::CUIComboItem, 
 // OFFSET: 0x00A1F120
 // FUNCTION: fn_52328
 template <>
-std::optional<RenderSystemInfo*> CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderSystemInfo>::SelectedData() {
+std::optional<RenderSystemInfo*> CUIListBoxEx<CUIComboItem, RenderSystemInfo>::SelectedData() {
   const int index = this->selected;
   if (index >= 0 && index < this->data.size()) {
     auto node = this->data.begin();
@@ -1540,7 +1433,7 @@ std::optional<RenderSystemInfo*> CUIListBoxEx<GameSettingsUI::CUIComboItem, Rend
 // OFFSET: 0x00A3FBE0
 // FUNCTION: fn_52330
 template <>
-std::optional<RenderAdapterInfo*> CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderAdapterInfo>::DataAt(int index) {
+std::optional<RenderAdapterInfo*> CUIListBoxEx<CUIComboItem, RenderAdapterInfo>::DataAt(int index) {
   if (index >= 0 && index < this->data.size()) {
     auto node = this->data.begin();
     std::advance(node, index);
@@ -1552,7 +1445,7 @@ std::optional<RenderAdapterInfo*> CUIListBoxEx<GameSettingsUI::CUIComboItem, Ren
 // OFFSET: 0x00A3FC30
 // FUNCTION: fn_52332
 template <>
-std::optional<RenderResolutionInfo*> CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderResolutionInfo>::DataAt(int index) {
+std::optional<RenderResolutionInfo*> CUIListBoxEx<CUIComboItem, RenderResolutionInfo>::DataAt(int index) {
   if (index >= 0 && index < this->data.size()) {
     auto node = this->data.begin();
     std::advance(node, index);
@@ -1564,7 +1457,7 @@ std::optional<RenderResolutionInfo*> CUIListBoxEx<GameSettingsUI::CUIComboItem, 
 // OFFSET: 0x00A3FC80
 // FUNCTION: fn_52334
 template <>
-std::optional<RenderSystemInfo*> CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderSystemInfo>::DataAt(int index) {
+std::optional<RenderSystemInfo*> CUIListBoxEx<CUIComboItem, RenderSystemInfo>::DataAt(int index) {
   if (index >= 0 && index < this->data.size()) {
     auto node = this->data.begin();
     std::advance(node, index);
@@ -1576,8 +1469,8 @@ std::optional<RenderSystemInfo*> CUIListBoxEx<GameSettingsUI::CUIComboItem, Rend
 // OFFSET: 0x00A34720
 // FUNCTION: fn_52339
 template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderAdapterInfo>::HighlightItem(CUIListItem* item) {
-  for (GameSettingsUI::CUIComboItem* other : this->items) {
+void CUIListBoxEx<CUIComboItem, RenderAdapterInfo>::HighlightItem(CUIListItem* item) {
+  for (CUIComboItem* other : this->items) {
     other->SetHighlighted(item == other);
   }
 }
@@ -1585,8 +1478,8 @@ void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderAdapterInfo>::HighlightIte
 // OFFSET: 0x00A34770
 // FUNCTION: fn_52340
 template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderResolutionInfo>::HighlightItem(CUIListItem* item) {
-  for (GameSettingsUI::CUIComboItem* other : this->items) {
+void CUIListBoxEx<CUIComboItem, RenderResolutionInfo>::HighlightItem(CUIListItem* item) {
+  for (CUIComboItem* other : this->items) {
     other->SetHighlighted(item == other);
   }
 }
@@ -1594,8 +1487,8 @@ void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderResolutionInfo>::Highlight
 // OFFSET: 0x00A347C0
 // FUNCTION: fn_52341
 template <>
-void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderSystemInfo>::HighlightItem(CUIListItem* item) {
-  for (GameSettingsUI::CUIComboItem* other : this->items) {
+void CUIListBoxEx<CUIComboItem, RenderSystemInfo>::HighlightItem(CUIListItem* item) {
+  for (CUIComboItem* other : this->items) {
     other->SetHighlighted(item == other);
   }
 }
@@ -1603,7 +1496,7 @@ void CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderSystemInfo>::HighlightItem
 // OFFSET: 0x00A1F170
 // FUNCTION: fn_52342
 template <>
-std::optional<std::string*> CUIListBoxEx<GameSettingsUI::CUIComboItem, std::string>::SelectedData() {
+std::optional<std::string*> CUIListBoxEx<CUIComboItem, std::string>::SelectedData() {
   const int index = this->selected;
   if (index >= 0 && index < this->data.size()) {
     auto node = this->data.begin();
@@ -1616,7 +1509,7 @@ std::optional<std::string*> CUIListBoxEx<GameSettingsUI::CUIComboItem, std::stri
 // OFFSET: 0x00A193A0
 // FUNCTION: fn_15341
 template <>
-__declspec(noinline) CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderAdapterInfo>::CUIListBoxEx()
+CUIListBoxEx<CUIComboItem, RenderAdapterInfo>::CUIListBoxEx()
     : CUIControl(), scrollBar(nullptr), itemWidth(0), rowHeight(0), itemX(0), itemY(0), layoutFlag(0), selected(-1),
       selectionFlag(1), rebind(0) {
 }
@@ -1624,7 +1517,7 @@ __declspec(noinline) CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderAdapterInf
 // OFFSET: 0x00A19560
 // FUNCTION: fn_15342
 template <>
-__declspec(noinline) CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderResolutionInfo>::CUIListBoxEx()
+CUIListBoxEx<CUIComboItem, RenderResolutionInfo>::CUIListBoxEx()
     : CUIControl(), scrollBar(nullptr), itemWidth(0), rowHeight(0), itemX(0), itemY(0), layoutFlag(0), selected(-1),
       selectionFlag(1), rebind(0) {
 }
@@ -1632,7 +1525,7 @@ __declspec(noinline) CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderResolution
 // OFFSET: 0x00A19720
 // FUNCTION: fn_15343
 template <>
-__declspec(noinline) CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderSystemInfo>::CUIListBoxEx()
+CUIListBoxEx<CUIComboItem, RenderSystemInfo>::CUIListBoxEx()
     : CUIControl(), scrollBar(nullptr), itemWidth(0), rowHeight(0), itemX(0), itemY(0), layoutFlag(0), selected(-1),
       selectionFlag(1), rebind(0) {
 }
@@ -1640,7 +1533,7 @@ __declspec(noinline) CUIListBoxEx<GameSettingsUI::CUIComboItem, RenderSystemInfo
 // OFFSET: 0x00A198E0
 // FUNCTION: fn_15344
 template <>
-__declspec(noinline) CUIListBoxEx<GameSettingsUI::CUIComboItem, std::string>::CUIListBoxEx()
+CUIListBoxEx<CUIComboItem, std::string>::CUIListBoxEx()
     : CUIControl(), scrollBar(nullptr), itemWidth(0), rowHeight(0), itemX(0), itemY(0), layoutFlag(0), selected(-1),
       selectionFlag(1), rebind(0) {
 }
@@ -1648,14 +1541,15 @@ __declspec(noinline) CUIListBoxEx<GameSettingsUI::CUIComboItem, std::string>::CU
 // OFFSET: 0x00A19AA0
 // FUNCTION: fn_15345
 template <>
-__declspec(noinline) CUIListBoxEx<GameSettingsUI::CUIOptionItem, TALKTYPE>::CUIListBoxEx()
+CUIListBoxEx<CUIOptionItem, TALKTYPE>::CUIListBoxEx()
     : CUIControl(), scrollBar(nullptr), itemWidth(0), rowHeight(0), itemX(0), itemY(0), layoutFlag(0), selected(-1),
       selectionFlag(1), rebind(0) {
 }
 
+namespace GameSettingsUI {
 // OFFSET: 0x00A41B60
 // FUNCTION: fn_15995
-void GameSettingsUI::CUIGroupSound::OnInit() {
+void CUIGroupSound::OnInit() {
   this->m_title->SetText(LookupMessage(MSI_SOUND_OPTIONWND));
   this->m_bgmText->SetText(LookupMessage(MSI_BGM));
   this->m_bgmMuteText->SetText(LookupMessage(MSI_GAME_SETTINGS_OFF));
@@ -1665,7 +1559,7 @@ void GameSettingsUI::CUIGroupSound::OnInit() {
 
 // OFFSET: 0x00A41560
 // FUNCTION: fn_15991
-void GameSettingsUI::CUIGroupLogInOut::OnInit() {
+void CUIGroupLogInOut::OnInit() {
   this->m_title->SetText(LookupMessage(MSI_GAME_SETTINGS_LOGINOUT));
   this->m_onText->SetText(LookupMessage(MSI_GAME_SETTINGS_ON));
   this->m_offText->SetText(LookupMessage(MSI_GAME_SETTINGS_OFF));
@@ -1674,7 +1568,7 @@ void GameSettingsUI::CUIGroupLogInOut::OnInit() {
 
 // OFFSET: 0x00A1F890
 // FUNCTION: fn_15390
-void GameSettingsUI::CUIComboItem::OnCreate(int width, int height) {
+void CUIComboItem::OnCreate(int width, int height) {
   this->m_text = new CUIStaticText();
   this->m_text->SetSize(155, 16);
   this->m_text->Move(3, 0);
@@ -1692,7 +1586,7 @@ void GameSettingsUI::CUIComboItem::OnCreate(int width, int height) {
 
 // OFFSET: 0x00A3F9E0
 // FUNCTION: fn_15953
-void GameSettingsUI::CUIGroupGraphics::OnModeSelect(CUIComboItem* item, const RenderResolutionInfo& mode) {
+void CUIGroupGraphics::OnModeSelect(CUIComboItem* item, const RenderResolutionInfo& mode) {
   CUIListBoxEx<CUIComboItem, RenderResolutionInfo>* list = this->m_modeCombo->listBox;
   if (list->selected >= 0 && list->selected < list->data.size()) {
     auto node = list->data.begin();
@@ -1707,7 +1601,7 @@ void GameSettingsUI::CUIGroupGraphics::OnModeSelect(CUIComboItem* item, const Re
 
 // OFFSET: 0x00A41910
 // FUNCTION: fn_15994
-void GameSettingsUI::CUIGroupSkin::OnInit() {
+void CUIGroupSkin::OnInit() {
   this->m_title->SetText(LookupMessage(MSI_SKIN));
   this->m_combo->AddItem(std::string(LookupMessage(MSI_BASIC_SKIN)), false);
   for (int index = 0; index < static_cast<int>(g_skinInfo.prefixes.size()); ++index) {
@@ -1718,7 +1612,7 @@ void GameSettingsUI::CUIGroupSkin::OnInit() {
 
 // OFFSET: 0x00A40560
 // FUNCTION: fn_15976
-void GameSettingsUI::CUIGroupSound::Apply() {
+void CUIGroupSound::Apply() {
   this->SetBgmVolume(g_session.GetDefaultOptionValue(OBFUSCATE_KEY("Bgm_Volume", 0x75ADC57D87EFBD8FULL).Text(), 100));
   this->SetBgmEnabled(g_session.GetDefaultOptionValue(OBFUSCATE_KEY("/bgm", 0xC517FB932D95BB6DULL).Text(), 1) != 0);
   this->SetEffectVolume(g_session.GetDefaultOptionValue(OBFUSCATE_KEY("Effect_Volume", 0x23BBD58F8B5FF5C9ULL).Text(), 100));
@@ -1731,139 +1625,23 @@ void GameSettingsUI::CUIGroupSound::Apply() {
   g_serviceOptions.Set(TT_EFFECT_SOUND_ON_OFF, enabled);
 }
 
-// OFFSET: 0x00A3C390
-// FUNCTION: fn_15886
-GameSettingsUI::CUIBasicPage::CUIBasicPage()
-    : CUIPage(), m_skin(nullptr), m_sound(nullptr), m_emblem(nullptr), m_rodexSpam(nullptr), m_processPriority(nullptr), m_logInOut(nullptr) {
-}
 
-// OFFSET: 0x00A3C5D0
-// FUNCTION: fn_15889
-GameSettingsUI::CUIGraphicsPage::CUIGraphicsPage()
-    : CUIPage(), m_graphicsApi(nullptr), m_graphics(nullptr), m_spriteDetailLevel(nullptr), m_textureDetailLevel(nullptr), m_fullscreen(nullptr),
-      m_trilinear(nullptr) {
-}
 
-// OFFSET: 0x00A3C680
-// FUNCTION: fn_15890
-GameSettingsUI::CUIGroupEmblem::CUIGroupEmblem() {
-  this->m_title = nullptr;
-  this->m_onButton = nullptr;
-  this->m_onText = nullptr;
-  this->m_offButton = nullptr;
-  this->m_offText = nullptr;
-}
 
-// OFFSET: 0x00A3C730
-// FUNCTION: fn_15891
-GameSettingsUI::CUIGroupFullscreen::CUIGroupFullscreen() {
-  this->m_title = nullptr;
-  this->m_onButton = nullptr;
-  this->m_onText = nullptr;
-  this->m_offButton = nullptr;
-  this->m_offText = nullptr;
-}
 
-// OFFSET: 0x00A3C7E0
-// FUNCTION: fn_15892
-GameSettingsUI::CUIGroupGraphics::CUIGroupGraphics()
-    : m_adapterCombo((m_title = nullptr, nullptr)), m_modeText(nullptr), m_modeCombo(nullptr) {
-}
 
-// OFFSET: 0x00A3C910
-// FUNCTION: fn_15893
-GameSettingsUI::CUIGroupGraphicsAPI::CUIGroupGraphicsAPI() {
-  this->m_title = nullptr;
-  this->m_combo = nullptr;
-  this->m_backend = -1;
-  this->m_pendingBackend = -1;
-}
 
-// OFFSET: 0x00A3C9B0
-// FUNCTION: fn_15894
-GameSettingsUI::CUIGroupLogInOut::CUIGroupLogInOut() {
-  this->m_title = nullptr;
-  this->m_onButton = nullptr;
-  this->m_onText = nullptr;
-  this->m_offButton = nullptr;
-  this->m_offText = nullptr;
-}
 
-// OFFSET: 0x00A3CA60
-// FUNCTION: fn_15895
-GameSettingsUI::CUIGroupProcessPriority::CUIGroupProcessPriority() {
-  this->m_title = nullptr;
-  this->m_highButton = nullptr;
-  this->m_highText = nullptr;
-  this->m_normalButton = nullptr;
-  this->m_normalText = nullptr;
-  this->m_idleButton = nullptr;
-  this->m_idleText = nullptr;
-}
 
-// OFFSET: 0x00A3CB20
-// FUNCTION: fn_15896
-GameSettingsUI::CUIGroupRodexSpam::CUIGroupRodexSpam() {
-  this->m_title = nullptr;
-  this->m_onButton = nullptr;
-  this->m_onText = nullptr;
-  this->m_offButton = nullptr;
-  this->m_offText = nullptr;
-}
 
-// OFFSET: 0x00A3CBD0
-// FUNCTION: fn_15897
-GameSettingsUI::CUIGroupSkin::CUIGroupSkin() {
-  this->m_title = nullptr;
-  this->m_combo = nullptr;
-}
 
-// OFFSET: 0x00A3CC60
-// FUNCTION: fn_15898
-GameSettingsUI::CUIGroupSound::CUIGroupSound() {
-  this->m_title = nullptr;
-  this->m_bgmText = nullptr;
-  this->m_bgmSlider = nullptr;
-  this->m_bgmMute = nullptr;
-  this->m_bgmMuteText = nullptr;
-  this->m_effectText = nullptr;
-  this->m_effectSlider = nullptr;
-  this->m_effectMute = nullptr;
-  this->m_effectMuteText = nullptr;
-}
 
-// OFFSET: 0x00A3CD30
-// FUNCTION: fn_15899
-GameSettingsUI::CUIGroupSpriteDetailLevel::CUIGroupSpriteDetailLevel() {
-  this->m_title = nullptr;
-  this->m_slider = nullptr;
-}
 
-// OFFSET: 0x00A3CDC0
-// FUNCTION: fn_15900
-GameSettingsUI::CUIGroupTextureDetailLevel::CUIGroupTextureDetailLevel() {
-  this->m_title = nullptr;
-  this->m_slider = nullptr;
-}
 
-// OFFSET: 0x00A3CE50
-// FUNCTION: fn_15901
-GameSettingsUI::CUIGroupTrilinear::CUIGroupTrilinear() {
-  this->m_title = nullptr;
-  this->m_onButton = nullptr;
-  this->m_onText = nullptr;
-  this->m_offButton = nullptr;
-  this->m_offText = nullptr;
-}
-
-// OFFSET: 0x00A3CF00
-// FUNCTION: fn_15902
-GameSettingsUI::CUIListPage::CUIListPage() : CUIControl(), m_optionList(nullptr) {
-}
 
 // OFFSET: 0x00A1F620
 // FUNCTION: fn_15389
-void GameSettingsUI::CUIBasicPage::OnCreate(int width, int height) {
+void CUIBasicPage::OnCreate(int width, int height) {
   this->m_skin = new CUIGroupSkin();
   this->m_skin->SetSize(400, 36);
   this->m_skin->Move(0, 0);
@@ -1888,6 +1666,7 @@ void GameSettingsUI::CUIBasicPage::OnCreate(int width, int height) {
   this->m_logInOut->SetSize(400, 36);
   this->m_logInOut->Move(0, 228);
   this->AddChild(this->m_logInOut);
+}
 }
 
 // INLINED
@@ -1935,9 +1714,10 @@ void GameSettingsUI::CUIListPage::OnCreate(int width, int height) {
 inline CUIHScrollBar::CUIHScrollBar() : CUIVScrollBar() {
 }
 
+namespace GameSettingsUI {
 // OFFSET: 0x00A22E00
 // FUNCTION: fn_15392
-void GameSettingsUI::CUIGraphicsPage::OnCreate(int width, int height) {
+void CUIGraphicsPage::OnCreate(int width, int height) {
   this->m_graphicsApi = new CUIGroupGraphicsAPI();
   this->m_graphicsApi->SetSize(400, 32);
   this->m_graphicsApi->Move(0, 0);
@@ -1971,7 +1751,7 @@ void GameSettingsUI::CUIGraphicsPage::OnCreate(int width, int height) {
 
 // OFFSET: 0x00A23070
 // FUNCTION: fn_15393
-void GameSettingsUI::CUIGroupEmblem::OnCreate(int width, int height) {
+void CUIGroupEmblem::OnCreate(int width, int height) {
   this->m_title = new CUIStaticText();
   this->m_title->SetSize(85, 13);
   this->m_title->Move(19, 12);
@@ -2041,7 +1821,7 @@ void GameSettingsUI::CUIGroupEmblem::OnCreate(int width, int height) {
 
 // OFFSET: 0x00A24510
 // FUNCTION: fn_15394
-void GameSettingsUI::CUIGroupFullscreen::OnCreate(int width, int height) {
+void CUIGroupFullscreen::OnCreate(int width, int height) {
   this->m_title = new CUIStaticText();
   this->m_title->SetSize(130, 13);
   this->m_title->Move(19, 12);
@@ -2111,7 +1891,7 @@ void GameSettingsUI::CUIGroupFullscreen::OnCreate(int width, int height) {
 
 // OFFSET: 0x00A259E0
 // FUNCTION: fn_15395
-void GameSettingsUI::CUIGroupGraphics::OnCreate(int width, int height) {
+void CUIGroupGraphics::OnCreate(int width, int height) {
   auto& title = this->m_title;
   title = new CUIStaticText();
   title->SetSize(130, 13);
@@ -2175,7 +1955,7 @@ void GameSettingsUI::CUIGroupGraphics::OnCreate(int width, int height) {
 
 // OFFSET: 0x00A27130
 // FUNCTION: fn_15396
-void GameSettingsUI::CUIGroupGraphicsAPI::OnCreate(int width, int height) {
+void CUIGroupGraphicsAPI::OnCreate(int width, int height) {
   this->m_title = new CUIStaticText();
   this->m_title->SetSize(130, 13);
   this->m_title->Move(19, 12);
@@ -2209,7 +1989,7 @@ void GameSettingsUI::CUIGroupGraphicsAPI::OnCreate(int width, int height) {
 
 // OFFSET: 0x00A27D00
 // FUNCTION: fn_15397
-void GameSettingsUI::CUIGroupLogInOut::OnCreate(int width, int height) {
+void CUIGroupLogInOut::OnCreate(int width, int height) {
   this->m_title = new CUIStaticText();
   this->m_title->SetSize(100, 12);
   this->m_title->Move(19, 12);
@@ -2297,7 +2077,7 @@ void GameSettingsUI::CUIGroupLogInOut::OnCreate(int width, int height) {
 
 // OFFSET: 0x00A29180
 // FUNCTION: fn_15398
-void GameSettingsUI::CUIGroupProcessPriority::OnCreate(int width, int height) {
+void CUIGroupProcessPriority::OnCreate(int width, int height) {
   this->m_title = new CUIStaticText();
   this->m_title->SetSize(100, 13);
   this->m_title->Move(19, 12);
@@ -2417,7 +2197,7 @@ void GameSettingsUI::CUIGroupProcessPriority::OnCreate(int width, int height) {
 
 // OFFSET: 0x00A2AEC0
 // FUNCTION: fn_15399
-void GameSettingsUI::CUIGroupRodexSpam::OnCreate(int width, int height) {
+void CUIGroupRodexSpam::OnCreate(int width, int height) {
   this->m_title = new CUIStaticText();
   this->m_title->SetSize(70, 13);
   this->m_title->Move(19, 12);
@@ -2503,7 +2283,7 @@ void GameSettingsUI::CUIGroupRodexSpam::OnCreate(int width, int height) {
 
 // OFFSET: 0x00A2CF80
 // FUNCTION: fn_15401
-void GameSettingsUI::CUIGroupSound::OnCreate(int width, int height) {
+void CUIGroupSound::OnCreate(int width, int height) {
   this->m_title = new CUIStaticText();
   this->m_title->SetSize(75, 13);
   this->m_title->Move(19, 12);
@@ -2637,7 +2417,7 @@ void GameSettingsUI::CUIGroupSound::OnCreate(int width, int height) {
 
 // OFFSET: 0x00A2F880
 // FUNCTION: fn_15402
-void GameSettingsUI::CUIGroupSpriteDetailLevel::OnCreate(int width, int height) {
+void CUIGroupSpriteDetailLevel::OnCreate(int width, int height) {
   this->m_title = new CUIStaticText();
   this->m_title->SetSize(130, 13);
   this->m_title->Move(19, 12);
@@ -2673,7 +2453,7 @@ void GameSettingsUI::CUIGroupSpriteDetailLevel::OnCreate(int width, int height) 
 
 // OFFSET: 0x00A30490
 // FUNCTION: fn_15403
-void GameSettingsUI::CUIGroupTextureDetailLevel::OnCreate(int width, int height) {
+void CUIGroupTextureDetailLevel::OnCreate(int width, int height) {
   this->m_title = new CUIStaticText();
   this->m_title->SetSize(130, 13);
   this->m_title->Move(19, 12);
@@ -2709,7 +2489,7 @@ void GameSettingsUI::CUIGroupTextureDetailLevel::OnCreate(int width, int height)
 
 // OFFSET: 0x00A31070
 // FUNCTION: fn_15404
-void GameSettingsUI::CUIGroupTrilinear::OnCreate(int width, int height) {
+void CUIGroupTrilinear::OnCreate(int width, int height) {
   this->m_title = new CUIStaticText();
   this->m_title->SetSize(130, 13);
   this->m_title->Move(19, 12);
@@ -2779,7 +2559,7 @@ void GameSettingsUI::CUIGroupTrilinear::OnCreate(int width, int height) {
 
 // OFFSET: 0x00A3FB50
 // FUNCTION: fn_15957
-void GameSettingsUI::CUIGroupSkin::OnSelect(CUIComboItem* item, const std::string& name) {
+void CUIGroupSkin::OnSelect(CUIComboItem* item, const std::string& name) {
   const int selected = this->m_combo->listBox->selected;
   if (selected != -1) {
     const int skin = selected - 1;
@@ -2793,20 +2573,20 @@ void GameSettingsUI::CUIGroupSkin::OnSelect(CUIComboItem* item, const std::strin
 
 // OFFSET: 0x00A3F2A0
 // FUNCTION: fn_15941
-void GameSettingsUI::CUIOptionItem::RunFunction() {
+void CUIOptionItem::RunFunction() {
   CGameSettingsMgr::GetInstance()->RunFunction(this->m_optionId);
 }
 
 // OFFSET: 0x00A3F720
 // FUNCTION: fn_15950
-void GameSettingsUI::CUIOptionItem::OnCheck(bool checked) {
+void CUIOptionItem::OnCheck(bool checked) {
   CGameSettingsMgr* const settings = CGameSettingsMgr::GetInstance();
   settings->SetOption(this->m_optionId, IsServiceOption(this->m_optionId) ^ checked, false);
 }
 
 // OFFSET: 0x00A40280
 // FUNCTION: fn_15969
-void GameSettingsUI::CUIListPage::BindOption(CUIOptionItem* item, const TALKTYPE& id) {
+void CUIListPage::BindOption(CUIOptionItem* item, const TALKTYPE& id) {
   item->m_optionId = id;
   const std::optional<GameSettingsOption*> found = CGameSettingsMgr::GetInstance()->FindOption(id);
   if (!found.has_value()) {
@@ -2831,7 +2611,7 @@ void GameSettingsUI::CUIListPage::BindOption(CUIOptionItem* item, const TALKTYPE
 
 // OFFSET: 0x00A42290
 // FUNCTION: fn_16014
-void GameSettingsUI::CUIListPage::LoadOptions(int tab) {
+void CUIListPage::LoadOptions(int tab) {
   const std::list<int> ids = CGameSettingsMgr::GetInstance()->GetOptionIds(tab);
   for (const int id : ids) {
     this->m_optionList->data.push_back(static_cast<TALKTYPE>(id));
@@ -2842,47 +2622,9 @@ void GameSettingsUI::CUIListPage::LoadOptions(int tab) {
   list->Invalidate();
   this->RefreshOptions();
 }
-
-// OFFSET: 0x00A43BF0
-// FUNCTION: fn_16047
-void GameSettingsUI::CUIListPage::RefreshOptions() {
-  if (!this->m_optionList->items.empty()) {
-    for (CUIOptionItem* item : this->m_optionList->items) {
-      if (!item->geometry.visible) {
-        continue;
-      }
-      CUICheckBox* check = item->m_check;
-      check->checked = IsServiceOption(item->m_optionId) ^ g_serviceOptions.Get(item->m_optionId);
-      check->Invalidate();
-    }
-  }
-  this->RefreshHotkeyLabels();
 }
 
-// OFFSET: 0x00A43410
-// FUNCTION: fn_16030
-void GameSettingsUI::CUIListPage::RefreshHotkeyLabels() {
-  for (CUIOptionItem* item : this->m_optionList->items) {
-    if (!item->geometry.visible) {
-      continue;
-    }
-    const auto hotkey = g_optionHotkeys.find(item->m_optionId);
-    if (hotkey == g_optionHotkeys.end()) {
-      continue;
-    }
 
-    const std::string text = this->GetHotkeyText(1, hotkey->second);
-    if (text.empty()) {
-      const std::optional<GameSettingsOption*> option = CGameSettingsMgr::GetInstance()->FindOption(item->m_optionId);
-      if (option.has_value()) {
-        std::string& tooltip = item->m_label->tooltipText;
-        tooltip = (*option)->tooltip;
-      }
-    } else {
-      item->m_label->tooltipText = text;
-    }
-  }
-}
 
 // OFFSET: 0x00A43BA0
 // FUNCTION: fn_16046
@@ -2899,7 +2641,7 @@ void CUIGameSettingsUI::RefreshOptions() {
 // FUNCTION: fn_16048
 void CUIGameSettingsUI::RefreshHotkeyLabels() {
   for (GameSettingsUI::CUIListPage* page : this->m_pages) {
-    for (GameSettingsUI::CUIOptionItem* item : page->m_optionList->items) {
+    for (CUIOptionItem* item : page->m_optionList->items) {
       if (!item->geometry.visible) {
         continue;
       }
@@ -2933,17 +2675,13 @@ void CUIGameSettingsUI::ResetToDefaults() {
     static_cast<GameSettingsUI::CUIGroup*>(child)->Apply();
   }
   CGameSettingsMgr::GetInstance()->ResetToDefaults();
-  for (UIWindow* child : this->m_currentPage->m_children) {
-    static_cast<GameSettingsUI::CUIGroup*>(child)->Refresh();
-  }
-  for (GameSettingsUI::CUIListPage* page : this->m_pages) {
-    page->RefreshOptions();
-  }
+  this->RefreshOptions();
 }
 
+namespace GameSettingsUI {
 // OFFSET: 0x00A42E90
 // FUNCTION: fn_51104
-void GameSettingsUI::CUIGroupGraphics::ApplyMode() {
+void CUIGroupGraphics::ApplyMode() {
   this->m_adapter = this->m_pendingAdapter;
   this->m_mode = this->m_pendingMode;
   switch (g_configuredRenderBackend) {
@@ -2966,7 +2704,7 @@ void GameSettingsUI::CUIGroupGraphics::ApplyMode() {
 
 // OFFSET: 0x00A40900
 // FUNCTION: fn_15978
-void GameSettingsUI::CUIGraphicsPage::ApplySettings() {
+void CUIGraphicsPage::ApplySettings() {
   if (this->IsModified()) {
     CUIGroupGraphicsAPI* graphicsApi = this->m_graphicsApi;
     graphicsApi->m_backend = graphicsApi->m_pendingBackend;
@@ -3025,6 +2763,7 @@ void GameSettingsUI::CUIGraphicsPage::ApplySettings() {
   } else if (reloadTextures) {
     g_texMgr.Reload();
   }
+}
 }
 
 // OFFSET: 0x00A1EE80
@@ -3274,9 +3013,10 @@ void CUIGameSettingsUI::OnInit() {
   }
 }
 
+namespace GameSettingsUI {
 // OFFSET: 0x00A33250
 // FUNCTION: fn_15406
-void GameSettingsUI::CUIOptionItem::OnCreate(int width, int height) {
+void CUIOptionItem::OnCreate(int width, int height) {
   this->m_check = new CUICheckBox(CUICheckBox::NoInlineInit);
   this->m_check->SetSize(34, 15);
   this->m_check->Move(8, 5);
@@ -3359,14 +3099,58 @@ void GameSettingsUI::CUIOptionItem::OnCreate(int width, int height) {
 
 // OFFSET: 0x00A3F320
 // FUNCTION: fn_45512
-void GameSettingsUI::CUIOptionItem::OnClickLabel() {
+void CUIOptionItem::OnClickLabel() {
   if (this->m_label->geometry.id > 0) {
     if (UITipboxWnd* tipbox = static_cast<UITipboxWnd*>(g_windowMgr.EnsureWindow(WID_TIPBOXWND))) {
       tipbox->ShowTip(this->m_label->geometry.id);
     }
   }
 }
+}
 
 // OFFSET: 0x00A1AE80
 // FUNCTION: fn_51278
 CUIHScrollBar::~CUIHScrollBar() = default;
+
+namespace GameSettingsUI {
+// OFFSET: 0x00A3F480
+// FUNCTION: fn_50933
+void CUIGroupSound::SetEffectEnabled(bool enabled) {
+  this->m_effectSlider->SetTransparent(!enabled);
+  CUIVScrollBar* const slider = this->m_effectSlider;
+  slider->dragging = !enabled;
+  slider->Invalidate();
+  g_serviceOptions.Set(TT_EFFECT_SOUND_ON_OFF, enabled);
+}
+
+// OFFSET: 0x00A401C0
+// FUNCTION: fn_15966
+bool CUIGraphicsPage::IsModified() {
+  return this->m_graphicsApi->IsModified() || this->m_graphics->IsModified() || this->m_fullscreen->IsModified();
+}
+
+// OFFSET: 0x00A43410
+// FUNCTION: fn_16030
+void CUIListPage::RefreshHotkeyLabels() {
+  for (CUIOptionItem* item : this->m_optionList->items) {
+    if (!item->geometry.visible) {
+      continue;
+    }
+    const auto hotkey = g_optionHotkeys.find(item->m_optionId);
+    if (hotkey == g_optionHotkeys.end()) {
+      continue;
+    }
+
+    const std::string text = this->GetHotkeyText(1, hotkey->second);
+    if (text.empty()) {
+      const std::optional<GameSettingsOption*> option = CGameSettingsMgr::GetInstance()->FindOption(item->m_optionId);
+      if (option.has_value()) {
+        std::string& tooltip = item->m_label->tooltipText;
+        tooltip = (*option)->tooltip;
+      }
+    } else {
+      item->m_label->tooltipText = text;
+    }
+  }
+}
+}

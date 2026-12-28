@@ -66,13 +66,6 @@ enum RenewQuestTab : int {
 // GLOBAL: gl_25172
 bool g_renewQuestTitlesPending = true;
 
-// OFFSET: 0x007F9070
-// FUNCTION: fn_09931
-UINpcSprWnd::UINpcSprWnd()
-    : UIWindow(0), m_mapName(), m_action(nullptr), m_sprite(nullptr), m_destinationX(0), m_destinationY(0) {
-  this->m_mapName.clear();
-}
-
 // OFFSET: 0x007F9130
 // FUNCTION: fn_49268
 // OFFSET: 0x007F91B0
@@ -171,14 +164,6 @@ void UINpcSprWnd::ResetCursor(int, int) {
 int UINpcSprWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4) {
   UIWindow::SendMsg(sender, message, argument1, argument2, argument3, argument4);
   return 0;
-}
-
-// OFFSET: 0x007F9820
-// FUNCTION: fn_09938
-void UINpcSprWnd::SetDestination(std::string mapName, int x, int y) {
-  this->m_mapName = mapName;
-  this->m_destinationX = x;
-  this->m_destinationY = y;
 }
 
 // OFFSET: 0x007F9A70
@@ -755,13 +740,6 @@ void UIRenewDetailQuestInfoWnd::SetQuest(unsigned long questId, bool recommended
   this->Invalidate();
 }
 
-// OFFSET: 0x007FBF60
-// FUNCTION: fn_09966
-UIRenewQuestScrollBar::UIRenewQuestScrollBar() : UIScrollBar() {
-  this->arrowLength = 3;
-  this->thickness = 7;
-}
-
 // OFFSET: 0x007FC0D0
 // FUNCTION: fn_49354
 // OFFSET: 0x007FC320
@@ -781,7 +759,7 @@ UIRenewQuestWnd::UIRenewQuestWnd()
 
 // OFFSET: 0x007FC120
 // FUNCTION: fn_48995
-__declspec(noinline) UIRenewQuestWnd::~UIRenewQuestWnd() {
+UIRenewQuestWnd::~UIRenewQuestWnd() {
   g_windowMgr.CloseWindow(WID_RENEWDETAILQUESTINFOWND);
 }
 
@@ -1287,4 +1265,16 @@ int UIRenewQuestWnd::SendMsg(UIWindow* sender, int message, std::intptr_t argume
   }
 
   return 0;
+}
+
+
+// OFFSET: 0x00A65FD0
+// FUNCTION: fn_16604
+template <>
+int CUIListBoxEx<RenewQuestUI::CUIQuestItem, unsigned long>::AddData(const unsigned long& value, bool refresh) {
+  this->data.push_back(value);
+  if (refresh) {
+    this->UpdateScrollBar();
+  }
+  return this->data.size() - 1;
 }

@@ -1224,6 +1224,9 @@
     <ClCompile Include="Source\Contents\Actors\PlayerNameDictionary.cpp">
       <Filter>Source\Contents\Actors</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Contents\Actors\PlayerNameDictionaryEntry.cpp">
+      <Filter>Source\Contents\Actors</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Contents\Actors\Resources\BodyResources.cpp">
       <Filter>Source\Contents\Actors\Resources</Filter>
     </ClCompile>
@@ -2167,9 +2170,6 @@
       <Filter>Source\Contents\Sprites</Filter>
     </ClCompile>
     <ClCompile Include="Source\Contents\Sprites\SpriteRobe.cpp">
-      <Filter>Source\Contents\Sprites</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Contents\Sprites\SpriteRobeCommands.cpp">
       <Filter>Source\Contents\Sprites</Filter>
     </ClCompile>
     <ClCompile Include="Source\Contents\Sprites\SpriteShadow.cpp">
@@ -5495,9 +5495,6 @@
     <ClInclude Include="Source\Linkage\Source\Contents\Sprites\SpriteRobe.cpp.h">
       <Filter>Source\Linkage\Source\Contents\Sprites</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Linkage\Source\Contents\Sprites\SpriteRobeCommands.cpp.h">
-      <Filter>Source\Linkage\Source\Contents\Sprites</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Contents\Store\MCStoreInfoBackup.cpp.h">
       <Filter>Source\Linkage\Source\Contents\Store</Filter>
     </ClInclude>
@@ -6374,6 +6371,9 @@
     <ClInclude Include="Source\Render\DeviceContext\DeviceContext.h">
       <Filter>Source\Render\DeviceContext</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Render\DeviceContext\RenderSystemHolder.h">
+      <Filter>Source\Render\DeviceContext</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Render\Drawing\BitmapDrawing.h">
       <Filter>Source\Render\Drawing</Filter>
     </ClInclude>
@@ -6753,6 +6753,9 @@
       <Filter>Source\UI\CashEmotion</Filter>
     </ClInclude>
     <ClInclude Include="Source\UI\CashEmotion\UICashEmotionPack.h">
+      <Filter>Source\UI\CashEmotion</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\UI\CashEmotion\UICashEmotionPackDerived.h">
       <Filter>Source\UI\CashEmotion</Filter>
     </ClInclude>
     <ClInclude Include="Source\UI\CashEmotion\UICashEmotionPiece.h">

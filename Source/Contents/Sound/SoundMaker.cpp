@@ -19,6 +19,7 @@
 #include "Contents/Tables/MessageTable.h"
 #include "Contents/Map/MapSkyMgr.h"
 #include "Contents/Pet/PetEnums.h"
+#include "Contents/Monster/EnemyMonsterTalk.h"
 #include "Contents/Sound/SoundMgr.h"
 #include "Client/Mode/ModeMgr.h"
 #include "Client/Mode/CGameMode.h"
@@ -714,8 +715,8 @@ void CBlurPC::SendMsg(
         this->fadeStep = 0x8000000;
         return;
       case BM_ALPHA:
-        this->render.color &= (static_cast<int>(b) << 24) + 0xFFFFFF;
-        this->fadeStep = static_cast<int>(c) << 24;
+        this->render.color &= (static_cast<std::uint32_t>(b) << 24) + 0x00FFFFFFu;
+        this->fadeStep = static_cast<std::uint32_t>(c) << 24;
         return;
       case BM_MOTIONY: {
         float motionY;
@@ -776,8 +777,8 @@ void CHalluNPC::SendMsg(
         this->fadeStep = 0x8000000;
         return;
       case BM_ALPHA:
-        this->render.color &= (static_cast<int>(b) << 24) + 0xFFFFFF;
-        this->fadeStep = static_cast<int>(c) << 24;
+        this->render.color &= (static_cast<std::uint32_t>(b) << 24) + 0x00FFFFFFu;
+        this->fadeStep = static_cast<std::uint32_t>(c) << 24;
         return;
       case BM_MOTIONY: {
         float offset;
@@ -804,8 +805,8 @@ void CHalluPC2::SendMsg(
         this->fadeStep = 0x8000000;
         return;
       case BM_ALPHA:
-        this->render.color &= (static_cast<int>(b) << 24) + 0xFFFFFF;
-        this->fadeStep = static_cast<int>(c) << 24;
+        this->render.color &= (static_cast<std::uint32_t>(b) << 24) + 0x00FFFFFFu;
+        this->fadeStep = static_cast<std::uint32_t>(c) << 24;
         return;
       case BM_MOTIONY: {
         float motionY;
@@ -832,8 +833,8 @@ void CHalluPC::SendMsg(
         this->fadeStep = 0x8000000;
         return;
       case BM_ALPHA:
-        this->render.color &= (static_cast<int>(b) << 24) + 0xFFFFFF;
-        this->fadeStep = static_cast<int>(c) << 24;
+        this->render.color &= (static_cast<std::uint32_t>(b) << 24) + 0x00FFFFFFu;
+        this->fadeStep = static_cast<std::uint32_t>(c) << 24;
         return;
       case BM_MOTIONY: {
         float motionY;
@@ -854,21 +855,19 @@ void CHalluPC::SendMsg(
 void CHalluPlant::SendMsg(
   CGameObject* sender, std::int64_t message, std::int64_t b, std::int64_t c, std::int64_t d, std::int64_t e, std::int64_t f, std::int64_t g
 ) {
-  if (message != 0) {
-    if (message == 1) {
-      this->render.color &= (static_cast<int>(b) << 24) + 0xFFFFFF;
+  switch (message) {
+    case BM_RGB:
+      this->SetColor(180, static_cast<int>(b), static_cast<int>(c), static_cast<int>(d));
       return;
-    }
-
-    if (message == 3) {
+    case BM_ALPHA:
+      this->render.color &= (static_cast<std::uint32_t>(b) << 24) + 0x00FFFFFFu;
+      return;
+    case BM_MOTION_FREEZE:
       this->render.isMotionFreezed = 1;
       return;
-    }
-
-    CNpc::SendMsg(sender, message, b, c, d, e, 0, 0);
-  } else {
-    this->SetColor(180, static_cast<int>(b), static_cast<int>(c), static_cast<int>(d));
   }
+
+  CNpc::SendMsg(sender, message, b, c, d, e, 0, 0);
 }
 struct NpcAppearInfo {
   /* 0000 */ int aid;
@@ -1961,4 +1960,38 @@ void CNpc::SetState(int state, bool) {
   this->render.previousAnimation = this->render.animation + this->Get8Dir(this->render.angle);
   this->render.state = state;
   this->render.motionStartTime = timeGetTime();
+}
+
+// OFFSET: 0x00E19090
+// FUNCTION: fn_23834
+const char* CSession::GetStateName(int event) {
+  switch (event) {
+  case MONSTER_TALK_ATTACK:
+    return "attack";
+  case MONSTER_TALK_CAST_SKILL:
+    return "castskill";
+  case MONSTER_TALK_USE_SKILL:
+    return "useskill";
+  case MONSTER_TALK_SKILL_ATTACKED:
+    return "skillattacked";
+  case MONSTER_TALK_HP_50:
+    return "hp50";
+  case MONSTER_TALK_HP_25:
+    return "hp25";
+  case MONSTER_TALK_DEAD:
+    return "dead";
+  default:
+    return nullptr;
+  }
+}
+
+// OFFSET: 0x00E30A50
+// FUNCTION: fn_24169
+int CSession::DefaultRenderBackend() {
+  const int value = this->m_hotkeyScript->GlobalInteger("RenderSystemDefault");
+  int result = 0;
+  if (value > 0) {
+    result = value;
+  }
+  return result;
 }

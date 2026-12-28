@@ -2070,7 +2070,7 @@ int CPc::MapMotion(int motion) {
 
 // OFFSET: 0x00DAA2E0
 // FUNCTION: fn_22570
-__declspec(noinline) void CGrannyPc::ReleaseMeshes() {
+void CGrannyPc::ReleaseMeshes() {
   for (int i = 0; i < 20; ++i) {
     if (this->controls[i]) {
       this->controls[i] = nullptr;
@@ -2325,7 +2325,7 @@ int CPc::GetMotionFrameCount(int state) {
 
 // OFFSET: 0x00DAAD80
 // FUNCTION: fn_22577
-__declspec(noinline) int CPc::JobActionBase(int state) {
+int CPc::JobActionBase(int state) {
   int base = 0;
   switch (state) {
     case ST_BEGIN_SKILL:
@@ -3283,26 +3283,6 @@ void CPc::SetSprJob(int job) {
   this->SetActionName(this->equipActions[0] ? this->equipActions[0]->GetName() : "");
   this->SetSpriteName(this->equipSprites[0] ? this->equipSprites[0]->GetName() : "");
   this->SetImfFileName();
-}
-
-// OFFSET: 0x00DB4E70
-// FUNCTION: fn_22653
-__declspec(noinline) void CPlayer::UpdateMsgEffect(bool show) {
-  if (IsCloaking(this->stateFlags) || IsInvisible(this->stateFlags) || IsHiding(this->stateFlags)) {
-    show = false;
-  }
-
-  if (show) {
-    if (!this->msgEffect) {
-      CMsgEffect* effect = g_modeMgr.GetGameMode()->SpawnMsgEffect(MAKETYPE_COSTUME_BODY_EFFECT, &this->placement.position, this->render.accountId, true);
-      this->AddMsgEffect(effect);
-      effect->SendMsg(this, AM_SET_MASTER_POINTER, 0, 0, 0, 0, 0, 0);
-      this->msgEffect = effect;
-    }
-  } else if (this->msgEffect) {
-    this->msgEffect->SendMsg(nullptr, AM_DISAPPEAR, 0, 0, 0, 0, 0, 0);
-    this->msgEffect = nullptr;
-  }
 }
 
 // OFFSET: 0x00DB0FC0

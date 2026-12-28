@@ -26,7 +26,7 @@ int g_nameBalloonFontHeight = 12;
 
 // OFFSET: 0x0084E970
 // FUNCTION: fn_10648
-__declspec(noinline) UIBalloonText::UIBalloonText() : UIWindow(0) {
+UIBalloonText::UIBalloonText() : UIWindow(0) {
   this->m_richText = 0;
   this->balloonFlag = 0;
   this->m_fontHeight = 12;
@@ -305,15 +305,6 @@ void UIVerticalNameBalloonText::SetIcon(const char* name) {
     this->Resize(std::max(this->geometry.width, 24), this->textHeight + 25);
   }
   this->Invalidate();
-}
-
-// OFFSET: 0x0084FED0
-// FUNCTION: fn_10668
-UINameBalloonText::UINameBalloonText() : UIBalloonText(), monsterType(MONSTER_BALLOON_NO_ICON), framed(0) {
-  this->m_textColor = 0xFFFFFF;
-  this->m_outlineColor = 0;
-  this->nameWidth = 0;
-  this->textFlags = 0;
 }
 
 // OFFSET: 0x00CCDFF0

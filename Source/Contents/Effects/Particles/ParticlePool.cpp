@@ -14,7 +14,7 @@
 #include "Resource/ResourceMgr.h"
 
 // INLINED
-static __forceinline float ToRadians(float degrees) {
+static float ToRadians(float degrees) {
   return (degrees / 180.0f) * 3.141592f;
 }
 
@@ -27,7 +27,7 @@ CParticle::CParticle(vector3d position, int flags) : flags(flags), position(posi
 
 // OFFSET: 0x00B3F950
 // FUNCTION: fn_18831
-__declspec(noinline) CParticle::~CParticle() {
+CParticle::~CParticle() {
 }
 
 // OFFSET: 0x00B3F990

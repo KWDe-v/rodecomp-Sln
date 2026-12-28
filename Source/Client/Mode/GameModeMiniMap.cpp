@@ -16,7 +16,6 @@
 #include "Render/Primitives/RenderPrimitivePool.h"
 #include "Render/Primitives/RenderQueues.h"
 #include "Render/Renderer.h"
-#include "Render/Projection/RenderProjection.h"
 #include "Contents/Effects/Primitives/EffectPrim.h"
 #include "Render/Primitives/TextureQuad.h"
 #include "Render/Textures/TextureCache.h"
@@ -57,14 +56,14 @@ enum MiniMapMarkerKind : int {
 namespace {
 
   // INLINED
-__forceinline const char* TimeFontActionName() {
+inline const char* TimeFontActionName() {
   // GLOBAL: gl_25508
   OBFUSCATE_DECLARE_ARRAY("이팩트\\TimeFont.act", 0x7D5D0F110B6B8371ULL, name);
   return name.Text();
 }
 
   // INLINED
-__forceinline const char* TimeFontSpriteName() {
+inline const char* TimeFontSpriteName() {
   // GLOBAL: gl_25509
   OBFUSCATE_DECLARE_ARRAY("이팩트\\TimeFont.spr", 0x114901C7E37F6D49ULL, name);
   return name.Text();
@@ -99,7 +98,7 @@ void CGameMode::CloseWhisperRecord() {
 
 // OFFSET: 0x00CD0100
 // FUNCTION: fn_46330
-__forceinline void CGameMode::StepTowardCell(const int& targetX, const int& targetY, int& x, int& y, int step) {
+inline void CGameMode::StepTowardCell(const int& targetX, const int& targetY, int& x, int& y, int step) {
   if (targetX > x) {
     x += step;
   } else if (targetX < x) {
@@ -215,7 +214,7 @@ void CGameMode::DrawMiniMapMembers(const TextureRegion& view) {
 
 // OFFSET: 0x00CD0840
 // FUNCTION: fn_46331
-__forceinline void CGameMode::DrawMiniMapPings(const TextureRegion& view) {
+inline void CGameMode::DrawMiniMapPings(const TextureRegion& view) {
   if (this->compassPosList.size() != 0) {
     auto it = this->compassPosList.begin();
     while (it != this->compassPosList.end()) {
@@ -255,7 +254,7 @@ void CGameMode::DrawMiniMap() {
     int column;
     int row;
     this->WorldCell(worldX, worldZ, column, row);
-    const float half = g_projectionDepthNumerator / (2.0f * g_windowMgr.minimapZoom);
+    const float half = 1.0f / (2.0f * g_windowMgr.minimapZoom);
     const float u = static_cast<float>(column) / static_cast<float>(width);
     const float v = static_cast<float>(height - row) / static_cast<float>(height);
     view.left = u - half;
@@ -265,27 +264,27 @@ void CGameMode::DrawMiniMap() {
     if (view.left < 0.0f) {
       view.left = 0.0f;
       view.right = half + half;
-      if (view.right > g_projectionDepthNumerator) {
-        view.right = g_projectionDepthNumerator;
+      if (view.right > 1.0f) {
+        view.right = 1.0f;
       }
     }
     if (view.top < 0.0f) {
       view.top = 0.0f;
       view.bottom = half + half;
-      if (view.bottom > g_projectionDepthNumerator) {
-        view.bottom = g_projectionDepthNumerator;
+      if (view.bottom > 1.0f) {
+        view.bottom = 1.0f;
       }
     }
-    if (view.right > g_projectionDepthNumerator) {
+    if (view.right > 1.0f) {
       view.right = 1.0f;
-      view.left = g_projectionDepthNumerator - (half + half);
+      view.left = 1.0f - (half + half);
       if (view.left < 0.0f) {
         view.left = 0.0f;
       }
     }
-    if (view.bottom > g_projectionDepthNumerator) {
+    if (view.bottom > 1.0f) {
       view.bottom = 1.0f;
-      view.top = g_projectionDepthNumerator - (half + half);
+      view.top = 1.0f - (half + half);
       if (view.top < 0.0f) {
         view.top = 0.0f;
       }
@@ -652,7 +651,7 @@ int g_timeAttackFrame;
 
 // OFFSET: 0x00CD2960
 // FUNCTION: fn_46332
-__forceinline void CGameMode::DrawTimeAttackTitle() {
+inline void CGameMode::DrawTimeAttackTitle() {
   CActRes* titleAction = static_cast<CActRes*>(ResourceMgr::Instance().Load("이팩트\\TimeAttack.act"));
   CSprRes* titleSprite = static_cast<CSprRes*>(ResourceMgr::Instance().Load("이팩트\\TimeAttack.spr"));
   const int frame = g_timeAttackFrame / 3;

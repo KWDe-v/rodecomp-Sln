@@ -190,7 +190,7 @@ void CUIListBoxEx<EnchantUI::CUITargetItem, ITEM_INFO>::RebuildItems() {
 
 // OFFSET: 0x00A04860
 // FUNCTION: fn_14958
-__declspec(noinline) CUIEnchantUI::~CUIEnchantUI() {
+CUIEnchantUI::~CUIEnchantUI() {
   CEnchantMgr::GetInstance()->SendCloseEnchant();
 }
 
@@ -460,7 +460,7 @@ CUIFrameWnd* CreateEnchantUI() {
 
 struct UIRegistration {
   // INLINED
-  __forceinline UIRegistration(int id, std::function<CUIFrameWnd*()> factory) {
+  UIRegistration(int id, std::function<CUIFrameWnd*()> factory) {
     Singleton<CUIRegisterMgr>::GetInstance()->Register(id, factory);
   }
 };

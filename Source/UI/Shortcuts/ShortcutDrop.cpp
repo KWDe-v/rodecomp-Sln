@@ -20,12 +20,6 @@
 
 namespace {
   // INLINED
-  __forceinline void Refresh(UIWindow& window) {
-    window.SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
-    window.Invalidate();
-  }
-
-  // INLINED
   __forceinline void RemoveFirst(std::list<ShortcutCooldownRecord>& cooldowns, int slot) {
     for (std::list<ShortcutCooldownRecord>::iterator record = cooldowns.begin(); record != cooldowns.end(); ++record) {
       for (std::list<CooldownState>::iterator state = record->main.begin(), stop = record->main.end(); state != stop; ++state) {
@@ -38,7 +32,7 @@ namespace {
   }
 
   // INLINED
-  __forceinline std::list<ShortcutCooldownRecord>::iterator FindCooldownRecord(std::list<ShortcutCooldownRecord>& records, const int& id) {
+  inline std::list<ShortcutCooldownRecord>::iterator FindCooldownRecord(std::list<ShortcutCooldownRecord>& records, const int& id) {
     if (!g_session.IsHomunculusSkill(id) && !g_session.IsMercenarySkill(id)) {
       return std::find_if(records.begin(), records.end(), [&](const ShortcutCooldownRecord& entry) { return entry.id == id; });
     }
@@ -105,7 +99,7 @@ void UIShortCutWnd::DragAndDrop(int x, int y, std::intptr_t argument) {
         }
 
         if (record != records.end() && record->end > timeGetTime()) {
-          const auto previous = FindCooldownState(record->main, value.slot);
+          const auto previous = std::find_if(record->main.begin(), record->main.end(), SlotMatches{value.slot});
           const int targetX = 29 * column + 16;
           const int targetY = 33 * g_session.m_hotkeyPage + 4;
 
@@ -121,7 +115,8 @@ void UIShortCutWnd::DragAndDrop(int x, int y, std::intptr_t argument) {
           }
         }
 
-        Refresh(window);
+        window.SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
+        window.Invalidate();
       }
     } else if (value.slot != -1) {
       CSkillInfo skill = g_session.LookupSkill(id);
@@ -134,14 +129,15 @@ void UIShortCutWnd::DragAndDrop(int x, int y, std::intptr_t argument) {
       }
 
       if (record != records.end()) {
-        const auto previous = FindCooldownState(record->main, value.slot);
+        const auto previous = std::find_if(record->main.begin(), record->main.end(), SlotMatches{value.slot});
         if (previous != record->main.end()) {
           record->main.erase(previous);
         }
       }
 
       g_session.AssignShortcut(1, 0, 0, value.slot, static_cast<int>(bank));
-      Refresh(window);
+      window.SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
+      window.Invalidate();
     }
   } else {
     if (value.source == DRAG_ITEM_STORAGE) {
@@ -172,7 +168,8 @@ void UIShortCutWnd::DragAndDrop(int x, int y, std::intptr_t argument) {
         if (9 * this->m_grid.rows <= index) {
           if (g_session.ItemSlotActive()) {
             g_session.AssignItemShortcut(static_cast<std::uint32_t>(item.GetItemId()), column);
-            Refresh(window);
+            window.SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
+            window.Invalidate();
           }
 
           if (g_modeMgr.currentMode) {
@@ -222,7 +219,8 @@ void UIShortCutWnd::DragAndDrop(int x, int y, std::intptr_t argument) {
           RemoveFirst(g_session.m_requestTimers, index);
         }
 
-        Refresh(window);
+        window.SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
+        window.Invalidate();
       }
 
       break;
@@ -268,7 +266,7 @@ void UIQuickSlotWnd::DragAndDrop(int x, int y, std::intptr_t dragState) {
 
         const std::list<ShortcutCooldownRecord>::iterator record = FindCooldownRecord(records, skill.id);
         if (record != records.end() && record->end > timeGetTime()) {
-          const std::list<CooldownState>::iterator previous = FindCooldownState(record->alternate, value.slot);
+          const std::list<CooldownState>::iterator previous = std::find_if(record->alternate.begin(), record->alternate.end(), SlotMatches{value.slot});
           if (previous != record->alternate.end()) {
             const int slotX = this->SlotX(slot);
             previous->slot = slot;
@@ -296,7 +294,7 @@ void UIQuickSlotWnd::DragAndDrop(int x, int y, std::intptr_t dragState) {
       }
       if (record != records.end()) {
         std::list<CooldownState>& states = record->alternate;
-        const std::list<CooldownState>::iterator previous = FindCooldownState(states, value.slot);
+        const std::list<CooldownState>::iterator previous = std::find_if(states.begin(), states.end(), SlotMatches{value.slot});
         if (previous != states.end()) {
           states.erase(previous);
         }

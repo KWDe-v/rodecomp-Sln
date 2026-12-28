@@ -112,68 +112,13 @@ bool CSession::IsClassicJob(int job) const {
   return this->IsHighJob(job);
 }
 
-// OFFSET: 0x00DFBC00
-// FUNCTION: fn_23585
-__declspec(noinline) int CSession::IsTreeGroupTwo(int job) const {
-  if (job >= JT_RUNE_KNIGHT && job <= JT_MADOGEAR_B) {
-    return true;
-  }
 
-  switch (job) {
-  case JT_PIG_GENETIC:
-  case JT_SHEEP_SURA:
-  case JT_SHEEP_ARCB:
-  case JT_FOX_SORCERER:
-  case JT_FOX_WARLOCK:
-  case JT_DOG_G_CROSS:
-  case JT_DOG_CHASER:
-  case JT_OSTRICH_MINSTREL:
-  case JT_OSTRICH_WANDER:
-  case JT_FOX_WARLOCK_B:
-  case JT_SHEEP_ARCB_B:
-  case JT_DOG_G_CROSS_B:
-  case JT_FOX_SORCERER_B:
-  case JT_OSTRICH_MINSTREL_B:
-  case JT_OSTRICH_WANDER_B:
-  case JT_SHEEP_SURA_B:
-  case JT_PIG_GENETIC_B:
-  case JT_DOG_CHASER_B:
-  case JT_PIG_MECHANIC:
-  case JT_OSTRICH_RANGER:
-  case JT_LION_ROYAL_GUARD:
-  case JT_LION_RUNE_KNIGHT:
-  case JT_PIG_MECHANIC_B:
-  case JT_OSTRICH_RANGER_B:
-  case JT_LION_ROYAL_GUARD_B:
-  case JT_LION_RUNE_KNIGHT_B:
-    return true;
-  default:
-    return false;
-  }
-}
-
-// OFFSET: 0x00DFBCA0
-// FUNCTION: fn_23586
-__declspec(noinline) bool CSession::IsTreeGroupThree(int job) const {
-  if (job >= JT_DRAGON_KNIGHT && job <= JT_FOURTH_JOB_END) {
-    return true;
-  }
-  if (job >= JT_SKY_EMPEROR && job < JT_UPPER_EXTENDED_JOB2_END) {
-    return true;
-  }
-  if (job == JT_ALITEA || job == JT_ALITEA_RIDING) {
-    return true;
-  }
-  return false;
-}
 
 // OFFSET: 0x00DFA600
 // FUNCTION: fn_23576
 bool CSession::IsNpcJob(int job) const {
-  if ((job >= JT_WARPNPC && job < JT_MON_BEGIN) || (job >= JT_4_TOWER_14 && job <= JT_NPC_END)) {
-    return true;
-  }
-  return false;
+  return (job >= JT_WARPNPC && job < JT_MON_BEGIN) ||
+         (job >= JT_4_TOWER_14 && job <= JT_NPC_END);
 }
 
 // OFFSET: 0x00DFA630
@@ -203,16 +148,7 @@ bool CSession::IsNavigationAllowed() const {
 // OFFSET: 0x00DFA810
 // FUNCTION: fn_23579
 bool CSession::IsNavigationActive() {
-  if (g_windowMgr.itemShopWnd != 0) {
-    return false;
-  }
-  if (g_windowMgr.HasNavigationBlocker() == true) {
-    return false;
-  }
-  if (g_windowMgr.nCashWnd != 0) {
-    return false;
-  }
-  return true;
+  return g_windowMgr.itemShopWnd == 0 && g_windowMgr.HasNavigationBlocker() != true && g_windowMgr.nCashWnd == 0;
 }
 
 // OFFSET: 0x00DFA840
@@ -1332,20 +1268,6 @@ std::string CSession::GetJobTitleString(int job) {
   return "";
 }
 
-// OFFSET: 0x00E19530
-// FUNCTION: fn_23841
-__declspec(noinline) int CSession::GetWeaponViewValue(int weapon) const {
-  const int value = FindItemDescription(weapon).viewId;
-
-  if ((weapon > 2100 && weapon < 2200) || (weapon >= 28901 && weapon <= 28998)) {
-    return -1;
-  }
-  if (weapon >= 460000 && weapon <= 469999) {
-    return -1;
-  }
-
-  return value;
-}
 
 // OFFSET: 0x00E248F0
 // FUNCTION: fn_23898
@@ -1493,10 +1415,8 @@ bool CSession::IsShadowItemType(int type) const {
 // OFFSET: 0x00E1D980
 // FUNCTION: fn_23856
 bool CSession::IsConsumableItemType(int type) const {
-  if (type == TYPE_HEAL || type == TYPE_SCHANGE || type == TYPE_SPECIAL || type == TYPE_CASH_POINT_ITEM) {
-    return true;
-  }
-  return false;
+  return type == TYPE_HEAL || type == TYPE_SCHANGE ||
+         type == TYPE_SPECIAL || type == TYPE_CASH_POINT_ITEM;
 }
 
 // OFFSET: 0x00E1D9B0
@@ -1650,19 +1570,15 @@ int CSession::IsPlayerJobId(int job) const {
 // OFFSET: 0x00E1E050
 // FUNCTION: fn_23892
 bool CSession::IsSuperNoviceJob(int job) const {
-  if (job == JT_SUPERNOVICE || job == JT_SUPERNOVICE_B || job == JT_PORING_SNOVICE || job == JT_PORING_SNOVICE_B) {
-    return true;
-  }
-  return false;
+  return job == JT_SUPERNOVICE || job == JT_SUPERNOVICE_B ||
+         job == JT_PORING_SNOVICE || job == JT_PORING_SNOVICE_B;
 }
 
 // OFFSET: 0x00E1E080
 // FUNCTION: fn_23893
 bool CSession::IsSuperNoviceClass(int job) const {
-  if (this->IsSuperNoviceJob(job) || this->IsSuperNovice2Job(job) || job == JT_HYPER_NOVICE || job == JT_HYPER_NOVICE_RIDING) {
-    return true;
-  }
-  return false;
+  return this->IsSuperNoviceJob(job) || this->IsSuperNovice2Job(job) ||
+         job == JT_HYPER_NOVICE || job == JT_HYPER_NOVICE_RIDING;
 }
 
 // OFFSET: 0x00E24550

@@ -157,7 +157,7 @@ public:
   bool IsAlive() override;
   void Close() override;
   void SpawnParticles();
-  __forceinline void RenderParticle(CParticle* particle);
+  void RenderParticle(CParticle* particle);
   void UpdateParticle(CParticle* particle);
 
   /* 00CC */ unsigned int startTime;
@@ -547,7 +547,7 @@ public:
   void SpawnBombardHits();
   void SpawnCrystalRain();
   void SpawnSevereRain();
-  __declspec(noinline) void SpawnTwinklingGalaxy(int index);
+  void SpawnTwinklingGalaxy(int index);
   void SpawnStarCannon();
   void SpawnGalaxyStar();
   void ProcessEmitter(CEZ2STRParticle* emitter);

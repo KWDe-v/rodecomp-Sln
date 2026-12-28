@@ -462,11 +462,11 @@ public:
 };
 
 struct DustExplosionSpawner {
-  __declspec(noinline) CEffect* operator()(int quadrant, const vector3d& position) const;
+  CEffect* operator()(int quadrant, const vector3d& position) const;
 };
 
 // INLINED
-static __forceinline int ClampedRandom(int range) {
+static int ClampedRandom(int range) {
   const int value = std::rand() % range;
   return value >= 0 ? value : 0;
 }
@@ -496,7 +496,7 @@ CSkillObjectAction* CSkillActionMgr::CreateSkillObjectAction(int skillId) {
 CSkillActionMgr* g_skillActionMgr;
 
 // INLINED
-__forceinline CSkillActionMgr* GetSkillActionMgr() {
+CSkillActionMgr* GetSkillActionMgr() {
   if (!g_skillActionMgr) {
     g_skillActionMgr = new (std::nothrow) CSkillActionMgr;
   }
@@ -536,12 +536,6 @@ CSkillInfo::CSkillInfo(const CSkillInfo& other)
 // OFFSET: 0x00773500
 // FUNCTION: fn_08312
 CSkillInfo::~CSkillInfo() = default;
-
-// OFFSET: 0x00774710
-// FUNCTION: fn_08325
-bool CSkillInfo::IsValid(const CSkillInfo& skill) {
-  return skill.available != 0 && skill.level != 0;
-}
 
 // OFFSET: 0x00776540
 // FUNCTION: fn_08348
@@ -1305,22 +1299,14 @@ std::pair<bool, int> CSkillActionMgr::GetSkillAttackMotion(int skillId) {
 // FUNCTION: fn_08410
 bool CSkillActionMgr::KeepSkillAttackMotion(int skillId, int skillMessageType) {
   std::unique_ptr<CSkillAction> action(this->CreateSkillAction(skillId));
-  if (!action) {
-    return false;
-  }
-
-  return action->KeepSkillAttackMotion(skillMessageType);
+  return !action ? false : action->KeepSkillAttackMotion(skillMessageType);
 }
 
 // OFFSET: 0x0077B3A0
 // FUNCTION: fn_08411
 bool CSkillActionMgr::IsSkillWithoutMotion(int skillId) {
   std::unique_ptr<CSkillAction> action(this->CreateSkillAction(skillId));
-  if (!action) {
-    return false;
-  }
-
-  return action->IsSkillWithoutMotion();
+  return !action ? false : action->IsSkillWithoutMotion();
 }
 
 // OFFSET: 0x0077B460
@@ -1504,7 +1490,7 @@ void CSkillAction_ABC_CHASING_BREAK::OnSkillEffect(int level, CGameActor* source
     return;
   }
 
-  if (CRagEffect* effect = static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_ABC_CHASING_LINE, vector3d{0.0f, 0.0f, 0.0f}, 0.0f)) {
+  if (CRagEffect* effect = source->LaunchEffect(EF_ABC_CHASING_LINE, vector3d{0.0f, 0.0f, 0.0f}, 0.0f)) {
     effect->SendMsg(nullptr, AM_SETPOS, reinterpret_cast<int>(&target->placement.position), 0, 0);
   }
 
@@ -1549,7 +1535,7 @@ void CSkillAction_ABC_CHASING_SHOT::OnSkillEffect(int level, CGameActor* source,
     return;
   }
 
-  if (CRagEffect* effect = static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_ABC_CHASING_LINE, vector3d{0.0f, 0.0f, 0.0f}, 0.0f)) {
+  if (CRagEffect* effect = source->LaunchEffect(EF_ABC_CHASING_LINE, vector3d{0.0f, 0.0f, 0.0f}, 0.0f)) {
     effect->SendMsg(nullptr, AM_SETPOS, reinterpret_cast<int>(&target->placement.position), 0, 0);
   }
 
@@ -1887,44 +1873,28 @@ void CSkillAction_IQ_BLAZING_FLAME_BLAST::OnSkillEffect(int level, CGameActor* s
 // FUNCTION: fn_08414
 bool CSkillActionMgr::SuppressAttackSkillArrow(int skillId) {
   std::unique_ptr<CSkillAction> action(this->CreateSkillAction(skillId));
-  if (!action) {
-    return false;
-  }
-
-  return action->SuppressAttackSkillArrow();
+  return !action ? false : action->SuppressAttackSkillArrow();
 }
 
 // OFFSET: 0x0077B620
 // FUNCTION: fn_08415
 bool CSkillActionMgr::SuppressSupportSkillArrow(int skillId) {
   std::unique_ptr<CSkillAction> action(this->CreateSkillAction(skillId));
-  if (!action) {
-    return false;
-  }
-
-  return action->SuppressSupportSkillArrow();
+  return !action ? false : action->SuppressSupportSkillArrow();
 }
 
 // OFFSET: 0x0077B6E0
 // FUNCTION: fn_08416
 bool CSkillActionMgr::UseGroundSkillLastFrame(int skillId) {
   std::unique_ptr<CSkillAction> action(this->CreateSkillAction(skillId));
-  if (!action) {
-    return false;
-  }
-
-  return action->UseGroundSkillLastFrame();
+  return !action ? false : action->UseGroundSkillLastFrame();
 }
 
 // OFFSET: 0x0077B7A0
 // FUNCTION: fn_08417
 bool CSkillActionMgr::KeepSkillAttackSpeed(int skillId) {
   std::unique_ptr<CSkillAction> action(this->CreateSkillAction(skillId));
-  if (!action) {
-    return false;
-  }
-
-  return action->KeepSkillAttackSpeed();
+  return !action ? false : action->KeepSkillAttackSpeed();
 }
 
 // OFFSET: 0x0077B860
@@ -2385,7 +2355,7 @@ int CSkillAction_DK_SERVANT_W_PHANTOM::GetSkillAttackMotion() {
 // FUNCTION: fn_08466
 void CSkillAction_DK_SERVANT_W_PHANTOM::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL, level / 16);
+    source->LaunchEffect(EF_BEGINSPELL, level / 16);
   }
 }
 
@@ -2525,7 +2495,7 @@ bool CSkillAction_DK_MADNESS_CRUSHER::IsSkillWithoutMotion() {
 // FUNCTION: fn_08476
 void CSkillAction_DK_MADNESS_CRUSHER::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL, level / 16);
+    source->LaunchEffect(EF_BEGINSPELL, level / 16);
   }
 }
 
@@ -2636,7 +2606,7 @@ void CSkillAction_DK_DRAGONIC_PIERCE::OnSkillDamage(CGameActor* source, CGameAct
 // FUNCTION: fn_08483
 void CSkillAction_DK_DRAGONIC_BREATH::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL, level / 16);
+    source->LaunchEffect(EF_BEGINSPELL, level / 16);
   }
 }
 
@@ -2681,7 +2651,7 @@ void CSkillAction_DK_DRAGONIC_BREATH::OnSkillHit(CGameActor* source, CGameActor*
 // FUNCTION: fn_08487
 void CSkillAction_DK_CHARGINGPIERCE::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL, level / 16);
+    source->LaunchEffect(EF_BEGINSPELL, level / 16);
   }
 }
 
@@ -2772,7 +2742,7 @@ void CSkillAction_DK_HACKANDSLASHER_ATK::OnSkillDamage(CGameActor* source, CGame
 // FUNCTION: fn_08497
 void CSkillAction_NPC_BLOCK_EXPLOSION::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL, level / 16);
+    source->LaunchEffect(EF_BEGINSPELL, level / 16);
   }
 }
 
@@ -2791,7 +2761,7 @@ void CSkillAction_NPC_BLOCK_EXPLOSION::OnSkillEffect(int level, CGameActor* sour
 // FUNCTION: fn_08499
 void CSkillAction_NPC_FROST_FIELD::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BLUECASTING, level / 16);
+    source->LaunchEffect(EF_BLUECASTING, level / 16);
   }
 }
 
@@ -3119,7 +3089,7 @@ int CSkillAction_NPC_AIMED_SHOWER::GetSkillAttackMotion() {
 // FUNCTION: fn_08505
 void CSkillAction_NPC_LIGHTNING_JUDGEMENT::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL, level / 16);
+    source->LaunchEffect(EF_BEGINSPELL, level / 16);
   }
 }
 
@@ -3210,7 +3180,7 @@ void CEfstAction_TARGET_MARKER::OnEfstUpdate(int efstId, int value, int argument
 // FUNCTION: fn_08516
 void CSkillAction_NPC_AIMED_SHOWER::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BLUECASTING, level / 16);
+    source->LaunchEffect(EF_BLUECASTING, level / 16);
   }
 }
 
@@ -3237,7 +3207,7 @@ void CSkillAction_NPC_AIMED_SHOWER::OnSkillDamage(CGameActor* source, CGameActor
 // FUNCTION: fn_08519
 void CSkillAction_NPC_BLAZING_ERUPTION::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BLUECASTING, level / 16);
+    source->LaunchEffect(EF_BLUECASTING, level / 16);
   }
 }
 
@@ -3247,7 +3217,7 @@ void CSkillAction_NPC_BLAZING_ERUPTION::OnSkillEffect(int level, CGameActor* sou
   if (source) {
     g_effectMgr->Spawn(source->render.accountId, EF_TETRA_VORTEX_FIRE_GROUND, vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
     g_effectMgr->Spawn(source->render.accountId, EF_TETRA_VORTEX_FIRE_EXP, vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_VOLCANO, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
+    source->LaunchEffect(EF_VOLCANO, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
     const vector3d& listener = g_modeMgr.GetGameMode()->scene->player->placement.position;
     const vector3d position = {target->placement.position.x - listener.x, 0.0f, target->placement.position.z - listener.z};
     g_soundMgr->PlayWave("effect\\NPC_BLAZING_ERUPTION.wav", position.x, position.y, position.z, 250, 40, 1.0f, 0);
@@ -3258,7 +3228,7 @@ void CSkillAction_NPC_BLAZING_ERUPTION::OnSkillEffect(int level, CGameActor* sou
 // FUNCTION: fn_08521
 void CSkillAction_NPC_BLOCK_SEAL::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL, level / 16);
+    source->LaunchEffect(EF_BEGINSPELL, level / 16);
   }
 }
 
@@ -3304,7 +3274,7 @@ int CSkillAction_HN_DOUBLEBOWLINGBASH::GetSkillAttackMotion() {
 // FUNCTION: fn_08526
 void CSkillAction_HN_DOUBLEBOWLINGBASH::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL, level / 16);
+    source->LaunchEffect(EF_BEGINSPELL, level / 16);
   }
 }
 
@@ -3321,7 +3291,7 @@ void CSkillAction_HN_DOUBLEBOWLINGBASH::OnSkillEffect(int level, CGameActor* sou
 // FUNCTION: fn_08528
 void CSkillAction_HN_DOUBLEBOWLINGBASH::OnSkillDamage(CGameActor* source, CGameActor* target, int hitIndex) {
   if (target) {
-    static_cast<CAbleToMakeEffect*>(target)->LaunchEffect(EF_BOWLINGBASH, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
+    target->LaunchEffect(EF_BOWLINGBASH, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
   }
 }
 
@@ -3335,7 +3305,7 @@ int CSkillAction_HN_MEGA_SONIC_BLOW::GetSkillAttackMotion() {
 // FUNCTION: fn_08530
 void CSkillAction_HN_MEGA_SONIC_BLOW::OnSkillEffect(int level, CGameActor* source, CGameActor* target) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_SONICBLOW, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
+    source->LaunchEffect(EF_SONICBLOW, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
     CEffectMgr* effects = g_effectMgr;
     effects->Spawn(source->render.accountId, CEZ2STREffectMgr::GetInstance()->EffectId("mega_sonic_blow"), vector3d{0.0f, 0.0f, 0.0f}, 0, -1, 0, 0);
   }
@@ -3351,7 +3321,7 @@ int CSkillAction_HN_SHIELD_CHAIN_RUSH::GetSkillAttackMotion() {
 // FUNCTION: fn_08532
 void CSkillAction_HN_SHIELD_CHAIN_RUSH::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL6, level / 16);
+    source->LaunchEffect(EF_BEGINSPELL6, level / 16);
   }
 }
 
@@ -3374,7 +3344,7 @@ int CSkillAction_HN_SPIRAL_PIERCE_MAX::GetSkillAttackMotion() {
 // FUNCTION: fn_08535
 void CSkillAction_HN_SPIRAL_PIERCE_MAX::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_PIERCEBODY, level / 16);
+    source->LaunchEffect(EF_PIERCEBODY, level / 16);
   }
 }
 
@@ -3412,7 +3382,7 @@ bool CSkillAction_HN_METEOR_STORM_BUSTER::KeepSkillAttackMotion(int argument) {
 // FUNCTION: fn_08538
 void CSkillAction_HN_METEOR_STORM_BUSTER::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL3, level / 16);
+    source->LaunchEffect(EF_BEGINSPELL3, level / 16);
   }
 }
 
@@ -3456,7 +3426,7 @@ int CSkillAction_HN_JUPITEL_THUNDER_STORM::GetSkillAttackMotion() {
 // FUNCTION: fn_08543
 void CSkillAction_HN_JUPITEL_THUNDER_STORM::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL5, level / 16);
+    source->LaunchEffect(EF_BEGINSPELL5, level / 16);
   }
 }
 
@@ -3464,7 +3434,7 @@ void CSkillAction_HN_JUPITEL_THUNDER_STORM::OnSkillCast(int level, CGameActor* s
 // FUNCTION: fn_08544
 void CSkillAction_HN_JUPITEL_THUNDER_STORM::OnSkillEffect(int level, CGameActor* source, CGameActor* target) {
   if (source && target) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
+    source->LaunchEffect(EF_BEGINSPELL, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
     g_effectMgr->Spawn(source->render.accountId, EF_HN_JUPITEL_THUNDER_STORM, source->placement.position, target->render.accountId, level, 0, 0);
   }
 }
@@ -3488,7 +3458,7 @@ void CSkillAction_HN_JACK_FROST_NOVA::OnSkillCast(int level, CGameActor* source)
     return;
   }
 
-  static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_NEW_FROSTMISTY, level / 16);
+  source->LaunchEffect(EF_NEW_FROSTMISTY, level / 16);
   CEffectMgr* effects = g_effectMgr;
   CEffect* effect = effects->Spawn(
     source->render.accountId, g_serviceOptions.Get(TT_MIN_EFFECT_ON_OFF) ? EF_MINEFFECT_JACKFROST_CAST : EF_NEW_JACKFROST_CAST, vector3d{0.0f, 0.0f, 0.0f}, 0,
@@ -3550,7 +3520,7 @@ int CSkillAction_HN_HELLS_DRIVE::GetSkillAttackMotion() {
 // FUNCTION: fn_08553
 void CSkillAction_HN_HELLS_DRIVE::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_NEW_EARTHDRIVE_CAST, level / 16);
+    source->LaunchEffect(EF_NEW_EARTHDRIVE_CAST, level / 16);
   }
 }
 
@@ -3632,8 +3602,8 @@ bool CSkillAction_HN_GROUND_GRAVITATION::KeepSkillAttackMotion(int argument) {
 // FUNCTION: fn_08557
 void CSkillAction_HN_GROUND_GRAVITATION::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_ENHANCE, level / 16);
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL, level / 16);
+    source->LaunchEffect(EF_ENHANCE, level / 16);
+    source->LaunchEffect(EF_BEGINSPELL, level / 16);
   }
 }
 
@@ -3677,7 +3647,7 @@ int CSkillAction_HN_NAPALM_VULCAN_STRIKE::GetSkillAttackMotion() {
 // FUNCTION: fn_08561
 void CSkillAction_HN_NAPALM_VULCAN_STRIKE::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL6, level / 16);
+    source->LaunchEffect(EF_BEGINSPELL6, level / 16);
   }
 }
 
@@ -3700,7 +3670,7 @@ int CSkillAction_HN_BREAKINGLIMIT::GetSkillAttackMotion() {
 // FUNCTION: fn_08564
 void CSkillAction_HN_BREAKINGLIMIT::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL_RING_WHITE, level / 16);
+    source->LaunchEffect(EF_BEGINSPELL_RING_WHITE, level / 16);
   }
 }
 
@@ -3747,7 +3717,7 @@ int CSkillAction_HN_RULEBREAK::GetSkillAttackMotion() {
 // FUNCTION: fn_08570
 void CSkillAction_HN_RULEBREAK::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL_RING_WHITE, level / 16);
+    source->LaunchEffect(EF_BEGINSPELL_RING_WHITE, level / 16);
   }
 }
 
@@ -3835,7 +3805,7 @@ struct EfstActionRegistration {
 
 struct SkillActionRegistration {
   // INLINED
-  __forceinline SkillActionRegistration(int skillId, std::function<CSkillAction*()> factory) {
+  SkillActionRegistration(int skillId, std::function<CSkillAction*()> factory) {
     CSkillActionMgr::GetInstance()->RegisterSkillAction(skillId, factory);
   }
 };

@@ -71,71 +71,6 @@ bool WriteLogLine(LogWriter* writer, const char* format, ...) {
   return true;
 }
 
-// INLINED
-static __forceinline void DecodeText(char* text) {
-  int key = text[1];
-  key *= 3;
-  text[2] = static_cast<char>((key + 0x65) ^ text[2]);
-  ++key;
-  key *= 3;
-  text[3] = static_cast<char>((key + 0x65) ^ text[3]);
-  ++key;
-  const int length = (static_cast<unsigned char>(text[2]) << 8) | static_cast<unsigned char>(text[3]);
-
-  for (int index = 0; index < length; ++index) {
-    key *= 3;
-    text[index] = static_cast<char>((key + 0x65) ^ text[index + 4]);
-    ++key;
-  }
-  text[length] = '\0';
-}
-
-// INLINED
-static __forceinline int FindTextSlot() {
-  int slot = 0;
-  const DWORD threadId = GetCurrentThreadId();
-  for (int index = 1; index < 20; ++index) {
-    if (g_logTextThreadIds[index] == threadId) {
-      slot = index;
-      break;
-    }
-  }
-  if (slot == 0 && g_logTextSlotCount < 19) {
-    g_logTextThreadIds[++g_logTextSlotCount] = threadId;
-    slot = g_logTextSlotCount;
-  }
-  return slot;
-}
-
-// INLINED
-static __forceinline void EncodeText(char* output) {
-  char plain[2048];
-  lstrcpynA(plain, output, sizeof(plain));
-  const int length = lstrlenA(plain);
-  if (length != 0) {
-    int out = 4;
-    output[0] = 1;
-    int key = reinterpret_cast<std::uintptr_t>(plain) & 0xFF;
-    output[1] = static_cast<char>(key);
-    key *= 3;
-    const int lengthKey = key + 0x65;
-    ++key;
-    key *= 3;
-    const int lowKey = key + 0x65;
-    ++key;
-    for (int index = 0; index < length; ++index) {
-      key *= 3;
-      output[out] = static_cast<char>((key + 0x65) ^ plain[index]);
-      ++key;
-      ++out;
-    }
-    output[out] = '\0';
-    const int written = out - 4;
-    output[2] = static_cast<char>(written >> 8 ^ lengthKey);
-    output[3] = static_cast<char>(written ^ lowKey);
-  }
-}
-
 // OFFSET: 0x00E939A0
 // FUNCTION: fn_52938
 int IsWindowSlotActive(unsigned int slot) {
@@ -156,13 +91,68 @@ char* DecodeThreadText(char* text) {
     return text;
   }
 
-  DecodeText(text);
+  {
+  int key = text[1];
+  key *= 3;
+  text[2] = static_cast<char>((key + 0x65) ^ text[2]);
+  ++key;
+  key *= 3;
+  text[3] = static_cast<char>((key + 0x65) ^ text[3]);
+  ++key;
+  const int length = (static_cast<unsigned char>(text[2]) << 8) | static_cast<unsigned char>(text[3]);
 
-  const int slot = FindTextSlot();
+  for (int index = 0; index < length; ++index) {
+    key *= 3;
+    text[index] = static_cast<char>((key + 0x65) ^ text[index + 4]);
+    ++key;
+  }
+  text[length] = '\0';
+  }
+
+  int slot = 0;
+  {
+  const DWORD threadId = GetCurrentThreadId();
+  for (int index = 1; index < 20; ++index) {
+    if (g_logTextThreadIds[index] == threadId) {
+      slot = index;
+      break;
+    }
+  }
+  if (slot == 0 && g_logTextSlotCount < 19) {
+    g_logTextThreadIds[++g_logTextSlotCount] = threadId;
+    slot = g_logTextSlotCount;
+  }
+  }
   char* previous = g_logTextSlots[slot];
   g_logTextSlots[slot] = text;
   if (previous != nullptr && previous != text && *text != 1 && *previous != 1) {
-    EncodeText(previous);
+    {
+    char plain[2048];
+    lstrcpynA(plain, previous, sizeof(plain));
+    const int length = lstrlenA(plain);
+    if (length != 0) {
+      int out = 4;
+      previous[0] = 1;
+      int key = reinterpret_cast<std::uintptr_t>(plain) & 0xFF;
+      previous[1] = static_cast<char>(key);
+      key *= 3;
+      const int lengthKey = key + 0x65;
+      ++key;
+      key *= 3;
+      const int lowKey = key + 0x65;
+      ++key;
+      for (int index = 0; index < length; ++index) {
+        key *= 3;
+        previous[out] = static_cast<char>((key + 0x65) ^ plain[index]);
+        ++key;
+        ++out;
+      }
+      previous[out] = '\0';
+      const int written = out - 4;
+      previous[2] = static_cast<char>(written >> 8 ^ lengthKey);
+      previous[3] = static_cast<char>(written ^ lowKey);
+    }
+    }
   }
   return text;
 }
@@ -175,7 +165,23 @@ __declspec(noinline) char* DecodeNarrowText(char* text) {
     EnterCriticalSection(lock);
   }
   if (text != nullptr && *text == 1) {
-    DecodeText(text);
+    {
+    int key = text[1];
+    key *= 3;
+    text[2] = static_cast<char>((key + 0x65) ^ text[2]);
+    ++key;
+    key *= 3;
+    text[3] = static_cast<char>((key + 0x65) ^ text[3]);
+    ++key;
+    const int length = (static_cast<unsigned char>(text[2]) << 8) | static_cast<unsigned char>(text[3]);
+
+    for (int index = 0; index < length; ++index) {
+      key *= 3;
+      text[index] = static_cast<char>((key + 0x65) ^ text[index + 4]);
+      ++key;
+    }
+    text[length] = '\0';
+    }
   }
   if (lock->initialized != 0) {
     LeaveCriticalSection(lock);
@@ -402,4 +408,85 @@ void Rc4Crypt(Rc4State* key, unsigned int length, const unsigned char* input, un
 
   key->x = x;
   key->y = y;
+}
+
+// OFFSET: 0x00E8CF10
+// FUNCTION: fn_25497
+void Concurrency::details::Resource::Relocate() {
+  if (this->allocation == nullptr) {
+    return;
+  }
+
+  unsigned int* target;
+  do {
+    const unsigned int offset = this->size * (rand() % this->pages);
+    target = reinterpret_cast<unsigned int*>(static_cast<unsigned char*>(this->regionInfo.AllocationBase) + offset);
+  } while (this->allocation == target);
+
+  ScopedTimerLock guard(this->lock);
+  if (this->Unprotect()) {
+    if (target != nullptr) {
+      memcpy(target, this->allocation, this->size);
+      this->allocation = target;
+    }
+    this->Protect();
+  }
+}
+
+// OFFSET: 0x00E88720
+// FUNCTION: fn_25450
+void Concurrency::details::Resource::RestoreChecksum() {
+  ScopedTimerLock guard(this->lock);
+
+  if (this->mode != 0) {
+    if (this->initialized == 0 || this->allocation == nullptr) {
+      return;
+    }
+    if (
+      this->allocation[this->seed % this->regionSize] ==
+      (reinterpret_cast<unsigned int>(this->regionInfo.AllocationBase) / this->seed ^ this->allocation[(this->seed + 8) % this->regionSize])
+    ) {
+      return;
+    }
+    if (!this->Unprotect()) {
+      return;
+    }
+    this->allocation[this->seed % this->regionSize] =
+      reinterpret_cast<unsigned int>(this->regionInfo.AllocationBase) / this->seed ^ this->allocation[(this->seed + 8) % this->regionSize];
+    this->Protect();
+  } else {
+    if (this->initialized == 0 || this->allocation == nullptr) {
+      return;
+    }
+    if (this->allocation[0] == (reinterpret_cast<unsigned int>(this->regionInfo.AllocationBase) / this->seed ^ this->allocation[1])) {
+      return;
+    }
+    if (!this->Unprotect()) {
+      return;
+    }
+    this->allocation[0] = reinterpret_cast<unsigned int>(this->regionInfo.AllocationBase) / this->seed ^ this->allocation[1];
+    this->Protect();
+  }
+}
+
+// OFFSET: 0x00E90470
+// FUNCTION: fn_25504
+int CreateResource(int key, int mode) {
+  if (g_resourceState == nullptr) {
+    g_resourceState = new Concurrency::details::ResourceManager;
+    if (g_resourceState == nullptr) {
+      return 0;
+    }
+  }
+
+  Concurrency::details::Resource* resource = new Concurrency::details::Resource(mode);
+  if (resource == nullptr) {
+    if (g_logContext != nullptr) {
+      WriteLogLine(&g_logContext->writer, DecodeThreadText(g_versionLogMessage));
+    }
+    return 0;
+  }
+
+  g_resourceState->AddResource(key, resource);
+  return 1;
 }

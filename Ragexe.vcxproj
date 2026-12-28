@@ -478,6 +478,10 @@
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Actors\PlayerNameDictionary.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Actors_PlayerNameDictionary.cpp.obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="Source\Contents\Actors\PlayerNameDictionaryEntry.cpp">
+      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)Source_Contents_Actors_PlayerNameDictionaryEntry.cpp.obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="Source\Contents\Actors\Resources\BodyResources.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Actors_Resources_BodyResources.cpp.obj</ObjectFileName>
@@ -1737,10 +1741,6 @@
     <ClCompile Include="Source\Contents\Sprites\SpriteRobe.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Sprites\SpriteRobe.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Contents_Sprites_SpriteRobe.cpp.obj</ObjectFileName>
-    </ClCompile>
-    <ClCompile Include="Source\Contents\Sprites\SpriteRobeCommands.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Contents\Sprites\SpriteRobeCommands.cpp.h" %(AdditionalOptions)</AdditionalOptions>
-      <ObjectFileName>$(IntDir)Source_Contents_Sprites_SpriteRobeCommands.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Contents\Sprites\SpriteShadow.cpp">
       <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\BasicExcel" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
@@ -4543,7 +4543,6 @@
     <ClInclude Include="Source\Linkage\Source\Contents\Sprites\SpriteLayerDrawing.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Sprites\SpriteRidingOffset.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Sprites\SpriteRobe.cpp.h" />
-    <ClInclude Include="Source\Linkage\Source\Contents\Sprites\SpriteRobeCommands.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Store\MCStoreInfoBackup.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Store\MCStoreInfoBackupAsyncWork.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Contents\Tables\ForbiddenWords.cpp.h" />
@@ -4836,6 +4835,7 @@
     <ClInclude Include="Source\Render\DeviceContext\DCBitmap.h" />
     <ClInclude Include="Source\Render\DeviceContext\DCSurface.h" />
     <ClInclude Include="Source\Render\DeviceContext\DeviceContext.h" />
+    <ClInclude Include="Source\Render\DeviceContext\RenderSystemHolder.h" />
     <ClInclude Include="Source\Render\Drawing\BitmapDrawing.h" />
     <ClInclude Include="Source\Render\Drawing\BlendColor.h" />
     <ClInclude Include="Source\Render\Drawing\SpriteGeometry.h" />
@@ -4963,6 +4963,7 @@
     <ClInclude Include="Source\UI\CashEmotion\UICashEmotionListWnd.h" />
     <ClInclude Include="Source\UI\CashEmotion\UICashEmotionMiniWnd.h" />
     <ClInclude Include="Source\UI\CashEmotion\UICashEmotionPack.h" />
+    <ClInclude Include="Source\UI\CashEmotion\UICashEmotionPackDerived.h" />
     <ClInclude Include="Source\UI\CashEmotion\UICashEmotionPiece.h" />
     <ClInclude Include="Source\UI\CashEmotion\UICashEmotionSprBtn.h" />
     <ClInclude Include="Source\UI\CashShop\UICashShopWnd.h" />

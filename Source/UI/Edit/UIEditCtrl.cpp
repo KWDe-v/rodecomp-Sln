@@ -164,15 +164,6 @@ static void SetEditBackground(UIEditCtrl& edit, int red, int green, int blue) {
   edit.Invalidate();
 }
 
-// INLINED
-static __forceinline void SetEditMaximum(UIEditCtrl& edit, int value) {
-  edit.maximum = value;
-  if (edit.maximum > 361) {
-    edit.maximum = 361;
-  }
-
-  edit.text.reserve(edit.maximum);
-}
 
 // OFFSET: 0x0084F860
 // FUNCTION: fn_10662
@@ -181,7 +172,14 @@ UIEditCtrl::UIEditCtrl(const UIEditCtrl& other) : UIWindow(0) {
   SetEditTooltip(*this, other.tooltip.c_str());
   SetEditDisabled(*this, other.disabled);
   this->preserveInput = other.preserveInput;
-  SetEditMaximum(*this, other.maximum);
+  [](UIEditCtrl& edit, int value) {
+  edit.maximum = value;
+  if (edit.maximum > 361) {
+    edit.maximum = 361;
+  }
+
+  edit.text.reserve(edit.maximum);
+  }(*this, other.maximum);
   this->text = other.text;
   this->anchor = other.anchor;
   this->cursor = other.cursor;
@@ -200,7 +198,14 @@ UIEditCtrl::UIEditCtrl(const UIEditCtrl& other) : UIWindow(0) {
 // OFFSET: 0x0084FAE0
 // FUNCTION: fn_10663
 UIEditCtrl::UIEditCtrl() : UIWindow(0), borderRed(0), borderGreen(0), borderBlue(0), tooltip(""), disabled(0), preserveInput(0) {
-  SetEditMaximum(*this, 255);
+  [](UIEditCtrl& edit, int value) {
+  edit.maximum = value;
+  if (edit.maximum > 361) {
+    edit.maximum = 361;
+  }
+
+  edit.text.reserve(edit.maximum);
+  }(*this, 255);
   this->cursor = 0;
   this->anchor = 0;
   this->mask = 0;
@@ -1561,3 +1566,25 @@ bool UIEditCtrl3::ExtractItemLink(std::string& text, std::string& link, int& pos
 
   return true;
 }
+
+// OFFSET: 0x00853760
+// FUNCTION: fn_10741
+void UIEditCtrl_OldList::RecallHistory(int step) {
+  if (this->historyIndex == -1) {
+    return;
+  }
+
+  this->historyIndex += step;
+  if (this->historyIndex < 0) {
+    this->historyIndex = static_cast<int>(this->history.size()) - 1;
+  }
+
+  if (this->history.size() <= static_cast<std::size_t>(this->historyIndex)) {
+    this->historyIndex = 0;
+  }
+
+  this->SetText(this->history[this->historyIndex].c_str());
+  this->OnBeginEdit();
+  this->Invalidate();
+}
+

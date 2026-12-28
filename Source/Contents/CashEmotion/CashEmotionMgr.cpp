@@ -278,14 +278,6 @@ void CCashEmotionMgr::Shutdown() {
   }
 }
 
-// OFFSET: 0x00599020
-// FUNCTION: fn_02937
-void CCashEmotionMgr::HideSuggestions() {
-  if (ChatWindow()) {
-    ChatWindow()->ShowSuggestions(0);
-  }
-}
-
 // OFFSET: 0x00599040
 // FUNCTION: fn_02938
 void CCashEmotionMgr::RefreshCommands() {
@@ -801,7 +793,7 @@ static __forceinline int FindEmotionIdByName(CCashEmotionMgr* mgr, const char* n
 }
 
 // INLINED
-static __forceinline int
+static int
 RegisterSpecialEmotion(std::unordered_map<CashEmotionSpecial, int, CashEmotionSpecialHash>& specials, CashEmotionSpecial& type, int& emotionId) {
   auto [key, value] = std::tie(type, emotionId);
   specials.emplace(key, value);
@@ -907,7 +899,7 @@ bool CCashEmotionMgr::AddEmotion(int packId, int emotionId, const char* name, in
 
 // OFFSET: 0x0059BB20
 // FUNCTION: fn_48924
-__forceinline void CCashEmotionMgr::AddSearchKey(int packId, int emotionId, const char* key) {
+void CCashEmotionMgr::AddSearchKey(int packId, int emotionId, const char* key) {
   if (!key || std::strlen(key) == 0) {
     return;
   }
@@ -931,7 +923,13 @@ void CCashEmotionMgr::InsertEmotion(const int packId, const int emotionId, int a
   std::string name = FormatOwnedString("%s_%s", baseName, packName);
   this->AddEmotion(packId, emotionId, name.c_str(), actionIndex, frameIndex, actFile, sprFile);
 
-  this->AddSearchKey(packId, emotionId, name.c_str());
+  auto addSearchKey = [this](int packId, int emotionId, const char* key) {
+    if (!key || std::strlen(key) == 0) {
+      return;
+    }
+    this->m_searchIndex.try_emplace(key, packId, emotionId);
+  };
+  addSearchKey(packId, emotionId, name.c_str());
 
   if (std::strlen(baseName) > 1) {
     this->AddShortcut(baseName + 1, packId, emotionId);
@@ -1539,4 +1537,40 @@ int CCashEmotionMgr::InsertPackInfo(lua_State* state) {
   CCashEmotionMgr* manager = g_cashEmotionMgr;
   manager->AddPack(packId, name, price, startTime, endTime, period, saleBadge);
   return 1;
+}
+
+
+// OFFSET: 0x007CA8F0
+// FUNCTION: fn_09454
+void UICashEmotionPack::SetTitle(const char* title) {
+  if (title) {
+    this->m_title = title;
+  } else {
+    this->m_title.clear();
+  }
+
+  if (this->m_titleText) {
+    this->m_titleText->Show(!this->m_title.empty());
+  }
+}
+
+// OFFSET: 0x007CC870
+// FUNCTION: fn_09499
+UICashEmotionSprBtn::UICashEmotionSprBtn(UIWindow* target)
+    : UISpriteButton2(target), m_selected(false) {
+}
+
+// OFFSET: 0x007CCE10
+// FUNCTION: fn_09503
+void UICashEmotionSprBtn::SetSelected(bool selected) {
+  if (selected != this->m_selected) {
+    this->m_selected = selected;
+    this->Invalidate();
+  }
+}
+
+// OFFSET: 0x00865380
+// FUNCTION: fn_10924
+void UISpriteButton::SetActName(const char* name) {
+  this->actionName = name;
 }

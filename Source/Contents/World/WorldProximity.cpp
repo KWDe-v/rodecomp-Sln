@@ -57,13 +57,13 @@ void CWorld::UpdateGuildMasterApproach(std::function<bool()> isNearby) {
 
 // OFFSET: 0x00AC9390
 // FUNCTION: fn_46299
-__forceinline float CWorld::ActorCellKey(const CellFloatPos& cell) const {
+inline float CWorld::ActorCellKey(const CellFloatPos& cell) const {
   return static_cast<float>(this->terrain->width) * cell.z + cell.x;
 }
 
 // OFFSET: 0x00AC8A40
 // FUNCTION: fn_17678
-__declspec(noinline) bool CWorld::FindActorInCell(const float* position, std::function<bool(std::uint32_t)> predicate) const {
+bool CWorld::FindActorInCell(const float* position, std::function<bool(std::uint32_t)> predicate) const {
   const float key = static_cast<float>(this->terrain->width) * position[1] + position[0];
   const auto found = this->actorCells.find(key);
 
@@ -76,7 +76,7 @@ __declspec(noinline) bool CWorld::FindActorInCell(const float* position, std::fu
 }
 
 // INLINED
-__forceinline static bool IsGuildMasterActor(const std::list<CGameActor*>& actors, std::uint32_t aid) {
+inline static bool IsGuildMasterActor(const std::list<CGameActor*>& actors, std::uint32_t aid) {
   for (auto it = actors.begin(); it != actors.end(); ++it) {
     if ((*it)->render.accountId == aid) {
       CGameActor* actor = *it;
@@ -88,12 +88,6 @@ __forceinline static bool IsGuildMasterActor(const std::list<CGameActor*>& actor
   }
 
   return false;
-}
-
-// OFFSET: 0x00AC8BA0
-// FUNCTION: fn_17679
-__declspec(noinline) bool CWorld::IsGuildMaster(std::uint32_t aid) {
-  return IsGuildMasterActor(this->actors, aid);
 }
 
 // OFFSET: 0x00AC8750
@@ -228,7 +222,7 @@ bool WorldProximityRangeCallback::Invoke() {
 
 // OFFSET: 0x00AC9D50
 // FUNCTION: fn_17686
-__declspec(noinline) void CWorld::PcApproachToPlayer(std::uint32_t aid, const CellFloatPos& pos) {
+void CWorld::PcApproachToPlayer(std::uint32_t aid, const CellFloatPos& pos) {
   if (this->player && this->player->GetGdid() >= 1 && this->IsGuildMaster(aid)) {
     auto isNearby = [](const CellFloatPos& cell, const CellFloatPos& player, int range) {
       return std::fabs(cell.x - player.x) <= static_cast<float>(range) && std::fabs(cell.z - player.z) <= static_cast<float>(range);
@@ -252,7 +246,7 @@ void CWorld::PlayerMove(const float& x, const float& z) {
 
 // OFFSET: 0x00ACA9F0
 // FUNCTION: fn_17699
-__declspec(noinline) void CWorld::AddPcPos(std::uint32_t aid, const CellFloatPos& cell) {
+void CWorld::AddPcPos(std::uint32_t aid, const CellFloatPos& cell) {
   this->RemovePcPos(aid, false);
 
   this->RemovePcPosForMove(aid, false);
@@ -273,7 +267,7 @@ void CWorld::AddPcPosFromCell(std::uint32_t aid, const int* cell) {
 
 // OFFSET: 0x00ACABE0
 // FUNCTION: fn_17701
-__forceinline void CWorld::AddPcPosUnindexed(std::uint32_t aid, const CellFloatPos& cell) {
+inline void CWorld::AddPcPosUnindexed(std::uint32_t aid, const CellFloatPos& cell) {
   this->RemovePcPos(aid, false);
 
   this->RemovePcPosForMove(aid, false);

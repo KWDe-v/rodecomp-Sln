@@ -1268,16 +1268,6 @@ bool CGameMode::IsOverWeight(bool notify) {
   return false;
 }
 
-// OFFSET: 0x00CCFCF0
-// FUNCTION: fn_21247
-__declspec(noinline) void CGameMode::CompleteGuildMemberStatusLookup(std::uint32_t id, const std::string& text) {
-  auto it = this->guildMemberStatusCache.find(id);
-  if (it != this->guildMemberStatusCache.end()) {
-    this->SendMsg(MM_GUILD_MEMBER_STATUS_CHANGE, reinterpret_cast<int>(text.c_str()), it->second, 0, 0);
-    this->guildMemberStatusCache.erase(it);
-  }
-}
-
 // OFFSET: 0x00CD52F0
 // FUNCTION: fn_21279
 int CGameMode::GetSkillAttackRange(int id, int level) {
@@ -1400,14 +1390,6 @@ bool CGameMode::HasResurrectionItem() {
 
   item = g_session.LookupClientItem(25310, 0);
   return item.itemIndex > 0 && item.quantity > 0;
-}
-
-// OFFSET: 0x00CD5CD0
-// FUNCTION: fn_21287
-void CGameMode::SendMousePointerState(int value) {
-  if (this->mousePointer) {
-    this->mousePointer->SendMsg(nullptr, AM_HIDEMOUSE, value, 0, 0, 0, 0, 0);
-  }
 }
 
 // OFFSET: 0x00CECE00
@@ -1564,12 +1546,6 @@ bool CGameMode::IsActiveSkillEffectId(std::uint32_t id) {
   }
 
   return false;
-}
-
-// OFFSET: 0x00D07720
-// FUNCTION: fn_21582
-int CGameMode::IsExcludedSkillEffectId(std::uint32_t id) {
-  return id == 0x28 || id == 0x2A;
 }
 
 // OFFSET: 0x00D07740
@@ -1748,11 +1724,11 @@ bool CGameMode::ShowRestrictedNotice(int grade) {
 }
 
 int ConfirmGameModeAction96();
+
 // INLINED
 static __forceinline void PushChatNotice(const char* text, int color, int type) {
   g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), color, type, 0, 0);
 }
-
 // INLINED
 static __forceinline char* CopyText(char* destination, const char* source) {
   return std::strcpy(destination, source);
@@ -5912,16 +5888,6 @@ void CGameMode::AddSceneObject(CGameObject* object) {
   }
 }
 
-// OFFSET: 0x00CED2E0
-// FUNCTION: fn_21365
-void CGameMode::SendMousePointerPosition(float x, float y, int value) {
-  float position[2];
-  position[0] = x;
-  position[1] = y;
-  const std::intptr_t address = reinterpret_cast<std::intptr_t>(position);
-  this->mousePointer->SendMsg(nullptr, AM_SETPOSMOUSE, address, value, 0, 0, 0, 0);
-}
-
 // OFFSET: 0x00CED330
 // FUNCTION: fn_21366
 void ShowCurrentMapName() {
@@ -6028,25 +5994,6 @@ void CGameMode::LaunchBulletSpriteEffect(const vector3d* position, int actorId, 
   }
 }
 
-// OFFSET: 0x00CE8F10
-// FUNCTION: fn_21344
-void CGameMode::RecordWhisper(const void* info, const unsigned char* data) {
-  if (Replay::Instance().state != REPLAY_STATE_RECORDING) {
-    return;
-  }
-
-  if (Replay::Instance().header.options.recordRestricted == 0) {
-    return;
-  }
-
-  GameModeReplayPacket packet;
-  packet.header = ReplayUiRecordHeader(REPLAY_UI_WHISPER);
-  packet.length = 0xFE;
-  std::memcpy(&packet.info, info, sizeof(packet.info));
-  std::memcpy(packet.data, data, sizeof(packet.data));
-  Replay::Instance().Record(packet.length, &packet, REPLAY_PACKET_TIME_CURRENT, 0);
-}
-
 // OFFSET: 0x00CDFAF0
 // FUNCTION: fn_21325
 void CGameMode::IgnorePacket() {
@@ -6075,25 +6022,6 @@ struct GameModeMessageRecord {
 #pragma pack(pop)
 
 static_assert(sizeof(GameModeMessageRecord) == 0x16);
-// OFFSET: 0x00CE8FC0
-// FUNCTION: fn_21345
-bool CGameMode::RecordReplayMessage(int message, int value, int first, int second) {
-  if (Replay::Instance().state != REPLAY_STATE_RECORDING || message != 0x45 || value != TARGET_SELECTION_SKILL_CAPTURE) {
-    return false;
-  }
-
-  GameModeMessageRecord record;
-  record.header = ReplayUiRecordHeader(REPLAY_UI_MODE_MESSAGE);
-  record.length = sizeof(GameModeMessageRecord);
-  record.message = 0x45;
-  record.value = TARGET_SELECTION_SKILL_CAPTURE;
-  record.first = first;
-  record.second = second;
-
-  Replay::Instance().Record(record.length, &record, REPLAY_PACKET_TIME_CURRENT, 0);
-  return true;
-}
-
 // OFFSET: 0x00CED260
 // FUNCTION: fn_21364
 void CGameMode::UpdateReplayActionSpeeds() {
@@ -6112,20 +6040,6 @@ int ConfirmGameModeAction96() {
     return 0;
   }
   g_modeMgr.currentMode->SendMsg(MM_COMMAND_PET, 1, 0, 0, 0);
-  return 0;
-}
-
-// OFFSET: 0x00CF1060
-// FUNCTION: fn_21425
-std::uint32_t CGameMode::StopReplayRecording() {
-  if (Replay::Instance().state == REPLAY_STATE_RECORDING) {
-    Replay::Instance().SetState(REPLAY_STATE_IDLE);
-    Replay::Instance().UpdateDuration();
-    const std::uint32_t duration = Replay::Instance().Duration();
-    Replay::Instance().CloseFile();
-    return duration;
-  }
-
   return 0;
 }
 
@@ -7567,7 +7481,7 @@ void CGameMode::OpenWordDisplay(CGameActor* actor) {
 
 // OFFSET: 0x00CF0250
 // FUNCTION: fn_49238
-__forceinline UIBroadcastBalloon* CGameMode::EnsureNoticeBalloon() {
+UIBroadcastBalloon* CGameMode::EnsureNoticeBalloon() {
   if (!this->noticeBalloon) {
     this->noticeBalloon = new UIBroadcastBalloon();
     this->noticeBalloon->SetSize(g_renderer->viewport.width, 50);
@@ -7585,7 +7499,13 @@ void CGameMode::ShowNoticeBalloon(const std::vector<std::string>* lines) {
     return;
   }
 
-  UIBroadcastBalloon* balloon = this->EnsureNoticeBalloon();
+  if (!this->noticeBalloon) {
+    this->noticeBalloon = new UIBroadcastBalloon();
+    this->noticeBalloon->SetSize(g_renderer->viewport.width, 50);
+    this->noticeBalloon->Move(0, ScaleByScreenHeight(130));
+    g_windowMgr.AddRenderedFront(this->noticeBalloon);
+  }
+  UIBroadcastBalloon* balloon = this->noticeBalloon;
   if (!balloon) {
     return;
   }
@@ -8950,7 +8870,7 @@ void CGameMode::ReceiveSkillUpdate(
 
 // OFFSET: 0x00CD0360
 // FUNCTION: fn_46334
-__forceinline bool CGameMode::HasDifferentBalloonActor(std::uint32_t id) const {
+bool CGameMode::HasDifferentBalloonActor(std::uint32_t id) const {
   return this->balloonActorId != id && this->balloonActorId != 0;
 }
 
@@ -8962,7 +8882,7 @@ void CGameMode::ShowActorNameBalloon(std::uint32_t id) {
   }
 
   std::uint32_t& actorId = this->balloonActorId;
-  if (this->HasDifferentBalloonActor(id)) {
+  if (this->balloonActorId != id && this->balloonActorId != 0) {
     this->balloonActorId = id;
     this->isNameBalloonPlaced = 1;
     return;
@@ -9223,10 +9143,6 @@ int CGameMode::ProcessMousePick(int result, ActorPickInfo* pick) {
 #include "Contents/World/WorldModelView.h"
 #include "Contents/World/WorldTerrainPicking.h"
 
-// INLINED
-static __forceinline const TerrainHeightCell* GroundCellAt(C3dAttr* terrain, int column, int row) {
-  return terrain->CellAt(column, row);
-}
 
 // OFFSET: 0x00CE0210
 // FUNCTION: fn_21329
@@ -9426,7 +9342,7 @@ int CGameMode::ProcessGroundClick(int result) {
             g_groundOverlayB = pickedRow;
             g_groundOverlaySkip = skip;
             int color;
-            const TerrainHeightCell* cell = GroundCellAt(this->scene->terrain, pickedColumn, pickedRow);
+            const TerrainHeightCell* cell = this->scene->terrain->CellAt(pickedColumn, pickedRow);
             if (!cell || cell->type == TERRAIN_CELL_BLOCKED) {
               color = 0xFEFF0000;
               skip = 1;
@@ -9455,7 +9371,7 @@ int CGameMode::ProcessGroundClick(int result) {
           }
 
           bool findClosest = true;
-          const TerrainHeightCell* cell = GroundCellAt(this->scene->terrain, pickedColumn, pickedRow);
+          const TerrainHeightCell* cell = this->scene->terrain->CellAt(pickedColumn, pickedRow);
           const int destinationRow = row;
           if (
             cell && cell->type != TERRAIN_CELL_BLOCKED && cell->type != TERRAIN_CELL_CLIFF &&
@@ -9964,28 +9880,24 @@ struct TalkNamePacket {
 static_assert(sizeof(TalkWhisperSettingPacket) == 0x1B);
 static_assert(sizeof(TalkCameraPacket) == 0xF);
 static_assert(sizeof(TalkSelectPacket) == 8);
-// INLINED
-static __forceinline void PrepareChatLog(CGameMode* mode, char* directory) {
-  mode->chatLogLines = 0;
-  int index = 0;
-  std::sprintf(directory, "%s\\Chat", g_applicationDirectory);
-  if (_access(directory, 0) == 0 || _mkdir(directory) == 0) {
-    std::sprintf(g_chatLogPath, "%s\\Chat\\Chat.txt", g_applicationDirectory);
-    if (_access(g_chatLogPath, 0) == 0) {
-      do {
-        ++index;
-        std::sprintf(g_chatLogPath, "%s\\Chat\\Chat%03d.txt", g_applicationDirectory, index);
-      } while (_access(g_chatLogPath, 0) == 0);
-    }
-  }
-}
 
 // OFFSET: 0x00CD8650
 // FUNCTION: fn_46325
 void CGameMode::InitializeChatLog() {
   if (g_session.IsAdminSubMode(ADMIN_SUBMODE_PRIVILEGED) != 0) {
     char directory[2048];
-    PrepareChatLog(this, directory);
+    this->chatLogLines = 0;
+    int index = 0;
+    std::sprintf(directory, "%s\\Chat", g_applicationDirectory);
+    if (_access(directory, 0) == 0 || _mkdir(directory) == 0) {
+      std::sprintf(g_chatLogPath, "%s\\Chat\\Chat.txt", g_applicationDirectory);
+      if (_access(g_chatLogPath, 0) == 0) {
+        do {
+          ++index;
+          std::sprintf(g_chatLogPath, "%s\\Chat\\Chat%03d.txt", g_applicationDirectory, index);
+        } while (_access(g_chatLogPath, 0) == 0);
+      }
+    }
   }
 }
 
@@ -10046,7 +9958,18 @@ void CGameMode::ExecuteTalkType(int talkType, std::string* arguments) {
       CGameMode* mode = g_modeMgr.GetGameMode();
       if (g_session.IsAdminSubMode(ADMIN_SUBMODE_PRIVILEGED) != 0) {
         char directory[2048];
-        PrepareChatLog(mode, directory);
+        mode->chatLogLines = 0;
+        int index = 0;
+        std::sprintf(directory, "%s\\Chat", g_applicationDirectory);
+        if (_access(directory, 0) == 0 || _mkdir(directory) == 0) {
+          std::sprintf(g_chatLogPath, "%s\\Chat\\Chat.txt", g_applicationDirectory);
+          if (_access(g_chatLogPath, 0) == 0) {
+            do {
+              ++index;
+              std::sprintf(g_chatLogPath, "%s\\Chat\\Chat%03d.txt", g_applicationDirectory, index);
+            } while (_access(g_chatLogPath, 0) == 0);
+          }
+        }
       }
       std::sprintf(text, "Chatting Auto Save Start..");
     } else {
@@ -10955,24 +10878,24 @@ void CGameMode::ExecuteTalkType(int talkType, std::string* arguments) {
   }
 }
 
+
+
 // INLINED
-static __forceinline void FormatArrowTooltip(std::string& extra, std::uint32_t& color) {
+static void FormatArrowTooltip(std::string& extra, std::uint32_t& color) {
   ITEM_INFO item = g_session.LookupClientItemByIdentity(g_session.equippedArrowIndex);
   if (item.itemIndex > 0) {
     extra = static_cast<const std::string&>(FormatOwnedString("%s : %d", item.DisplayName(0).c_str(), item.quantity));
     color = 0xFABEBE;
   }
 }
-
 // INLINED
-static __forceinline void FormatOverheatTooltip(std::string& extra) {
+static void FormatOverheatTooltip(std::string& extra) {
   if (timeGetTime() - g_session.overheatTick > 10000) {
     g_session.overheatLimitPoint = 0;
   } else if (g_session.overheatLimitPoint != 0) {
     extra = static_cast<const std::string&>(FormatOwnedString(LookupMessage(MSI_OVERHEAT_LIMIT_POINT), g_session.overheatLimitPoint));
   }
 }
-
 // OFFSET: 0x00CFE510
 // FUNCTION: fn_21434
 void CGameMode::ProcessStatusIconTooltip(int x, int y) {
@@ -11219,7 +11142,7 @@ void CGameMode::ShowMonsterTalk(CGameActor* actor, int job, int event, int skill
   if (std::strcmp(text, "") != 0) {
     actor->SendMsg(nullptr, AM_CHAT, reinterpret_cast<int>(text), 0, 0, 0, 0, 0);
     if (!g_serviceOptions.Get(TT_NOTALKMSG_ON_OFF) && !g_serviceOptions.Get(TT_NOTALKMSG2_ON_OFF)) {
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFAFAFA, 0, 0, 0);
+      PushChatNotice(text, 0xFAFAFA, 0);
     }
   }
 }
@@ -11240,7 +11163,7 @@ void PrintTimedChatTrace(const char* format, ...) {
   va_end(arguments);
   char text[1024] = {};
   StringFormat(text, sizeof(text), static_cast<std::size_t>(-1), "%s %s", stamp, message);
-  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, 0, 0, 0);
+  PushChatNotice(text, 0xFF, 0);
 }
 
 // OFFSET: 0x00CF0DB0
@@ -11251,7 +11174,7 @@ void PrintChatTrace(const char* format, ...) {
   va_start(arguments, format);
   _vsnprintf_s(text, _TRUNCATE, format, arguments);
   va_end(arguments);
-  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0x6E96FF, 0, 0, 0);
+  PushChatNotice(text, 0x6E96FF, 0);
 }
 
 #pragma pack(push, 1)

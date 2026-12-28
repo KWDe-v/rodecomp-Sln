@@ -54,7 +54,7 @@ private:
   /* 0004 */ CUIListBoxEx<T, D>* listBox;
 };
 
-template <> __declspec(noinline) void CUIListBox<AdventureGuide::CUISubTab>::SelectItem(CUIListItem* item);
+template <> void CUIListBox<AdventureGuide::CUISubTab>::SelectItem(CUIListItem* item);
 template <> AdventureGuide::CUISubTab* CUIListBox<AdventureGuide::CUISubTab>::AddNewItem();
 template <> AdventureGuide::CUITab* CUIListBox<AdventureGuide::CUITab>::AddNewItem();
 
@@ -201,13 +201,6 @@ void CUIListBoxExItemSelector<AdventureGuide::CUITabInfo, Guide_Intro::Contents>
     }
     listBox->onSelect(selectedItem, *node);
   }
-}
-
-// OFFSET: 0x009D8E30
-// FUNCTION: fn_14272
-CUIAdventureGuide::CUIAdventureGuide()
-    : background(nullptr), titleBar(nullptr), characterInfo(nullptr), titleText(nullptr), intro(nullptr), quest(nullptr), monster(nullptr), item(nullptr),
-      tabs(nullptr) {
 }
 
 template void CUIListBox<AdventureGuide::CUISubTab>::OnScroll(int position);
@@ -1082,7 +1075,7 @@ void CUIListBoxItemSelector::SetHighlightedEntry(CUIListItem* const& item) {
 // FUNCTION: fn_45710
 // OFFSET: 0x009DE600
 // FUNCTION: fn_45709
-template <class T> __forceinline bool CUIListBox<T>::SelectFirstItem() {
+template <class T> inline bool CUIListBox<T>::SelectFirstItem() {
   if (this->items.empty()) {
     return false;
   }
@@ -1279,19 +1272,9 @@ CUIMonster::~CUIMonster() = default;
 // FUNCTION: fn_14297
 CUIQuest::~CUIQuest() = default;
 
-// OFFSET: 0x009D8F50
-// FUNCTION: fn_14273
-__declspec(noinline) CUICharacterInfo::CUICharacterInfo() : CUIControl(), jobIcon(nullptr), level(nullptr), jobLevel(nullptr), name(nullptr) {
-}
-
-// OFFSET: 0x009D8FE0
-// FUNCTION: fn_14274
-__declspec(noinline) CUIIntro::CUIIntro() : CUIPage(), banner(nullptr), image(nullptr), contents(nullptr) {
-}
-
 // OFFSET: 0x009D9150
 // FUNCTION: fn_14276
-__declspec(noinline) CUIItemInfo::CUIItemInfo()
+CUIItemInfo::CUIItemInfo()
     : CUIListItem(), image(nullptr), nameText(nullptr), descriptionViewer(nullptr), optionsViewer(nullptr), sourcesViewer(nullptr), itemId(-1),
       type(TYPE_UNKNOWN_21), location(-1),
       description() {
@@ -1305,7 +1288,7 @@ CUIMonsterInfo::CUIMonsterInfo()
 
 // OFFSET: 0x009D9420
 // FUNCTION: fn_14280
-__declspec(noinline) CUIQuestInfo::CUIQuestInfo()
+CUIQuestInfo::CUIQuestInfo()
     : CUIListItem(), stampImage(nullptr), titleViewer(nullptr), linesViewer(nullptr), statusViewer(nullptr), title(), questId(0) {
 }
 
@@ -1850,7 +1833,7 @@ CUIFrameWnd* CreateAdventureGuide() {
 
 struct UIRegistration {
   // INLINED
-  __forceinline UIRegistration(int id, std::function<CUIFrameWnd*()> factory) {
+  inline UIRegistration(int id, std::function<CUIFrameWnd*()> factory) {
     Singleton<CUIRegisterMgr>::GetInstance()->Register(id, factory);
   }
 };

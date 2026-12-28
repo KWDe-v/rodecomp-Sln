@@ -64,6 +64,12 @@ inline std::_Tree_temp_node<std::allocator<std::_Tree_node<std::pair<UIWindow* c
   }
 }
 
+enum ControlSurfaceColor : std::uint32_t {
+  CONTROL_SURFACE_CLEAR = 0xFFFF00FF,
+  CONTROL_SURFACE_LIST_ITEM_SELECTED = 0xFFDECE,
+  CONTROL_SURFACE_LIST_ITEM_HIGHLIGHTED = 0xEF9C73,
+};
+
 enum ListItemState : int {
   LIST_ITEM_NORMAL = 0,
   LIST_ITEM_SELECTED = 1,
@@ -75,12 +81,6 @@ enum TabButtonState : int {
   TAB_BUTTON_SELECTED = 1,
   TAB_BUTTON_HOVER = 2,
 };
-
-// INLINED
-static __forceinline void SetOnDrag(CUIThumb* thumb, std::function<void(int)> handler) {
-  std::function<void(int)>& target = thumb->onDrag;
-  std::function<void(int)>(handler).swap(target);
-}
 
 // OFFSET: 0x009EEB00
 // FUNCTION: fn_51446
@@ -169,14 +169,6 @@ void CUIControl::OnMouseMove(int x, int y) {
   }
 }
 
-// OFFSET: 0x009EF6E0
-// FUNCTION: fn_14641
-void CUIControl::OnMouseHover(int x, int y) {
-  if (this->parent) {
-    this->parent->OnMouseHover(x + this->geometry.x, y + this->geometry.y);
-  }
-}
-
 // OFFSET: 0x009EF740
 // FUNCTION: fn_14643
 void CUIControl::ResetCursor(int x, int y) {
@@ -259,38 +251,6 @@ void CUIControl::LoadSkin(bool) {
 CUIVScrollBar::~CUIVScrollBar() {
 }
 
-// OFFSET: 0x009F2B70
-// FUNCTION: fn_14726
-void CUIVScrollBar::SetTotal(int value) {
-  this->total = std::max(1, value);
-  this->visible = std::min(this->visible, this->total);
-  this->maximum = this->total - this->visible;
-  this->Invalidate();
-}
-
-// OFFSET: 0x009F2E80
-// FUNCTION: fn_14732
-void CUIVScrollBar::SetVisible(int value) {
-  this->visible = std::min(value, this->total);
-  this->maximum = this->total - this->visible;
-  this->Invalidate();
-}
-
-// OFFSET: 0x009F2530
-// FUNCTION: fn_14716
-void CUIVScrollBar::SetPosition(int value) {
-  const int clamped = std::clamp(value, 0, this->maximum);
-  if (!this->dragging) {
-    this->position = clamped;
-  }
-  this->Show(this->total > this->visible);
-  this->UpdateThumb();
-  if (this->onChange) {
-    this->onChange(this->position);
-  }
-  this->Invalidate();
-}
-
 // OFFSET: 0x009F23B0
 // FUNCTION: fn_14709
 void CUIVScrollBar::OnLBtnDown(int, int y) {
@@ -305,7 +265,7 @@ void CUIVScrollBar::OnLBtnDown(int, int y) {
 // OFFSET: 0x009F0F00
 // FUNCTION: fn_14684
 void CUITab::Paint() {
-  this->ClearSurface(0xFFFF00FF);
+  this->ClearSurface(CONTROL_SURFACE_CLEAR);
 }
 
 // OFFSET: 0x009F2400
@@ -343,7 +303,7 @@ CUIVThumb::~CUIVThumb() = default;
 // OFFSET: 0x009EE080
 // FUNCTION: fn_14598
 void CUIHThumb::Paint() {
-  this->ClearSurface(0xFFFF00FF);
+  this->ClearSurface(CONTROL_SURFACE_CLEAR);
 
   if (this->resizable) {
     int x = 0;
@@ -431,26 +391,6 @@ void CUIVScrollBar::OnWheel(int value) {
   this->SetPosition(value > 0 ? this->position - this->step : this->step + this->position);
 }
 
-// OFFSET: 0x009F2A90
-// FUNCTION: fn_14724
-void CUIThumb::SetImages(const std::string& top, const std::string& middle, const std::string& bottom) {
-  this->resizable = 1;
-  this->topName = top;
-  this->middleName = middle;
-  this->bottomName = bottom;
-  this->LoadSkin(0);
-  this->Invalidate();
-}
-
-// OFFSET: 0x009F2B20
-// FUNCTION: fn_14725
-void CUIThumb::SetImage(const std::string& name) {
-  this->resizable = 0;
-  this->middleName = name;
-  this->LoadSkin(0);
-  this->Invalidate();
-}
-
 // OFFSET: 0x009F2BC0
 // FUNCTION: fn_14727
 void CUIVScrollBar::Show(int visible) {
@@ -478,7 +418,7 @@ void CUIVScrollBar::UpdateThumb() {
 // OFFSET: 0x009F2180
 // FUNCTION: fn_14707
 void CUIVScrollBar::Paint() {
-  this->ClearSurface(0xFFFF00FF);
+  this->ClearSurface(CONTROL_SURFACE_CLEAR);
 
   if (!this->background) {
     return;
@@ -514,28 +454,6 @@ void CUIVScrollBar::Resize(int width, int height) {
   this->trackLength = this->geometry.height - this->upButton->geometry.height - this->downButton->geometry.height;
 }
 
-// OFFSET: 0x009F28F0
-// FUNCTION: fn_14721
-void CUIVScrollBar::SetButtonImages(const std::string& up, const std::string& down) {
-  CBitmapRes* image = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(up));
-  if (image) {
-    this->upButton->Resize(image->image.width, image->image.height);
-    this->upButton->Move(0, 0);
-    this->upButton->SetImages(up, up, up, up);
-    this->upButton->Show(WINDOW_VISIBLE);
-  }
-
-  image = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(down));
-  if (image) {
-    this->downButton->Resize(image->image.width, image->image.height);
-    this->downButton->Move(0, this->geometry.height - image->image.height);
-    this->downButton->SetImages(down, down, down, down);
-    this->downButton->Show(WINDOW_VISIBLE);
-  }
-
-  this->Invalidate();
-}
-
 // OFFSET: 0x009F2A50
 // FUNCTION: fn_14723
 void CUIVScrollBar::SetTransparent(bool transparent) {
@@ -545,64 +463,16 @@ void CUIVScrollBar::SetTransparent(bool transparent) {
   this->thumb->transparent = transparent;
 }
 
-// OFFSET: 0x009F2BE0
-// FUNCTION: fn_14728
-void CUIVScrollBar::SetThumbImages(const std::string& top, const std::string& middle, const std::string& bottom) {
-  this->trackLength = this->geometry.height - this->downButton->geometry.height - this->upButton->geometry.height;
-  const int length = static_cast<int>((static_cast<float>(this->visible) / static_cast<float>(this->total)) * static_cast<float>(this->trackLength));
-  this->thumb->Resize(this->geometry.width, length > 1 ? length : 1);
-  this->thumb->Move(0, this->upButton->geometry.height);
-  this->thumb->Show(WINDOW_VISIBLE);
-
-  CUIThumb* bar = this->thumb;
-  bar->resizable = 1;
-  bar->topName = top;
-  bar->middleName = middle;
-  bar->bottomName = bottom;
-  bar->LoadSkin(0);
-  bar->Invalidate();
-  this->Invalidate();
-}
-
-// OFFSET: 0x009F2D00
-// FUNCTION: fn_14729
-void CUIVScrollBar::SetThumbImage(const std::string& name) {
-  this->trackLength = this->geometry.height - this->downButton->geometry.height - this->upButton->geometry.height;
-
-  CBitmapRes* image = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(name));
-  if (image) {
-    this->thumb->Resize(image->image.width, image->image.height);
-    this->thumb->Move(0, this->upButton->geometry.height);
-    this->thumb->Show(WINDOW_VISIBLE);
-
-    CUIThumb* bar = this->thumb;
-    bar->resizable = 0;
-    bar->middleName = name;
-    bar->LoadSkin(0);
-    bar->Invalidate();
-  }
-
-  this->Invalidate();
-}
-
 // OFFSET: 0x009F2E10
 // FUNCTION: fn_14730
 void CUIVScrollBar::SetThumbTooltip(const std::string& text) {
   this->thumb->tooltip = text;
 }
 
-// OFFSET: 0x009F2E40
-// FUNCTION: fn_14731
-void CUIVScrollBar::SetBackground(const std::string& name) {
-  this->backgroundName = name;
-  this->LoadSkin(0);
-  this->Invalidate();
-}
-
 // OFFSET: 0x009F2280
 // FUNCTION: fn_14708
 void CUIVThumb::Paint() {
-  this->ClearSurface(0xFFFF00FF);
+  this->ClearSurface(CONTROL_SURFACE_CLEAR);
 
   if (this->resizable) {
     int y = 0;
@@ -680,40 +550,6 @@ CUITabButton* CUITab::FindButton(UIWindow* page) {
   }
 
   return nullptr;
-}
-
-// OFFSET: 0x009F0F10
-// FUNCTION: fn_14685
-void CUITab::Select(CUITabButton* button) {
-  if (this->current == button) {
-    return;
-  }
-
-  if (!button) {
-    this->current = nullptr;
-    for (UIWindow* child : this->m_children) {
-      static_cast<CUITabButton*>(child)->SetSelected(false);
-    }
-  } else {
-    if (button->disabled) {
-      return;
-    }
-    if (this->onChanging && !this->onChanging(this->current, button)) {
-      return;
-    }
-
-    this->current = button;
-    for (UIWindow* child : this->m_children) {
-      if (this->current != child) {
-        static_cast<CUITabButton*>(child)->SetSelected(false);
-      }
-    }
-    this->current->SetSelected(true);
-  }
-
-  if (this->onChange) {
-    this->onChange(this->current);
-  }
 }
 
 // OFFSET: 0x009F0FF0
@@ -794,19 +630,6 @@ bool CUITab::SelectIndex(unsigned int index) {
   return true;
 }
 
-// OFFSET: 0x009F16F0
-// FUNCTION: fn_14695
-void CUITabButton::SetSelected(bool selected) {
-  this->SetState(selected);
-  if (this->page) {
-    this->page->Show(selected);
-  }
-  if (selected && this->onClick) {
-    this->onClick();
-  }
-  this->Invalidate();
-}
-
 // OFFSET: 0x009F1740
 // FUNCTION: fn_14696
 void CUITabButton::SetSkinColors(int normalColumn, int normalRow, int selectedColumn, int selectedRow, int borderColumn, int borderRow) {
@@ -849,7 +672,7 @@ void CUITabButton::LoadSkin(bool resolveSkin) {
 // OFFSET: 0x009F0780
 // FUNCTION: fn_14665
 void CUIStaticImage::Paint() {
-  this->ClearSurface(0xFFFF00FF);
+  this->ClearSurface(CONTROL_SURFACE_CLEAR);
 
   if (this->image == nullptr) {
     return;
@@ -1012,7 +835,7 @@ void CUITitleBar::CloseParent() {
 // OFFSET: 0x009EF860
 // FUNCTION: fn_14649
 void CUIImageButton::Paint() {
-  this->ClearSurface(0xFFFF00FF);
+  this->ClearSurface(CONTROL_SURFACE_CLEAR);
 
   CBitmapRes* image;
   if (this->disabled) {
@@ -1203,18 +1026,6 @@ void CUIListBox<AdventureGuide::CUITab>::LoadSkin(bool resolveSkin) {
   }
 }
 
-// OFFSET: 0x009F1D40
-// FUNCTION: fn_14703
-void CUIVScrollBar::PageUp() {
-  this->SetPosition(this->position - this->step);
-}
-
-// OFFSET: 0x009F1D60
-// FUNCTION: fn_14704
-void CUIVScrollBar::PageDown() {
-  this->SetPosition(this->position + this->step);
-}
-
 // OFFSET: 0x009F1D80
 // FUNCTION: fn_14705
 int CUIVScrollBar::PositionFromOffset(int offset) {
@@ -1238,7 +1049,7 @@ void CUIVScrollBar::SetHidden(int) {
 // OFFSET: 0x009EDF80
 // FUNCTION: fn_14597
 void CUIHScrollBar::Paint() {
-  this->ClearSurface(0xFFFF00FF);
+  this->ClearSurface(CONTROL_SURFACE_CLEAR);
 
   if (!this->background) {
     return;
@@ -1369,7 +1180,7 @@ void CUIProgressBar::Paint() {
   if (this->background) {
     this->DrawBitmap(0, 0, this->background, false);
   } else {
-    this->ClearSurface(0xFFFF00FF);
+    this->ClearSurface(CONTROL_SURFACE_CLEAR);
   }
 
   CBitmapRes* bar = this->bar;
@@ -1442,7 +1253,7 @@ void CUIRadioButton::OnLBtnDown(int, int) {
 // OFFSET: 0x009EA1B0
 // FUNCTION: fn_14514
 void CUIPadding::Paint() {
-  this->ClearSurface(0xFFFF00FF);
+  this->ClearSurface(CONTROL_SURFACE_CLEAR);
   this->FillRegion(0, 0, this->left, this->geometry.height, this->color);
   this->FillRegion(0, 0, this->geometry.width, this->top, this->color);
   this->FillRegion(this->geometry.width - this->right, 0, this->right, this->geometry.height, this->color);
@@ -1688,7 +1499,7 @@ void CUITextViewer::ScrollTo(int position) {
 // OFFSET: 0x009E9400
 // FUNCTION: fn_14503
 void CUIResizer::Paint() {
-  this->ClearSurface(0xFFFF00FF);
+  this->ClearSurface(CONTROL_SURFACE_CLEAR);
   if (this->image) {
     this->DrawBitmap(0, 0, this->image, false);
   }
@@ -2078,13 +1889,6 @@ void CUIStaticText::SetFont(const std::string& name) {
   this->UpdateText();
 }
 
-// OFFSET: 0x009F0E50
-// FUNCTION: fn_14680
-void CUIStaticText::SetText(std::string_view value) {
-  this->text.assign(value.data(), value.size());
-  this->UpdateText();
-}
-
 // OFFSET: 0x009F0E80
 // FUNCTION: fn_14681
 void CUIStaticText::SetTooltip(std::string_view value) {
@@ -2132,7 +1936,7 @@ void CUITabButton::ResizeToText(int padding) {
 void CUIStaticText::Paint() {
   constexpr int shadowOffset = 1;
   constexpr int outlineVerticalOffset = 1;
-  this->ClearSurface(0xFFFF00FF);
+  this->ClearSurface(CONTROL_SURFACE_CLEAR);
   if (this->displayText.size() == 0) {
     return;
   }
@@ -2157,7 +1961,7 @@ void CUIStaticText::Paint() {
 // OFFSET: 0x009F1320
 // FUNCTION: fn_14689
 void CUITabButton::Paint() {
-  this->ClearSurface(0xFFFF00FF);
+  this->ClearSurface(CONTROL_SURFACE_CLEAR);
   if (this->useSkinColors) {
     if (this->orientation == 1) {
       if (this->state == TAB_BUTTON_SELECTED) {
@@ -2238,7 +2042,7 @@ __forceinline CUIVThumb::CUIVThumb() : CUIThumb() {
 }
 
 // INLINED
-__forceinline CUIHThumb::CUIHThumb() : CUIVThumb() {
+CUIHThumb::CUIHThumb() : CUIVThumb() {
 }
 
 // OFFSET: 0x009EDBE0
@@ -2259,7 +2063,10 @@ void CUIHScrollBar::OnCreate(int, int) {
   if (!this->thumb) {
     this->thumb = new CUIHThumb();
     this->thumb->Show(WINDOW_HIDDEN);
-    SetOnDrag(this->thumb, [this](int value) { this->ScrollBy(value); });
+    [this](CUIThumb* thumb, std::function<void(int)> handler) {
+      std::function<void(int)>& target = thumb->onDrag;
+      std::function<void(int)>(handler).swap(target);
+    }(this->thumb, [this](int value) { this->ScrollBy(value); });
     this->AddChild(this->thumb);
   }
 }
@@ -2282,7 +2089,10 @@ void CUIVScrollBar::OnCreate(int, int) {
   if (!this->thumb) {
     this->thumb = new CUIVThumb();
     this->thumb->Show(WINDOW_HIDDEN);
-    SetOnDrag(this->thumb, [this](int value) { this->ScrollBy(value); });
+    [this](CUIThumb* thumb, std::function<void(int)> handler) {
+      std::function<void(int)>& target = thumb->onDrag;
+      std::function<void(int)>(handler).swap(target);
+    }(this->thumb, [this](int value) { this->ScrollBy(value); });
     this->AddChild(this->thumb);
   }
 }
@@ -2307,7 +2117,7 @@ CUIListItem::CUIListItem() : CUIControl(), images(), selected(LIST_ITEM_NORMAL),
 // OFFSET: 0x009F0110
 // FUNCTION: fn_14655
 void CUIListItem::Paint() {
-  this->ClearSurface(0xFFFF00FF);
+  this->ClearSurface(CONTROL_SURFACE_CLEAR);
   if (this->frozen) {
     if (this->disabledImage) {
       this->DrawBitmap(0, 0, this->disabledImage, false);
@@ -2315,10 +2125,10 @@ void CUIListItem::Paint() {
   } else if (!this->images[this->selected]) {
     switch (this->selected) {
     case LIST_ITEM_SELECTED:
-      this->ClearSurface(0xFFDECE);
+      this->ClearSurface(CONTROL_SURFACE_LIST_ITEM_SELECTED);
       break;
     case LIST_ITEM_HIGHLIGHTED:
-      this->ClearSurface(0xEF9C73);
+      this->ClearSurface(CONTROL_SURFACE_LIST_ITEM_HIGHLIGHTED);
       break;
     }
   } else {

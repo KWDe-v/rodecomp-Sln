@@ -3,6 +3,8 @@
 #include "UI/Window/UIEnums.h"
 #include "UI/Window/WindowId.h"
 #include "UI/Quest/UIQuestDisplay.h"
+#include "UI/Quest/UIRenewQuestUI.h"
+#include "UI/Quest/UIRenewQuestWnd.h"
 #include "Client/Input/Mouse.h"
 #include "Contents/Tables/MessageTable.h"
 #include "Contents/Quest/RenewQuestMgr.h"
@@ -288,3 +290,54 @@ UIQuestDisplay::UIQuestDisplay() : UIWindow(0) {
 // OFFSET: 0x00947A10
 // FUNCTION: fn_45796
 UIQuestDisplay::~UIQuestDisplay() = default;
+
+// OFFSET: 0x007F9070
+// FUNCTION: fn_09931
+UINpcSprWnd::UINpcSprWnd()
+    : UIWindow(0), m_mapName(), m_action(nullptr), m_sprite(nullptr), m_destinationX(0), m_destinationY(0) {
+  this->m_mapName.clear();
+}
+
+// OFFSET: 0x007F9820
+// FUNCTION: fn_09938
+void UINpcSprWnd::SetDestination(std::string mapName, int x, int y) {
+  this->m_mapName = mapName;
+  this->m_destinationX = x;
+  this->m_destinationY = y;
+}
+
+// OFFSET: 0x007FBF60
+// FUNCTION: fn_09966
+UIRenewQuestScrollBar::UIRenewQuestScrollBar() : UIScrollBar() {
+  this->arrowLength = 3;
+  this->thickness = 7;
+}
+
+// OFFSET: 0x00A659B0
+// FUNCTION: fn_16597
+RenewQuestUI::CUIQuestItem::CUIQuestItem()
+    : CUIListItem(), icon(nullptr), titleText(nullptr), descriptionText(nullptr), simpleViewCheckBox(nullptr), activeCheckBox(nullptr),
+      questType(RENEW_QUEST_LIST_PROGRESS), questId(0), pressed(0), baseX(0), baseY(0) {
+}
+
+// OFFSET: 0x00A65A70
+// FUNCTION: fn_16598
+RenewQuestUI::CUIQuestList::CUIQuestList() : CUIControl(), list(nullptr), type(RENEW_QUEST_LIST_PROGRESS) {
+}
+
+// OFFSET: 0x00A65AF0
+// FUNCTION: fn_16599
+CUIRenewQuestUI::CUIRenewQuestUI()
+    : tab(nullptr), checkBox(nullptr), filterLabel(nullptr), closeButton(nullptr), questLists(), searchBackground(nullptr), filterPanel(nullptr),
+      searchEdit(nullptr), searchButton(nullptr), filter(QUEST_FILTER_ALL), searchText(),
+      titleBar(nullptr), background(nullptr) {
+}
+
+// OFFSET: 0x00A65DB0
+// FUNCTION: fn_48398
+// OFFSET: 0x00A65F20
+// FUNCTION: fn_16603
+CUIRenewQuestUI::~CUIRenewQuestUI() {
+  g_windowMgr.CloseWindow(WID_RECOMMENDEDQUESTINFO);
+  g_windowMgr.CloseWindow(WID_ONGOINGQUESTINFO);
+}

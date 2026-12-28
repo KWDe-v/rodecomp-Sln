@@ -17,7 +17,7 @@
 
 class CUIListItem : public CUIControl {
 public:
-  __declspec(noinline) CUIListItem();
+  CUIListItem();
   ~CUIListItem() override;
 
   void OnLBtnDown(int x, int y) override;
@@ -29,7 +29,7 @@ public:
   virtual void SetHighlighted(bool highlighted);
   virtual void SetFrozen(bool frozen);
   void ChangeState(int state);
-  __declspec(noinline) void SetImageResources(CBitmapRes* normal, CBitmapRes* hover, CBitmapRes* pressed, CBitmapRes* disabled);
+  void SetImageResources(CBitmapRes* normal, CBitmapRes* hover, CBitmapRes* pressed, CBitmapRes* disabled);
   // INLINED
   void SetOnHover(std::function<void(CUIListItem*)> callback) { this->onHover = callback; }
   // INLINED
@@ -112,7 +112,7 @@ public:
 
 class CUIMonsterInfo : public CUIListItem {
 public:
-  __declspec(noinline) CUIMonsterInfo();
+  CUIMonsterInfo();
   ~CUIMonsterInfo() override;
   void OnCreate(int width, int height) override;
   void OnInit() override;
@@ -147,7 +147,7 @@ public:
 
 class CUITabInfo : public CUIListItem {
 public:
-  __declspec(noinline) CUITabInfo();
+  CUITabInfo();
   ~CUITabInfo() override;
   void OnCreate(int width, int height) override;
   void OnInit() override;
@@ -865,36 +865,37 @@ public:
     unsigned int row = position / this->rowHeight;
     if (first != -1) {
       if (first < static_cast<int>(row)) {
-        if (row - first < static_cast<unsigned int>(this->items.size())) {
-          std::rotate(this->items.begin(), this->items.begin() + (row - first), this->items.end());
+        const unsigned int distance = row - first;
+        if (distance < this->items.size()) {
+          std::rotate(this->items.begin(), this->items.begin() + distance, this->items.end());
         }
       } else if (first > static_cast<int>(row)) {
         const unsigned int distance = first - row;
-        if (distance < static_cast<unsigned int>(this->items.size())) {
+        if (distance < this->items.size()) {
           std::rotate(this->items.begin(), this->items.end() - distance, this->items.end());
         }
       }
     }
 
     auto it = this->items.begin();
-    for (int y = this->itemY - position % this->rowHeight; y < this->geometry.height; y += this->rowHeight, ++it, ++row) {
-      if (it == this->items.end() || row >= this->data.size()) {
-        break;
-      }
+    for (int y = this->itemY - position % this->rowHeight;
+         y < this->geometry.height && it != this->items.end() && row < this->data.size();
+         y += this->rowHeight, ++it, ++row) {
       T* item = *it;
-      if (item) {
-        if (this->rebind || row != static_cast<unsigned int>(item->index)) {
-          item->index = row;
-          if (this->binder) {
-            auto node = this->data.begin();
-            std::advance(node, static_cast<int>(row));
-            this->binder(item, *node);
-          }
-        }
-        item->SetSelected(row == this->selected);
-        item->Move(this->itemX, y);
-        item->Show(WINDOW_VISIBLE);
+      if (!item) {
+        continue;
       }
+      if (this->rebind || row != static_cast<unsigned int>(item->index)) {
+        item->index = row;
+        if (this->binder) {
+          auto node = this->data.begin();
+          std::advance(node, static_cast<int>(row));
+          this->binder(item, *node);
+        }
+      }
+      item->SetSelected(row == this->selected);
+      item->Move(this->itemX, y);
+      item->Show(WINDOW_VISIBLE);
     }
 
     for (const auto end = this->items.end(); it != end; ++it) {

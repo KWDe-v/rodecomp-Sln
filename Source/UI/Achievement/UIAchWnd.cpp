@@ -208,34 +208,6 @@ std::string UIAchTab::Label(int group, int sub) {
   return FormatOwnedString("%s", this->groups[group].subs[sub].c_str());
 }
 
-// OFFSET: 0x007B4370
-// FUNCTION: fn_09211
-bool UIAchTab::HitTestTab(int x, int y, int* a, int* b) {
-  if (x < 0 || this->tabWidth < x || y < 0) {
-    return false;
-  }
-
-  const int top = (this->selectedGroup + 1) * this->groupHeight;
-  const int extent = std::min(this->SubCount(this->selectedGroup), this->visibleSubs) * this->subHeight;
-  if (y < top) {
-    *a = y / this->groupHeight;
-    *b = -1;
-    return true;
-  } else {
-    if (y > top && y < extent + top) {
-      *a = this->selectedGroup;
-      *b = (y - top) / this->subHeight + this->scrollPos;
-      return true;
-    }
-
-    y -= extent;
-  }
-
-  *a = y / this->groupHeight;
-  *b = -1;
-  return true;
-}
-
 // OFFSET: 0x007B3C40
 // FUNCTION: fn_52066
 void UICustomGageBar::Create(int width, int height, int newValue, int newMaximum) {
@@ -755,7 +727,7 @@ void UIToolTipBitmapWnd::OnRBtnDown(int x, int y) {
 
 // OFFSET: 0x007B8760
 // FUNCTION: fn_46560
-__forceinline void UIAchListWnd::SelectAchievementById(int id) {
+void UIAchListWnd::SelectAchievementById(int id) {
   int index = 0;
   for (std::vector<int>::iterator it = this->ids.begin(); it != this->ids.end() && id != *it; ++it) {
     ++index;
@@ -859,38 +831,6 @@ void UIAchListWnd::UpdateScroll() {
       button->Invalidate();
     }
   }
-}
-
-// OFFSET: 0x007B7F10
-// FUNCTION: fn_09242
-void UIAchTab::UpdateScrollBar() {
-  if (!this->scrollBar) {
-    return;
-  }
-
-  const int count = static_cast<int>(this->groups[this->selectedGroup].subs.size());
-  const int visible = this->visibleSubs;
-  int overflow = count - visible;
-  if (overflow < 0) {
-    overflow = 0;
-  }
-  this->scrollable = overflow > 0;
-
-  if (overflow > 0) {
-    this->scrollBar->SetRange(overflow, visible, count);
-    if (this->scrollPos < 0) {
-      this->scrollPos = 0;
-    } else if (this->scrollPos > overflow) {
-      this->scrollPos = overflow;
-    }
-    this->scrollBar->SetPosition(this->scrollPos);
-  } else {
-    this->scrollPos = 0;
-    this->scrollBar->SetRange(0, visible, count);
-  }
-
-  this->scrollBar->Move(0, (this->selectedGroup + 1) * this->groupHeight);
-  this->scrollBar->Invalidate();
 }
 
 // OFFSET: 0x007B7FE0
@@ -1060,7 +1000,7 @@ void UIAchListWnd::SetAchievements(std::map<int, AchievementInfo>* achievements,
 
 // OFFSET: 0x007B8C20
 // FUNCTION: fn_09251
-__declspec(noinline) void UIToolTipBitmapWnd::Set(const char* name, const char* text, int item) {
+void UIToolTipBitmapWnd::Set(const char* name, const char* text, int item) {
   if (text) {
     this->tooltip = std::string(text);
   }

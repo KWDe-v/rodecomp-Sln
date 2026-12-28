@@ -215,9 +215,8 @@ CNavigationManager::CNavigationManager() {
   this->pathFinder.useNodePool = true;
   this->playerMapInfo = nullptr;
 
-  char buffer[0x104];
   for (int i = 0; i < 8; ++i) {
-    std::memset(buffer, 0, sizeof(buffer));
+    char buffer[0x104]{};
     std::sprintf(buffer, "유저인터페이스\\navigation_interface3\\navi_grid%d_%d.tga", this->viewIcon, i);
     this->labels[i] = buffer;
   }
@@ -360,6 +359,41 @@ bool CNavigationManager::ParseFlags(const char* text, bool* first, bool* second,
   return false;
 }
 
+// OFFSET: 0x00B94B50
+// FUNCTION: fn_19569
+__declspec(noinline) std::vector<char> CNavigationManager::WriteObject(CNavi_Object* object) {
+  std::vector<char> buffer;
+  if (object != nullptr) {
+    const int type = object->GetType();
+    const int index = object->GetIndex();
+    const std::pair<int, int> cell = object->GetCell();
+    std::string name = object->GetName();
+    std::string title = object->GetTitle();
+    std::string map = object->GetInfo()->GetName();
+
+    buffer.resize(map.size() + 22 + title.size() + name.size(), '\0');
+
+    reinterpret_cast<NaviObjectRecord*>(buffer.data())->type = type;
+    reinterpret_cast<NaviObjectRecord*>(buffer.data())->index = index;
+    std::memcpy(&reinterpret_cast<NaviObjectRecord*>(buffer.data())->cellX, &cell, sizeof(cell));
+
+    std::int16_t length = static_cast<std::int16_t>(name.size());
+    reinterpret_cast<NaviObjectRecord*>(buffer.data())->nameLength = length;
+    std::memcpy(reinterpret_cast<NaviObjectRecord*>(buffer.data())->name, name.c_str(), length);
+    std::size_t offset = length + offsetof(NaviObjectRecord, name);
+    length = static_cast<std::int16_t>(title.size());
+    reinterpret_cast<NaviStringRecord*>(buffer.data() + offset)->length = length;
+    offset += 2;
+    std::memcpy(buffer.data() + offset, title.c_str(), length);
+    offset += length;
+    length = static_cast<std::int16_t>(map.size());
+    reinterpret_cast<NaviStringRecord*>(buffer.data() + offset)->length = length;
+    std::memcpy(buffer.data() + offset + 2, map.c_str(), length);
+  }
+
+  return buffer;
+}
+
 // OFFSET: 0x00B938F0
 // FUNCTION: fn_19564
 __forceinline NaviCell CNavigationManager::ParseCell(const char* text) {
@@ -484,41 +518,6 @@ std::vector<char> CNavigationManager::WriteTarget(NavigationTarget target) {
   } else if (target.type == NAVIGATION_TARGET_NPC) {
     std::vector<char> object = this->WriteObject(static_cast<CNavi_Object*>(target.object));
     buffer.insert(buffer.end(), object.begin(), object.end());
-  }
-
-  return buffer;
-}
-
-// OFFSET: 0x00B94B50
-// FUNCTION: fn_19569
-__declspec(noinline) std::vector<char> CNavigationManager::WriteObject(CNavi_Object* object) {
-  std::vector<char> buffer;
-  if (object != nullptr) {
-    const int type = object->GetType();
-    const int index = object->GetIndex();
-    const std::pair<int, int> cell = object->GetCell();
-    std::string name = object->GetName();
-    std::string title = object->GetTitle();
-    std::string map = object->GetInfo()->GetName();
-
-    buffer.resize(map.size() + 22 + title.size() + name.size(), '\0');
-
-    reinterpret_cast<NaviObjectRecord*>(buffer.data())->type = type;
-    reinterpret_cast<NaviObjectRecord*>(buffer.data())->index = index;
-    std::memcpy(&reinterpret_cast<NaviObjectRecord*>(buffer.data())->cellX, &cell, sizeof(cell));
-
-    std::int16_t length = static_cast<std::int16_t>(name.size());
-    reinterpret_cast<NaviObjectRecord*>(buffer.data())->nameLength = length;
-    std::memcpy(reinterpret_cast<NaviObjectRecord*>(buffer.data())->name, name.c_str(), length);
-    std::size_t offset = length + offsetof(NaviObjectRecord, name);
-    length = static_cast<std::int16_t>(title.size());
-    reinterpret_cast<NaviStringRecord*>(buffer.data() + offset)->length = length;
-    offset += 2;
-    std::memcpy(buffer.data() + offset, title.c_str(), length);
-    offset += length;
-    length = static_cast<std::int16_t>(map.size());
-    reinterpret_cast<NaviStringRecord*>(buffer.data() + offset)->length = length;
-    std::memcpy(buffer.data() + offset + 2, map.c_str(), length);
   }
 
   return buffer;
@@ -1097,9 +1096,8 @@ bool CNavigationManager::SetViewMode(int mode) {
 // OFFSET: 0x00B9F9E0
 // FUNCTION: fn_19631
 void CNavigationManager::BuildGridLabels() {
-  char path[260];
   for (int index = 0; index < 8; ++index) {
-    std::memset(path, 0, sizeof(path));
+    char path[260]{};
     std::sprintf(path, "유저인터페이스\\navigation_interface3\\navi_grid%d_%d.tga", this->viewIcon, index);
     this->labels[index] = path;
   }
@@ -1240,8 +1238,7 @@ bool CNavigationManager::PlayerCell(int* column, int* row) {
 // OFFSET: 0x00B9E580
 // FUNCTION: fn_19629
 bool CNavigationManager::LoadScript(LuaScript* script) {
-  char message[260];
-  std::memset(message, 0, sizeof(message));
+  char message[260]{};
   this->data.ClearAll();
 
   const char* mapName;
@@ -1494,8 +1491,7 @@ bool CNavigationManager::LoadScript(LuaScript* script) {
     objectIndex = 0;
     id = 0;
     if (!script->Call("queryNavi_Scroll", "d>sddsdd", index, &name, &id, &objectIndex, &linkedMap, &linkedCell.x, &linkedCell.y)) {
-      char text[260];
-      std::memset(text, 0, sizeof(text));
+      char text[260]{};
       std::sprintf(text, "Scroll 정보 읽기 실패 %d", index);
       MessageBoxA(hWnd, text, "Error", 0);
       break;
@@ -1745,8 +1741,7 @@ static std::pair<int, int> DestinationCell(CNaviData& data) {
 // OFFSET: 0x00B98630
 // FUNCTION: fn_19608
 std::string CNavigationManager::RouteText() {
-  char buffer[0x32];
-  std::memset(buffer, 0, sizeof(buffer));
+  char buffer[0x32]{};
 
   CNaviInfo* info = this->data.GetInfo();
   if (info != nullptr) {
@@ -1764,132 +1759,10 @@ std::string CNavigationManager::RouteText() {
   return this->routeText;
 }
 
-// OFFSET: 0x00B98780
-// FUNCTION: fn_19609
-__declspec(noinline) void CNavigationManager::ShowRouteResult(int result, int mode) {
-  std::string message;
-  switch (result) {
-  case NAVIGATION_RESULT_UNKNOWN:
-    message = LookupMessage(MSI_NAVIGATION_RS_UNKNOWN);
-    break;
-  case NAVIGATION_RESULT_NOT_SAME_MAP:
-    message = LookupMessage(MSI_NAVIGATION_RS_NOTSAMEMAP);
-    break;
-  case NAVIGATION_RESULT_FAIL_START_DATA:
-    message = LookupMessage(MSI_NAVIGATION_RS_FAILSTARTDATA);
-    break;
-  case NAVIGATION_RESULT_FAIL_TARGET:
-    message = LookupMessage(MSI_NAVIGATION_RS_FAILTARGET);
-    break;
-  case NAVIGATION_RESULT_FAIL_ROUTE:
-    message = LookupMessage(MSI_NAVIGATION_RS_FAILROUTE);
-    break;
-  case NAVIGATION_RESULT_FAIL_PLAYER:
-    message = LookupMessage(MSI_NAVIGATION_RS_FAILPLAYER);
-    break;
-  case NAVIGATION_RESULT_NO_DATA:
-    message = LookupMessage(MSI_NAVIGATION_RS_NODATA);
-    break;
-  case NAVIGATION_RESULT_MAP_NOT_NAVIGATION:
-    message = LookupMessage(MSI_NAVIGATION_RS_MAPNOTNAVIGATION);
-    break;
-  case NAVIGATION_RESULT_FAIL_TARGET_ROUTE:
-    message = LookupMessage(MSI_NAVIGATION_RS_FAILTARGETROUTE);
-    break;
-  case NAVIGATION_RESULT_SUCCESS:
-    message = LookupMessage(MSI_NAVIGATION_RS_SUCCESS);
-    break;
-  case NAVIGATION_RESULT_START:
-    message = LookupMessage(MSI_NAVIGATION_RS_START);
-    break;
-  case NAVIGATION_RESULT_MOB_TARGET_MAP:
-    message = LookupMessage(MSI_NAVIGATION_RS_MOBTARGETMAP);
-    break;
-  case NAVIGATION_RESULT_TARGET_MAP:
-    message = LookupMessage(MSI_NAVIGATION_RS_TARGETMAP);
-    break;
-  case NAVIGATION_RESULT_SCROLL:
-    message = LookupMessage(MSI_NAVIGATION_RS_SCROLL);
-    break;
-  case NAVIGATION_RESULT_ROUTE_SUCCESS:
-    message = LookupMessage(MSI_NAVIGATION_RS_ROUTE_SUCCESS);
-    break;
-  case NAVIGATION_RESULT_MAP_TO_MAP_SUCCESS:
-    message = LookupMessage(MSI_NAVIGATION_RS_MAPTMAP_SUCCESS);
-    break;
-  case NAVIGATION_RESULT_NPC_TO_MAP_SUCCESS:
-    message = LookupMessage(MSI_NAVIGATION_RS_NPCTMAP_SUCCESS);
-    break;
-  case NAVIGATION_RESULT_MOB_TO_MAP_SUCCESS:
-    message = LookupMessage(MSI_NAVIGATION_RS_MOBTMAP_SUCCESS);
-    break;
-  case NAVIGATION_RESULT_POST_MAP_SUCCESS:
-    message = LookupMessage(MSI_NAVIGATION_RS_POSTMAP_SUCCESS);
-    break;
-  case NAVIGATION_RESULT_SAME_TARGET:
-    message = LookupMessage(MSI_NAVIGATION_RS_SAMETARGET);
-    break;
-  case NAVIGATION_RESULT_HERE:
-    message = LookupMessage(MSI_NAVIGATION_RS_HERE);
-    break;
-  case NAVIGATION_RESULT_UNABLE_TO_GUIDE_MAP:
-    message = LookupMessage(MSI_NAVIGATION_UNABLETOGUIDEMAP);
-    break;
-  default:
-    message = "NoMsg.";
-    break;
-  }
-
-  if (mode == NAVIGATION_RESULT_DISPLAY_CHAT_AND_DIALOG || mode == NAVIGATION_RESULT_DISPLAY_CHAT) {
-    char buffer[250];
-    std::memset(buffer, 0, sizeof(buffer));
-    std::sprintf(buffer, LookupMessage(MSI_NAVIGATION_PRINT_S), message.c_str());
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(buffer), 0x62B0FF, 0, 0, 0);
-
-    if (result == NAVIGATION_RESULT_ROUTE_SUCCESS && this->selectedNode != -1 && this->nodes.size() > static_cast<unsigned>(this->selectedNode)) {
-      const int type = this->nodes[this->selectedNode]->GetType();
-      if (type == NAVIGATION_OBJECT_NPC_WARP || type == NAVIGATION_OBJECT_UNKNOWN_202 || type == NAVIGATION_OBJECT_UNKNOWN_203 ||
-          type == NAVIGATION_OBJECT_SERVICE_WARP) {
-        std::sprintf(buffer, LookupMessage(MSI_NAVIGATION_PRINT_GO_S), this->nodes[this->selectedNode]->GetName());
-        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(buffer), 0x62B0FF, 0, 0, 0);
-
-        CNaviInfo* info = static_cast<CNavi_Link*>(this->nodes[this->selectedNode])->GetLinkedInfo();
-        if (info != nullptr) {
-          char text[0x104];
-          std::memset(text, 0, sizeof(text));
-          std::sprintf(text, " %s[ %s ] ", info->GetTitle(), info->GetName());
-          std::sprintf(buffer, LookupMessage(MSI_NAVIGATION_PRINT_MAP_S), text);
-        }
-      } else if (type == NAVIGATION_OBJECT_AIRSHIP) {
-        std::sprintf(buffer, LookupMessage(MSI_NAVIGATION_PRINT_GO_S), this->nodes[this->selectedNode]->GetName());
-        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(buffer), 0x62B0FF, 0, 0, 0);
-        std::sprintf(buffer, LookupMessage(MSI_NAVIGATION_PRINT_PLANE));
-      } else {
-        std::sprintf(buffer, LookupMessage(MSI_NAVIGATION_PRINT_WARP));
-      }
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(buffer), 0x62B0FF, 0, 0, 0);
-    }
-  }
-
-  if (mode == NAVIGATION_RESULT_DISPLAY_CHAT_AND_DIALOG || mode == NAVIGATION_RESULT_DISPLAY_DIALOG) {
-    g_windowMgr.Confirm(message.c_str(), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
-    if (mode == NAVIGATION_RESULT_DISPLAY_UNKNOWN_4) {
-      const int count = static_cast<int>(g_navigationManager.nodes.size());
-      CNavi_Link* node = count == 0 ? nullptr : g_navigationManager.nodes[0];
-      std::string text(LookupMessage(MSI_NAVIGATION_PRINT_ITEM));
-      text += node->GetName();
-      text += " ";
-      text += node->GetLinkedName();
-      g_windowMgr.Confirm(text.c_str(), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
-    }
-  }
-}
-
 // OFFSET: 0x00B97FC0
 // FUNCTION: fn_19604
 std::string CNavigationManager::SelectedNodeText() {
-  char buffer[0x32];
-  std::memset(buffer, 0, sizeof(buffer));
+  char buffer[0x32]{};
 
   if (!this->nodes.empty() && this->selectedNode >= 0) {
     if (this->nodes.size() <= static_cast<unsigned>(this->selectedNode)) {
@@ -1917,8 +1790,7 @@ std::string CNavigationManager::SelectedNodeText() {
 // OFFSET: 0x00B981A0
 // FUNCTION: fn_19605
 std::string CNavigationManager::SubDestinationText() {
-  char buffer[0x32];
-  std::memset(buffer, 0, sizeof(buffer));
+  char buffer[0x32]{};
 
   CNaviInfo* info = this->data.GetInfo();
   if (info != nullptr) {
@@ -1936,8 +1808,7 @@ std::string CNavigationManager::SubDestinationText() {
 // OFFSET: 0x00B982D0
 // FUNCTION: fn_19606
 std::string CNavigationManager::DestinationText() {
-  char buffer[0x32];
-  std::memset(buffer, 0, sizeof(buffer));
+  char buffer[0x32]{};
 
   if (!this->nodes.empty() && this->selectedNode >= 0) {
     if (this->nodes.size() <= static_cast<unsigned>(this->selectedNode)) {
@@ -1964,8 +1835,7 @@ std::string CNavigationManager::DestinationText() {
 // OFFSET: 0x00B984C0
 // FUNCTION: fn_19607
 std::string CNavigationManager::DestinationTitle() {
-  char buffer[0x32];
-  std::memset(buffer, 0, sizeof(buffer));
+  char buffer[0x32]{};
 
   if (this->nodes.empty() || this->selectedNode < 0) {
     if (this->viewMode == NAVIGATION_VIEW_ROUTE) {
@@ -2209,7 +2079,7 @@ void CNavigationManager::SaveSettings() {
   }
 }
 
-__forceinline std::vector<unsigned char> MakeReplayTaggedRecord(std::uint16_t id, const void* data, std::uint32_t bytes);
+inline std::vector<unsigned char> MakeReplayTaggedRecord(std::uint16_t id, const void* data, std::uint32_t bytes);
 
 namespace {
 #pragma pack(push, 1)
@@ -2414,8 +2284,7 @@ bool CNavigationManager::SavedTargetText(char* out, int size) {
   }
 
   std::memset(out, 0, size);
-  char text[0x104];
-  std::memset(text, 0, sizeof(text));
+  char text[0x104]{};
 
   if (this->savedTarget.type == NAVIGATION_TARGET_NPC) {
     CNavi_Object* object = static_cast<CNavi_Object*>(this->savedTarget.object);
@@ -2433,8 +2302,7 @@ bool CNavigationManager::SavedTargetText(char* out, int size) {
   }
 
   if (size <= static_cast<int>(std::strlen(text))) {
-    char truncated[0x104];
-    std::memset(truncated, 0, sizeof(truncated));
+    char truncated[0x104]{};
     std::memcpy(truncated, text, size - 4);
     std::sprintf(out, "%s...", truncated);
     return true;
@@ -2472,8 +2340,7 @@ int CNavigationManager::AddWrappedRouteLines(int kind, std::pair<int, int> posit
   std::string bracketed = "[";
   bracketed += text;
 
-  wchar_t wide[100];
-  std::memset(wide, 0, sizeof(wide));
+  wchar_t wide[100]{};
   MultiByteToWideChar(CP_ACP, 0, bracketed.c_str(), -1, wide, static_cast<int>(bracketed.size()));
   const int length = static_cast<int>(wcsnlen(wide, 100));
   char line[40] = {};
@@ -2622,8 +2489,7 @@ bool CNavigationManager::SetDestinationMap(std::string mapName, int x, int y) {
 
   this->RecordDestination(mapName, x, y);
 
-  char text[50];
-  std::memset(text, 0, sizeof(text));
+  char text[50]{};
   this->currentTarget.object = info;
   if (x == 1000) {
     this->currentTarget.type = NAVIGATION_TARGET_MAP;
@@ -2736,10 +2602,8 @@ bool CNavigationManager::LoadTargetPreview() {
     mapType = target->GetInfo()->GetType();
     mapName = target->GetInfo()->GetName();
     if (target->GetIndex() >= 0) {
-      char spriteName[128];
-      char actionName[128];
-      std::memset(spriteName, 0, sizeof(spriteName));
-      std::memset(actionName, 0, sizeof(actionName));
+      char spriteName[128]{};
+      char actionName[128]{};
       if (this->currentTarget.type == NAVIGATION_TARGET_NPC) {
         std::sprintf(spriteName, "npc\\%s.spr", g_session.GetJobName(target->GetIndex(), -1));
         std::sprintf(actionName, "npc\\%s.act", g_session.GetJobName(target->GetIndex(), -1));
@@ -2779,8 +2643,7 @@ bool CNavigationManager::LoadTargetPreview() {
   } else if (mapType != NAVIGATION_MAP_STANDARD && mapType != NAVIGATION_MAP_UNKNOWN_5005) {
     this->previewTexture = g_texMgr.Load("유저인터페이스\\navigation_interface\\Interior.bmp", 0, false, true, false);
   } else {
-    char path[60];
-    std::memset(path, 0, sizeof(path));
+    char path[60]{};
     std::sprintf(path, "유저인터페이스\\map\\%s.bmp", mapName);
     this->previewTexture = g_texMgr.Load(path, 0, false, true, false);
     if (this->previewTexture) {
@@ -2814,8 +2677,7 @@ bool CNavigationManager::BuildRouteLinesFor(NavigationTarget target, int x, int 
   }
 
   std::string label;
-  char text[50];
-  std::memset(text, 0, sizeof(text));
+  char text[50]{};
   if (target.type == NAVIGATION_TARGET_MAP) {
     this->AddWrappedRouteLines(NAVIGATION_PREVIEW_MAP, std::pair<int, int>(x + 1, y + 3), static_cast<CNaviInfo*>(target.object)->GetTitle());
   } else if (target.type == NAVIGATION_TARGET_NPC) {
@@ -3013,8 +2875,7 @@ bool CNavigationManager::BuildTargetRouteLines() {
     return false;
   }
 
-  char text[50];
-  std::memset(text, 0, sizeof(text));
+  char text[50]{};
   const int type = this->currentTarget.type;
   if (type == NAVIGATION_TARGET_MAP) {
     this->AddWrappedRouteLines(NAVIGATION_PREVIEW_MAP, std::pair<int, int>(141, 46), static_cast<CNaviInfo*>(object)->GetTitle());

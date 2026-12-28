@@ -4,7 +4,6 @@
 #include "Render/Primitives/RenderQueues.h"
 #include "Contents/Effects/Primitives/EffectPrim.h"
 #include "Render/Renderer.h"
-#include "Render/Projection/RenderProjection.h"
 #include "Render/Primitives/TextureQuad.h"
 #include "Utility/Math/AffineMatrix.h"
 
@@ -78,7 +77,7 @@ static __forceinline RenderPrimitive* BuildWaterPrimitive(
 }
 
 // INLINED
-static __forceinline void SetWaterTextureCoordinates(RenderPrimitive& primitive, unsigned column, unsigned row, float unit) {
+static void SetWaterTextureCoordinates(RenderPrimitive& primitive, unsigned column, unsigned row, float unit) {
   const float x = static_cast<float>(column & 3);
   const float y = static_cast<float>(row & 3);
   primitive.vertices[0].u = x * 0.25f;
@@ -93,7 +92,7 @@ static __forceinline void SetWaterTextureCoordinates(RenderPrimitive& primitive,
 
 // OFFSET: 0x00AC1540
 // FUNCTION: fn_45865
-__forceinline int C3dGround15::WaterPartition(int column, int row) const {
+int C3dGround15::WaterPartition(int column, int row) const {
   const int x = std::min(column / (this->width / this->waterColumns), this->waterColumns - 1);
   const int z = std::min(row / (this->height / this->waterRows), this->waterRows - 1);
   return z * this->waterColumns + x;
@@ -133,7 +132,7 @@ void C3dGround15::DrawWaterCell(
   if (!primitive) {
     return;
   }
-  SetWaterTextureCoordinates(*primitive, column, row, g_projectionDepthNumerator);
+  SetWaterTextureCoordinates(*primitive, column, row, 1.0f);
 
   primitive->depthTest = 1;
   primitive->texture = this->waterSurfaces[partition].texture;
@@ -162,7 +161,7 @@ void C3dGround15::DrawLegacyWaterCell(int row, int column, GroundCell& cell, con
   if (!primitive) {
     return;
   }
-  SetWaterTextureCoordinates(*primitive, column, row, g_projectionDepthNumerator);
+  SetWaterTextureCoordinates(*primitive, column, row, 1.0f);
   if (!this->waterTexture) {
     this->UpdateWater();
   }

@@ -720,17 +720,6 @@ int CSession::GetMaxJobLevel(int job) const {
   return g_session.m_maxJobLevelUpperJob;
 }
 
-// OFFSET: 0x00E30A50
-// FUNCTION: fn_24169
-int CSession::DefaultRenderBackend() {
-  const int value = this->m_hotkeyScript->GlobalInteger("RenderSystemDefault");
-  int result = 0;
-  if (value > 0) {
-    result = value;
-  }
-  return result;
-}
-
 // OFFSET: 0x00E3CFF0
 // FUNCTION: fn_24179
 bool CSession::IsDoramJob(int job) const {
@@ -835,22 +824,6 @@ bool CSession::IsRestrictedCharacterSlot(int value) const {
   }
 
   return this->m_normalSlotCount - this->restrictedCharacterSlots <= value;
-}
-
-// OFFSET: 0x00E3D390
-// FUNCTION: fn_24189
-__declspec(noinline) int CSession::HasSwapEquipmentItem(std::uint32_t id) const {
-  if (id == 0) {
-    return 0;
-  }
-
-  for (int i = 0; i < 10; ++i) {
-    if (id == this->swapCostumeItems[i].itemIndex || id == this->swapEquippedItems[i].itemIndex) {
-      return 1;
-    }
-  }
-
-  return 0;
 }
 
 // OFFSET: 0x00E3DB20
@@ -1687,7 +1660,7 @@ ITEM_INFO CSession::GetInventoryItemAt(int index) const {
 }
 
 // INLINED
-static __forceinline ITEM_INFO* FindItemInListByItemId(std::list<ITEM_INFO>& items, int itemId, bool identifiedOnly) {
+static ITEM_INFO* FindItemInListByItemId(std::list<ITEM_INFO>& items, int itemId, bool identifiedOnly) {
   if (items.size() == 0) {
     return nullptr;
   }
@@ -1761,11 +1734,7 @@ int CSession::GetSpPercent() const {
 // OFFSET: 0x00DDD810
 // FUNCTION: fn_51305
 ITEM_INFO* CSession::FindInventoryItem(int id) {
-  if (this->m_inventoryItems.size() == 0) {
-    return nullptr;
-  }
-
-  if (id <= 0) {
+  if (this->m_inventoryItems.size() == 0 || id <= 0) {
     return nullptr;
   }
 
@@ -3490,15 +3459,7 @@ void CSession::RefreshMercenaryInfo() {
 // FUNCTION: fn_23519
 bool CSession::IsBlankString(const char* text) const {
   const std::size_t length = std::strlen(text);
-  if (length == 0) {
-    return true;
-  }
-
-  if (text[0] == ' ') {
-    return true;
-  }
-
-  if (text[length - 1] == ' ') {
+  if (length == 0 || text[0] == ' ' || text[length - 1] == ' ') {
     return true;
   }
 
@@ -3554,11 +3515,7 @@ bool CSession::IsKnownName(std::string name) const {
   }
 
   GuildInfo* guildInfo = &g_guildInfo;
-  if (guildInfo->GetMemberAccountId(name.c_str()) != -1) {
-    return true;
-  }
-
-  if (name.find(s_messageEndTag) != std::string::npos) {
+  if (guildInfo->GetMemberAccountId(name.c_str()) != -1 || name.find(s_messageEndTag) != std::string::npos) {
     return true;
   }
 

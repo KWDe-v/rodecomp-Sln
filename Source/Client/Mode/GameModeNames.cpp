@@ -3,6 +3,9 @@
 #include "Contents/Jobs/JobId.h"
 #include "Network/Packets/NoticeEnums.h"
 #include "Client/Mode/CGameMode.h"
+#include "Contents/Actors/ActorEnums.h"
+#include "Contents/Actors/MousePointer.h"
+#include "Client/Mode/ModeMessage.h"
 #include "Client/Session/Session.h"
 #include "Contents/Actors/GameActor.h"
 #include "Contents/Guild/GuildMgr.h"
@@ -138,4 +141,38 @@ bool CGameMode::AppendGuildEmblem(std::vector<char>& output, std::vector<std::st
   file.Close();
   names.push_back(name);
   return true;
+}
+
+// OFFSET: 0x00CCFCF0
+// FUNCTION: fn_21247
+void CGameMode::CompleteGuildMemberStatusLookup(std::uint32_t id, const std::string& text) {
+  auto it = this->guildMemberStatusCache.find(id);
+  if (it != this->guildMemberStatusCache.end()) {
+    this->SendMsg(MM_GUILD_MEMBER_STATUS_CHANGE, reinterpret_cast<int>(text.c_str()), it->second, 0, 0);
+    this->guildMemberStatusCache.erase(it);
+  }
+}
+
+// OFFSET: 0x00CD5CD0
+// FUNCTION: fn_21287
+void CGameMode::SendMousePointerState(int value) {
+  if (this->mousePointer) {
+    this->mousePointer->SendMsg(nullptr, AM_HIDEMOUSE, value, 0, 0, 0, 0, 0);
+  }
+}
+
+// OFFSET: 0x00D07720
+// FUNCTION: fn_21582
+int CGameMode::IsExcludedSkillEffectId(std::uint32_t id) {
+  return id == 0x28 || id == 0x2A;
+}
+
+// OFFSET: 0x00CED2E0
+// FUNCTION: fn_21365
+void CGameMode::SendMousePointerPosition(float x, float y, int value) {
+  float position[2];
+  position[0] = x;
+  position[1] = y;
+  const std::intptr_t address = reinterpret_cast<std::intptr_t>(position);
+  this->mousePointer->SendMsg(nullptr, AM_SETPOSMOUSE, address, value, 0, 0, 0, 0);
 }

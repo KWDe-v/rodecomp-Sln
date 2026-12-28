@@ -5,7 +5,7 @@
 
 #include "Contents/Effects/Primitives/EffectPrim.h"
 #include "Contents/Map/MapSkyMgr.h"
-#include "Render/Projection/RenderProjection.h"
+#include "Resource/Models/GrannyModelResource.h"
 #include "Resource/Models/ModelResource.h"
 
 #include <algorithm>
@@ -21,41 +21,6 @@ float g_identityMatrix[12] = {1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0};
 vector3d g_worldUp = {0.0f, 1.0f, 0.0f};
 
 namespace {
-  // INLINED
-  __forceinline void Rotate(float* values, const matrix& transform) {
-    const float* rotation = transform.values;
-    float x[4];
-    float y[4];
-    float z[4];
-    for (unsigned row = 0, index = 0; row < 4; ++row, index += 3) {
-      float vref = *(values + index);
-      float yValue = *(values + index + 1);
-      y[row] = yValue;
-      float xValue = vref;
-      x[row] = xValue;
-      float zValue = *(values + index + 2);
-      z[row] = zValue;
-    }
-
-    for (unsigned row = 0, index = 0; row < 4; ++row, index += 3) {
-      float sum0 = x[row] * *(rotation + 0);
-      sum0 += y[row] * *(rotation + 3);
-      sum0 += z[row] * *(rotation + 6);
-      *(values + index) = sum0;
-      float sum1 = x[row] * *(rotation + 1);
-      sum1 += y[row] * *(rotation + 4);
-      sum1 += z[row] * *(rotation + 7);
-      *(values + index + 1) = sum1;
-      float sum2 = x[row] * *(rotation + 2);
-      sum2 += y[row] * *(rotation + 5);
-      sum2 += z[row] * *(rotation + 8);
-      *(values + index + 2) = sum2;
-    }
-
-    values[9] += rotation[9];
-    values[10] += rotation[10];
-    values[11] += rotation[11];
-  }
 
   // INLINED
   __forceinline matrix Multiply(const matrix& a, const matrix& b) {
@@ -120,7 +85,38 @@ void matrix::MakeZRotation(float radians) {
 void matrix::AppendXRotation(float radians) {
   matrix rotation;
   rotation.MakeXRotation(radians);
-  Rotate(this->values, rotation);
+  const float* rotationValues = rotation.values;
+  float x[4];
+  float y[4];
+  float z[4];
+  for (unsigned row = 0, index = 0; row < 4; ++row, index += 3) {
+    float vref = *(this->values + index);
+    float yValue = *(this->values + index + 1);
+    y[row] = yValue;
+    float xValue = vref;
+    x[row] = xValue;
+    float zValue = *(this->values + index + 2);
+    z[row] = zValue;
+  }
+
+  for (unsigned row = 0, index = 0; row < 4; ++row, index += 3) {
+    float sum0 = x[row] * *(rotationValues + 0);
+    sum0 += y[row] * *(rotationValues + 3);
+    sum0 += z[row] * *(rotationValues + 6);
+    *(this->values + index) = sum0;
+    float sum1 = x[row] * *(rotationValues + 1);
+    sum1 += y[row] * *(rotationValues + 4);
+    sum1 += z[row] * *(rotationValues + 7);
+    *(this->values + index + 1) = sum1;
+    float sum2 = x[row] * *(rotationValues + 2);
+    sum2 += y[row] * *(rotationValues + 5);
+    sum2 += z[row] * *(rotationValues + 8);
+    *(this->values + index + 2) = sum2;
+  }
+
+  this->values[9] += rotationValues[9];
+  this->values[10] += rotationValues[10];
+  this->values[11] += rotationValues[11];
 }
 
 // OFFSET: 0x00553270
@@ -311,7 +307,7 @@ void matrix::MakeInverse(const matrix& source) {
   const float determinant = ((source.values[4] * source.values[8] - source.values[5] * source.values[7]) * source.values[0] -
                              (source.values[3] * source.values[8] - source.values[6] * source.values[5]) * source.values[1]) +
                             (source.values[3] * source.values[7] - source.values[6] * source.values[4]) * source.values[2];
-  const float inverse = g_projectionDepthNumerator / determinant;
+  const float inverse = 1.0f / determinant;
   const float negative = -inverse;
   const float firstX = (source.values[4] * source.values[8] - source.values[5] * source.values[7]) * inverse;
   values[0] = firstX;
@@ -469,10 +465,10 @@ RotationQuaternion SlerpQuaternion(double amount, const RotationQuaternion& firs
 // FUNCTION: fn_46341
 void MatrixToQuaternion(RotationQuaternion& result, const matrix& rotation) {
   const float* m = rotation.values;
-  const float z = -m[0] - m[4] + m[8] + g_projectionDepthNumerator;
-  const float x = m[0] - m[4] - m[8] + g_projectionDepthNumerator;
-  const float y = m[4] - m[0] - m[8] + g_projectionDepthNumerator;
-  const float w = m[4] + m[0] + m[8] + g_projectionDepthNumerator;
+  const float z = -m[0] - m[4] + m[8] + 1.0f;
+  const float x = m[0] - m[4] - m[8] + 1.0f;
+  const float y = m[4] - m[0] - m[8] + 1.0f;
+  const float w = m[4] + m[0] + m[8] + 1.0f;
   const float wz = z > w ? z : w;
   const float wyz = y > wz ? y : wz;
   const float largest = x > wyz ? x : wyz;
@@ -541,7 +537,7 @@ void CreateTrigonometricTable() {
 // FUNCTION: fn_02022
 ModelQuaternionKey matrix::GetRotation() const {
   ModelQuaternionKey result;
-  const float trace = ((this->values[0] + g_projectionDepthNumerator) + this->values[4]) + this->values[8];
+  const float trace = ((this->values[0] + 1.0f) + this->values[4]) + this->values[8];
   const float root = SquareRoot(trace);
   const float w = root * g_depthAverageHalf;
   result.w = w;
@@ -695,11 +691,11 @@ void QuaternionToMatrix(matrix& result, const RotationQuaternion& quaternion) {
 // FUNCTION: fn_48537
 void matrix::MakeInverseScaled(const matrix& source) {
   const float firstScale =
-    g_projectionDepthNumerator / (source.values[0] * source.values[0] + source.values[1] * source.values[1] + source.values[2] * source.values[2]);
+    1.0f / (source.values[0] * source.values[0] + source.values[1] * source.values[1] + source.values[2] * source.values[2]);
   const float secondScale =
-    g_projectionDepthNumerator / (source.values[3] * source.values[3] + source.values[4] * source.values[4] + source.values[5] * source.values[5]);
+    1.0f / (source.values[3] * source.values[3] + source.values[4] * source.values[4] + source.values[5] * source.values[5]);
   const float thirdScale =
-    g_projectionDepthNumerator / (source.values[6] * source.values[6] + source.values[7] * source.values[7] + source.values[8] * source.values[8]);
+    1.0f / (source.values[6] * source.values[6] + source.values[7] * source.values[7] + source.values[8] * source.values[8]);
 
   values[0] = source.values[0];
   values[3] = source.values[1];
@@ -968,4 +964,24 @@ void matrix::MakeYAxisBasis(vector3d direction) {
   v41 = 0.0f;
   v42 = 0.0f;
   v43 = 0.0f;
+}
+
+// OFFSET: 0x007594B0
+// FUNCTION: fn_08013
+void GrannyAnimationLibrary::FreeInstance() {
+  if (GrannyModelInstance* instance = this->instance) {
+    for (int index = 0; index < instance->meshCount; ++index) {
+      GrannyMeshEntry& entry = instance->meshes[index];
+      GrannyFreeMeshBinding(entry.binding);
+      GrannyFreeMeshDeformer(entry.deformer);
+      delete entry.indices;
+    }
+
+    GrannyFreeModelInstance(instance->instance);
+    GrannyFreeWorldPose(instance->worldPose);
+    delete[] instance->meshes;
+  }
+
+  delete this->instance;
+  this->instance = nullptr;
 }

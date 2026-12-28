@@ -1,6 +1,7 @@
 #include "UI/Window/WindowId.h"
 #include "UI/Dialogs/MessageBoxType.h"
 #include "UI/Quest/UIOngoingQuestInfo.h"
+#include "UI/Quest/UIRecommendedQuestInfo.h"
 
 #include "Client/Input/InputCharset.h"
 #include "Contents/Configuration/ServiceConfiguration.h"
@@ -142,7 +143,7 @@ CUIFrameWnd* CreateOngoingQuestInfo() {
 
 struct UIRegistration {
   // INLINED
-  __forceinline UIRegistration(int id, std::function<CUIFrameWnd*()> factory) {
+  UIRegistration(int id, std::function<CUIFrameWnd*()> factory) {
     Singleton<CUIRegisterMgr>::GetInstance()->Register(id, factory);
   }
 };
@@ -680,41 +681,6 @@ void CUIScrollWindow::OnCreate(int width, int height) {
 }
 
 namespace OngoingQuestInfo {
-// OFFSET: 0x00A54D00
-// FUNCTION: fn_16289
-CUIContents::CUIContents() : CUIControl(), icon(nullptr), title(nullptr), textViewer(nullptr) {
-}
-}
-
-// OFFSET: 0x00A54D90
-// FUNCTION: fn_16290
-CUIOngoingQuestInfo::CUIOngoingQuestInfo()
-    : titleBar(nullptr), background(nullptr), titleText(nullptr), scrollWindow(nullptr), dateText(nullptr), closeButton(nullptr), questId(0) {
-}
-
-namespace OngoingQuestInfo {
-// OFFSET: 0x00A54F20
-// FUNCTION: fn_16292
-CUIRewards::CUIRewards()
-    : CUIControl(), icon(nullptr), title(nullptr), firstLabel(nullptr), firstText(nullptr), secondLabel(nullptr), secondText(nullptr), thirdLabel(nullptr),
-      rewardList(nullptr), npcSprite(nullptr) {
-}
-
-// OFFSET: 0x00A54FF0
-// FUNCTION: fn_16293
-CUIScrollWindow::CUIScrollWindow()
-    : CUIControl(), firstContents(nullptr), firstLine(nullptr), secondContents(nullptr), secondLine(nullptr), rewards(nullptr), scrollBar(nullptr) {
-}
-}
-
-namespace OngoingQuestInfo {
-// OFFSET: 0x00A54EA0
-// FUNCTION: fn_16291
-CUIRewardItem::CUIRewardItem() : CUIListItem(), background(nullptr), gameItem(nullptr), nameText(nullptr), countText(nullptr) {
-}
-}
-
-namespace OngoingQuestInfo {
 // OFFSET: 0x00A51ED0
 // FUNCTION: fn_16229
 void CUIRewards::OnCreate(int width, int height) {
@@ -837,3 +803,30 @@ void CUIRewards::OnCreate(int width, int height) {
   this->AddChild(this->rewardList);
 }
 }
+
+namespace RecommendedQuestInfo {
+
+// OFFSET: 0x00A58640
+// FUNCTION: fn_16339
+CUIQuestInfo::CUIQuestInfo() : CUIControl(), textViewer(nullptr) {
+}
+
+// OFFSET: 0x00A587C0
+// FUNCTION: fn_16341
+CUIScrollWindow::CUIScrollWindow()
+    : CUIControl(), background(nullptr), topImage(nullptr), bottomImage(nullptr), questInfos(), npcSprite(nullptr) {
+}
+
+}
+
+// OFFSET: 0x00A586C0
+// FUNCTION: fn_16340
+CUIRecommendedQuestInfo::CUIRecommendedQuestInfo()
+    : titleBar(nullptr), background(nullptr), titleText(nullptr), scrollWindow(nullptr), closeButton(nullptr) {
+}
+
+// OFFSET: 0x00A589C0
+// FUNCTION: fn_49372
+// OFFSET: 0x00A58B10
+// FUNCTION: fn_16345
+RecommendedQuestInfo::CUIScrollWindow::~CUIScrollWindow() = default;

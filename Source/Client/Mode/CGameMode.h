@@ -278,7 +278,7 @@ public:
   void StartSchedules();
   void UpdateCursorOffset(ActorPickInfo* pick, int handled);
   void InitializeState();
-  __declspec(noinline) std::string GetMapResource(unsigned int index);
+  std::string GetMapResource(unsigned int index);
   void RequestPlayerAction(std::uint32_t target, int argument);
   void UpdateLoopSounds();
   void FollowHoverActor();
@@ -286,7 +286,7 @@ public:
   void AddSceneObject(CGameObject* object);
   CGameActor* CreateGameActor(int job);
   void CreateMousePointer();
-  __declspec(noinline) void SendMousePointerPosition(float x, float y, int value);
+  void SendMousePointerPosition(float x, float y, int value);
   void InitializeChatLog();
   void WriteChatLog(const char* text);
   bool IsEffectId990Group(int id);
@@ -300,7 +300,7 @@ public:
   void RefreshStatusStateEffect(int actorId);
   void RefreshNotificationWindows(int value);
   void UpdatePetFriendlyWindow(int previousFriendly);
-  __declspec(noinline) bool SaveEmblemFile(const std::vector<unsigned char>& data);
+  bool SaveEmblemFile(const std::vector<unsigned char>& data);
   void SendNpcInputText(std::uint32_t npcId, const char* text, const char* replacement, int unused);
   std::string HuntTargetText(const RenewQuestOngoingInfo& quest, int index);
   std::vector<unsigned char> SaveActiveSkillEffects();
@@ -321,7 +321,7 @@ public:
   std::string LocationText();
   bool HasInventoryItem(int id);
   bool HasResurrectionItem();
-  __declspec(noinline) void SendMousePointerState(int value);
+  void SendMousePointerState(int value);
   void ShowSpecialPopup(int popupId);
   void ReceiveZoneServerChange(const unsigned char* packet);
   void ReceiveZoneServerChange(const char* mapName, std::int16_t x, std::int16_t y, int ip, std::int16_t port);
@@ -558,12 +558,12 @@ public:
   void ShowHoverActorName(CGameActor* actor);
   const char* DragItemName();
   void AddPendingItemPickup(int value);
-  __declspec(noinline) bool IsOverWeight(bool notify);
+  bool IsOverWeight(bool notify);
   void CompleteGuildMemberStatusLookup(std::uint32_t id, const std::string& text);
   std::string GetActiveSkillEffectTimeText(int skillId, int* activeSkillId);
   void ProcessStatusIconTooltip(int x, int y);
   bool IsActiveSkillEffectId(std::uint32_t id);
-  __declspec(noinline) int IsExcludedSkillEffectId(std::uint32_t id);
+  int IsExcludedSkillEffectId(std::uint32_t id);
   int SubD07740(int id, int defaultResult);
   bool AppendGuildEmblem(std::vector<char>& output, std::vector<std::string>& names, int guildId, int unused);
   void ReceiveResultNotice(int result);
@@ -729,12 +729,12 @@ public:
   bool IsMenuWindowOpen() const;
   void CompleteAutomaticSkill(int id);
   static bool ShowRestrictedNotice(int grade);
-  __declspec(noinline) void RecordWhisper(const void* info, const unsigned char* data);
+  void RecordWhisper(const void* info, const unsigned char* data);
   void AddNotificationWindow(UIWindow* window);
   void RequestAdminStatus();
   void RecordChatRoomSettings();
   unsigned ReadReplayGuildInfo(const std::vector<unsigned char>& data);
-  __declspec(noinline) unsigned ReadReplayGroundItems(const std::vector<unsigned char>& data);
+  unsigned ReadReplayGroundItems(const std::vector<unsigned char>& data);
   unsigned ReadReplayActors(const std::vector<unsigned char>& data);
   unsigned ReadReplayGroundSkills(const std::vector<unsigned char>& data);
   unsigned ReadReplayQuestState(const std::vector<unsigned char>& data);
@@ -874,9 +874,9 @@ public:
   void Zc_Start_Couple(const unsigned char* packet);
   void IgnorePacket();
   void RemovePendingItemPickup(int value);
-  __declspec(noinline) bool RecordReplayMessage(int message, int value, int first, int second);
+  bool RecordReplayMessage(int message, int value, int first, int second);
   void UpdateReplayActionSpeeds();
-  __declspec(noinline) std::uint32_t StopReplayRecording();
+  std::uint32_t StopReplayRecording();
   void CloseWhisperRecord();
   std::vector<unsigned char> WriteReplaySkillState();
   bool PickScreenTerrain(int& column, int& row);

@@ -5,11 +5,7 @@
 #include "UI/Navigation/NavigationLink.h"
 #include "Utility/Text/TextTokens.h"
 
-// OFFSET: 0x0054FFA0
-// FUNCTION: fn_01965
-__declspec(noinline) unsigned char IsValidIdentChar(char value) {
-  return g_colorHexDigit[static_cast<unsigned char>(value)];
-}
+unsigned char IsValidIdentChar(char value);
 #include "Client/Mode/CMode.h"
 
 #include <algorithm>
@@ -2009,7 +2005,7 @@ UIEmotion::UIEmotion() : UIWindow(0), m_animation(0), m_frame(0), m_maxLoops(0) 
 
 // OFFSET: 0x00836EA0
 // FUNCTION: fn_10437
-__forceinline UIItemImage::UIItemImage() : UIWindow(0), m_itemId("") {
+inline UIItemImage::UIItemImage() : UIWindow(0), m_itemId("") {
   this->m_clip = 1;
 }
 
@@ -2073,4 +2069,13 @@ void RequestTextButtonService(UITextButton* button) {
 
   const int value = std::atoi(button->GetLine(0).c_str());
   g_modeMgr.GetGameMode()->ReceiveServiceRequest(6, value);
+}
+
+// OFFSET: 0x00909D20
+// FUNCTION: fn_12401
+void UITipboxWnd::TrimAt(std::string& text, const char* marker) {
+  const std::size_t position = text.find(marker);
+  if (position != std::string::npos) {
+    text = text.substr(0, position);
+  }
 }

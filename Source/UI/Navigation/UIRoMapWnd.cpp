@@ -53,7 +53,7 @@ CWorldViewMgr g_worldViewMgr;
 void UIRoMapWnd::OnLBtnDown(int, int) {
 }
 
-__declspec(noinline) void SetRoMapMarker(std::string name, const WorldViewArea& area, RoMapMarker& marker);
+void SetRoMapMarker(std::string name, const WorldViewArea& area, RoMapMarker& marker);
 
 // OFFSET: 0x0091BE80
 // FUNCTION: fn_12611
@@ -73,7 +73,7 @@ void SetRoMapMarker(std::string name, const WorldViewArea& area, RoMapMarker& ma
 
 // OFFSET: 0x0091CF40
 // FUNCTION: fn_12622
-__declspec(noinline) void UIRoMapWnd::ClearRecords() {
+void UIRoMapWnd::ClearRecords() {
   this->m_records.clear();
   this->previewTexture = nullptr;
   this->hoverTooltip = 0;
@@ -783,7 +783,7 @@ void CKafraMoveMapServiceInfo::Draw(UIRoMapWnd* wnd) {
   for (int i = 0; i < count; ++i) {
     RoMapMarker from = this->current;
     RoMapMarker to = this->markers[i];
-    targets.insert(std::pair<const std::string, RoMapMarker>(to.name, to));
+    targets.insert({to.name, to});
     if (to.name == "izlude.rsw") {
       from.center.x = static_cast<float>(from.area.right);
       to.center.x = to.width * 0.8f + static_cast<float>(to.area.left);
@@ -830,7 +830,7 @@ void UIRoMapWnd::DrawKafraMarkers(float elapsed) {
   for (int i = 0; i < count; ++i) {
     RoMapMarker from = this->m_kafraMarkers.current;
     RoMapMarker to = this->m_kafraMarkers.markers[i];
-    targets.insert(std::pair<const std::string, RoMapMarker>(to.name, to));
+    targets.insert({to.name, to});
     if (to.name == "izlude.rsw") {
       from.center.x = static_cast<float>(from.area.right);
       to.center.x = to.width * 0.8f + static_cast<float>(to.area.left);
@@ -906,7 +906,7 @@ UIRoMapWnd::UIRoMapWnd() : UIFrameWnd(0), previewTexture(nullptr) {
 
 // OFFSET: 0x009144B0
 // FUNCTION: fn_12541
-__declspec(noinline) UIRoMapWnd::~UIRoMapWnd() {
+UIRoMapWnd::~UIRoMapWnd() {
   delete this->previewArea;
   delete this->selectedRecord;
   this->previewTexture = nullptr;

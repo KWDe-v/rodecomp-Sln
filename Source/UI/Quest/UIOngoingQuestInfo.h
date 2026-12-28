@@ -17,7 +17,7 @@ class CUIScrollWindow;
 class CUIOngoingQuestInfo : public CUIFrameWnd {
 public:
   ~CUIOngoingQuestInfo() override;
-  __declspec(noinline) CUIOngoingQuestInfo();
+  CUIOngoingQuestInfo();
   void OnCreate(int width, int height) override;
   void OnInit() override;
   void OnFirstAction();
@@ -46,13 +46,13 @@ public:
 class CUIContents : public CUIControl {
 public:
   ~CUIContents() override;
-  __declspec(noinline) CUIContents();
+  CUIContents();
 
   void OnCreate(int width, int height) override;
   void OnInit() override;
   void Paint() override;
 
-  __declspec(noinline) void UpdateHeight();
+  void UpdateHeight();
 
   // INLINED
   void EnableClip() {
@@ -67,7 +67,7 @@ public:
 class CUIRewardItem : public CUIListItem {
 public:
   ~CUIRewardItem() override;
-  __declspec(noinline) CUIRewardItem();
+  CUIRewardItem();
   void OnCreate(int width, int height) override;
   void OnInit() override;
   void Paint() override;
@@ -81,7 +81,7 @@ public:
 class CUIRewards : public CUIControl {
 public:
   ~CUIRewards() override;
-  __declspec(noinline) CUIRewards();
+  CUIRewards();
 
   void OnCreate(int width, int height) override;
   void OnInit() override;
@@ -90,7 +90,7 @@ public:
   void SetRewardNpc(const std::string& sprite, const std::string& map, int x, int y);
   void OnPrepareItem(CUIRewardItem* item, const CRewardItemData& data);
   void OnBindItem(CUIRewardItem* item, const CRewardItemData& data);
-  __declspec(noinline) void UpdateHeight();
+  void UpdateHeight();
 
   // INLINED
   void EnableClip() {
@@ -111,7 +111,7 @@ public:
 class CUIScrollWindow : public CUIControl {
 public:
   ~CUIScrollWindow() override;
-  __declspec(noinline) CUIScrollWindow();
+  CUIScrollWindow();
 
   void OnCreate(int width, int height) override;
   void OnInit() override;
@@ -144,7 +144,7 @@ public:
 }
 
 template <>
-__declspec(noinline) CUIListBoxEx<OngoingQuestInfo::CUIRewardItem, OngoingQuestInfo::CRewardItemData>::CUIListBoxEx();
+CUIListBoxEx<OngoingQuestInfo::CUIRewardItem, OngoingQuestInfo::CRewardItemData>::CUIListBoxEx();
 
 #if defined(_WIN32) && !defined(_WIN64)
 static_assert(sizeof(OngoingQuestInfo::CUIContents) == 0x8C);

@@ -476,14 +476,6 @@ void CEZ2STREffectEx::SetFlipY(bool flipY) {
   }
 }
 
-// OFFSET: 0x006FFF50
-// FUNCTION: fn_06975
-__declspec(noinline) void CEZ2STREffectEx::EndLoop(unsigned char fadeOut) {
-  if (this->emitter) {
-    this->emitter->m_loop = 0;
-    this->emitter->m_hold = fadeOut;
-  }
-}
 
 // OFFSET: 0x006FFF80
 // FUNCTION: fn_06976
@@ -573,18 +565,6 @@ void CEZ2STREffectMgr::InfoInserter::operator()(const std::pair<const std::strin
   this->manager->effects.insert(std::pair<const std::string, EZ2STREffectInfo>(key, info));
 }
 
-// OFFSET: 0x00700A10
-// FUNCTION: fn_06988
-EZ2STREffectInfo* CEZ2STREffectMgr::FindById(int id) {
-  auto it = this->effects.cbegin();
-  const auto end = this->effects.cend();
-  while (it != end && id != it->second.id + 10000) {
-    ++it;
-  }
-
-  return it != end ? const_cast<EZ2STREffectInfo*>(&it->second) : nullptr;
-}
-
 // OFFSET: 0x00700A90
 // FUNCTION: fn_06989
 int CEZ2STREffectMgr::EffectId(const std::string& name) {
@@ -659,4 +639,22 @@ bool CEZ2STREffectMgr::Load() {
   this->effects.clear();
   std::for_each(records.begin(), records.end(), InfoInserter{this});
   return true;
+}
+
+namespace {
+  // INLINED
+  jsoncons::json_type NormalizeValueType(const jsoncons::json& value) {
+    const jsoncons::json_type type = value.type();
+    if (type == jsoncons::json_type::uint64_value) {
+      return jsoncons::json_type::int64_value;
+    }
+
+    return type;
+  }
+}
+
+// OFFSET: 0x004F3820
+// FUNCTION: fn_00484
+jsoncons::json_type JsonCppLoader::GetValueType(const jsoncons::json& value) {
+  return NormalizeValueType(value);
 }

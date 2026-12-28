@@ -197,7 +197,7 @@ void UIRefiningWnd::DragAndDrop(int x, int y, std::intptr_t value) {
 
 // OFFSET: 0x007F52D0
 // FUNCTION: fn_09903
-__declspec(noinline) void UIRefiningWnd::Reset() {
+void UIRefiningWnd::Reset() {
   this->requestPending = 0;
   this->item = ITEM_INFO(0);
   this->selectedMaterial = -1;
@@ -276,22 +276,6 @@ int UIRefiningWnd::SelectedMaterialSuccessRate() {
 // INLINED
 static bool LacksItems(int required, const ITEM_INFO& item) {
   return required > item.quantity;
-}
-
-// INLINED
-static __forceinline int SelectedSuccessRate(const UIRefiningWnd* window) {
-  if (window->item.itemIndex <= 0) {
-    return 0;
-  }
-  const unsigned count = window->materials.size();
-  if (count == 0) {
-    return 0;
-  }
-  const int selected = window->selectedMaterial;
-  if (selected < 0 || count <= static_cast<unsigned>(selected)) {
-    return 0;
-  }
-  return window->materials[selected].successRate;
 }
 
 // OFFSET: 0x007F8E60
@@ -1164,27 +1148,6 @@ void UIRefiningWnd::SetState(int state, int result) {
   this->Invalidate();
 }
 
-// OFFSET: 0x007F8EA0
-// FUNCTION: fn_09928
-void UIRefining_Notice::SetNotice(const char* value, int duration, unsigned char highlight) {
-  this->highlight = highlight;
-  this->text = value;
-  if (duration == 0) {
-    this->saved.text = value;
-    this->saved.highlight = highlight;
-  } else {
-    this->expireTick = timeGetTime() + duration;
-    if (this->geometry.visible == 0) {
-      this->autoShown = 1;
-      this->geometry.visible = 1;
-    }
-  }
-  this->Invalidate();
-  if (this->parent) {
-    this->parent->Invalidate();
-  }
-}
-
 // OFFSET: 0x007F6280
 // FUNCTION: fn_09908
 void UIRefiningWnd::Paint() {
@@ -1299,10 +1262,24 @@ void UIRefiningWnd::Paint() {
       break;
     }
 
-    const std::string label = FormatOwnedString("%s %d%%", LookupMessage(MSI_SUCCESS), SelectedSuccessRate(this));
+    const auto selectedSuccessRate = [this]() -> int {
+      if (this->item.itemIndex <= 0) {
+        return 0;
+      }
+      const unsigned count = this->materials.size();
+      if (count == 0) {
+        return 0;
+      }
+      const int selected = this->selectedMaterial;
+      if (selected < 0 || count <= static_cast<unsigned>(selected)) {
+        return 0;
+      }
+      return this->materials[selected].successRate;
+    };
+    const std::string label = FormatOwnedString("%s %d%%", LookupMessage(MSI_SUCCESS), selectedSuccessRate());
     const int labelWidth = this->TextWidth(label.c_str(), 0, 0, 12, 1, 0);
 
-    const std::string percent = FormatOwnedString("%d%%", SelectedSuccessRate(this));
+    const std::string percent = FormatOwnedString("%d%%", selectedSuccessRate());
     const int percentWidth = this->TextWidth(percent.c_str(), 0, 0, 12, 1, 0);
 
     const int x = static_cast<int>((this->geometry.width - labelWidth) * 0.5);

@@ -379,74 +379,7 @@ bool CSession::UpdateSkill(const CSkillInfo& value, unsigned char notify) {
   return this->UpdateSkill(value, notify, 1);
 }
 
-// OFFSET: 0x00E07540
-// FUNCTION: fn_23746
-__declspec(noinline) bool CSession::UpdateSkill(const CSkillInfo& value, unsigned char notify, unsigned char updateType) {
-  {
-    CSkillInfo snapshot(value);
-    const auto update = [](CSkillInfo& target, const CSkillInfo& source, bool copyType, bool copyLearnedLevel) {
-      target.level = source.level;
-      target.spCost = source.spCost;
-      target.range = source.range;
-      target.upgradable = source.upgradable;
 
-      if (copyType) {
-        target.type = source.type;
-      }
-
-      if (copyLearnedLevel) {
-        target.learnedLevel = source.learnedLevel;
-      }
-
-      target.apCost = source.apCost;
-    };
-
-    bool known = true;
-    if (CSkillInfo* grouped = this->m_skillBundle.FindGrouped(snapshot.id)) {
-      update(*grouped, snapshot, true, true);
-    } else if (!snapshot.available) {
-      known = false;
-    } else if (CSkillInfo* extra = this->m_skillBundle.FindExtra(snapshot.id)) {
-      update(*extra, snapshot, true, false);
-    } else if (snapshot.available) {
-      snapshot.treePosition = -1;
-      snapshot.canPlanLevel = 0;
-      this->m_skillBundle.AddExtra(snapshot);
-    }
-
-    if (known) {
-      if (CSkillInfo::UsesLevel(snapshot.id) && snapshot.level != 0) {
-        const int saved = this->UseLevel(snapshot.id);
-        if (saved <= 0 || saved > snapshot.level) {
-          this->m_skillBundle.SetSkillValue(snapshot.id, snapshot.level);
-        }
-      }
-    }
-  }
-
-  if (CSkillInfo* existing = this->m_skillBundle.Find(value.id)) {
-    existing->level = value.level;
-    existing->spCost = value.spCost;
-    existing->range = value.range;
-    existing->upgradable = value.upgradable;
-
-    existing->type = updateType == 1 ? value.type : existing->type;
-    existing->learnedLevel = value.learnedLevel;
-    existing->apCost = value.apCost;
-    if (notify == 1) {
-      this->NotifySkillWindows();
-    }
-
-    return false;
-  }
-
-  this->m_skillBundle.Add(value);
-  if (notify != 0) {
-    this->NotifySkillWindows();
-  }
-
-  return true;
-}
 
 // OFFSET: 0x00E07290
 // FUNCTION: fn_23740
@@ -737,7 +670,7 @@ std::int64_t CSession::FindSummonMaxHp(std::int64_t key) const {
 }
 
 // INLINED
-static __forceinline void SplitDate(const __time32_t& time, std::int16_t& year, std::int16_t& month, std::int16_t& day) {
+static inline void SplitDate(const __time32_t& time, std::int16_t& year, std::int16_t& month, std::int16_t& day) {
   const std::tm local = *_localtime32(&time);
   year = static_cast<std::int16_t>(local.tm_year + 1900);
   month = static_cast<std::int16_t>(local.tm_mon + 1);
@@ -828,12 +761,6 @@ int CSession::CountSelectionItems() const {
   return count;
 }
 
-// OFFSET: 0x00E09080
-// FUNCTION: fn_23775
-__declspec(noinline) void SessionRecord6144::SplitDate(__time32_t time, std::int16_t& year, std::int16_t& month, std::int16_t& day) const {
-  __time32_t clamped = time > 0 ? time : 0;
-  ::SplitDate(clamped, year, month, day);
-}
 
 // OFFSET: 0x00E091F0
 // FUNCTION: fn_23776
@@ -926,29 +853,7 @@ CSkillInfo* CSession::FindOwnedSkill(std::uint32_t id) {
   return g_session.m_skillBundle.FindInSkills(id);
 }
 
-// OFFSET: 0x00E251C0
-// FUNCTION: fn_23902
-__declspec(noinline) void CSession::NotifyHomunSkillWindows() {
-  if (g_windowMgr.homunculusSkillWnd) {
-    g_windowMgr.homunculusSkillWnd->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
-  }
 
-  if (g_windowMgr.shortCutWnd) {
-    g_windowMgr.shortCutWnd->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
-  }
-}
-
-// OFFSET: 0x00E25200
-// FUNCTION: fn_23903
-__declspec(noinline) void CSession::NotifyMercSkillWindows() {
-  if (g_windowMgr.mercenarySkillWnd) {
-    g_windowMgr.mercenarySkillWnd->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
-  }
-
-  if (g_windowMgr.shortCutWnd) {
-    g_windowMgr.shortCutWnd->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
-  }
-}
 
 // OFFSET: 0x00E08260
 // FUNCTION: fn_23753

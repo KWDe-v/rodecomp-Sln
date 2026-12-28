@@ -106,7 +106,7 @@ C3dNodeRes::~C3dNodeRes() {
 }
 
 // INLINED
-__forceinline C3dNodeResV1::C3dNodeResV1() = default;
+C3dNodeResV1::C3dNodeResV1() = default;
 // OFFSET: 0x00756A20
 // FUNCTION: fn_45858
 C3dNodeResV1::~C3dNodeResV1() = default;
@@ -131,7 +131,7 @@ C3dModelResV1* C3dModelResV1::Create() {
 
 // OFFSET: 0x007593C0
 // FUNCTION: fn_08012
-__declspec(noinline) C3dNodeRes* C3dModelRes::FindNode(const char* name) const {
+C3dNodeRes* C3dModelRes::FindNode(const char* name) const {
   for (std::list<C3dNodeRes*>::const_iterator it = this->nodes.begin(); it != this->nodes.end(); ++it) {
     if ((*it)->name.compare(name) == 0) {
       return *it;
@@ -370,7 +370,7 @@ void C3dGrannyModelRes::RebindMeshes(const C3dGrannyModelRes& target) {
 
 // OFFSET: 0x00759430
 // FUNCTION: fn_45846
-__forceinline GrannyTextureEntry* C3dGrannyModelRes::FindMaterialTexture(const granny_material* material) const {
+GrannyTextureEntry* C3dGrannyModelRes::FindMaterialTexture(const granny_material* material) const {
   const granny_texture* texture = GrannyGetMaterialTextureByType(material, 2);
   if (texture) {
     for (int index = 0; index < this->textureCount; ++index) {
@@ -386,7 +386,7 @@ __forceinline GrannyTextureEntry* C3dGrannyModelRes::FindMaterialTexture(const g
 
 // OFFSET: 0x00758B30
 // FUNCTION: fn_45844
-__forceinline void C3dGrannyModelRes::InitializeMesh(GrannyMeshEntry& entry, granny_mesh* mesh, granny_model_instance* instance) {
+void C3dGrannyModelRes::InitializeMesh(GrannyMeshEntry& entry, granny_mesh* mesh, granny_model_instance* instance) {
   entry.mesh = mesh;
   granny_skeleton* skeleton = GrannyGetSourceSkeleton(instance);
   entry.binding = GrannyNewMeshBinding(mesh, skeleton, skeleton);
@@ -535,26 +535,6 @@ granny_file* GrannyAnimationLibrary::ReadModelFile(const char* name, const char*
   return result;
 }
 
-// OFFSET: 0x007594B0
-// FUNCTION: fn_08013
-__declspec(noinline) void GrannyAnimationLibrary::FreeInstance() {
-  if (GrannyModelInstance* instance = this->instance) {
-    for (int index = 0; index < instance->meshCount; ++index) {
-      GrannyMeshEntry& entry = instance->meshes[index];
-      GrannyFreeMeshBinding(entry.binding);
-      GrannyFreeMeshDeformer(entry.deformer);
-      delete entry.indices;
-    }
-
-    GrannyFreeModelInstance(instance->instance);
-    GrannyFreeWorldPose(instance->worldPose);
-    delete[] instance->meshes;
-  }
-
-  delete this->instance;
-  this->instance = nullptr;
-}
-
 // OFFSET: 0x00759550
 // FUNCTION: fn_08014
 void C3dModelRes::ForEachRootName(std::function<void(const std::string&)> callback) const {
@@ -592,7 +572,7 @@ bool C3dModelRes::Load(const char*) {
 
 // OFFSET: 0x00758A60
 // FUNCTION: fn_45843
-__forceinline void GrannyAnimationLibrary::InitializeMesh(GrannyMeshEntry& entry, granny_mesh* mesh, granny_model_instance* instance) {
+inline void GrannyAnimationLibrary::InitializeMesh(GrannyMeshEntry& entry, granny_mesh* mesh, granny_model_instance* instance) {
   entry.mesh = mesh;
   granny_skeleton* skeleton = GrannyGetSourceSkeleton(instance);
   entry.binding = GrannyNewMeshBinding(mesh, skeleton, skeleton);
@@ -619,7 +599,7 @@ __forceinline void GrannyAnimationLibrary::InitializeMesh(GrannyMeshEntry& entry
 
 // OFFSET: 0x00758CE0
 // FUNCTION: fn_45845
-__forceinline void GrannyAnimationLibrary::InstantiateModel(GrannyModelInstance* target, const granny_model* model) {
+void GrannyAnimationLibrary::InstantiateModel(GrannyModelInstance* target, const granny_model* model) {
   const int boneCount = model->skeleton->boneCount;
 
   if (this->maxBoneCount < boneCount) {
@@ -638,7 +618,7 @@ __forceinline void GrannyAnimationLibrary::InstantiateModel(GrannyModelInstance*
 
 // OFFSET: 0x00759840
 // FUNCTION: fn_45855
-__forceinline granny_animation* GrannyAnimationLibrary::LoadAnimation(const GrannyModelInstance* instance, char* name, const char* suffix) {
+granny_animation* GrannyAnimationLibrary::LoadAnimation(const GrannyModelInstance* instance, char* name, const char* suffix) {
   granny_animation* animation = nullptr;
   if (char* extension = std::strchr(name, '.')) {
     *extension = '\0';

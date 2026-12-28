@@ -80,7 +80,7 @@ CWorldViewMgr::~CWorldViewMgr() {
 
 // OFFSET: 0x00617880
 // FUNCTION: fn_46323
-__forceinline void CWorldViewMgr::ScaleArea(int* area, int topOffset, int textureWidth, int textureHeight) {
+void CWorldViewMgr::ScaleArea(int* area, int topOffset, int textureWidth, int textureHeight) {
   if (!area) {
     return;
   }
@@ -171,7 +171,7 @@ unsigned int CWorldViewMgr::FindWorld(int mapId) {
 
 // OFFSET: 0x00616C20
 // FUNCTION: fn_04377
-__declspec(noinline) void CWorldViewMgr::ResetSelection() {
+void CWorldViewMgr::ResetSelection() {
   this->selection.worldIndex = 0;
   this->selection.mapIndex = 0;
   this->selection.name.clear();

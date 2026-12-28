@@ -306,15 +306,9 @@ static const char g_windowManagerDiagnosticFile[] = "C:\\repositories\\RagnarokC
 // GLOBAL: gl_24696
 RenderDiagnostic g_renderDiagnostic = {0, ""};
 
-// OFFSET: 0x00A8B9D0
-// FUNCTION: fn_17125
-void UIWindowMgr::AddRendered(UIWindow* window) {
-  this->rendered.push_back(window);
-}
-
 // OFFSET: 0x00A8C200
 // FUNCTION: fn_17130
-__forceinline void UIWindowMgr::ForgetWindowReferences(UIWindow* removed) {
+void UIWindowMgr::ForgetWindowReferences(UIWindow* removed) {
   if (this->inputWindow && (this->inputWindow == removed || this->inputWindow->IsDescendantOf(removed))) {
     this->inputWindow = nullptr;
   }
@@ -962,11 +956,6 @@ UIWindowMgr::UIWindowMgr()
   this->miniPartyHeight = 37;
 }
 
-// OFFSET: 0x007375E0
-// FUNCTION: fn_07649
-__declspec(noinline) CMiniPartyWndAreaMgr::CMiniPartyWndAreaMgr() {
-  SetRect(&this->area, 0, 0, g_windowMgr.screenWidth, g_windowMgr.screenHeight);
-}
 
 // OFFSET: 0x00AA9E90
 // FUNCTION: fn_17262
@@ -982,8 +971,7 @@ void UIWindowMgr::RetireTransientWindow() {
 // OFFSET: 0x00AAB070
 // FUNCTION: fn_17277
 void UIWindowMgr::RefreshGameSettingOption(int option) {
-  CUIGameSettingsUI* settings = static_cast<CUIGameSettingsUI*>(this->LookupWindow(WID_GAMESETTINGSUI));
-  if (settings) {
+  if (auto* settings = static_cast<CUIGameSettingsUI*>(this->LookupWindow(WID_GAMESETTINGSUI))) {
     settings->RefreshOption(option);
   }
 }
@@ -991,8 +979,7 @@ void UIWindowMgr::RefreshGameSettingOption(int option) {
 // OFFSET: 0x00AAB090
 // FUNCTION: fn_17278
 void UIWindowMgr::RefreshGameSettings() {
-  CUIGameSettingsUI* settings = static_cast<CUIGameSettingsUI*>(this->LookupWindow(WID_GAMESETTINGSUI));
-  if (settings) {
+  if (auto* settings = static_cast<CUIGameSettingsUI*>(this->LookupWindow(WID_GAMESETTINGSUI))) {
     settings->RefreshOptions();
   }
 }
@@ -1000,8 +987,7 @@ void UIWindowMgr::RefreshGameSettings() {
 // OFFSET: 0x00AAB0B0
 // FUNCTION: fn_17279
 void UIWindowMgr::RefreshGameSettingHotkeys() {
-  CUIGameSettingsUI* settings = static_cast<CUIGameSettingsUI*>(this->LookupWindow(WID_GAMESETTINGSUI));
-  if (settings) {
+  if (auto* settings = static_cast<CUIGameSettingsUI*>(this->LookupWindow(WID_GAMESETTINGSUI))) {
     settings->RefreshHotkeyLabels();
   }
 }
@@ -1299,8 +1285,7 @@ int UIWindowMgr::ShowWhisperFrom(const char* name, const char* text, int color, 
     g_windowMgr.AddWhisperName(name);
   }
 
-  const auto entry = this->namedWindows.find(name);
-  if (entry != this->namedWindows.end()) {
+  if (const auto entry = this->namedWindows.find(name); entry != this->namedWindows.end()) {
     UIWindow* window = entry->second;
     window->SendMsg(nullptr, UM_ADDCHAT, reinterpret_cast<std::intptr_t>(text), color, 2, 0);
     PromoteWindow(*this, window);
@@ -1352,9 +1337,8 @@ void UIWindowMgr::RefreshFrameSkins() {
 
 // OFFSET: 0x00A8B840
 // FUNCTION: fn_17124
-__declspec(noinline) void UIWindowMgr::RegisterNamedWindow(std::string name, UIWindow* window) {
-  const auto entry = this->namedWindows.find(name);
-  if (entry == this->namedWindows.end()) {
+void UIWindowMgr::RegisterNamedWindow(std::string name, UIWindow* window) {
+  if (const auto entry = this->namedWindows.find(name); entry == this->namedWindows.end()) {
     this->namedWindows[name] = window;
   }
 }
@@ -1407,9 +1391,8 @@ void UIWindowMgr::AddRenderedFront(UIWindow* window) {
 void UIWindowMgr::BroadcastMsg(
   UIWindow* sender, int message, std::intptr_t argument1, std::intptr_t argument2, std::intptr_t argument3, std::intptr_t argument4
 ) {
-  const auto end = this->rendered.end();
-  for (auto it = this->rendered.begin(); it != end; ++it) {
-    (*it)->PropagateMsg(sender, message, argument1, argument2, argument3, argument4);
+  for (UIWindow* window : this->rendered) {
+    window->PropagateMsg(sender, message, argument1, argument2, argument3, argument4);
   }
 }
 
@@ -1508,25 +1491,6 @@ bool UIWindowMgr::NotifyHoverParent() {
   return false;
 }
 
-// OFFSET: 0x00A8C150
-// FUNCTION: fn_17129
-__declspec(noinline) void UIWindowMgr::ShowWindows189(unsigned char show) {
-  for (auto it = this->rendered.begin(); it != this->rendered.end(); ++it) {
-    if ((*it)->geometry.id != WID_MERCHANTSHOPTITLE) {
-      continue;
-    }
-
-    if (show == 1) {
-      if (!g_serviceOptions.Get(TT_SHOW_MERCHANT_SHOP_ON_OFF)) {
-        (*it)->Show(WINDOW_HIDDEN);
-      } else {
-        (*it)->Show(WINDOW_VISIBLE);
-      }
-    } else {
-      (*it)->Show(WINDOW_HIDDEN);
-    }
-  }
-}
 
 // OFFSET: 0x00A8C310
 // FUNCTION: fn_17131
@@ -1548,8 +1512,7 @@ void UIWindowMgr::DestroyPersistentWindows() {
 // FUNCTION: fn_17140
 void UIWindowMgr::RemoveSnapRectangle(UIWindow* window) {
   if (g_serviceOptions.Get(TT_WINDOW_SNAP_ON_OFF)) {
-    const auto entry = this->snapRectangles.find(window);
-    if (entry != this->snapRectangles.end()) {
+    if (const auto entry = this->snapRectangles.find(window); entry != this->snapRectangles.end()) {
       this->snapRectangles.erase(entry);
     }
   }
@@ -1558,8 +1521,7 @@ void UIWindowMgr::RemoveSnapRectangle(UIWindow* window) {
 // OFFSET: 0x00A8CDE0
 // FUNCTION: fn_17141
 void UIWindowMgr::ReleaseRetainedWindow(int id) {
-  const auto entry = this->retainedWindows.find(id);
-  if (entry != this->retainedWindows.end()) {
+  if (const auto entry = this->retainedWindows.find(id); entry != this->retainedWindows.end()) {
     this->Schedule(entry->second);
     this->retainedWindows.erase(entry);
   }
@@ -1568,8 +1530,7 @@ void UIWindowMgr::ReleaseRetainedWindow(int id) {
 // OFFSET: 0x00A8CE50
 // FUNCTION: fn_17142
 void UIWindowMgr::UnregisterNamedWindow(std::string name) {
-  const auto entry = this->namedWindows.find(name);
-  if (entry != this->namedWindows.end()) {
+  if (const auto entry = this->namedWindows.find(name); entry != this->namedWindows.end()) {
     this->namedWindows.erase(entry);
   }
 }
@@ -1577,8 +1538,7 @@ void UIWindowMgr::UnregisterNamedWindow(std::string name) {
 // OFFSET: 0x00AAD8E0
 // FUNCTION: fn_17285
 void UIWindowMgr::SendMsgToNamedWindow(const char* name) {
-  const auto entry = this->namedWindows.find(name);
-  if (entry != this->namedWindows.end()) {
+  if (const auto entry = this->namedWindows.find(name); entry != this->namedWindows.end()) {
     this->namedWindows[name]->SendMsg(nullptr, UM_MENU_SELECTED, 0, 0, 0, 0);
   }
 }
@@ -1617,16 +1577,7 @@ static_assert(sizeof(ReplaySettingValue) == 10);
 }
 
 // INLINED
-static __forceinline std::vector<unsigned char> MakeReplayMarker(std::int16_t tag) {
-  std::vector<unsigned char> chunk(6, 0);
-  ReplayTaggedRecordHeader* header = reinterpret_cast<ReplayTaggedRecordHeader*>(chunk.data());
-  header->id = tag;
-  header->bytes = 0;
-  return chunk;
-}
-
-// INLINED
-static __forceinline std::vector<unsigned char> MakeReplayValue(std::int16_t tag, const int& value) {
+static std::vector<unsigned char> MakeReplayValue(std::int16_t tag, const int& value) {
   std::vector<unsigned char> chunk(10, 0);
   ReplayTaggedRecordHeader* header = reinterpret_cast<ReplayTaggedRecordHeader*>(chunk.data());
   header->id = tag;
@@ -1636,7 +1587,7 @@ static __forceinline std::vector<unsigned char> MakeReplayValue(std::int16_t tag
 }
 
 // INLINED
-static __forceinline std::vector<unsigned char> MakeReplayChunk(int tag, const std::vector<unsigned char>& state) {
+static std::vector<unsigned char> MakeReplayChunk(int tag, const std::vector<unsigned char>& state) {
   std::vector<unsigned char> chunk(state.size() + 6, 0);
   ReplayTaggedRecordHeader* header = reinterpret_cast<ReplayTaggedRecordHeader*>(chunk.data());
   header->id = static_cast<std::int16_t>(tag);
@@ -1648,7 +1599,7 @@ static __forceinline std::vector<unsigned char> MakeReplayChunk(int tag, const s
 }
 
 // INLINED
-static __forceinline void AppendReplayChunk(std::vector<unsigned char>& data, const std::vector<unsigned char>& chunk) {
+static void AppendReplayChunk(std::vector<unsigned char>& data, const std::vector<unsigned char>& chunk) {
   data.insert(data.end(), chunk.begin(), chunk.end());
 }
 
@@ -1668,9 +1619,21 @@ void UIWindowMgr::DrawCenteredBackground() {
 // FUNCTION: fn_17242
 std::vector<unsigned char> UIWindowMgr::SaveReplaySettings() {
   std::vector<unsigned char> data;
-  AppendReplayChunk(data, MakeReplayMarker(REPLAY_CHUNK_SETTINGS_BEGIN));
+  AppendReplayChunk(data, []() {
+    std::vector<unsigned char> chunk(6, 0);
+    ReplayTaggedRecordHeader* header = reinterpret_cast<ReplayTaggedRecordHeader*>(chunk.data());
+    header->id = REPLAY_CHUNK_SETTINGS_BEGIN;
+    header->bytes = 0;
+    return chunk;
+  }());
   AppendReplayChunk(data, MakeReplayValue(REPLAY_CHUNK_SETTINGS_DRAG_ALL_ITEMS, this->dragAllItems));
-  AppendReplayChunk(data, MakeReplayMarker(REPLAY_CHUNK_SETTINGS_END));
+  AppendReplayChunk(data, []() {
+    std::vector<unsigned char> chunk(6, 0);
+    ReplayTaggedRecordHeader* header = reinterpret_cast<ReplayTaggedRecordHeader*>(chunk.data());
+    header->id = REPLAY_CHUNK_SETTINGS_END;
+    header->bytes = 0;
+    return chunk;
+  }());
   return data;
 }
 
@@ -1678,8 +1641,20 @@ std::vector<unsigned char> UIWindowMgr::SaveReplaySettings() {
 // FUNCTION: fn_17243
 std::vector<unsigned char> UIWindowMgr::SaveReplayReserved() {
   std::vector<unsigned char> data;
-  AppendReplayChunk(data, MakeReplayMarker(REPLAY_CHUNK_RESERVED_BEGIN));
-  AppendReplayChunk(data, MakeReplayMarker(REPLAY_CHUNK_RESERVED_END));
+  AppendReplayChunk(data, []() {
+    std::vector<unsigned char> chunk(6, 0);
+    ReplayTaggedRecordHeader* header = reinterpret_cast<ReplayTaggedRecordHeader*>(chunk.data());
+    header->id = REPLAY_CHUNK_RESERVED_BEGIN;
+    header->bytes = 0;
+    return chunk;
+  }());
+  AppendReplayChunk(data, []() {
+    std::vector<unsigned char> chunk(6, 0);
+    ReplayTaggedRecordHeader* header = reinterpret_cast<ReplayTaggedRecordHeader*>(chunk.data());
+    header->id = REPLAY_CHUNK_RESERVED_END;
+    header->bytes = 0;
+    return chunk;
+  }());
   return data;
 }
 
@@ -2189,25 +2164,10 @@ int UIWindowMgr::SendNotice(int selector, std::intptr_t a, std::intptr_t b, std:
   return 0;
 }
 
-// OFFSET: 0x00AA8F50
-// FUNCTION: fn_17252
-__declspec(noinline) void UIWindowMgr::BroadcastMessage21() {
-  if (this->changeNameWnd) {
-    this->changeNameWnd->SendMsg(nullptr, UM_RIGHTPUSH, 0, 0, 0, 0);
-  } else if (this->bookWnd) {
-    this->bookWnd->SendMsg(nullptr, UM_RIGHTPUSH, 0, 0, 0, 0);
-  } else {
-    for (auto it = this->rendered.begin(); it != this->rendered.end(); ++it) {
-      if ((*it)->IsFrameWnd()) {
-        (*it)->SendMsg(nullptr, UM_RIGHTPUSH, 0, 0, 0, 0);
-      }
-    }
-  }
-}
 
 // OFFSET: 0x00AB1120
 // FUNCTION: fn_17332
-__declspec(noinline) bool UIWindowMgr::IsHoverOnWindow01C8Button() {
+bool UIWindowMgr::IsHoverOnWindow01C8Button() {
   const UIWindow* window = this->chatWnd;
   if (window) {
     const UINewChatWnd* const chat = static_cast<const UINewChatWnd*>(window);
@@ -2332,14 +2292,26 @@ int UIWindowMgr::TranslateHotkey(int key, int keyData) {
 // FUNCTION: fn_17244
 std::vector<unsigned char> UIWindowMgr::SaveReplayWindows() {
   std::vector<unsigned char> data;
-  AppendReplayChunk(data, MakeReplayMarker(REPLAY_CHUNK_WINDOWS_BEGIN));
+  AppendReplayChunk(data, []() {
+    std::vector<unsigned char> chunk(6, 0);
+    ReplayTaggedRecordHeader* header = reinterpret_cast<ReplayTaggedRecordHeader*>(chunk.data());
+    header->id = REPLAY_CHUNK_WINDOWS_BEGIN;
+    header->bytes = 0;
+    return chunk;
+  }());
   for (auto it = this->rendered.begin(); it != this->rendered.end(); ++it) {
     const unsigned id = static_cast<unsigned>((*it)->geometry.id);
     if (id <= 10040 && this->policy[id].actions[7]) {
       AppendReplayChunk(data, MakeReplayChunk((*it)->geometry.id + REPLAY_CHUNK_WINDOW_BASE, (*it)->GetReplayData()));
     }
   }
-  AppendReplayChunk(data, MakeReplayMarker(REPLAY_CHUNK_WINDOWS_END));
+  AppendReplayChunk(data, []() {
+    std::vector<unsigned char> chunk(6, 0);
+    ReplayTaggedRecordHeader* header = reinterpret_cast<ReplayTaggedRecordHeader*>(chunk.data());
+    header->id = REPLAY_CHUNK_WINDOWS_END;
+    header->bytes = 0;
+    return chunk;
+  }());
   return data;
 }
 

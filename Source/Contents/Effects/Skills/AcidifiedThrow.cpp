@@ -1,4 +1,5 @@
 #include "Contents/Effects/Skills/AcidifiedThrow.h"
+#include "Contents/Effects/Skills/ThrowEffects.h"
 #include "Contents/Actors/Pc.h"
 #include "Contents/Effects/Core/EffectTypes.h"
 
@@ -17,7 +18,7 @@
 
 namespace {
 // INLINED
-__forceinline bool IsParticleActive(const CEZ2STRParticle* particle) {
+bool IsParticleActive(const CEZ2STRParticle* particle) {
   if (0.0f == particle->life) {
     return true;
   }
@@ -221,7 +222,7 @@ void CAcidifiedThrow::OnProcess() {
         this->impactEmitters[i] = nullptr;
       } else {
         vector3d position = this->impactPosition;
-        position.x -= g_projectionDepthNumerator;
+        position.x -= 1.0f;
         position.y -= 14.0f;
         this->impactEmitters[i]->position = position;
         this->impactEmitters[i]->Process(0.0f, 0.0f, 0.0f);
@@ -248,4 +249,21 @@ void CAcidifiedThrow::Render() {
       this->impactEmitters[i]->DrawScreen(g_modeMgr.GetGameMode()->camera->frame.view);
     }
   }
+}
+
+// OFFSET: 0x00B7D810
+// FUNCTION: fn_19233
+void CThrowItemEffect::InitSpinParticle(CParticle* particle) {
+  this->effectLifetime = 200;
+  this->arcHeight = 1.0f;
+  particle->scale = 2.0f;
+  particle->SetColor(255, 200, 255);
+  particle->angle = 330.0f;
+  particle->speedParameter = 3.0f;
+  particle->alpha = 255;
+  const vector3d offset = {this->positionVector.x, this->positionVector.y - 8.0f, this->positionVector.z};
+  particle->offsetX = offset.x;
+  particle->offsetY = offset.y;
+  particle->offsetZ = offset.z;
+  particle->destinationBlend = 6;
 }

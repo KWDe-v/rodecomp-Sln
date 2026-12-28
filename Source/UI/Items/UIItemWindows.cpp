@@ -176,29 +176,6 @@ static void AppendReplayRecord(std::vector<unsigned char>& records, const std::v
   records.insert(records.end(), record.begin(), record.end());
 }
 
-// INLINED
-static __forceinline void ToggleItemStoreTab(UIItemStoreWnd& wnd, const int& index, int windowId) {
-  UICheckBox* tab = wnd.tabs[index];
-  if (!tab) {
-    return;
-  }
-
-  if (tab->geometry.state != CHECKBOX_UNCHECKED) {
-    wnd.m_tabWindows[index] = nullptr;
-    wnd.m_tabWindows[index] = g_windowMgr.EnsureWindow(windowId);
-    if (wnd.m_tabWindows[index]) {
-      wnd.m_tabWindows[index]->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
-    }
-    wnd.saved->openTabs |= 1 << index;
-    return;
-  }
-
-  g_windowMgr.CloseWindow(windowId);
-  if (wnd.m_tabWindows[index]) {
-    wnd.saved->openTabs ^= 1 << index;
-    wnd.m_tabWindows[index] = nullptr;
-  }
-}
 
 // OFFSET: 0x0096F410
 // FUNCTION: fn_13233
@@ -291,14 +268,14 @@ void UIItemStoreWnd::DragAndDrop(int x, int y, std::intptr_t value) {
     if (g_session.m_guildStorageInUse == 1) {
       std::memset(text, 0, 250);
       std::sprintf(text, LookupMessage(MSI_GUILD_STORAGE_WARNING_USING_ANOTHER_MEMBER));
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, 0, 0, 0);
+      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, CHAT_MESSAGE_STANDARD, 0, 0);
       return;
     }
 
     if (!g_session.m_guildStoragePermission && !g_session.m_guildStorageInUse) {
       std::memset(text, 0, 250);
       std::sprintf(text, LookupMessage(MSI_GUILD_STORAGE_PERMISSON_WARNING_MSG));
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, 0, 0, 0);
+      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, CHAT_MESSAGE_STANDARD, 0, 0);
       return;
     }
   }
@@ -522,7 +499,8 @@ void UIItemWnd::OnRBtnDown(int x, int y) {
           g_session.LookupClientItem(611, 0).quantity + g_session.LookupClientItem(12325, 0).quantity;
         if (magnifiers <= 0) {
           g_windowMgr.SendNotice(
-            UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_FAILIED_ONECLICK_ITEMIDENTIFY_NO_MAGNIFIER)), 255, 0, 0, 0
+            UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_FAILIED_ONECLICK_ITEMIDENTIFY_NO_MAGNIFIER)), 255,
+            CHAT_MESSAGE_STANDARD, 0, 0
           );
         }
 
@@ -924,7 +902,9 @@ int UIItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
       if (g_session.GetPurchaseItemNumByItemId(drag.name.c_str())) {
         mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
         g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
-        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_EQUIPITEM_OLNY_ONE)), 0xFF, 0, 0, 0);
+        g_windowMgr.SendNotice(
+          UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_EQUIPITEM_OLNY_ONE)), 0xFF, CHAT_MESSAGE_STANDARD, 0, 0
+        );
         return 0;
       }
       break;
@@ -937,7 +917,7 @@ int UIItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
     if (this->cashShopMode) {
       if (g_session.GetNumPurchaseItems() == 10) {
         g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
-        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>("한 번에 10개 이상 구매 할 수 없습니다."), 0xFF, 0, 0, 0);
+        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>("한 번에 10개 이상 구매 할 수 없습니다."), 0xFF, CHAT_MESSAGE_STANDARD, 0, 0);
         break;
       }
       budget = g_session.m_cashPoints + g_session.m_kafraPoints;
@@ -960,7 +940,7 @@ int UIItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
       char limitText[200];
       std::sprintf(limitText, LookupMessage(MSI_LIMIT_BUY_ITEM2), 30000);
       g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(limitText), 0xFF, 0, 0, 0);
+      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(limitText), 0xFF, CHAT_MESSAGE_STANDARD, 0, 0);
     }
 
     if (item.quantity > 0) {
@@ -970,9 +950,13 @@ int UIItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
       } else {
         g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
         if (this->cashShopMode) {
-          g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_BUY_CASH_FAIL_MONEY)), 0xFF, 0, 0, 0);
+          g_windowMgr.SendNotice(
+            UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_BUY_CASH_FAIL_MONEY)), 0xFF, CHAT_MESSAGE_STANDARD, 0, 0
+          );
         } else {
-          g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_INSUFFICIENT_MONEY)), 0xFF, 0, 0, 0);
+          g_windowMgr.SendNotice(
+            UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_INSUFFICIENT_MONEY)), 0xFF, CHAT_MESSAGE_STANDARD, 0, 0
+          );
         }
       }
     }
@@ -1017,7 +1001,9 @@ int UIItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
             }
           }
         } else {
-          g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_BUY_CASH_FAIL_MONEY)), 0xFF, 0, 0, 0);
+          g_windowMgr.SendNotice(
+            UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_BUY_CASH_FAIL_MONEY)), 0xFF, CHAT_MESSAGE_STANDARD, 0, 0
+          );
           return 0;
         }
 
@@ -1236,7 +1222,7 @@ int UIItemDropCntWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, st
         char text[200];
         std::sprintf(text, LookupMessage(MSI_LIMIT_BUY_ITEM2), 30000);
         g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
-        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, 0, 0, 0);
+        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, CHAT_MESSAGE_STANDARD, 0, 0);
       }
       window = g_windowMgr.itemPurchaseWnd;
       if (window) {
@@ -1257,7 +1243,7 @@ int UIItemDropCntWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, st
         char text[200] = {};
         sprintf_s(text, sizeof(text), LookupMessage(MSI_LIMIT_BUY_ITEM2), 30000);
         g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
-        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, 0, 0, 0);
+        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, CHAT_MESSAGE_STANDARD, 0, 0);
       }
       UIParaItemPurchaseWnd* purchase = dynamic_cast<UIParaItemPurchaseWnd*>(g_windowMgr.LookupWindow(WID_PARAITEMPURCHASEWND));
       if (purchase) {
@@ -1291,7 +1277,7 @@ int UIItemDropCntWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, st
       }
       if (quantity > 30000) {
         g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
-        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_LIMIT_BUY_ITEM)), 0xFF, 0, 0, 0);
+        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_LIMIT_BUY_ITEM)), 0xFF, CHAT_MESSAGE_STANDARD, 0, 0);
         mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
         break;
       }
@@ -1337,7 +1323,7 @@ int UIItemDropCntWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, st
       }
       if (quantity > 30000) {
         g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
-        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_LIMIT_BUY_ITEM)), 0xFF, 0, 0, 0);
+        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_LIMIT_BUY_ITEM)), 0xFF, CHAT_MESSAGE_STANDARD, 0, 0);
         mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
         break;
       }
@@ -3117,7 +3103,9 @@ void UIMerchantShopMakeWnd::SetSuspended(unsigned char suspend) {
     this->suspended = 1;
     this->Show(WINDOW_HIDDEN);
     window->Show(WINDOW_HIDDEN);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_SELECT_SHOP_POSITION)), 0xFFFF, 0, 0, 0);
+    g_windowMgr.SendNotice(
+      UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_SELECT_SHOP_POSITION)), 0xFFFF, CHAT_MESSAGE_STANDARD, 0, 0
+    );
     return;
   }
 
@@ -3637,7 +3625,7 @@ void UIMerchantShopMakeWnd::PrintBuyList() {
   char grouped[32];
 
   std::sprintf(line, "======================  BUY LIST  ======================");
-  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(line), 0x96FFFF, 0, 0, 0);
+  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(line), 0x96FFFF, CHAT_MESSAGE_STANDARD, 0, 0);
 
   for (unsigned index = 0; index < this->items.size(); ++index, ++it) {
     int capacity = 256;
@@ -3665,19 +3653,20 @@ void UIMerchantShopMakeWnd::PrintBuyList() {
     }
 
     std::sprintf(line, LookupMessage(MSI_BUYINGSTORE_MAKEWND_ITEMLIST), name, price, quantity);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(line), 0x5AFFFF, 0, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(line), 0x5AFFFF, CHAT_MESSAGE_STANDARD, 0, 0);
 
     g_windowMgr.SendNotice(
       UIM_PUSHINTOCHATHISTORY,
-      reinterpret_cast<std::intptr_t>(FormatOwnedString("Commission : 1 EA = %s Zeny", FormatGroupedInteger(commission, line, 256)).c_str()), 0x5AFFFF, 0, 0, 0
+      reinterpret_cast<std::intptr_t>(FormatOwnedString("Commission : 1 EA = %s Zeny", FormatGroupedInteger(commission, line, 256)).c_str()), 0x5AFFFF,
+      CHAT_MESSAGE_STANDARD, 0, 0
     );
   }
 
   std::sprintf(price, "%s", FormatGroupedInteger(g_session.m_zeny, grouped, 32));
   std::sprintf(line, "                                          Current Zeny : %s Z", price);
-  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(line), 0x78FFFF, 0, 0, 0);
+  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(line), 0x78FFFF, CHAT_MESSAGE_STANDARD, 0, 0);
   std::sprintf(line, "============================ ============================");
-  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(line), 0x96FFFF, 0, 0, 0);
+  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(line), 0x96FFFF, CHAT_MESSAGE_STANDARD, 0, 0);
 }
 
 // OFFSET: 0x00972100
@@ -4299,7 +4288,9 @@ void UIMerchantItemPurchaseWnd::DragAndDrop(int x, int y, std::intptr_t value) {
       if (g_session.GetMerchantHopeToSellItemNum(drag->id)) {
         mode->SendMsg(MM_CANCEL_DRAG, 0, 0, 0, 0);
         g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
-        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_EQUIPITEM_OLNY_ONE)), 0xFF, 0, 0, 0);
+        g_windowMgr.SendNotice(
+          UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_EQUIPITEM_OLNY_ONE)), 0xFF, CHAT_MESSAGE_STANDARD, 0, 0
+        );
         return;
       }
 
@@ -5762,7 +5753,7 @@ int UIMerchantItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intpt
       const char* format = LookupMessage(!this->buyingStore ? MSI_CAN_BUY_ITEM_NUM : MSI_BUYINGSTORE_SELLWND_LIMITNUM);
       std::sprintf(text, format, limit);
       g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 255, 0, 0, 0);
+      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 255, CHAT_MESSAGE_STANDARD, 0, 0);
     }
     if (total > 30000) {
       char text[200];
@@ -5770,7 +5761,7 @@ int UIMerchantItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intpt
       const char* format = LookupMessage((this->buyingStore != 0) + 1704);
       std::sprintf(text, format, 30000);
       g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
-      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 255, 0, 0, 0);
+      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 255, CHAT_MESSAGE_STANDARD, 0, 0);
     }
 
     if (item.quantity > 0) {
@@ -5786,14 +5777,18 @@ int UIMerchantItemPurchaseWnd::SendMsg(UIWindow* sender, int message, std::intpt
           }
         } else {
           g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
-          g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_OVER_OR_LOW_MONEY)), 255, 0, 0, 0);
+          g_windowMgr.SendNotice(
+            UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_OVER_OR_LOW_MONEY)), 255, CHAT_MESSAGE_STANDARD, 0, 0
+          );
         }
       } else if (g_session.m_zeny >= static_cast<long long>(item.quantity) * drag.price + pending) {
         g_session.AddMerchantHopeToSellItem(item);
         this->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
       } else {
         g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
-        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_INSUFFICIENT_MONEY)), 255, 0, 0, 0);
+        g_windowMgr.SendNotice(
+          UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_INSUFFICIENT_MONEY)), 255, CHAT_MESSAGE_STANDARD, 0, 0
+        );
       }
     }
 
@@ -7790,7 +7785,7 @@ int UIItemStoreSubWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, s
 }
 
 // INLINED
-static __forceinline void ScanItemStoreReplay(UIItemStoreWnd& wnd, std::intptr_t a, std::intptr_t b) {
+static inline void ScanItemStoreReplay(UIItemStoreWnd& wnd, std::intptr_t a, std::intptr_t b) {
   const auto* bytes = reinterpret_cast<const unsigned char*>(a);
   ReplayTaggedRecordHeader header;
   header = *reinterpret_cast<const ReplayTaggedRecordHeader*>(bytes);
@@ -7911,10 +7906,52 @@ int UIItemStoreWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a, std:
     case WID_ITEMSTORESUBWND_TAB_4:
     case WID_ITEMSTORESUBWND_TAB_5:
     case WID_ITEMSTORESUBWND_TAB_6:
-      ToggleItemStoreTab(*this, a - WID_ITEMSTORESUBWND_TAB_0, a);
+      [](UIItemStoreWnd& wnd, const int& index, int windowId) {
+  UICheckBox* tab = wnd.tabs[index];
+  if (!tab) {
+    return;
+  }
+
+  if (tab->geometry.state != CHECKBOX_UNCHECKED) {
+    wnd.m_tabWindows[index] = nullptr;
+    wnd.m_tabWindows[index] = g_windowMgr.EnsureWindow(windowId);
+    if (wnd.m_tabWindows[index]) {
+      wnd.m_tabWindows[index]->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
+    }
+    wnd.saved->openTabs |= 1 << index;
+    return;
+  }
+
+  g_windowMgr.CloseWindow(windowId);
+  if (wnd.m_tabWindows[index]) {
+    wnd.saved->openTabs ^= 1 << index;
+    wnd.m_tabWindows[index] = nullptr;
+  }
+      }(*this, a - WID_ITEMSTORESUBWND_TAB_0, a);
       break;
     case WID_ITEMSTORESUBWND_TAB_7:
-      ToggleItemStoreTab(*this, 7, WID_ITEMSTORESUBWND_TAB_7);
+      [](UIItemStoreWnd& wnd, const int& index, int windowId) {
+  UICheckBox* tab = wnd.tabs[index];
+  if (!tab) {
+    return;
+  }
+
+  if (tab->geometry.state != CHECKBOX_UNCHECKED) {
+    wnd.m_tabWindows[index] = nullptr;
+    wnd.m_tabWindows[index] = g_windowMgr.EnsureWindow(windowId);
+    if (wnd.m_tabWindows[index]) {
+      wnd.m_tabWindows[index]->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
+    }
+    wnd.saved->openTabs |= 1 << index;
+    return;
+  }
+
+  g_windowMgr.CloseWindow(windowId);
+  if (wnd.m_tabWindows[index]) {
+    wnd.saved->openTabs ^= 1 << index;
+    wnd.m_tabWindows[index] = nullptr;
+  }
+      }(*this, 7, WID_ITEMSTORESUBWND_TAB_7);
       break;
     case ID_OPEN_ITEM_STORE_FIND:
       if (!this->m_searchWindow) {
@@ -9618,7 +9655,7 @@ void UIMerchantShopMakeWnd::PrintSellList() {
   char grouped[32];
 
   std::sprintf(line, "======================  SALE LIST  ======================");
-  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(line), 0x96FFFF, 0, 0, 0);
+  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(line), 0x96FFFF, CHAT_MESSAGE_STANDARD, 0, 0);
   std::memset(name, 0, sizeof(name));
 
   for (unsigned index = 0; index < this->items.size(); ++index, ++it) {
@@ -9655,21 +9692,22 @@ void UIMerchantShopMakeWnd::PrintSellList() {
     }
 
     std::sprintf(line, "    %s  :  %s  Zeny", name, price);
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(line), 0x5AFFFF, 0, 0, 0);
+    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(line), 0x5AFFFF, CHAT_MESSAGE_STANDARD, 0, 0);
 
     const double rate = PriceCommission(_atoi64(text)) * 0.01;
     const std::int64_t commission = static_cast<std::int64_t>(_atoi64(text) * rate);
     g_windowMgr.SendNotice(
       UIM_PUSHINTOCHATHISTORY,
-      reinterpret_cast<std::intptr_t>(FormatOwnedString("Commission : 1 EA = %s Zeny", FormatGroupedInteger(commission, line, 256)).c_str()), 0x5AFFFF, 0, 0, 0
+      reinterpret_cast<std::intptr_t>(FormatOwnedString("Commission : 1 EA = %s Zeny", FormatGroupedInteger(commission, line, 256)).c_str()), 0x5AFFFF,
+      CHAT_MESSAGE_STANDARD, 0, 0
     );
   }
 
   std::sprintf(price, "%s", FormatGroupedInteger(g_session.m_zeny, grouped, 32));
   std::sprintf(line, "                                          Current Zeny : %s Z", price);
-  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(line), 0x78FFFF, 0, 0, 0);
+  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(line), 0x78FFFF, CHAT_MESSAGE_STANDARD, 0, 0);
   std::sprintf(line, "============================ ============================");
-  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(line), 0x96FFFF, 0, 0, 0);
+  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(line), 0x96FFFF, CHAT_MESSAGE_STANDARD, 0, 0);
 }
 
 // OFFSET: 0x00985160
@@ -10606,7 +10644,7 @@ int UIMerchantShopMakeWnd::SendMsg(UIWindow* sender, int message, std::intptr_t 
         item.quantity = 30000 - g_session.GetMerchantPurchaseSavedItemNum(drag.id);
         std::sprintf(text, LookupMessage(MSI_LIMIT_SELL_ITEM), 30000);
         g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
-        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, 0, 0, 0);
+        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFF, CHAT_MESSAGE_STANDARD, 0, 0);
       }
       if (item.quantity != 0) {
         const bool full = this->slotCount <= g_session.GetNumMerchantPurchaseSavedItems();
@@ -10810,7 +10848,9 @@ int UIMerchantShopMakeWnd::SendMsg(UIWindow* sender, int message, std::intptr_t 
     case ID_OK: {
       CGameMode* mode = g_modeMgr.GetGameMode();
       if (g_windowMgr.HasTitleAtActorCell(g_session.m_aid)) {
-        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_RESULT_FAILED_ASSISTANT_POS)), 0xFF, 0, 0, 0);
+        g_windowMgr.SendNotice(
+          UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_RESULT_FAILED_ASSISTANT_POS)), 0xFF, CHAT_MESSAGE_STANDARD, 0, 0
+        );
         break;
       }
       if (g_windowMgr.chatRoomWnd || g_windowMgr.chatRoomMakeWnd) {
@@ -10930,12 +10970,15 @@ int UIMerchantShopMakeWnd::SendMsg(UIWindow* sender, int message, std::intptr_t 
         const std::int64_t budget = _atoi64(this->zenyLimitEdit->Text());
         if (budget > g_session.m_zeny) {
           g_windowMgr.SendNotice(
-            UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_BUYINGSTORE_MAKEWND_LIMITZENY_NOT_OVER_MYMONEY)), 0x6464FF, 0, 0, 0
+            UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_BUYINGSTORE_MAKEWND_LIMITZENY_NOT_OVER_MYMONEY)), 0x6464FF,
+            CHAT_MESSAGE_STANDARD, 0, 0
           );
           break;
         }
         if (budget > 0x7FFFFFFF) {
-          g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_BUYINGSTORE_OVERFLOW_MONEY)), 0x6464FF, 0, 0, 0);
+          g_windowMgr.SendNotice(
+            UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_BUYINGSTORE_OVERFLOW_MONEY)), 0x6464FF, CHAT_MESSAGE_STANDARD, 0, 0
+          );
           break;
         }
       }

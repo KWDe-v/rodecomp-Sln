@@ -35,6 +35,23 @@
 // GLOBAL: gl_25249
 static bool s_recommendedTabFirstSelect = true;
 
+template <>
+int CUIListBoxEx<RenewQuestUI::CUIQuestItem, unsigned long>::AddData(const unsigned long& value, bool refresh);
+
+// OFFSET: 0x00A67CE0
+// FUNCTION: fn_16631
+template <>
+__declspec(noinline) bool CUIListBoxEx<RenewQuestUI::CUIQuestItem, unsigned long>::SelectIndex(int index) {
+  this->scrollBar->SetPosition(this->rowHeight * index);
+  for (RenewQuestUI::CUIQuestItem* item : this->items) {
+    if (index == item->index) {
+      this->SelectItem(item);
+      return true;
+    }
+  }
+  return false;
+}
+
 // OFFSET: 0x00A65D00
 // FUNCTION: fn_49373
 // OFFSET: 0x00A65E40
@@ -153,39 +170,7 @@ void CQuestItemSelector::Select(CUIListItem* const& item) {
   }
 }
 
-// OFFSET: 0x00A67CE0
-// FUNCTION: fn_16631
-template <>
-__declspec(noinline) bool CUIListBoxEx<RenewQuestUI::CUIQuestItem, unsigned long>::SelectIndex(int index) {
-  this->scrollBar->SetPosition(this->rowHeight * index);
-  for (RenewQuestUI::CUIQuestItem* item : this->items) {
-    if (index == item->index) {
-      this->SelectItem(item);
-      return true;
-    }
-  }
-  return false;
-}
 
-// OFFSET: 0x00A65DB0
-// FUNCTION: fn_48398
-// OFFSET: 0x00A65F20
-// FUNCTION: fn_16603
-CUIRenewQuestUI::~CUIRenewQuestUI() {
-  g_windowMgr.CloseWindow(WID_RECOMMENDEDQUESTINFO);
-  g_windowMgr.CloseWindow(WID_ONGOINGQUESTINFO);
-}
-
-// OFFSET: 0x00A65FD0
-// FUNCTION: fn_16604
-template <>
-__declspec(noinline) int CUIListBoxEx<RenewQuestUI::CUIQuestItem, unsigned long>::AddData(const unsigned long& value, bool refresh) {
-  this->data.push_back(value);
-  if (refresh) {
-    this->UpdateScrollBar();
-  }
-  return this->data.size() - 1;
-}
 
 // OFFSET: 0x00A66140
 // FUNCTION: fn_16610
@@ -640,7 +625,7 @@ CUIFrameWnd* CreateRenewQuestUI() {
 
 struct UIRegistration {
   // INLINED
-  __forceinline UIRegistration(int id, std::function<CUIFrameWnd*()> factory) {
+  UIRegistration(int id, std::function<CUIFrameWnd*()> factory) {
     Singleton<CUIRegisterMgr>::GetInstance()->Register(id, factory);
   }
 };
@@ -1228,18 +1213,6 @@ void CUIRenewQuestUI::OnCreate(int width, int height) {
   this->filterPanel->Select(allButton);
 }
 
-// OFFSET: 0x00A659B0
-// FUNCTION: fn_16597
-RenewQuestUI::CUIQuestItem::CUIQuestItem()
-    : CUIListItem(), icon(nullptr), titleText(nullptr), descriptionText(nullptr), simpleViewCheckBox(nullptr), activeCheckBox(nullptr),
-      questType(RENEW_QUEST_LIST_PROGRESS), questId(0), pressed(0), baseX(0), baseY(0) {
-}
-
-// OFFSET: 0x00A65A70
-// FUNCTION: fn_16598
-RenewQuestUI::CUIQuestList::CUIQuestList() : CUIControl(), list(nullptr), type(RENEW_QUEST_LIST_PROGRESS) {
-}
-
 // OFFSET: 0x00A67E90
 // FUNCTION: fn_45515
 void CUIRenewQuestUI::OnProcessTabClick() {
@@ -1319,14 +1292,6 @@ void CUIRenewQuestUI::OnClose() {
 void CUIRenewQuestUI::OnSearchButton() {
   this->searchText = this->searchEdit->edit->Text();
   this->UpdateQuestLists(RENEW_QUEST_LIST_ALL);
-}
-
-// OFFSET: 0x00A65AF0
-// FUNCTION: fn_16599
-CUIRenewQuestUI::CUIRenewQuestUI()
-    : tab(nullptr), checkBox(nullptr), filterLabel(nullptr), closeButton(nullptr), questLists(), searchBackground(nullptr), filterPanel(nullptr),
-      searchEdit(nullptr), searchButton(nullptr), filter(QUEST_FILTER_ALL), searchText(),
-      titleBar(nullptr), background(nullptr) {
 }
 
 // INLINED

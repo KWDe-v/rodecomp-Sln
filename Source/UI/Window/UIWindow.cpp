@@ -360,10 +360,9 @@ void UIWindow::RecordResponse(int response, std::intptr_t b, std::intptr_t c, st
   };
 #pragma pack(pop)
   static_assert(sizeof(Response) == 26);
-  char buffer[sizeof(Response)];
-  Response& packet = *reinterpret_cast<Response*>(buffer);
+  Response packet;
   packet.marker = ReplayUiRecordHeader(REPLAY_UI_RESPONSE);
-  packet.bytes = sizeof(Response);
+  packet.bytes = sizeof(packet);
   packet.windowId = this->geometry.id;
   packet.response = response;
   packet.arguments[0] = static_cast<std::uint32_t>(b);
@@ -401,9 +400,11 @@ void UIWindow::RecordDrop(int x, int y, const ModeDragState& drag, int target) {
   packet.identified = drag.identified;
   packet.skillLevel = drag.skillLevel;
   packet.skill = drag.skill;
-  std::memcpy(packet.resource, drag.resource.c_str(), static_cast<int>(drag.resource.size()) > 100 ? 100 : drag.resource.size());
-  std::memcpy(packet.name, drag.name.c_str(), static_cast<int>(drag.name.size()) > 100 ? 100 : drag.name.size());
-  std::memcpy(packet.skillName, drag.skillName.c_str(), static_cast<int>(drag.skillName.size()) > 100 ? 100 : drag.skillName.size());
+  constexpr int textCapacity = sizeof(packet.resource);
+  static_assert(sizeof(packet.name) == textCapacity && sizeof(packet.skillName) == textCapacity);
+  std::memcpy(packet.resource, drag.resource.c_str(), static_cast<int>(drag.resource.size()) > textCapacity ? textCapacity : drag.resource.size());
+  std::memcpy(packet.name, drag.name.c_str(), static_cast<int>(drag.name.size()) > textCapacity ? textCapacity : drag.name.size());
+  std::memcpy(packet.skillName, drag.skillName.c_str(), static_cast<int>(drag.skillName.size()) > textCapacity ? textCapacity : drag.skillName.size());
   std::memcpy(packet.cards, drag.cards, sizeof(packet.cards));
   packet.optionCount = drag.optionCount;
   for (int index = 0; index < 5; ++index) {
@@ -428,7 +429,8 @@ int UIWindow::RecordData(std::uint16_t type, std::vector<char> data) {
   const std::size_t bytes = record.size();
   char* buffer = record.data();
   std::memcpy(buffer, header, 4);
-  *reinterpret_cast<std::uint16_t*>(buffer + 4) = static_cast<std::uint16_t>(bytes);
+  const std::uint16_t packetBytes = static_cast<std::uint16_t>(bytes);
+  std::memcpy(buffer + 4, &packetBytes, sizeof(packetBytes));
   Replay::Instance().RecordPacket(record, REPLAY_PACKET_TIME_ZERO, 0);
   return static_cast<int>(record.size());
 }
@@ -440,8 +442,7 @@ void UIWindow::RecordValues(int value, int argument1, int argument2, int argumen
     return;
   }
 
-  char buffer[sizeof(ValuesRecord)];
-  ValuesRecord& packet = *reinterpret_cast<ValuesRecord*>(buffer);
+  ValuesRecord packet;
   packet.marker = ReplayUiRecordHeader(REPLAY_UI_WINDOW_VALUES);
   packet.bytes = sizeof(packet);
   packet.windowId = this->geometry.id;
@@ -462,12 +463,12 @@ void UIWindow::RecordMessageText(int message, int argument, const char* text) {
 
   MessageTextRecord packet;
   std::memset(packet.text, 0, sizeof(packet.text));
-  packet.marker = 0x038C08AEu;
+  packet.marker = ReplayUiRecordHeader(REPLAY_UI_NAVIGATION_MESSAGE);
   packet.bytes = sizeof(packet);
   packet.windowId = this->geometry.id;
   packet.message = message;
   packet.argument = argument;
-  std::memcpy(packet.text, text, std::min(static_cast<int>(std::strlen(text)), 100));
+  std::memcpy(packet.text, text, std::min<int>(static_cast<int>(std::strlen(text)), sizeof(packet.text)));
   Replay::Instance().Record(packet.bytes, &packet, REPLAY_PACKET_TIME_CURRENT, 0);
 }
 
@@ -484,7 +485,7 @@ void UIWindow::RecordText(int event, const char* text) {
   packet.bytes = sizeof(packet);
   packet.windowId = this->geometry.id;
   packet.event = event;
-  std::memcpy(packet.text, text, std::min(static_cast<int>(std::strlen(text)), 100));
+  std::memcpy(packet.text, text, std::min<int>(static_cast<int>(std::strlen(text)), sizeof(packet.text)));
   Replay::Instance().Record(packet.bytes, &packet, REPLAY_PACKET_TIME_CURRENT, 0);
 }
 
@@ -997,35 +998,13 @@ void UIWindow::PlaceBeside(UIWindow* anchor) {
 }
 
 // INLINED
-static __forceinline void MoveWindowToScreenPosition(UIWindow* window, int x, int y) {
+static void MoveWindowToScreenPosition(UIWindow* window, int x, int y) {
   int parentX;
   int parentY;
   WindowScreenPosition(window->parent, parentX, parentY);
   window->Move(static_cast<unsigned>(x) - parentX, static_cast<unsigned>(y) - parentY);
 }
 
-// INLINED
-static __forceinline bool
-MoveWindowHorizontally(bool canMoveLeft, bool canMoveRight, int left, int right, std::function<void()> moveLeft, std::function<void()> moveRight) {
-  if (!canMoveLeft && !canMoveRight) {
-    return false;
-  }
-
-  if (canMoveLeft) {
-    if (canMoveRight) {
-      if (left > right) {
-        moveRight();
-        return true;
-      }
-      moveLeft();
-      return true;
-    }
-    moveLeft();
-    return true;
-  }
-  moveRight();
-  return true;
-}
 
 // OFFSET: 0x00A7AB50
 // FUNCTION: fn_45626
@@ -1073,7 +1052,26 @@ bool UIWindow::CalculateUIPosNearSide(UIWindow* anchor) {
   };
   const WindowActionRunner runWindowAction{};
   if (nearestHorizontal < nearestVertical) {
-    if (MoveWindowHorizontally(left > 0, right > 0, left, right, moveLeftAction, moveRightAction)) {
+    if (([&](bool canMoveLeft, bool canMoveRight, int left, int right, std::function<void()> moveLeft, std::function<void()> moveRight) -> bool {
+  if (!canMoveLeft && !canMoveRight) {
+    return false;
+  }
+
+  if (canMoveLeft) {
+    if (canMoveRight) {
+      if (left > right) {
+        moveRight();
+        return true;
+      }
+      moveLeft();
+      return true;
+    }
+    moveLeft();
+    return true;
+  }
+  moveRight();
+  return true;
+  })(left > 0, right > 0, left, right, moveLeftAction, moveRightAction)) {
       return true;
     }
     return runWindowAction(canMoveAbove, canMoveBelow, top, bottom, moveAboveAction, moveBelowAction);
@@ -1081,7 +1079,26 @@ bool UIWindow::CalculateUIPosNearSide(UIWindow* anchor) {
   if (runWindowAction(canMoveAbove, canMoveBelow, top, bottom, moveAboveAction, moveBelowAction)) {
     return true;
   }
-  return MoveWindowHorizontally(left > 0, right > 0, left, right, moveLeftAction, moveRightAction);
+  return ([&](bool canMoveLeft, bool canMoveRight, int left, int right, std::function<void()> moveLeft, std::function<void()> moveRight) -> bool {
+  if (!canMoveLeft && !canMoveRight) {
+    return false;
+  }
+
+  if (canMoveLeft) {
+    if (canMoveRight) {
+      if (left > right) {
+        moveRight();
+        return true;
+      }
+      moveLeft();
+      return true;
+    }
+    moveLeft();
+    return true;
+  }
+  moveRight();
+  return true;
+  })(left > 0, right > 0, left, right, moveLeftAction, moveRightAction);
 }
 
 // OFFSET: 0x00A81A30
@@ -2545,8 +2562,9 @@ std::string UIWindow::FitTextToWidth(const std::string& source, int width) {
   return text;
 }
 
-// INLINED
-static __forceinline bool FitSpriteFrame(const ActionFrame* frame, const CSprRes* sprite, int width, int height, int* x, int* y, float* scale) {
+// OFFSET: 0x00A83FD0
+// FUNCTION: fn_17008
+bool UIWindow::FitSprite(const ActionFrame* frame, const CSprRes* sprite, int width, int height, int* x, int* y, float* scale) {
   if (!width || !height || !frame || !sprite || !x || !y || !scale) {
     return false;
   }
@@ -2639,16 +2657,6 @@ static __forceinline bool FitSpriteFrame(const ActionFrame* frame, const CSprRes
   return true;
 }
 
-// OFFSET: 0x00A83FD0
-// FUNCTION: fn_17008
-bool UIWindow::FitSprite(const ActionFrame* frame, const CSprRes* sprite, int width, int height, int* x, int* y, float* scale) {
-  if (!FitSpriteFrame(frame, sprite, width, height, x, y, scale)) {
-    return false;
-  }
-
-  return true;
-}
-
 #pragma pack(push, 1)
 struct EditTextsRecord {
   /* 0000 */ std::uint32_t marker;
@@ -2730,8 +2738,96 @@ void UIWindow::DrawActionSprite(
   int offsetX;
   int offsetY;
   float scale;
-  if (!FitSpriteFrame(&(*frames)[0], sprite, width, height, &offsetX, &offsetY, &scale)) {
-    return;
+  {
+    const ActionFrame* frame = &(*frames)[0];
+    if (!width || !height || !frame || !sprite) {
+      return;
+    }
+
+    const SpriteFrameCell* first = &frame->Cell(0);
+    if (!first || first->image == -1) {
+      return;
+    }
+
+    const SpriteRleImage* image = sprite->images[first->imageType][first->image];
+    if (!image) {
+      return;
+    }
+
+    int bounds[4];
+    const int firstX = static_cast<int>(static_cast<float>(first->x) * first->scaleX);
+    const int firstWidth = static_cast<int>(static_cast<float>(image->width) * first->scaleX);
+    const int firstY = static_cast<int>(static_cast<float>(first->y) * first->scaleY);
+    const int firstHeight = static_cast<int>(static_cast<float>(image->height) * first->scaleY);
+    bounds[0] = firstX;
+    bounds[1] = firstX + firstWidth;
+    bounds[2] = firstY;
+    bounds[3] = firstY + firstHeight;
+    int originX = -firstX;
+    int originY = -firstY;
+
+    for (int index = 1; index < frame->cellCount; ++index) {
+      const SpriteFrameCell* cell = &frame->Cell(index);
+      if (!cell || cell->image == -1) {
+        continue;
+      }
+
+      const SpriteRleImage* part = sprite->images[cell->imageType][cell->image];
+      if (!part) {
+        continue;
+      }
+
+      const int cellX = static_cast<int>(static_cast<float>(cell->x) * cell->scaleX);
+      const int cellWidth = static_cast<int>(static_cast<float>(part->width) * cell->scaleX);
+      const int cellY = static_cast<int>(static_cast<float>(cell->y) * cell->scaleY);
+      const int cellHeight = static_cast<int>(static_cast<float>(part->height) * cell->scaleY);
+      if (bounds[0] > cellX) {
+        bounds[0] = cellX;
+        originX = -bounds[0];
+      }
+      if (bounds[1] < cellX + cellWidth) {
+        bounds[1] = cellX + cellWidth;
+      }
+      if (bounds[2] > cellY) {
+        bounds[2] = cellY;
+        originY = -bounds[2];
+      }
+      if (bounds[3] < cellY + cellHeight) {
+        bounds[3] = cellY + cellHeight;
+      }
+    }
+
+    const int spanX = std::abs(bounds[0] - bounds[1]);
+    const int spanY = std::abs(bounds[2] - bounds[3]);
+    bool horizontal = true;
+    if (spanX < spanY) {
+      horizontal = false;
+      if (height < spanY) {
+        scale = static_cast<float>(height) / static_cast<float>(spanY);
+      } else {
+        scale = 1.0f;
+      }
+    } else {
+      if (width < spanX) {
+        scale = static_cast<float>(width) / static_cast<float>(spanX);
+      } else {
+        scale = 1.0f;
+      }
+    }
+
+    if (1.0 == scale) {
+      offsetX = originX + static_cast<int>(static_cast<float>(width - spanX) * 0.5f);
+      offsetY = originY + static_cast<int>(static_cast<float>(height - spanY) * 0.5f);
+    } else {
+    offsetX = static_cast<int>(static_cast<float>(originX) * scale);
+    offsetY = static_cast<int>(static_cast<float>(originY) * scale);
+    if (horizontal) {
+      offsetY += static_cast<int>((static_cast<float>(height) - static_cast<float>(spanY) * scale) * 0.5f);
+    } else {
+      offsetX += static_cast<int>((static_cast<float>(width) - static_cast<float>(spanX) * scale) * 0.5f);
+    }
+    }
+
   }
 
   if (!scaled) {

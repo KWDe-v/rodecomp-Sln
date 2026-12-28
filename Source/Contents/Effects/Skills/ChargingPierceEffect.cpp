@@ -30,21 +30,21 @@ static void MatrixMult(vector3d& result, const vector3d& v, const float* m) {
 }
 
 // INLINED
-static __forceinline vector3d TransformPoint(const matrix& transform, const vector3d point) {
+static inline vector3d TransformPoint(const matrix& transform, const vector3d point) {
   vector3d result;
   result.MatrixMult(point, transform);
   return result;
 }
 
 // INLINED
-static __forceinline vector3d TransformVector(const matrix& transform, const vector3d& point) {
+static inline vector3d TransformVector(const matrix& transform, const vector3d& point) {
   vector3d result;
   result.MatrixMult(point, transform);
   return result;
 }
 
 // INLINED
-static __forceinline bool IsParticleActive(const CEZ2STRParticle* particle) {
+static inline bool IsParticleActive(const CEZ2STRParticle* particle) {
   if (0.0f == particle->life) {
     return true;
   }
@@ -120,7 +120,7 @@ void CChargingPierceEffect::SetCount(std::uint64_t count) {
 
 // OFFSET: 0x00703C70
 // FUNCTION: fn_46210
-__declspec(noinline) CEZ2STRParticle* CChargingPierceNewEffect::CreateParticle(const vector3d* position) {
+CEZ2STRParticle* CChargingPierceNewEffect::CreateParticle(const vector3d* position) {
   CEZ2STRParticle* particle = static_cast<CEZ2STRParticle*>(CreateEZ2STRParticle(position, 5));
   if (particle) {
     particle->Load(std::string("DRAGON_KNIGHT\\DK_CHARGINGPIERCE\\chargingpierce_cast2\\chargingpierce_cast2.str"));
@@ -313,7 +313,7 @@ void CChargingPierceEffect::UpdateParticle(CEZ2STRParticle* particle, int index)
 
 // OFFSET: 0x00704770
 // FUNCTION: fn_51524
-__forceinline void CChargingPierceEffect::UpdateSpark(CParticle* spark, int index) {
+inline void CChargingPierceEffect::UpdateSpark(CParticle* spark, int index) {
   if (!spark) {
     return;
   }

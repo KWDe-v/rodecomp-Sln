@@ -1,6 +1,3 @@
-struct RenderSystemHolder;
-__declspec(noinline) RenderSystemHolder* GetRenderSystemHolder();
-
 #include "Script/LuaScript.h"
 #include "Client/Mode/ModeMessage.h"
 #include "Render/Drawing/BitmapDrawing.h"
@@ -33,6 +30,10 @@ __declspec(noinline) RenderSystemHolder* GetRenderSystemHolder();
 #include "UI/Login/UIEmailAddressWnd.h"
 #include "UI/Navigation/UIMemorialDunWnd.h"
 #include "UI/Edit/UIEditCtrl.h"
+#include "Contents/Configuration/GameSettingsMgr.h"
+#include "Contents/Sound/SoundMgr.h"
+#include "Contents/Tables/MessageTable.h"
+#include "UI/Buttons/UIRadioButton.h"
 #include "UI/GameSettings/GameSettingsUI.h"
 #include "UI/Navigation/UINavigationV4Wnd.h"
 #include "UI/Party/UIMiniPartyWnd.h"
@@ -182,7 +183,7 @@ void UIWindowMgr::NotifyMemberWindows(const MessengerMember* target) {
 
 // OFFSET: 0x00AAAF10
 // FUNCTION: fn_17276
-__declspec(noinline) void UIWindowMgr::NotifyItemWindows(int accountId, int lower, int upper) {
+void UIWindowMgr::NotifyItemWindows(int accountId, int lower, int upper) {
   for (std::list<UIWindow*>::iterator it = this->snapExcluded.begin(); it != this->snapExcluded.end(); ++it) {
     if (static_cast<unsigned int>(accountId) != static_cast<UIMiniPartyWnd*>(*it)->GetMember().accountId) {
       continue;
@@ -1117,26 +1118,6 @@ void UIWindowMgr::RefreshWindow01C8Edits() {
   }
 }
 
-// OFFSET: 0x00AA9FD0
-// FUNCTION: fn_17265
-void UIWindowMgr::SetBackgroundSurface(CBitmapRes* bitmap) {
-  if (!bitmap) {
-    if (this->backgroundSurface) {
-      delete this->backgroundSurface;
-      this->backgroundSurface = nullptr;
-    }
-    return;
-  }
-
-  if (!this->backgroundSurface) {
-    this->backgroundSurface = GetRenderSystemHolder()->CreateSurfaceOrTexture(bitmap->image.width, bitmap->image.height);
-    if (!this->backgroundSurface) {
-      return;
-    }
-  }
-  this->backgroundSurface->Upload(0, 0, bitmap->image.width, bitmap->image.height, bitmap->image.pixels, 0, 0);
-}
-
 // OFFSET: 0x00AAA050
 // FUNCTION: fn_17266
 void UIWindowMgr::SendFlagEffect(int hotkey) {
@@ -1384,4 +1365,213 @@ bool UIWindowMgr::IsWindowHotkey() {
   bool behavior = false;
   g_session.m_hotkeyScript->Call("IsBeHaviorOfWindow", "d>b", this->GetHotkeyBehavior(), &behavior);
   return behavior;
+}
+
+// OFFSET: 0x00A3C680
+// FUNCTION: fn_15890
+GameSettingsUI::CUIGroupEmblem::CUIGroupEmblem() {
+  this->m_title = nullptr;
+  this->m_onButton = nullptr;
+  this->m_onText = nullptr;
+  this->m_offButton = nullptr;
+  this->m_offText = nullptr;
+}
+
+namespace GameSettingsUI {
+// OFFSET: 0x00A3F360
+// FUNCTION: fn_15942
+void CUIGroupSound::SetBgmEnabled(bool enabled) {
+  const unsigned char previous = g_serviceOptions.Get(TT_MUSIC_ON_OFF);
+  this->m_bgmSlider->SetTransparent(!enabled);
+  CUIVScrollBar* const slider = this->m_bgmSlider;
+  slider->dragging = !enabled;
+  slider->Invalidate();
+  g_serviceOptions.Set(TT_MUSIC_ON_OFF, enabled);
+  if (previous != enabled) {
+    g_modeMgr.currentMode->SendMsg(MM_REFRESH_MUSIC, 0, 0, 0, 0);
+  }
+}
+
+// OFFSET: 0x00A3F3D0
+// FUNCTION: fn_15943
+void CUIGroupSound::SetBgmVolume(int volume) {
+  g_soundMgr->SetVolume(volume);
+  CSoundMgr* soundMgr = g_soundMgr;
+  soundMgr->SetTargetVolume(soundMgr->Volume());
+  this->m_bgmSlider->SetThumbTooltip(std::to_string(g_soundMgr->Volume()));
+}
+
+
+// OFFSET: 0x00A3F4C0
+// FUNCTION: fn_15944
+void CUIGroupSound::SetEffectVolume(int volume) {
+  g_soundMgr->SetSampleVolume(volume);
+  g_soundMgr->Set3DVolume(volume);
+  this->m_effectSlider->SetThumbTooltip(std::to_string(g_soundMgr->sampleVolume));
+}
+
+// OFFSET: 0x00A3F560
+// FUNCTION: fn_15945
+void CUIGroupEmblem::SetEnabled(bool enabled) {
+  g_serviceOptions.Set(TT_EMBLEM_FRAME_ON_OFF, enabled);
+  g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
+  g_windowMgr.SendNotice(
+    UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(enabled ? MSI_EMBLEM_FRAME_DRAW_ON : MSI_EMBLEM_FRAME_DRAW_OFF)), 0x64FFFF, 0, 0, 0
+  );
+}
+
+// OFFSET: 0x00A3F5C0
+// FUNCTION: fn_15946
+void CUIGroupLogInOut::SetEnabled(bool enabled) {
+  g_serviceOptions.Set(TT_LOGINOUT_ON_OFF, enabled);
+  g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
+  g_windowMgr.SendNotice(
+    UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(enabled ? MSI_LOGINOUT_ON : MSI_LOGINOUT_OFF)), 0x64FFFF, 0, 0, 0
+  );
+}
+
+}
+
+
+// OFFSET: 0x00A3C4A0
+// FUNCTION: fn_15888
+CUIGameSettingsUI::CUIGameSettingsUI()
+    : CUIFrameWnd(), m_titleBar(nullptr), m_currentPage(nullptr), m_graphicsPage(nullptr), m_pages(), m_tab(nullptr), m_resetButton(nullptr),
+      m_applyButton(nullptr), m_closeButton(nullptr) {
+}
+
+// OFFSET: 0x00A3C390
+// FUNCTION: fn_15886
+GameSettingsUI::CUIBasicPage::CUIBasicPage()
+    : CUIPage(), m_skin(nullptr), m_sound(nullptr), m_emblem(nullptr), m_rodexSpam(nullptr), m_processPriority(nullptr), m_logInOut(nullptr) {
+}
+
+// OFFSET: 0x00A3C5D0
+// FUNCTION: fn_15889
+GameSettingsUI::CUIGraphicsPage::CUIGraphicsPage()
+    : CUIPage(), m_graphicsApi(nullptr), m_graphics(nullptr), m_spriteDetailLevel(nullptr), m_textureDetailLevel(nullptr), m_fullscreen(nullptr),
+      m_trilinear(nullptr) {
+}
+
+// OFFSET: 0x00A3C730
+// FUNCTION: fn_15891
+GameSettingsUI::CUIGroupFullscreen::CUIGroupFullscreen() {
+  this->m_title = nullptr;
+  this->m_onButton = nullptr;
+  this->m_onText = nullptr;
+  this->m_offButton = nullptr;
+  this->m_offText = nullptr;
+}
+
+// OFFSET: 0x00A3C7E0
+// FUNCTION: fn_15892
+GameSettingsUI::CUIGroupGraphics::CUIGroupGraphics()
+    : m_adapterCombo((m_title = nullptr, nullptr)), m_modeText(nullptr), m_modeCombo(nullptr) {
+}
+
+// OFFSET: 0x00A3C910
+// FUNCTION: fn_15893
+GameSettingsUI::CUIGroupGraphicsAPI::CUIGroupGraphicsAPI() {
+  this->m_title = nullptr;
+  this->m_combo = nullptr;
+  this->m_backend = -1;
+  this->m_pendingBackend = -1;
+}
+
+// OFFSET: 0x00A3C9B0
+// FUNCTION: fn_15894
+GameSettingsUI::CUIGroupLogInOut::CUIGroupLogInOut() {
+  this->m_title = nullptr;
+  this->m_onButton = nullptr;
+  this->m_onText = nullptr;
+  this->m_offButton = nullptr;
+  this->m_offText = nullptr;
+}
+
+// OFFSET: 0x00A3CA60
+// FUNCTION: fn_15895
+GameSettingsUI::CUIGroupProcessPriority::CUIGroupProcessPriority() {
+  this->m_title = nullptr;
+  this->m_highButton = nullptr;
+  this->m_highText = nullptr;
+  this->m_normalButton = nullptr;
+  this->m_normalText = nullptr;
+  this->m_idleButton = nullptr;
+  this->m_idleText = nullptr;
+}
+
+// OFFSET: 0x00A3CB20
+// FUNCTION: fn_15896
+GameSettingsUI::CUIGroupRodexSpam::CUIGroupRodexSpam() {
+  this->m_title = nullptr;
+  this->m_onButton = nullptr;
+  this->m_onText = nullptr;
+  this->m_offButton = nullptr;
+  this->m_offText = nullptr;
+}
+
+// OFFSET: 0x00A3CBD0
+// FUNCTION: fn_15897
+GameSettingsUI::CUIGroupSkin::CUIGroupSkin() {
+  this->m_title = nullptr;
+  this->m_combo = nullptr;
+}
+
+// OFFSET: 0x00A3CC60
+// FUNCTION: fn_15898
+GameSettingsUI::CUIGroupSound::CUIGroupSound() {
+  this->m_title = nullptr;
+  this->m_bgmText = nullptr;
+  this->m_bgmSlider = nullptr;
+  this->m_bgmMute = nullptr;
+  this->m_bgmMuteText = nullptr;
+  this->m_effectText = nullptr;
+  this->m_effectSlider = nullptr;
+  this->m_effectMute = nullptr;
+  this->m_effectMuteText = nullptr;
+}
+
+// OFFSET: 0x00A3CD30
+// FUNCTION: fn_15899
+GameSettingsUI::CUIGroupSpriteDetailLevel::CUIGroupSpriteDetailLevel() {
+  this->m_title = nullptr;
+  this->m_slider = nullptr;
+}
+
+// OFFSET: 0x00A3CDC0
+// FUNCTION: fn_15900
+GameSettingsUI::CUIGroupTextureDetailLevel::CUIGroupTextureDetailLevel() {
+  this->m_title = nullptr;
+  this->m_slider = nullptr;
+}
+
+// OFFSET: 0x00A3CE50
+// FUNCTION: fn_15901
+GameSettingsUI::CUIGroupTrilinear::CUIGroupTrilinear() {
+  this->m_title = nullptr;
+  this->m_onButton = nullptr;
+  this->m_onText = nullptr;
+  this->m_offButton = nullptr;
+  this->m_offText = nullptr;
+}
+
+// OFFSET: 0x00A3CF00
+// FUNCTION: fn_15902
+GameSettingsUI::CUIListPage::CUIListPage() : CUIControl(), m_optionList(nullptr) {
+}
+
+// OFFSET: 0x00A43BF0
+// FUNCTION: fn_16047
+void GameSettingsUI::CUIListPage::RefreshOptions() {
+  if (!this->m_optionList->items.empty()) {
+    for (CUIOptionItem* item : this->m_optionList->items) {
+      if (!item->geometry.visible) {
+        continue;
+      }
+      CUICheckBox* check = item->m_check;
+      check->checked = IsServiceOption(item->m_optionId) ^ g_serviceOptions.Get(item->m_optionId);
+      check->Invalidate();
+    }
+  }
+  this->RefreshHotkeyLabels();
 }

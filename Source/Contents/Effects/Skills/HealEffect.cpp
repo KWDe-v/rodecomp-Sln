@@ -437,7 +437,7 @@ void CHealEffect::SpawnParticles() {
 
 // OFFSET: 0x00B68300
 // FUNCTION: fn_45996
-__forceinline void CHealEffect::UpdateColumnParticle(CParticle* particle) {
+inline void CHealEffect::UpdateColumnParticle(CParticle* particle) {
   if (!particle) {
     return;
   }
@@ -498,7 +498,7 @@ __forceinline void CHealEffect::UpdateColumnParticle(CParticle* particle) {
 
 // OFFSET: 0x00B684F0
 // FUNCTION: fn_45997
-__forceinline void CHealEffect::UpdateConeParticle(CParticle* particle) {
+inline void CHealEffect::UpdateConeParticle(CParticle* particle) {
   if (!particle) {
     return;
   }
@@ -558,7 +558,7 @@ __forceinline void CHealEffect::UpdateConeParticle(CParticle* particle) {
 }
 
 // INLINED
-static __forceinline void UpdateParticleAlpha(CParticle* particle, int lifetime) {
+static void UpdateParticleAlpha(CParticle* particle, int lifetime) {
   const int age = particle->elapsedFrames;
   int alpha = particle->alpha;
   if (lifetime < 0 || lifetime > age) {
@@ -574,7 +574,7 @@ static __forceinline void UpdateParticleAlpha(CParticle* particle, int lifetime)
 
 // OFFSET: 0x00B69740
 // FUNCTION: fn_46261
-__forceinline void CHealEffect::ProcessColumn(CParticle* particle) {
+inline void CHealEffect::ProcessColumn(CParticle* particle) {
   if (!particle) {
     return;
   }
@@ -584,7 +584,7 @@ __forceinline void CHealEffect::ProcessColumn(CParticle* particle) {
 
 // OFFSET: 0x00B69960
 // FUNCTION: fn_46262
-__forceinline void CHealEffect::ProcessCone(CParticle* particle) {
+inline void CHealEffect::ProcessCone(CParticle* particle) {
   if (!particle) {
     return;
   }
@@ -655,7 +655,7 @@ void CHealEffect::OnProcess() {
 }
 
 // INLINED
-static __forceinline void RenderStripParticle(CParticle* particle) {
+static void RenderStripParticle(CParticle* particle) {
   if (particle && particle->columnIndex > 0) {
     const int segment = particle->columnIndex;
     ParticleQuad quad;
@@ -672,19 +672,19 @@ static __forceinline void RenderStripParticle(CParticle* particle) {
 
 // OFFSET: 0x00B69D30
 // FUNCTION: fn_46264
-__forceinline void CHealEffect::RenderColumn(CParticle* particle) {
+void CHealEffect::RenderColumn(CParticle* particle) {
   RenderStripParticle(particle);
 }
 
 // OFFSET: 0x00B69DB0
 // FUNCTION: fn_46265
-__forceinline void CHealEffect::RenderCone(CParticle* particle) {
+void CHealEffect::RenderCone(CParticle* particle) {
   RenderStripParticle(particle);
 }
 
 // OFFSET: 0x00B69B80
 // FUNCTION: fn_46263
-__forceinline void CHealEffect::RenderSpark(CParticle* particle) {
+void CHealEffect::RenderSpark(CParticle* particle) {
   if (particle) {
     particle->Render(false, 0.0f, 1.0f, 0.0f, 1.0f, false, true);
   }

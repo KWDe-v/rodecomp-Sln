@@ -77,11 +77,6 @@ jsoncons::json JsonCppLoader::GetValue(const std::string& key, const jsoncons::j
   return value;
 }
 
-// OFFSET: 0x004F3820
-// FUNCTION: fn_00484
-__declspec(noinline) jsoncons::json_type JsonCppLoader::GetValueType(const jsoncons::json& value) {
-  return NormalizeValueType(value);
-}
 
 // OFFSET: 0x00509940
 // FUNCTION: fn_00891
@@ -100,7 +95,7 @@ bool JsonCppLoader::GetMapStringBoolValue(const jsoncons::json& node, const std:
       return false;
     }
 
-    const auto inserted = out->insert(std::map<std::string, bool>::value_type(name, element.as<bool>()));
+    const auto inserted = out->insert({name, element.as<bool>()});
     if (!inserted.second) {
       this->Fail("중복키가 입력되었습니다. (keyName : %s)", key.c_str());
       return false;
@@ -209,7 +204,7 @@ bool JsonCppLoader::Load(const std::vector<unsigned char>& buffer, bool bson) {
 
 // OFFSET: 0x004F3DF0
 // FUNCTION: fn_00488
-__declspec(noinline) bool JsonCppLoader::LoadBson(const std::vector<unsigned char>& buffer) {
+bool JsonCppLoader::LoadBson(const std::vector<unsigned char>& buffer) {
   if (buffer.empty()) {
     this->Fail("비어있는 버퍼가 전달되었습니다.");
     return false;
@@ -227,7 +222,7 @@ __declspec(noinline) bool JsonCppLoader::LoadBson(const std::vector<unsigned cha
 
 // OFFSET: 0x004F4040
 // FUNCTION: fn_00490
-__declspec(noinline) bool JsonCppLoader::LoadJson(const std::vector<unsigned char>& buffer) {
+bool JsonCppLoader::LoadJson(const std::vector<unsigned char>& buffer) {
   if (buffer.empty()) {
     this->Fail("비어있는 버퍼가 전달되었습니다.");
     return false;
@@ -314,7 +309,7 @@ bool JsonCppLoader::GetMapStringIntValue(const jsoncons::json& node, const std::
       return false;
     }
 
-    const auto inserted = out->insert(std::map<std::string, int>::value_type(name, element.as<int>()));
+    const auto inserted = out->insert({name, element.as<int>()});
     if (!inserted.second) {
       this->Fail("중복키가 입력되었습니다. (keyName : %s)", key.c_str());
       return false;
@@ -341,7 +336,7 @@ bool JsonCppLoader::GetMapStringStringValue(const jsoncons::json& node, const st
       return false;
     }
 
-    const auto inserted = out->insert(std::map<std::string, std::string>::value_type(name, element.as<std::string>()));
+    const auto inserted = out->insert({name, element.as<std::string>()});
     if (!inserted.second) {
       this->Fail("중복키가 입력되었습니다. (keyName : %s)", key.c_str());
       return false;
@@ -378,7 +373,7 @@ bool JsonCppLoader::GetMapStringIntVectorValue(const jsoncons::json& node, const
       values.push_back(item.as<int>());
     }
 
-    const auto inserted = out->insert(std::map<std::string, std::vector<int>>::value_type(name, values));
+    const auto inserted = out->insert({name, values});
     if (!inserted.second) {
       this->Fail("중복키가 입력되었습니다. (keyName : %s)", key.c_str());
       return false;
@@ -390,7 +385,7 @@ bool JsonCppLoader::GetMapStringIntVectorValue(const jsoncons::json& node, const
 
 // OFFSET: 0x00509D40
 // FUNCTION: fn_00892
-__declspec(noinline) bool JsonCppLoader::GetIntVectorValue(const jsoncons::json& node, const std::string& key, std::vector<int>* out) {
+bool JsonCppLoader::GetIntVectorValue(const jsoncons::json& node, const std::string& key, std::vector<int>* out) {
   jsoncons::json value = this->GetValue(key, node, jsoncons::json_type::array_value);
   if (value.is_null() == true) {
     this->Fail("key 에 해당하는 데이터를 찾지 못했습니다. (keyName : %s)", key.c_str());
@@ -418,8 +413,7 @@ bool JsonCppLoader::GetDoubleVectorValue(const jsoncons::json& node, const std::
     return false;
   }
 
-  auto range = value.array_range();
-  for (const jsoncons::json& item : range) {
+  for (const jsoncons::json& item : value.array_range()) {
     if (this->GetValueType(item) != jsoncons::json_type::double_value) {
       this->Fail("잘못된 데이터가 입력되었습니다. doubleValue 가 입력되어야 합니다. (keyName : %s)", key.c_str());
       return false;
@@ -769,7 +763,7 @@ bool JsonCppLoader::GetSelectPackageItemData(std::map<std::string, std::vector<s
       }
       groups[atoi(key.c_str())] = items;
     }
-    out->insert(std::map<std::string, std::vector<std::vector<SelectPackageItemRecord>>>::value_type(name, groups));
+    out->insert({name, groups});
   }
 
   return this->succeeded;

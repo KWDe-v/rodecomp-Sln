@@ -65,34 +65,6 @@ void BitmapPixels::Create(int newWidth, int newHeight) {
   this->previous = SelectObject(this->dc, this->bitmap);
 }
 
-// OFFSET: 0x00547A80
-// FUNCTION: fn_01845
-__declspec(noinline) HGDIOBJ CDCBitmap::Create(int width, int height) {
-  this->m_bitmap.width = width;
-  this->m_bitmap.dirty = true;
-  this->m_bitmap.height = height;
-  this->ClearTextures();
-  BITMAPINFO info;
-  info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-  info.bmiHeader.biWidth = this->m_bitmap.width;
-  info.bmiHeader.biHeight = -static_cast<int>(this->m_bitmap.height);
-  info.bmiHeader.biPlanes = 1;
-  info.bmiHeader.biBitCount = static_cast<WORD>(sizeof(*this->m_bitmap.pixels) * CHAR_BIT);
-  info.bmiHeader.biCompression = BI_RGB;
-  info.bmiHeader.biSizeImage = 0;
-  info.bmiHeader.biXPelsPerMeter = 100;
-  info.bmiHeader.biYPelsPerMeter = 100;
-  info.bmiHeader.biClrUsed = 0;
-  info.bmiHeader.biClrImportant = 0;
-  this->m_bitmap.bitmap = CreateDIBSection(nullptr, &info, DIB_RGB_COLORS, reinterpret_cast<void**>(&this->m_bitmap.pixels), nullptr, 0);
-  if (!this->m_bitmap.bitmap) {
-    this->m_bitmap.pixels = nullptr;
-  }
-
-  this->m_bitmap.previous = SelectObject(this->m_bitmap.dc, this->m_bitmap.bitmap);
-  return this->m_bitmap.previous;
-}
-
 // OFFSET: 0x00547D40
 // FUNCTION: fn_01850
 void CDCBitmap::Grow(std::uint32_t newWidth, std::uint32_t newHeight) {
@@ -288,6 +260,7 @@ void CDCBitmap::Brighten(int x, int y, int copyWidth, int copyHeight, int amount
 // OFFSET: 0x00548650
 // FUNCTION: fn_01855
 void CDCBitmap::Dim(int x, int y, int copyWidth, int copyHeight, int percent) {
+  constexpr std::uint32_t transparentMagenta = 0xFFFF00FFu;
   if (
     x < 0 || y < 0 || this->m_bitmap.width < static_cast<unsigned>(x) || this->m_bitmap.height < static_cast<unsigned>(y) || copyWidth < 1 || copyHeight < 1
   ) {
@@ -300,7 +273,7 @@ void CDCBitmap::Dim(int x, int y, int copyWidth, int copyHeight, int percent) {
   for (int row = y; row < bottom; ++row) {
     for (int column = x; column < right; ++column) {
       std::uint32_t& pixel = this->m_bitmap.pixels[column + row * this->m_bitmap.width];
-      if (pixel != 0xFFFF00FF) {
+      if (pixel != transparentMagenta) {
         const int red = static_cast<int>(static_cast<BYTE>(pixel >> 16) * factor);
         const int green = static_cast<int>(static_cast<BYTE>(pixel >> 8) * factor);
         const int blue = static_cast<int>(static_cast<BYTE>(pixel) * factor);
