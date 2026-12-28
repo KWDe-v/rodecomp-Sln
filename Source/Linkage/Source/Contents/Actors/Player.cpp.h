@@ -21,7 +21,6 @@ constexpr auto std::vector<CActRes *,std::allocator<CActRes *> >::_Ufill(pointer
 #include "Contents/Skills/SkillId.h"
 #include "Contents/Skills/SkillUnitId.h"
 #include "Client/Mode/CGameMode.h"
-#include "Utility/Math/ClientAngles.h"
 #include "Client/Mode/ModeMgr.h"
 #include "Client/Session/Session.h"
 #include "Contents/Actors/ActorStateFlags.h"
@@ -64,7 +63,6 @@ constexpr auto std::vector<CActRes *,std::allocator<CActRes *> >::_Ufill(pointer
 #include "Render/Primitives/LightmappedPrimitive.h"
 #include "Render/Primitives/RenderPrimitive.h"
 #include "Render/Renderer.h"
-#include "Render/Projection/RenderProjection.h"
 #include "Render/Drawing/SpriteGeometry.h"
 #include "Render/Primitives/SpriteQuad.h"
 #include "Render/Primitives/TextureQuad.h"
@@ -99,7 +97,6 @@ constexpr auto std::vector<CSprRes *,std::allocator<CSprRes *> >::_Ufill(pointer
 template void std::vector<std::string>::_Construct_n_copies_of_ty(const std::size_t, const std::_Value_init_tag&);
 template std::vector<std::string>::vector(const std::size_t, const std::allocator<std::string>&);
 template void std::vector<std::string>::_Buy_nonzero(const std::size_t);
-template __forceinline void std::vector<std::string>::_Buy_raw(const std::size_t);
 
 
 template <>
@@ -177,7 +174,6 @@ constexpr void std::vector<CSprRes *,std::allocator<CSprRes *> >::_Resize_reallo
 #include "Contents/Skills/SkillId.h"
 #include "Contents/Skills/SkillUnitId.h"
 #include "Client/Mode/CGameMode.h"
-#include "Utility/Math/ClientAngles.h"
 #include "Client/Mode/ModeMgr.h"
 #include "Client/Session/Session.h"
 #include "Contents/Actors/ActorStateFlags.h"
@@ -222,7 +218,6 @@ constexpr void std::vector<CSprRes *,std::allocator<CSprRes *> >::_Resize_reallo
 #include "Render/Primitives/LightmappedPrimitive.h"
 #include "Render/Primitives/RenderPrimitive.h"
 #include "Render/Renderer.h"
-#include "Render/Projection/RenderProjection.h"
 #include "Render/Drawing/SpriteGeometry.h"
 #include "Render/Primitives/SpriteQuad.h"
 #include "Render/Primitives/TextureQuad.h"
@@ -259,7 +254,6 @@ constexpr void std::vector<CSprRes *,std::allocator<CSprRes *> >::_Resize_reallo
 #include "Contents/Skills/SkillId.h"
 #include "Contents/Skills/SkillUnitId.h"
 #include "Client/Mode/CGameMode.h"
-#include "Utility/Math/ClientAngles.h"
 #include "Client/Mode/ModeMgr.h"
 #include "Client/Session/Session.h"
 #include "Contents/Actors/ActorStateFlags.h"
@@ -304,7 +298,6 @@ constexpr void std::vector<CSprRes *,std::allocator<CSprRes *> >::_Resize_reallo
 #include "Render/Primitives/LightmappedPrimitive.h"
 #include "Render/Primitives/RenderPrimitive.h"
 #include "Render/Renderer.h"
-#include "Render/Projection/RenderProjection.h"
 #include "Render/Drawing/SpriteGeometry.h"
 #include "Render/Primitives/SpriteQuad.h"
 #include "Render/Primitives/TextureQuad.h"

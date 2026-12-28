@@ -306,8 +306,7 @@ void UILapineUpgradeBoxWnd::SetIngredient(int id) {
 
   {
     std::vector<const char*> breaks;
-    char name[0x104];
-    std::memset(name, 0, sizeof(name));
+    char name[260] = {};
     char* highlight = nullptr;
     char* cursor = name;
     ITEM_INFO item;
@@ -532,8 +531,7 @@ bool UILapineUpgradeBoxWnd::SelectItem(std::uint32_t identity) {
 
   {
     std::vector<const char*> breaks;
-    char name[260];
-    std::memset(name, 0, sizeof(name));
+    char name[260] = {};
     char* highlight = nullptr;
     int remaining = sizeof(name);
     char* cursor = name;
@@ -555,10 +553,7 @@ bool UILapineUpgradeBoxWnd::SelectItem(std::uint32_t identity) {
 // FUNCTION: fn_04220
 bool UILapineUpgradeBox_IngredientListWnd::AddIngredient(std::uint32_t identity) {
   ITEM_INFO owned = g_session.LookupClientItemByIdentity(identity);
-  if (owned.itemIndex <= 0) {
-    return false;
-  }
-  if (this->minRefine > owned.refiningLevel || this->maxRefine < owned.refiningLevel || this->minOptionCount > owned.optionCount) {
+  if (owned.itemIndex <= 0 || this->minRefine > owned.refiningLevel || this->maxRefine < owned.refiningLevel || this->minOptionCount > owned.optionCount) {
     return false;
   }
   const int itemId = std::atoi(owned.itemId.c_str());
@@ -595,8 +590,7 @@ void UILapineUpgradeBox_IngredientInfoWnd::SetItem(std::uint32_t identity) {
   this->item = g_session.LookupClientItemByIdentity(identity);
 
   std::vector<const char*> breaks;
-  char name[0x104];
-  std::memset(name, 0, sizeof(name));
+  char name[260] = {};
   char* highlight = nullptr;
   int remaining = sizeof(name);
   char* cursor = name;
@@ -615,6 +609,12 @@ void UILapineUpgradeBox_IngredientInfoWnd::SetItem(std::uint32_t identity) {
 // OFFSET: 0x00605690
 // FUNCTION: fn_50870
 bool UILapineUpgradeBoxWnd::RemoveItem(int itemIndex) {
+  return this->RemoveItemPiece<1>(itemIndex);
+}
+
+// INLINED
+template <int Site>
+bool UILapineUpgradeBoxWnd::RemoveItemPiece(int itemIndex) {
   if (this->item.itemIndex != itemIndex) {
     return false;
   }
@@ -711,7 +711,7 @@ int UILapineUpgradeBoxWnd::SendMsg(UIWindow* sender, int message, std::intptr_t 
     }
     break;
   case UM_DECITEM:
-    if (this->item.itemIndex != 0 && this->RemoveItem(a)) {
+    if (this->item.itemIndex != 0 && this->RemoveItemPiece<0>(a)) {
       this->ingredientList->AddIngredient(static_cast<std::uint32_t>(a));
       return 0;
     }

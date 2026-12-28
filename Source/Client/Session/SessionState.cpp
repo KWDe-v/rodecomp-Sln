@@ -60,7 +60,7 @@ static const SkillDelayField g_skillDelayFields[] = {
 // OFFSET: 0x00E2FBB0
 // FUNCTION: fn_45611
 int CSession::GetElementalSize() const {
-  CGameActor* actor = static_cast<CGameActor*>(g_modeMgr.GetGameMode()->scene->GetGameActorByAID(this->elementalGid));
+  CGameActor* actor = g_modeMgr.GetGameMode()->scene->GetGameActorByAID(this->elementalGid);
   if (!actor) {
     return 0;
   }
@@ -108,25 +108,25 @@ void CSession::LoadSkillDelayList(int skillId, std::vector<std::map<int, long>>&
   this->m_hotkeyScript->Call("GetSkillMaxLv", "d>d", skillId, &maxLevel);
   delays.resize(maxLevel);
   lua_State* L = this->m_hotkeyScript->GetState();
-  lua_getfield(L, LUA_GLOBALSINDEX, "SKILL_DELAY_LIST");
-  if (lua_type(L, -1) == LUA_TTABLE) {
+  lua_getglobal(L, "SKILL_DELAY_LIST");
+  if (lua_istable(L, -1)) {
     lua_pushnumber(L, skillId);
     lua_gettable(L, -2);
-    if (lua_type(L, -1) == LUA_TTABLE) {
+    if (lua_istable(L, -1)) {
       lua_pushstring(L, "SkillFlag");
       lua_gettable(L, -2);
-      if (lua_type(L, -1) == LUA_TTABLE) {
+      if (lua_istable(L, -1)) {
         lua_pushnil(L);
         while (lua_next(L, -2) != 0) {
           skillFlag += lua_tonumber(L, -1);
-          lua_settop(L, -2);
+          lua_pop(L, 1);
         }
       }
-          lua_settop(L, -2);
+      lua_pop(L, 1);
       for (const SkillDelayField& field : g_skillDelayFields) {
         lua_pushstring(L, field.name);
         lua_gettable(L, -2);
-        if (lua_type(L, -1) == LUA_TTABLE) {
+        if (lua_istable(L, -1)) {
           lua_pushnil(L);
           while (lua_next(L, -2) != 0) {
             const int level = static_cast<int>(lua_tonumber(L, -2) - 1.0);
@@ -134,15 +134,15 @@ void CSession::LoadSkillDelayList(int skillId, std::vector<std::map<int, long>>&
               const int delay = static_cast<int>(lua_tonumber(L, -1));
               delays[level][field.type] = delay;
             }
-            lua_settop(L, -2);
+            lua_pop(L, 1);
           }
         }
-        lua_settop(L, -2);
+        lua_pop(L, 1);
       }
     }
-    lua_settop(L, -2);
+    lua_pop(L, 1);
   }
-          lua_settop(L, -2);
+  lua_pop(L, 1);
   if (skillId == SO_EL_ACTION) {
     if (delays.empty()) {
       delays.resize(1);
@@ -354,28 +354,6 @@ void CSession::SetSwapArrowIndex(std::uint32_t value) {
   }
 
   mode->scene->player->skillEffect->SendMsg(nullptr, AM_SETCOUNT, 1, 0, 0);
-}
-
-// OFFSET: 0x00E49930
-// FUNCTION: fn_24238
-void CSession::ResolvePendingActorName(unsigned long id, const char* name) {
-  if (!name || std::strlen(name) == 0) {
-    return;
-  }
-
-  UIWindow* chat = g_windowMgr.chatWnd;
-  if (!chat) {
-    return;
-  }
-
-  std::uint32_t key = id;
-  if (this->pendingActorNames.ids.end() == this->pendingActorNames.ids.find(key)) {
-    return;
-  }
-
-  chat->SendMsg(nullptr, UM_RESOLVE_PLAYER_TAGS, reinterpret_cast<std::intptr_t>(name), 0, 0, 0);
-  g_windowMgr.SendNotice(UIM_RESOLVE_PLAYER_TAGS, reinterpret_cast<std::intptr_t>(name), 0, 0, 0, 0);
-  this->pendingActorNames.ids.erase(id);
 }
 
 // OFFSET: 0x00E1A5E0

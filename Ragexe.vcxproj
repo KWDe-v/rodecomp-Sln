@@ -315,7 +315,7 @@
       <ObjectFileName>$(IntDir)Source_Client_Mode_GameModeProtocol.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Client\Mode\GameModeReplay.cpp">
-      <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/TP -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\Client\Mode\GameModeReplay.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_Client_Mode_GameModeReplay.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\Client\Mode\GameModeSounds.cpp">
@@ -4386,6 +4386,7 @@
     <ClInclude Include="Source\Linkage\Source\Client\Mode\GameModeMiniMap.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Client\Mode\GameModeNotices.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Client\Mode\GameModePackets.cpp.h" />
+    <ClInclude Include="Source\Linkage\Source\Client\Mode\GameModeReplay.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Client\Mode\GameModeSounds.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Client\Mode\LoginMode.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\Client\Mode\ModeScreenshot.cpp.h" />
@@ -4870,7 +4871,6 @@
     <ClInclude Include="Source\Render\Primitives\TextureQuad.h" />
     <ClInclude Include="Source\Render\Primitives\UIRPData.h" />
     <ClInclude Include="Source\Render\Projection\RendererViewport.h" />
-    <ClInclude Include="Source\Render\Projection\RenderProjection.h" />
     <ClInclude Include="Source\Render\Projection\ScreenGeometry.h" />
     <ClInclude Include="Source\Render\Projection\ScreenRectangle.h" />
     <ClInclude Include="Source\Render\Renderer.h" />
@@ -5307,7 +5307,6 @@
     <ClInclude Include="Source\Utility\Lexicon\LexiconSerializer.h" />
     <ClInclude Include="Source\Utility\Lz4.h" />
     <ClInclude Include="Source\Utility\Math\AffineMatrix.h" />
-    <ClInclude Include="Source\Utility\Math\ClientAngles.h" />
     <ClInclude Include="Source\Utility\Math\Int64Math.h" />
     <ClInclude Include="Source\Utility\Math\Plane3d.h" />
     <ClInclude Include="Source\Utility\Math\RadialGrid.h" />

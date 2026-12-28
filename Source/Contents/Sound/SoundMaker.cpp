@@ -274,10 +274,7 @@ bool CNumEffect::OnProcess() {
     this->render.scale = 1.0f;
   }
 
-  if (elapsed > 120.0f) {
-    return false;
-  }
-  return true;
+  return !(elapsed > 120.0f);
 }
 
 // OFFSET: 0x00DA3A60
@@ -665,15 +662,14 @@ bool CGndRiser::OnProcess() {
   CGameMode* mode = g_modeMgr.GetGameMode();
   if (mode) {
     const float half = static_cast<float>(this->lifetime / 2);
-    auto* scene = mode->scene;
     if (frame > half) {
       const float rise = frame - half;
-      const float span = static_cast<float>(this->lifetime) * g_depthAverageHalf;
+      const float span = static_cast<float>(this->lifetime) * 0.5f;
       const float alpha = (rise * rise - span * span) / 25.0f;
-      scene->ground->SetGndRiseAmount(alpha, this->screenX, this->screenY);
+      mode->scene->ground->SetGndRiseAmount(alpha, this->screenX, this->screenY);
     } else {
       const float alpha = -frame * frame / 25.0f;
-      scene->ground->SetGndRiseAmount(alpha, this->screenX, this->screenY);
+      mode->scene->ground->SetGndRiseAmount(alpha, this->screenX, this->screenY);
     }
   }
 
@@ -1255,13 +1251,9 @@ void CNpc::Render(int argument) {
             if (this->objectType == NPC_MOB_TYPE && (!this->render.visible || !this->render.enabled)) {
               this->SetColor(-1, 0, 0, 0);
               const int job = this->GetEffectiveJob(-1);
-              bool monster;
-              if ((job > JT_MON_BEGIN && job < JT_MONSTER_LAST) ||
-                  (job >= JT_EXTENDED_JOB_NAME_START && job < JT_EXTENDED_JOB_NAME_END)) {
-                monster = true;
-              } else {
-                monster = false;
-              }
+              const bool monster =
+                  (job > JT_MON_BEGIN && job < JT_MONSTER_LAST) ||
+                  (job >= JT_EXTENDED_JOB_NAME_START && job < JT_EXTENDED_JOB_NAME_END);
               this->DrawSprite(argument, monster, 0.0f);
               return;
             }
@@ -1306,10 +1298,7 @@ bool CBlowEffect::OnProcess() {
   const int frameCount = this->GetActRes()->FrameCount(this->render.previousAnimation);
   this->render.curMotion = static_cast<int>(frame / this->render.speed) % frameCount;
   this->PlayFrameSounds();
-  if (frame / this->render.speed / static_cast<float>(frameCount) >= 1.0f) {
-    return false;
-  }
-  return true;
+  return !(frame / this->render.speed / static_cast<float>(frameCount) >= 1.0f);
 }
 
 // OFFSET: 0x00DA3DF0
@@ -1936,11 +1925,10 @@ void CNpc::SetState(int state, bool) {
           this->render.trackBounds = 0;
           if (this->GetEffectiveJob(-1) >= JT_MER_ARCHER01 && this->GetEffectiveJob(-1) <= JT_MER_SWORDMAN10) {
             this->SetAction(SPRITE_ACTION_DEAD, 4, MT_ONETIME);
-            this->UnRegisterPos();
           } else {
             this->SetAction(MONSTER_SPRITE_ACTION_DEAD, 8, MT_ONETIME);
-            this->UnRegisterPos();
           }
+          this->UnRegisterPos();
           break;
         case ST_SLEEP:
           if (this->bodyState == OPT1_FREEZE) {

@@ -70,7 +70,7 @@ inline void std::_Func_class<void,bool>::_Swap(_Func_class& _Right) noexcept {
 
 // OFFSET: 0x00A0FDE0
 // FUNCTION: fn_15185
-template __declspec(noinline) std::function<void()>& std::function<void()>::operator=(const std::function<void()>&);
+template std::function<void()>& std::function<void()>::operator=(const std::function<void()>&);
 
 template std::function<void(CUIListItem*)>& std::function<void(CUIListItem*)>::operator=(const std::function<void(CUIListItem*)>&);
 template void CUIListBoxEx<ExchangeUI::CUIItem, ExchangeUI::CItemData>::SetOnSelect(std::function<void(ExchangeUI::CUIItem*, const ExchangeUI::CItemData&)>);
@@ -85,19 +85,9 @@ constexpr std::vector<ExchangeUI::CUIItem *, std::allocator<ExchangeUI::CUIItem 
   this->_Tidy();
 }
 
-// OFFSET: 0x00A16930
-// FUNCTION: fn_15280
 template <>
 template <>
-__declspec(noinline) void std::_List_node<ExchangeUI::CItemData,void *>::_Free_non_head<std::allocator<std::_List_node<ExchangeUI::CItemData,void *> > >(std::allocator<std::_List_node<ExchangeUI::CItemData,void *> > & _Al, _Nodeptr _Head) noexcept {
-  _Head->_Prev->_Next = nullptr;
-
-  auto _Pnode = _Head->_Next;
-  for (_Nodeptr _Pnext; _Pnode; _Pnode = _Pnext) {
-    _Pnext = _Pnode->_Next;
-    _Freenode(_Al, _Pnode);
-  }
-}
+void std::_List_node<ExchangeUI::CItemData,void *>::_Free_non_head<std::allocator<std::_List_node<ExchangeUI::CItemData,void *> > >(std::allocator<std::_List_node<ExchangeUI::CItemData,void *> > & _Al, _Nodeptr _Head) noexcept;
 
 template <>
 template <>

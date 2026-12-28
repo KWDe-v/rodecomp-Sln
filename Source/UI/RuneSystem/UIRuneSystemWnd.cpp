@@ -379,10 +379,7 @@ void UIEquipRuneSetWnd::OnMouseHover(int x, int y) {
   }
 
   const int column = (x - 22) / 40;
-  if (x - column * 40 - 22 > 37) {
-    return;
-  }
-  if (runeSet->m_slots.size() <= static_cast<unsigned int>(column)) {
+  if (x - column * 40 - 22 > 37 || runeSet->m_slots.size() <= static_cast<unsigned int>(column)) {
     return;
   }
 
@@ -425,10 +422,7 @@ void UIRuneSetList::OnMouseHover(int x, int y) {
   }
 
   RuneSetData* runeSet = dynamic_cast<RuneSetData*>(CRuneSystemMgr::GetInstance()->GetCurrentRune(0, this->position + row));
-  if (!runeSet) {
-    return;
-  }
-  if (runeSet->m_slots.size() <= static_cast<unsigned int>(column)) {
+  if (!runeSet || runeSet->m_slots.size() <= static_cast<unsigned int>(column)) {
     return;
   }
 
@@ -706,12 +700,7 @@ void UIRuneSetList::SetScrollPosition(int value) {
 // OFFSET: 0x0081F230
 // FUNCTION: fn_10233
 void UIRuneSetList::Select(int index) {
-  const int previous = this->position;
-  const int next = index > this->maximum ? this->maximum : index;
-  this->position = next;
-  if (previous != next) {
-    this->Invalidate();
-  }
+  this->SetScrollPosition(index);
   this->m_selected = index;
   this->Invalidate();
 }
@@ -1279,30 +1268,6 @@ void UIRuneSetList::Paint() {
   }
   this->DrawScrollBar(true);
 }
-
-// OFFSET: 0x0081C510
-// FUNCTION: fn_10207
-void UIRuneSetReWard::OnMouseHover(int, int) {
-  if (!this->m_itemId) {
-    return;
-  }
-
-  ITEM_INFO item;
-  item.SetItemId(this->m_itemId);
-  if (std::string("Unknown Item") == item.DisplayName(0)) {
-    return;
-  }
-
-  item.identified = 1;
-  int x = 0;
-  int y = 0;
-  this->ToScreen(x, y);
-  CMode* tooltip = g_modeMgr.currentMode;
-  if (tooltip) {
-    tooltip->ShowTooltip(item.DisplayName(0).c_str(), x, y - 10, 0xFFFFFF, 0, 1);
-  }
-}
-
 // OFFSET: 0x0081C7F0
 // FUNCTION: fn_10209
 void UIRuneSystem_ActiveWnd::OnMouseHover(int x, int y) {
@@ -1564,18 +1529,14 @@ UIRuneSystemTab::UIRuneSystemTab() : UIWindow(0), m_count(4), m_bitmapFormat("�
 // OFFSET: 0x00815870
 // FUNCTION: fn_51117
 UIRuneSystemWnd::~UIRuneSystemWnd() {
-  RuneSystemOpenPacket packet;
-  packet.id = ID_CZ_RUNE_UI_OPEN;
-  packet.open = 0;
+  const RuneSystemOpenPacket packet = {ID_CZ_RUNE_UI_OPEN, false};
   GetRagConnection().Send(GetRagConnection().GetPacketSize(packet.id), &packet);
 }
 
 // OFFSET: 0x00814D40
 // FUNCTION: fn_10137
 UIRuneSystemWnd::UIRuneSystemWnd() : UIFrameWnd(0), m_nextTick(0) {
-  RuneSystemOpenPacket packet;
-  packet.id = ID_CZ_RUNE_UI_OPEN;
-  packet.open = 1;
+  const RuneSystemOpenPacket packet = {ID_CZ_RUNE_UI_OPEN, true};
   GetRagConnection().Send(GetRagConnection().GetPacketSize(packet.id), &packet);
 }
 
@@ -1844,11 +1805,7 @@ int UIRune_Decom::SendMsg(UIWindow* sender, int message, std::intptr_t argument1
           g_windowMgr.Confirm(LookupMessage(MSI_RUNESYSTEM_FAILED_ITEMCREATE), MESSAGE_BOX_OK, true, false, 0, "메시지", 280, 120, 0);
         } else {
           ITEM_INFO item = g_session.LookupClientItem(this->m_itemId, 0);
-          RuneDecomRequestPacket packet;
-          packet.id = ID_CZ_RUNE_REQ_DECOMPOSE;
-          packet.itemId = item.GetItemId();
-          packet.itemIndex = item.itemIndex;
-          packet.decomType = this->m_decomType + 1;
+          const RuneDecomRequestPacket packet = {ID_CZ_RUNE_REQ_DECOMPOSE, item.GetItemId(), item.itemIndex, static_cast<int>(this->m_decomType + 1)};
           GetRagConnection().Send(GetRagConnection().GetPacketSize(packet.id), &packet);
           CRuneSystemMgr::GetInstance()->SetRequestPending(true);
         }
@@ -1918,10 +1875,7 @@ void UIRuneSystemWnd::OnCreate(int, int) {
   this->m_lists[0] = new UIRuneSetList();
   this->AddChild(this->m_lists[0]);
   UIRuneSetList* list = this->m_lists[0];
-  list->vertical = SCROLLBAR_VERTICAL;
-  list->UIWindow::Resize(283, 345);
-  list->OnCreate(283, 345);
-  list->OnSize(283, 345);
+  list->Create(283, 345);
   this->m_lists[0]->Move(0, this->m_equipRuneSet->geometry.height + this->m_tagList->geometry.height + top);
   int count = CRuneSystemMgr::GetInstance()->GetTag(-1)->GetRuneCount(0);
   this->m_lists[0]->SetRange(std::max(count - 5, 0), 5, count);
@@ -1929,10 +1883,7 @@ void UIRuneSystemWnd::OnCreate(int, int) {
   this->m_lists[1] = new UIRuneList();
   this->AddChild(this->m_lists[1]);
   list = this->m_lists[1];
-  list->vertical = SCROLLBAR_VERTICAL;
-  list->UIWindow::Resize(283, 427);
-  list->OnCreate(283, 427);
-  list->OnSize(283, 427);
+  list->Create(283, 427);
   this->m_lists[1]->Move(0, this->m_tagList->geometry.height + top);
   count = CRuneSystemMgr::GetInstance()->GetTag(-1)->GetRuneCount(1);
   this->m_lists[1]->SetRange(std::max(count - 9, 0), 9, count);
@@ -1940,10 +1891,7 @@ void UIRuneSystemWnd::OnCreate(int, int) {
   this->m_lists[2] = new UIDecomlist();
   this->AddChild(this->m_lists[2]);
   list = this->m_lists[2];
-  list->vertical = SCROLLBAR_VERTICAL;
-  list->UIWindow::Resize(283, 459);
-  list->OnCreate(283, 459);
-  list->OnSize(283, 459);
+  list->Create(283, 459);
   this->m_lists[2]->Move(0, top);
 
   this->m_runeSetInfo = new UIRuneSet_Info();
@@ -1970,12 +1918,7 @@ void UIRuneSystemWnd::OnCreate(int, int) {
 // FUNCTION: fn_52270
 void UIRuneSetList::ResetSelection() {
   this->m_selected = -1;
-  const int previous = this->position;
-  const int next = 0 > this->maximum ? this->maximum : 0;
-  this->position = next;
-  if (previous != next) {
-    this->Invalidate();
-  }
+  this->SetScrollPosition(0);
   this->Invalidate();
 }
 
@@ -2057,10 +2000,7 @@ void UIRuneSet_Info::OnCreate(int, int) {
   this->m_infoList = new UIRuneSetinfoList();
   this->AddChild(this->m_infoList);
   UIRuneSetinfoList* infoList = this->m_infoList;
-  infoList->vertical = SCROLLBAR_VERTICAL;
-  infoList->UIWindow::Resize(249, 402);
-  infoList->OnCreate(249, 402);
-  infoList->OnSize(249, 402);
+  infoList->Create(249, 402);
   this->m_infoList->Move(377, 72);
   this->m_infoList->ClearLines();
 
@@ -2239,7 +2179,7 @@ void UIRune_Decom::Paint() {
 
   if (this->m_itemName.size()) {
     const int nameWidth = this->TextWidth(this->m_itemName.c_str(), this->m_itemName.size(), 0, 13, 0, 0);
-    const int nameX = static_cast<int>(static_cast<float>(this->geometry.width - nameWidth) * g_depthAverageHalf);
+    const int nameX = static_cast<int>(static_cast<float>(this->geometry.width - nameWidth) * 0.5f);
     this->DrawTextAt(nameX, 25, this->m_itemName.c_str(), 0, 0, 13, 0xFFF0E1, 1, 0);
     this->DrawTextAt(nameX - 1, 26, this->m_itemName.c_str(), 0, 0, 13, 0x864D43, 1, 0);
   }
@@ -2364,7 +2304,7 @@ void UIRune_Info::SetRune(RuneData* rune) {
 
 // OFFSET: 0x0081F0C0
 // FUNCTION: fn_48868
-__forceinline void UIRuneSet_Info::SetRuneSet(RuneSetData* runeSet) {
+void UIRuneSet_Info::SetRuneSet(RuneSetData* runeSet) {
   if (!runeSet) {
     return;
   }
@@ -2462,7 +2402,47 @@ int UIRuneSystemWnd::SendMsg(
           break;
         }
 
-        this->m_runeSetInfo->SetRuneSet(static_cast<RuneSetData*>(rune));
+        {
+          UIRuneSet_Info* info = this->m_runeSetInfo;
+          RuneSetData* runeSet = static_cast<RuneSetData*>(rune);
+          if (runeSet) {
+            info->m_runeSet = runeSet;
+            UIRuneSystem_ActiveWnd* activeWnd = info->m_activeWnd;
+            activeWnd->m_listId = runeSet->GetActiveType();
+            activeWnd->Invalidate();
+            UIRuneSystem_ActiveWnd* gradeItems = info->m_gradeItems;
+            gradeItems->m_listId = info->m_runeSet->GetGradeValue();
+            gradeItems->Invalidate();
+            info->RefreshDescription();
+            const int slotCount = info->m_runeSet->CountSlots();
+            const int activeCount = info->m_runeSet->CountActiveSlots();
+            for (int index = 0; index < 7; ++index) {
+              if (0 == info->m_runeSet->m_reward.values[0]) {
+                info->m_rewards[index]->SendMsg(info, UM_SETID, RUNE_SET_REWARD_EMPTY, 0, 0, 0);
+              }
+
+              if (index < info->m_runeSet->m_rewardStep) {
+                info->m_rewards[index]->SendMsg(info, UM_SETID, RUNE_SET_REWARD_CLAIMED, static_cast<int>(info->m_runeSet->m_reward.values[index + 1]), 0, 0);
+              } else if (index == 0) {
+                info->m_rewards[index]->SendMsg(
+                  info, UM_SETID, info->m_runeSet->GetActiveState() ? RUNE_SET_REWARD_CLAIMABLE : RUNE_SET_REWARD_LOCKED,
+                  static_cast<int>(info->m_runeSet->m_reward.values[index + 1]), 0, 0
+                );
+              } else if (index == 6) {
+                info->m_rewards[index]->SendMsg(
+                  info, UM_SETID, slotCount == activeCount ? RUNE_SET_REWARD_CLAIMABLE : RUNE_SET_REWARD_LOCKED,
+                  static_cast<int>(info->m_runeSet->m_reward.values[index + 1]), 0, 0
+                );
+              } else {
+                info->m_rewards[index]->SendMsg(
+                  info, UM_SETID, index < activeCount ? RUNE_SET_REWARD_CLAIMABLE : RUNE_SET_REWARD_LOCKED,
+                  static_cast<int>(info->m_runeSet->m_reward.values[index + 1]), 0, 0
+                );
+              }
+            }
+            info->SendMsg(nullptr, UM_REFRESH, 0, 0, 0, 0);
+          }
+        }
         this->m_runeSetInfo->Invalidate();
         break;
       }

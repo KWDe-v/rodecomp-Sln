@@ -151,11 +151,7 @@ void UIRodexComposeWnd::InsertSkillTag(int tagId) {
     }
   }
 
-  if (this->m_tagCtrl->tags.size() >= 3) {
-    return;
-  }
-
-  if (this->m_contents->Length() + this->m_contents->tagTextLength > this->m_contents->maximum) {
+  if (this->m_tagCtrl->tags.size() >= 3 || this->m_contents->Length() + this->m_contents->tagTextLength > this->m_contents->maximum) {
     return;
   }
 
@@ -269,15 +265,14 @@ void UIRodexComposeWnd::OnMouseHover(int x, int y) {
     int tooltipX = this->m_itemIndex * 34 + 30;
     int tooltipY = 290;
     this->ToScreen(tooltipX, tooltipY);
-    if (item.identified == 1 && item.optionCount != 0) {
-      CMode* tooltip = g_modeMgr.currentMode;
-      std::uint32_t color = g_session.GetItemNameColor(item);
+    const bool showOptions = item.identified == 1 && item.optionCount != 0;
+    CMode* tooltip = g_modeMgr.currentMode;
+    std::uint32_t color = g_session.GetItemNameColor(item);
+    if (showOptions) {
       tooltip->ShowTooltip(
         FormatOwnedString(LookupMessage(MSI_EA6), item.DisplayName(0).c_str(), item.optionCount).c_str(), tooltipX, tooltipY, color, 0, 1
       );
     } else {
-      CMode* tooltip = g_modeMgr.currentMode;
-      std::uint32_t color = g_session.GetItemNameColor(item);
       tooltip->ShowTooltip(item.DisplayName(0).c_str(), tooltipX, tooltipY, color, 0, 1);
     }
   }
@@ -679,13 +674,13 @@ void UIRodexComposeWnd::OnCreate(int, int) {
     const int textWidth = this->TextWidth(LookupMessage(MSI_RODEX_BUTTON_CONFIRM_ID), 0, 0, 12, 0, 0);
     const int textX = static_cast<int>(
       static_cast<float>(this->m_confirmRecipientButton->geometry.width - textWidth) *
-      g_depthAverageHalf
+      0.5f
     );
     const int textY = static_cast<int>(
       static_cast<float>(
         this->m_confirmRecipientButton->geometry.height - this->TextHeight(LookupMessage(MSI_RODEX_BUTTON_CONFIRM_ID), 0, 0, 12, 0, 0)
       ) *
-      g_depthAverageHalf
+      0.5f
     );
     this->m_confirmRecipientButton->AddTextStyle(BUTTON_STATE_NORMAL, 12, 0x313131, 0, 0, textX, textY);
     this->m_confirmRecipientButton->AddTextStyle(BUTTON_STATE_HOVER, 12, 0x313131, 0, 0, textX, textY);

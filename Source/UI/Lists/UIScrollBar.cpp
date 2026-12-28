@@ -1,3 +1,4 @@
+#include "Contents/Navigation/NavigationManager.h"
 #include "Client/Mode/ModeMessage.h"
 #include "UI/Window/WindowId.h"
 #include "Network/TextEncoding.h"
@@ -381,33 +382,33 @@ void UIScrollBar::OnMouseMove(int x, int y) {
   case SB_DNBTN:
     this->state = SCROLLBAR_STATE_DOWN_HOVER;
     break;
-  default:
-    break;
   }
 
   if (previous != this->state) {
     this->Invalidate();
   }
 
-  if (g_windowMgr.Capture() == this && this->parent) {
-    switch (this->vertical) {
-    case SCROLLBAR_HORIZONTAL: {
-      const int delta = (x - this->pressX) * (this->maximum + 1) / this->Travel() - this->dragAmount;
+  if (g_windowMgr.Capture() != this || !this->parent) {
+    return;
+  }
 
-      if (delta != 0) {
-        this->dragAmount += this->parent->SendMsg(this, UM_SCROLLHORZ, delta, 0, 0, 0);
-      }
-      break;
-    }
-    case SCROLLBAR_VERTICAL: {
-      const int delta = (y - this->pressY) * (this->maximum + 1) / this->Travel() - this->dragAmount;
+  switch (this->vertical) {
+  case SCROLLBAR_HORIZONTAL: {
+    const int delta = (x - this->pressX) * (this->maximum + 1) / this->Travel() - this->dragAmount;
 
-      if (delta != 0) {
-        this->dragAmount += this->parent->SendMsg(this, UM_SCROLLVERT, delta, 0, 0, 0);
-      }
-      break;
+    if (delta != 0) {
+      this->dragAmount += this->parent->SendMsg(this, UM_SCROLLHORZ, delta, 0, 0, 0);
     }
+    break;
+  }
+  case SCROLLBAR_VERTICAL: {
+    const int delta = (y - this->pressY) * (this->maximum + 1) / this->Travel() - this->dragAmount;
+
+    if (delta != 0) {
+      this->dragAmount += this->parent->SendMsg(this, UM_SCROLLVERT, delta, 0, 0, 0);
     }
+    break;
+  }
   }
 }
 
@@ -828,8 +829,8 @@ void UIEditCtrl_Custom::PaintText() {
     if (this->labelAlignment == 1) {
       x = this->geometry.width - x - this->TextWidth(display.c_str(), 0, 0, 12, this->labelBold, 0);
     } else if (this->labelAlignment == 2) {
-      const float center = this->geometry.width * g_depthAverageHalf;
-      x = static_cast<int>(center - this->TextWidth(display.c_str(), 0, 0, 12, this->labelBold, 0) * g_depthAverageHalf);
+      const float center = this->geometry.width * 0.5f;
+      x = static_cast<int>(center - this->TextWidth(display.c_str(), 0, 0, 12, this->labelBold, 0) * 0.5f);
     }
     const int left = begin ? this->TextWidth(display.c_str(), begin, 0, 12, 0, 0) : 0;
     const int right = end ? this->TextWidth(display.c_str(), end, 0, 12, 0, 0) : 0;
@@ -860,8 +861,8 @@ void UIEditCtrl_Custom::PaintText() {
     if (this->labelAlignment == 1) {
       x = this->geometry.width - x - this->TextWidth(display.c_str(), 0, 0, 12, this->labelBold, 0);
     } else if (this->labelAlignment == 2) {
-      const float center = this->geometry.width * g_depthAverageHalf;
-      x = static_cast<int>(center - this->TextWidth(display.c_str(), 0, 0, 12, this->labelBold, 0) * g_depthAverageHalf);
+      const float center = this->geometry.width * 0.5f;
+      x = static_cast<int>(center - this->TextWidth(display.c_str(), 0, 0, 12, this->labelBold, 0) * 0.5f);
     }
     this->DrawLabel(x, y, display.c_str());
   }
@@ -890,17 +891,18 @@ void UIBasicItemCtrl::DrawItemIcon(int x, int y, int, bool compact) {
     const std::string count = FormatOwnedString("%d", this->m_item.quantity);
     if (compact) {
       this->DrawTextAt(x + 16, y + 20, count.c_str(), 0, 0, 11, 0, 0, 0);
-    } else {
-      const char* text = count.c_str();
-      const int textY = y + 15;
-      const int offset = this->m_item.quantity < 1000 ? 14 : 0;
-      const int textX = x + offset;
-      this->DrawTextAt(textX + 1, textY, text, 0, 0, 11, 0xFFFFFF, 0, 0);
-      this->DrawTextAt(textX - 1, textY, count.c_str(), 0, 0, 11, 0xFFFFFF, 0, 0);
-      this->DrawTextAt(textX, y + 16, count.c_str(), 0, 0, 11, 0xFFFFFF, 0, 0);
-      this->DrawTextAt(textX, y + 14, count.c_str(), 0, 0, 11, 0xFFFFFF, 0, 0);
-      this->DrawTextAt(textX, textY, count.c_str(), 0, 0, 11, 0, 0, 0);
+      return;
     }
+
+    const char* text = count.c_str();
+    const int textY = y + 15;
+    const int offset = this->m_item.quantity < 1000 ? 14 : 0;
+    const int textX = x + offset;
+    this->DrawTextAt(textX + 1, textY, text, 0, 0, 11, 0xFFFFFF, 0, 0);
+    this->DrawTextAt(textX - 1, textY, count.c_str(), 0, 0, 11, 0xFFFFFF, 0, 0);
+    this->DrawTextAt(textX, y + 16, count.c_str(), 0, 0, 11, 0xFFFFFF, 0, 0);
+    this->DrawTextAt(textX, y + 14, count.c_str(), 0, 0, 11, 0xFFFFFF, 0, 0);
+    this->DrawTextAt(textX, textY, count.c_str(), 0, 0, 11, 0, 0, 0);
   }
 }
 
@@ -1832,13 +1834,15 @@ int UITreeView::SendMsg(UIWindow* sender, int message, std::intptr_t a, std::int
       this->parent->SendMsg(this, UM_TEXT_RBTN_UP, a, sender->geometry.x + b, sender->geometry.height / 2 + sender->geometry.y, 0);
     }
     break;
-  case UM_BEGIN_DRAG_BTN:
-    this->dragNode = reinterpret_cast<UITreeNode*>(a);
-    this->selectedNode = reinterpret_cast<UITreeNode*>(a);
+  case UM_BEGIN_DRAG_BTN: {
+    UITreeNode* node = reinterpret_cast<UITreeNode*>(a);
+    this->dragNode = node;
+    this->selectedNode = node;
     if (this->dragNode->draggable == 0) {
       this->dragNode = nullptr;
     }
     break;
+  }
   case UM_MOUSE_HOVER_BTN:
     g_modeMgr.currentMode->SetCursorAction(CURSOR_ACTION_DEFAULT);
     if (this->dragNode && this->dragNode->id != a) {
@@ -2564,8 +2568,9 @@ void UIChatHisBox::RewrapLinkLines(std::vector<std::string>& wrapped, int mode) 
 // OFFSET: 0x0089DC30
 // FUNCTION: fn_11598
 void UIChatHisBox::AddItemLinkLine(const char* text, unsigned long& color, int mode) {
-  if (!_mbsstr(reinterpret_cast<const unsigned char*>(text), reinterpret_cast<const unsigned char*>(g_itemLinkTagBegin.c_str())) ||
-      !_mbsstr(reinterpret_cast<const unsigned char*>(text), reinterpret_cast<const unsigned char*>(g_itemLinkTagEnd.c_str()))) {
+  const unsigned char* textBytes = reinterpret_cast<const unsigned char*>(text);
+  if (!_mbsstr(textBytes, reinterpret_cast<const unsigned char*>(g_itemLinkTagBegin.c_str())) ||
+      !_mbsstr(textBytes, reinterpret_cast<const unsigned char*>(g_itemLinkTagEnd.c_str()))) {
     this->UIListBox::AddLine(text);
     return;
   }
@@ -2607,21 +2612,6 @@ void UIChatHisBox::AddNavigationLinkLine(const char* text, unsigned long& color,
   }
 }
 
-// OFFSET: 0x0086DBD0
-// FUNCTION: fn_11057
-UIListBoxID::UIListBoxID()
-    : UIWindow(0), lines(), selected(0), topLine(0), horizontalOffset(0), contentWidth(0), verticalBar(nullptr),
-      horizontalBar(nullptr) {
-  this->verticalOverflow = 0;
-  this->bottomMargin = 0;
-  this->transparent = 0;
-  this->lineHeight = 16;
-  for (int i = 0; i < 3; ++i) {
-    this->backgroundColor[i] = 255;
-  }
-  this->selectionColor = g_skinInfo.PaletteColor({3, 2}, g_skinInfo.Selected());
-}
-
 // OFFSET: 0x0087C2A0
 // FUNCTION: fn_11252
 void UIString::SetText(int width, int height, std::string text) {
@@ -2646,3 +2636,61 @@ void UIString::SetText(int width, int height, std::string text) {
 // OFFSET: 0x00871C50
 // FUNCTION: fn_51276
 UITabControl::~UITabControl() = default;
+
+// OFFSET: 0x00896FA0
+// FUNCTION: fn_11523
+void UITabControl::RecalculateWidths() {
+  if (this->uniformWidths) {
+    int widest = 0;
+
+    for (int index = 0; index < static_cast<int>(this->labels.size()); ++index) {
+      int width;
+
+      if (this->layout != 0 && this->layout != 2) {
+        width = this->TextWidth(this->labels[index].c_str(), 0, TEXT_FONT_FAMILY_DEFAULT, this->fontSize, 0, 0) + this->tabPadding;
+      } else {
+        width = this->VerticalTextHeight(this->labels[index].c_str(), 0, TEXT_FONT_FAMILY_DEFAULT, this->fontSize, 0) + this->tabPadding;
+      }
+
+      if (width > widest) {
+        widest = width;
+      }
+    }
+
+    for (int index = 0; index < static_cast<int>(this->labels.size()); ++index) {
+      this->widths[index] = widest;
+    }
+  }
+
+  this->FitToTabs();
+}
+
+// OFFSET: 0x00893050
+// FUNCTION: fn_11503
+void UINaviLinkButton::OpenNavigation() {
+  const auto end = this->link.find(g_naviLinkTagEnd);
+
+  if (end == std::string::npos) {
+    return;
+  }
+
+  const auto start = end - 4;
+  const std::string coordinates = this->link.substr(start);
+  CTagMgr* parser = g_navigationLinkParser;
+  const int x = parser->DecodeNavigationNumber(coordinates.substr(0, 2));
+  parser = g_navigationLinkParser;
+  const int y = parser->DecodeNavigationNumber(coordinates.substr(2, 2));
+  {
+  std::string map = this->link.substr(0, start);
+
+  if (map.find(g_naviLinkTagBegin) != std::string::npos) {
+    map = map.substr(std::strlen(g_naviLinkTagBegin.c_str()));
+  }
+
+    if (map.empty()) {
+      return;
+    }
+
+    g_navigationManager.SetDestinationMap(map, x, y);
+  }
+}

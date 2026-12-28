@@ -1,3 +1,7 @@
+#include <algorithm>
+#include "UI/Text/UIStaticText.h"
+#include "Security/SecondPwdRandom.h"
+#include "UI/Login/UIPasswordWnd.h"
 #include "UI/Window/WindowId.h"
 #include "UI/Window/ReplayChunkTag.h"
 #include "Client/Session/Session.h"
@@ -35,36 +39,6 @@ namespace {
   void SetExchangeName(CGameMode* mode, std::string name) {
     mode->exchangeName = name;
   }
-}
-
-// OFFSET: 0x008E0380
-// FUNCTION: fn_12172
-void UIExchangeAcceptWnd::OnCreate(int width, int height) {
-  const std::string prefix("유저인터페이스\\");
-  const char* names[2][3] = {{"btn_ok", "btn_ok_a", "btn_ok_b"}, {"btn_cancel", "btn_cancel_a", "btn_cancel_b"}};
-  int ids[2] = {ID_OK, ID_CANCEL};
-  int positions[2][2] = {{189, 96}, {234, 96}};
-
-  for (int i = 0; i < 2; ++i) {
-    auto* button = new UIBitmapButton();
-    button->SetBitmap((prefix + names[i][0] + ".bmp").c_str(), BUTTON_STATE_NORMAL, 0);
-    button->SetBitmap((prefix + names[i][1] + ".bmp").c_str(), BUTTON_STATE_HOVER, 0);
-    button->SetBitmap((prefix + names[i][2] + ".bmp").c_str(), BUTTON_STATE_PRESSED, 0);
-    button->SetSize(button->BitmapWidth(), button->BitmapHeight());
-    button->Move(positions[i][0], positions[i][1]);
-    button->SetId(ids[i]);
-    this->AddChild(button);
-  }
-
-  this->m_message0 = ID_OK;
-  this->viewer = new UITextViewer();
-  this->viewer->Configure(10, 22, width - 20, height - 55, 0);
-  unsigned red, green, blue;
-  g_skinInfo.PaletteChannels(2, 2, red, green, blue);
-  const COLORREF rgb = RGB(red, green, blue);
-  this->viewer->SetBackgroundColor(rgb | 0xFF000000u);
-  this->AddChild(this->viewer);
-  this->viewer->SendMsg(nullptr, UM_SETTEXT, reinterpret_cast<std::intptr_t>("deal"), 38, 0, 0);
 }
 
 // OFFSET: 0x008FA8C0

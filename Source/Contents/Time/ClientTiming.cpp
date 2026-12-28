@@ -30,6 +30,7 @@
 #include "UI/GameSettings/TalkType.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -219,32 +220,6 @@ void CSession::SetShopItem(int shopId, unsigned int index, int itemId, int first
   if (shop->items[index].find(itemId) == shop->items[index].end()) {
     shop->items[index][itemId] = index == 0 ? std::make_pair(1, second) : std::make_pair(first, second);
   }
-}
-
-// OFFSET: 0x00DE3B10
-// FUNCTION: fn_23485
-int CSession::FindShopId(std::string name) {
-  std::string mapName = name;
-  if (mapName.empty()) {
-    mapName = this->m_navigationPlayerMap;
-  }
-
-  const auto found = this->m_nameToId.find(mapName);
-  if (found == this->m_nameToId.end()) {
-    return -1;
-  }
-  return found->second;
-}
-
-// OFFSET: 0x00E006E0
-// FUNCTION: fn_23643
-bool CSession::AddShopName(std::string name, int shopId) {
-  if (this->FindShopId(name) != -1) {
-    return true;
-  }
-
-  this->m_nameToId[name] = shopId;
-  return false;
 }
 
 // OFFSET: 0x00E00910
@@ -643,4 +618,28 @@ void CSession::ClearHomunStatus() {
   this->homunEnemyGid = 0;
   this->homunEnemyX = 0;
   this->homunEnemyY = 0;
+}
+
+// OFFSET: 0x00DE3C10
+// FUNCTION: fn_23486
+int CSession::GetRobeAlpha(int robeId) {
+  const RobeAlpha& alpha = this->m_robeAlpha.find(robeId)->second;
+  const int to = alpha.to;
+  const int period = alpha.period;
+  const int range = std::abs(to - alpha.from);
+  if (range == 0) {
+    return to;
+  }
+
+  const int base = to < alpha.from ? to : alpha.from;
+  const int half = static_cast<int>(static_cast<float>(period) * 0.5f);
+  const int elapsed = timeGetTime() % period;
+  const int phase = elapsed > half ? period - elapsed : elapsed;
+
+  const int value = static_cast<int>(static_cast<float>(phase) / static_cast<float>(half) * static_cast<float>(range) + static_cast<float>(base));
+  int result = value >= 0 ? value : 0;
+  if (result > 255) {
+    result = 255;
+  }
+  return result;
 }

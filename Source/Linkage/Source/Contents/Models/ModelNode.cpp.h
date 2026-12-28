@@ -10,9 +10,23 @@ inline auto std::_Tree<std::_Tmap_traits<int,ModelTextureTransform,std::less<int
 #include <cstring>
 #include <memory>
 #include <vector>
+#include "Contents/Models/ModelActor.h"
+#include "Contents/Models/ModelRendering.h"
+#include "Render/Primitives/RenderCommandPool.h"
+#include "Render/Primitives/RenderQueues.h"
+#include "Render/Primitives/RenderVertexPool.h"
+#include "Contents/Effects/Primitives/EffectPrim.h"
+#include "Contents/Map/MapSkyMgr.h"
+#include "Render/Renderer.h"
+#include "Render/Primitives/TextureQuad.h"
+#include "Resource/World/WorldResource.h"
+#include "Render/Textures/Texture.h"
+#include "Render/Textures/TextureCache.h"
+#include "Render/Drawing/SpriteGeometry.h"
+#include "Client/Mode/ModeMgr.h"
+#include <algorithm>
+#include <bit>
 
-template __declspec(noinline) std::_Tree_find_result<std::map<int, ModelTextureTransform>::_Mybase::_Nodeptr>
-std::map<int, ModelTextureTransform>::_Mybase::_Find_lower_bound<int>(const int&) const;
 // OFFSET: 0x00AB60B0
 // FUNCTION: fn_17467
 template <>

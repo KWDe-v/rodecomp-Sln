@@ -1,3 +1,7 @@
+#include "UI/Items/UISwapEquipmentWnd.h"
+#include "Client/Session/Session.h"
+#include "Script/LuaScript.h"
+#include <map>
 #include "UI/Window/UIWindowMgr.h"
 #include "UI/Window/WindowId.h"
 #include "UI/Window/UIEnums.h"
@@ -552,29 +556,6 @@ void UIChatHisBox::CopyHistory(const UIChatHisBox& other) {
   this->RebuildHistory();
 }
 
-// OFFSET: 0x00875860
-// FUNCTION: fn_11200
-void UIComboBoxID::AddLine(const char* text, int id, int data) {
-  const int index = static_cast<int>(this->lines.size());
-  this->lines.insert({index, std::make_pair(id, text)});
-  const int width = this->TextWidth(text, 0, 0, 12, 0, 0);
-  this->contentWidth = std::max(this->contentWidth, width);
-  this->Refresh();
-
-  if (data != 0) {
-    this->lineData.insert({index, data});
-  }
-}
-
-// OFFSET: 0x00875DD0
-// FUNCTION: fn_11203
-void UIListBoxID::AddLine(const char* text, int id) {
-  this->lines.insert({static_cast<int>(this->lines.size()), std::make_pair(id, text)});
-  const int width = this->TextWidth(text, 0, 0, 12, 0, 0);
-  this->contentWidth = std::max(this->contentWidth, width);
-  this->Refresh();
-}
-
 // OFFSET: 0x0086D8C0
 // FUNCTION: fn_11054
 UIListBox2::UIListBox2() : UIListBox(), fontFamily(0), fontHeight(12), bold(0), italic(0) {
@@ -599,5 +580,21 @@ void UIListBox2::SetFont(int family, int height, unsigned char boldValue, unsign
 // OFFSET: 0x00BA42E0
 // FUNCTION: fn_19684
 UIEntryQueueListBox::UIEntryQueueListBox() : UIListBox() {
+}
+
+
+// OFFSET: 0x0086DBD0
+// FUNCTION: fn_11057
+UIListBoxID::UIListBoxID()
+    : UIWindow(0), lines(), selected(0), topLine(0), horizontalOffset(0), contentWidth(0), verticalBar(nullptr),
+      horizontalBar(nullptr) {
+  this->verticalOverflow = 0;
+  this->bottomMargin = 0;
+  this->transparent = 0;
+  this->lineHeight = 16;
+  for (int i = 0; i < 3; ++i) {
+    this->backgroundColor[i] = 255;
+  }
+  this->selectionColor = g_skinInfo.PaletteColor({3, 2}, g_skinInfo.Selected());
 }
 

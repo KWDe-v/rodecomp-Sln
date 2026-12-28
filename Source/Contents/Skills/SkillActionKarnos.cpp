@@ -246,7 +246,7 @@ int CSkillAction_KR_CLAW_WAVE::GetSkillAttackMotion() {
 // FUNCTION: fn_03346
 void CSkillAction_KR_CLAW_WAVE::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL2, level / 16);
+    source->LaunchEffect(EF_BEGINSPELL2, level / 16);
   }
 }
 
@@ -603,7 +603,7 @@ int CSkillAction_KR_SHARPEN_GUST::GetSkillAttackMotion() {
 // FUNCTION: fn_03373
 void CSkillAction_KR_SHARPEN_GUST::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL4, level / 16);
+    source->LaunchEffect(EF_BEGINSPELL4, level / 16);
   }
 }
 
@@ -633,7 +633,7 @@ void CSkillAction_KR_SHARPEN_HAIL::OnSkillCast(int level, CGameActor* source) {
     return;
   }
 
-  static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL4, level / 16);
+  source->LaunchEffect(EF_BEGINSPELL4, level / 16);
 
   CEffectMgr* effects = g_effectMgr;
   if (
@@ -732,7 +732,7 @@ int CSkillAction_KR_IRON_HOWLING::GetSkillAttackMotion() {
 // FUNCTION: fn_03383
 void CSkillAction_KR_IRON_HOWLING::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL2, level / 16);
+    source->LaunchEffect(EF_BEGINSPELL2, level / 16);
   }
 }
 
@@ -764,7 +764,7 @@ int CSkillAction_KR_TYPHOON_WING::GetSkillAttackMotion() {
 // FUNCTION: fn_03389
 void CSkillAction_KR_TYPHOON_WING::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL4, level / 16);
+    source->LaunchEffect(EF_BEGINSPELL4, level / 16);
   }
 }
 
@@ -800,7 +800,7 @@ int CSkillAction_KR_WIND_VEIL::GetSkillAttackMotion() {
 // FUNCTION: fn_03393
 void CSkillAction_KR_WIND_VEIL::OnSkillCast(int level, CGameActor* source) {
   if (source) {
-    static_cast<CAbleToMakeEffect*>(source)->LaunchEffect(EF_BEGINSPELL4, level / 16);
+    source->LaunchEffect(EF_BEGINSPELL4, level / 16);
   }
 }
 
@@ -923,12 +923,6 @@ bool CWhirlwindEffect::OnProcess() {
 // FUNCTION: fn_03405
 __declspec(noinline) void CWhirlwindEffect::SetLifetime(int milliseconds) {
   this->endTime = std::chrono::steady_clock::now() + std::chrono::milliseconds(milliseconds);
-}
-
-// OFFSET: 0x005B6D50
-// FUNCTION: fn_03406
-__declspec(noinline) void CWhirlwindEffect::SetDuration(int duration) {
-  this->duration = duration;
 }
 
 // OFFSET: 0x005B0A20

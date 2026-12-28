@@ -96,7 +96,7 @@
 #include "Client/Mode/GameModeEnums.h"
 #include "Network/Packets/NoticeEnums.h"
 
-template __declspec(noinline) int std::_Traits_compare<std::char_traits<char>>(const char* const, const std::size_t, const char* const, const std::size_t) noexcept;
+template int std::_Traits_compare<std::char_traits<char>>(const char* const, const std::size_t, const char* const, const std::size_t) noexcept;
 using SessionShopTree = std::_Tree<std::_Tmap_traits<
   int, SessionShop, std::less<int>, std::allocator<std::pair<const int, SessionShop>>, false>>;
 extern template std::_Tree_find_result<std::_Tree_node<std::pair<const int, SessionShop>, void*>*>
@@ -115,31 +115,32 @@ extern template std::_Tree_find_result<std::_Tree_node<std::uint32_t, void*>*>
 ActorIdTree::_Find_lower_bound<std::uint32_t>(const std::uint32_t&) const;
 extern template void std::vector<std::string>::resize(size_type, const std::string&);
 extern template void std::vector<unsigned char>::_Tidy() noexcept;
-template __declspec(noinline) std::string& std::string::assign(std::string&&) noexcept;
+extern template std::string& std::string::assign(std::string&&) noexcept;
 using PendingActorNameTree = std::_Tree<std::_Tset_traits<
   std::uint32_t, std::less<std::uint32_t>, std::allocator<std::uint32_t>, false>>;
-template __declspec(noinline) std::_Tree_find_result<std::_Tree_node<std::uint32_t, void*>*>
+template std::_Tree_find_result<std::_Tree_node<std::uint32_t, void*>*>
 PendingActorNameTree::_Find_lower_bound<std::uint32_t>(const std::uint32_t&) const;
 template void std::vector<SearchStoreResult>::_Destroy(SearchStoreResult*, SearchStoreResult*);
 template void std::_Tree<std::_Tmap_traits<
   int, SessionRecord6144, std::less<int>, std::allocator<std::pair<const int, SessionRecord6144>>, false>>::clear() noexcept;
-template __declspec(noinline) std::pair<std::string, std::vector<std::string>>::pair(std::string&, std::vector<std::string>&);
+extern template std::pair<std::string, std::vector<std::string>>::pair(std::string&, std::vector<std::string>&);
 template __declspec(noinline) std::_Tree_node<std::pair<const int, float>, void*>*
 std::allocator<std::_Tree_node<std::pair<const int, float>, void*>>::allocate(const std::size_t);
 template __declspec(noinline) std::_Tree_node<std::pair<const int, MapPosEntry>, void*>*
 std::allocator<std::_Tree_node<std::pair<const int, MapPosEntry>, void*>>::allocate(const std::size_t);
-template __declspec(noinline) std::_Tree_node<std::pair<const int, RobeAlpha>, void*>*
+extern template std::_Tree_node<std::pair<const int, RobeAlpha>, void*>*
 std::allocator<std::_Tree_node<std::pair<const int, RobeAlpha>, void*>>::allocate(const std::size_t);
-template __declspec(noinline) std::_Tree_node<std::pair<const std::string, int>, void*>*
+extern template std::_Tree_node<std::pair<const std::string, int>, void*>*
 std::allocator<std::_Tree_node<std::pair<const std::string, int>, void*>>::allocate(const std::size_t);
-template __declspec(noinline) std::_Tree_node<std::pair<const int, SessionShop>, void*>*
+extern template std::_Tree_node<std::pair<const int, SessionShop>, void*>*
 std::allocator<std::_Tree_node<std::pair<const int, SessionShop>, void*>>::allocate(const std::size_t);
-template __declspec(noinline) std::_List_node<int, void*>*
+extern template std::_List_node<int, void*>*
 std::allocator<std::_List_node<int, void*>>::allocate(const std::size_t);
-template __declspec(noinline) std::map<std::string, MapPosEntry>::map();
+template <>
+std::map<std::string, MapPosEntry>::map();
 template <>
 __declspec(noinline) inline std::pair<int const, PartyBookingEntry>::~pair();
-template __declspec(noinline) void std::vector<std::map<int, std::pair<int, int>>>::_Tidy() noexcept;
+extern template void std::vector<std::map<int, std::pair<int, int>>>::_Tidy() noexcept;
 template char* EncryptedName<14, 0x875FCDF1E7A1795FULL>::Text();
 template char* EncryptedName<14, 0x072D2D872D259D5BULL>::Text();
 template char* EncryptedName<18, 0x9BE3EF737387AD79ULL>::Text();
@@ -761,10 +762,10 @@ inline void std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<c
 #include "UI/Skill/UINewSkillListWnd.h"
 #include "UI/Status/UIHomunInfoWnd.h"
 #include "UI/Status/UIMerInfoWnd.h"
-template __declspec(noinline) char** std::allocator<char*>::allocate(const std::size_t);
-template __declspec(noinline) void std::vector<char*>::_Change_array(char** const, const std::size_t, const std::size_t);
-template __declspec(noinline) const char** std::allocator<const char*>::allocate(const std::size_t);
-template __declspec(noinline) void std::vector<const char*>::_Change_array(const char** const, const std::size_t, const std::size_t);
+extern template char** std::allocator<char*>::allocate(const std::size_t);
+extern template void std::vector<char*>::_Change_array(char** const, const std::size_t, const std::size_t);
+extern template const char** std::allocator<const char*>::allocate(const std::size_t);
+extern template void std::vector<const char*>::_Change_array(const char** const, const std::size_t, const std::size_t);
 
 template <>
 // OFFSET: 0x00DBB5A0
@@ -934,10 +935,6 @@ inline std::list<ITEM_INFO,std::allocator<ITEM_INFO> >::list() : _Mypair(std::_Z
   _Alloc_sentinel_and_proxy();
 }
 
-template <>
-// OFFSET: 0x00DC2870
-// FUNCTION: fn_22759
-inline std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,MapPosEntry,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,MapPosEntry> > >::map() : _Mybase(key_compare()) {}
 
 // OFFSET: 0x00DBC1E0
 // FUNCTION: fn_22696
@@ -949,13 +946,13 @@ inline void std::_Tree_val<std::_Tree_simple_types<std::pair<const int, SessionS
     std::remove_pointer_t<_Nodeptr>::_Freenode(_Al, std::exchange(_Rootnode, _Rootnode->_Left));
   }
 }
-template __forceinline std::basic_string<char>::~basic_string();
+template std::basic_string<char>::~basic_string();
 template char* EncryptedName<10, 0x4755C1355575FD37ULL>::Text();
 template char* EncryptedName<18, 0x8F3F2FA959977F9FULL>::Text();
 template char* EncryptedName<10, 0x490FFB43A12F0DB9ULL>::Text();
 
 #include "Contents/Messenger/EquipmentPropertiesMgr.h"
-template __declspec(noinline) EquipmentProperties::CEquipmentPropertiesMgr* Singleton<EquipmentProperties::CEquipmentPropertiesMgr>::GetInstance();
+extern template EquipmentProperties::CEquipmentPropertiesMgr* Singleton<EquipmentProperties::CEquipmentPropertiesMgr>::GetInstance();
 
 // OFFSET: 0x00DC5750
 // FUNCTION: fn_48403

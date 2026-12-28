@@ -175,7 +175,7 @@ void UISubChatHisWnd::DrawTransBox() {
 // OFFSET: 0x009189C0
 // FUNCTION: fn_12595
 void UIRoMapWnd::DrawKafraIcon(ScreenPoint point) {
-  const float scale = static_cast<float>(g_worldViewMgr.screenScale) * 0.2f + g_depthAverageHalf;
+  const float scale = static_cast<float>(g_worldViewMgr.screenScale) * 0.2f + 0.5f;
   CSprRes* sprite = dynamic_cast<CSprRes*>(ResourceMgr::Instance().Load("npc\\4_f_kafra6.spr"));
   CActRes* action = dynamic_cast<CActRes*>(ResourceMgr::Instance().Load("npc\\4_f_kafra6.act"));
   if (!sprite || !action) {
@@ -232,7 +232,7 @@ void UIRoMapWnd::DrawKafraIcon(ScreenPoint point) {
   }
 
   const int height = static_cast<int>(image->height * scale);
-  const int halfWidth = static_cast<int>(image->width * scale * g_depthAverageHalf);
+  const int halfWidth = static_cast<int>(image->width * scale * 0.5f);
   RenderPrimitive* primitive = g_renderer->AcquirePrimitive();
   RenderVertex* vertices = primitive->vertices;
   vertices[0].x = point.x - static_cast<float>(halfWidth);
@@ -336,103 +336,13 @@ void UIRoMapWnd::DrawArrow(
   if (progress < 1.0f) {
     const float width = static_cast<float>(bodyWidth);
     const float size = static_cast<float>(headWidth);
-    tip.x = (offset.x * g_depthAverageHalf + mid.x) - width * dirX;
-    tip.y = (offset.y * g_depthAverageHalf + mid.y) - width * dirY;
-    const float halfX = size * normalX * g_depthAverageHalf;
-    const float halfY = size * normalY * g_depthAverageHalf;
+    tip.x = (offset.x * 0.5f + mid.x) - width * dirX;
+    tip.y = (offset.y * 0.5f + mid.y) - width * dirY;
+    const float halfX = size * normalX * 0.5f;
+    const float halfY = size * normalY * 0.5f;
     left = {tip.x - halfX, tip.y - halfY};
     right = {tip.x + halfX, tip.y + halfY};
     point = {size * dirX + tip.x, size * dirY + tip.y};
     DrawScreenQuad(tip, left, right, point, head, color);
-  }
-}
-
-// OFFSET: 0x009160A0
-// FUNCTION: fn_49059
-void UIRoMapWnd::ApplyExceptionMiniMapOffset(WorldViewRecord* record) {
-  if (g_exceptionMiniMapPosList.find(record->name) != g_exceptionMiniMapPosList.end()) {
-    const MiniMapPosition offset = g_exceptionMiniMapPosList[record->name];
-    record->area.left = static_cast<int>(record->area.left + offset.x);
-    record->area.top = static_cast<int>(record->area.top + offset.y);
-    record->area.right = static_cast<int>(record->area.right + offset.x);
-    record->area.bottom = static_cast<int>(record->area.bottom + offset.y);
-  }
-}
-
-// OFFSET: 0x00918D70
-// FUNCTION: fn_12596
-void UIRoMapWnd::DrawSelectedMapPreview() {
-  if (this->selectedRecord == nullptr) {
-    return;
-  }
-
-  if (this->selectedRecord->mapIndex < 100) {
-    const WorldViewRecord* record = this->selectedRecord;
-    const int right = record->screenArea.right;
-    const int left = record->screenArea.left;
-    const int top = record->screenArea.top;
-    const int bottom = record->screenArea.bottom;
-    this->DrawRoundedOutline(left, top, right - left, bottom - top, g_worldViewMgr.dungeonSelectTextColor);
-  }
-
-  {
-    const WorldViewRecord* record = this->selectedRecord;
-    const int right = record->area.right;
-    const int left = record->area.left;
-    const int top = record->area.top;
-    const int bottom = record->area.bottom;
-    this->DrawRoundedOutline(left, top, right - left, bottom - top, g_worldViewMgr.dungeonSelectTextColor);
-  }
-
-  {
-    WorldViewRecord* record = this->selectedRecord;
-    const WorldViewArea savedArea = record->area;
-
-    bool hasKafraService;
-    {
-      const std::string mapName = record->name;
-      hasKafraService = g_kafraServiceMapList.find(mapName) != g_kafraServiceMapList.end();
-    }
-    if (hasKafraService) {
-      this->ApplyExceptionMiniMapOffset(this->selectedRecord);
-    }
-
-    this->selectedRecord->area = savedArea;
-  }
-
-  WorldViewRecord* record = this->selectedRecord;
-  int x = record->area.right + 10;
-  int y = record->area.top + 10;
-  if (x + 130 > g_renderer->viewport.width) {
-    x = record->area.left - 140;
-  }
-  if (y + 130 > g_renderer->viewport.height) {
-    y = g_renderer->viewport.height - 130;
-  }
-
-  WorldViewArea* previous = this->previewArea;
-  this->previewArea = new WorldViewArea(x, y, x + 130, y + 130);
-  if (previous != nullptr) {
-    delete previous;
-  }
-
-  {
-    tagRECT area = {x, y, x + 130, y + 130};
-    this->FillSurface(0xFFFF00FF, &area);
-    std::string name = this->selectedRecord->name;
-    if (name.size() > 4) {
-      name.resize(name.size() - 4);
-    }
-
-    this->DrawOutlinedText(x + 3, y + 115, name.c_str(), 0, 0xFFFFFF, 0x5C5C5C, 0, 12, 1, 0);
-    {
-      std::string path = "유저인터페이스\\map\\";
-      path += name;
-      path += ".bmp";
-      this->previewTexture = g_texMgr.Load(path.c_str(), 0, true, true, false);
-    }
-
-    name = g_session.GetMapDisplayName(this->selectedRecord->name.c_str());
-    this->DrawOutlinedText(x + 3, y + 3, name.c_str(), 0, 0xD2FF, 0, 0, 12, 1, 0);
   }
 }

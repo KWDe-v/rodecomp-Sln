@@ -1,3 +1,4 @@
+#include "Contents/Actors/Pc.h"
 #include "Client/Session/Session.h"
 #include "Contents/CombatTypes.h"
 #include "UI/Window/UIEnums.h"
@@ -98,13 +99,14 @@ void CUIListBoxExItemSelector<AdventureGuide::CUIItemInfo, AdventureGuide::CItem
     return;
   }
   listBox->selected = selectedItem->index;
-  if (listBox->onSelect && listBox->selected >= 0 && listBox->selected < listBox->data.size()) {
-    auto node = listBox->data.begin();
-    for (int count = listBox->selected; count > 0; --count) {
-      ++node;
-    }
-    listBox->onSelect(selectedItem, *node);
+  if (!listBox->onSelect || listBox->selected < 0 || listBox->selected >= listBox->data.size()) {
+    return;
   }
+  auto node = listBox->data.begin();
+  for (int count = listBox->selected; count > 0; --count) {
+    ++node;
+  }
+  listBox->onSelect(selectedItem, *node);
 }
 
 // OFFSET: 0x009D66F0
@@ -130,13 +132,14 @@ void CUIListBoxExItemSelector<AdventureGuide::CUIMonsterInfo, AdventureGuide::CM
     return;
   }
   listBox->selected = selectedItem->index;
-  if (listBox->onSelect && listBox->selected >= 0 && listBox->selected < listBox->data.size()) {
-    auto node = listBox->data.begin();
-    for (int count = listBox->selected; count > 0; --count) {
-      ++node;
-    }
-    listBox->onSelect(selectedItem, *node);
+  if (!listBox->onSelect || listBox->selected < 0 || listBox->selected >= listBox->data.size()) {
+    return;
   }
+  auto node = listBox->data.begin();
+  for (int count = listBox->selected; count > 0; --count) {
+    ++node;
+  }
+  listBox->onSelect(selectedItem, *node);
 }
 
 // OFFSET: 0x009D67D0
@@ -162,13 +165,14 @@ void CUIListBoxExItemSelector<AdventureGuide::CUIQuestInfo, AdventureGuide::CQue
     return;
   }
   listBox->selected = selectedItem->index;
-  if (listBox->onSelect && listBox->selected >= 0 && listBox->selected < listBox->data.size()) {
-    auto node = listBox->data.begin();
-    for (int count = listBox->selected; count > 0; --count) {
-      ++node;
-    }
-    listBox->onSelect(selectedItem, *node);
+  if (!listBox->onSelect || listBox->selected < 0 || listBox->selected >= listBox->data.size()) {
+    return;
   }
+  auto node = listBox->data.begin();
+  for (int count = listBox->selected; count > 0; --count) {
+    ++node;
+  }
+  listBox->onSelect(selectedItem, *node);
 }
 
 // OFFSET: 0x009D68B0
@@ -194,13 +198,14 @@ void CUIListBoxExItemSelector<AdventureGuide::CUITabInfo, Guide_Intro::Contents>
     return;
   }
   listBox->selected = selectedItem->index;
-  if (listBox->onSelect && listBox->selected >= 0 && listBox->selected < listBox->data.size()) {
-    auto node = listBox->data.begin();
-    for (int count = listBox->selected; count > 0; --count) {
-      ++node;
-    }
-    listBox->onSelect(selectedItem, *node);
+  if (!listBox->onSelect || listBox->selected < 0 || listBox->selected >= listBox->data.size()) {
+    return;
   }
+  auto node = listBox->data.begin();
+  for (int count = listBox->selected; count > 0; --count) {
+    ++node;
+  }
+  listBox->onSelect(selectedItem, *node);
 }
 
 template void CUIListBox<AdventureGuide::CUISubTab>::OnScroll(int position);
@@ -581,9 +586,7 @@ void CUIItem::OnSelectItem(CUIItemInfo* item, const CItemData&) {
   if (item) {
     this->navigationTarget = item->description;
   }
-  const bool selected = !this->navigationTarget.empty();
-  this->findButton->Show(selected);
-  this->navigationButton->Show(selected);
+  this->ShowButtons(!this->navigationTarget.empty());
 }
 
 // OFFSET: 0x009DC270
@@ -601,9 +604,7 @@ void CUIQuest::OnSelectQuest(CUIQuestInfo* item, const CQuestInfo&) {
   if (item) {
     this->navigationTarget = item->title;
   }
-  const bool selected = !this->navigationTarget.empty();
-  this->findButton->Show(selected);
-  this->navigationButton->Show(selected);
+  this->ShowButtons(!this->navigationTarget.empty());
 }
 
 // OFFSET: 0x009E02E0
@@ -1065,10 +1066,7 @@ void CUIListBoxItemSelector::SetHighlighted(CUIListItem* const& item) {
 // OFFSET: 0x009E0AD0
 // FUNCTION: fn_14372
 void CUIListBoxItemSelector::SetHighlightedEntry(CUIListItem* const& item) {
-  CUIListItem* const target = item;
-  for (CUIListItem* entry : this->listBox->items) {
-    entry->SetHighlighted(target == entry);
-  }
+  this->SetHighlighted(item);
 }
 
 // OFFSET: 0x009DE640
@@ -2411,3 +2409,34 @@ void CUIMonster::SearchNavigation() {
 }
 
 }
+
+// OFFSET: 0x00DAA3F0
+// FUNCTION: fn_22571
+std::vector<std::string> CPc::GetEquipActionNames() const {
+  std::vector<std::string> names(9);
+  for (int slot = 0; slot < 9; ++slot) {
+    if (this->equipActions[slot]) {
+      names[slot] = this->equipActions[slot]->GetName();
+    } else {
+      names[slot] = "";
+    }
+  }
+
+  return names;
+}
+
+// OFFSET: 0x00DAB010
+// FUNCTION: fn_22578
+std::vector<std::string> CPc::GetEquipSpriteNames() const {
+  std::vector<std::string> names(9);
+  for (int slot = 0; slot < 9; ++slot) {
+    if (this->equipSprites[slot]) {
+      names[slot] = this->equipSprites[slot]->GetName();
+    } else {
+      names[slot] = "";
+    }
+  }
+
+  return names;
+}
+

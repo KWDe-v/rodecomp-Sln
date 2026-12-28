@@ -2875,7 +2875,7 @@ void CSession::RefreshMessengerGroupWindow() {
 // OFFSET: 0x00DFF080
 // FUNCTION: fn_23607
 void CSession::RefreshItem1740Window() {
-  if (UIWindow* window = static_cast<UIWindow*>(g_windowMgr.merchantItemWnd)) {
+  if (UIWindow* window = g_windowMgr.merchantItemWnd) {
     window->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
   }
 }
@@ -2904,9 +2904,7 @@ void CSession::UpdateMonsterInfoEnabled(int enabled) {
 // OFFSET: 0x00DFF150
 // FUNCTION: fn_23611
 void CSession::RefreshPartyWindows() {
-  if (UIWindow* window = g_windowMgr.messengerGroupWnd) {
-    window->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
-  }
+  this->RefreshMessengerGroupWindow();
   g_windowMgr.RebuildMiniPartyWindows();
 }
 
@@ -3676,8 +3674,7 @@ void CSession::RefreshSkillTree() {
     g_windowMgr.skillListWnd->SendMsg(nullptr, UM_REFRESH, 0, 0, 0, 0);
   }
 
-  if (g_windowMgr.basicInfoWnd) {
-    UIBasicInfoWnd* info = g_windowMgr.basicInfoWnd;
+  if (UIBasicInfoWnd* info = g_windowMgr.basicInfoWnd) {
     info->SetHeight(info->geometry.height);
   }
 }
@@ -7703,4 +7700,26 @@ void CSession::LoadSessionTables() {
   session->LoadMapPosTable();
   session->LoadExceptionMinimapNameTable();
   session->InitPetActionTable();
+}
+
+// OFFSET: 0x00E49930
+// FUNCTION: fn_24238
+void CSession::ResolvePendingActorName(unsigned long id, const char* name) {
+  if (!name || std::strlen(name) == 0) {
+    return;
+  }
+
+  UIWindow* chat = g_windowMgr.chatWnd;
+  if (!chat) {
+    return;
+  }
+
+  std::uint32_t key = id;
+  if (this->pendingActorNames.ids.end() == this->pendingActorNames.ids.find(key)) {
+    return;
+  }
+
+  chat->SendMsg(nullptr, UM_RESOLVE_PLAYER_TAGS, reinterpret_cast<std::intptr_t>(name), 0, 0, 0);
+  g_windowMgr.SendNotice(UIM_RESOLVE_PLAYER_TAGS, reinterpret_cast<std::intptr_t>(name), 0, 0, 0, 0);
+  this->pendingActorNames.ids.erase(id);
 }

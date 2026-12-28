@@ -1,5 +1,4 @@
 #include "Utility/Math/AffineMatrix.h"
-#include "Utility/Math/ClientAngles.h"
 #include "Utility/Math/RayTriangle.h"
 #include "Utility/Math/Vector3d.h"
 
@@ -23,7 +22,8 @@ vector3d g_worldUp = {0.0f, 1.0f, 0.0f};
 namespace {
 
   // INLINED
-  __forceinline matrix Multiply(const matrix& a, const matrix& b) {
+  template <int Site>
+  inline matrix Multiply(const matrix& a, const matrix& b) {
     matrix result;
     result.v11 = a.v11*b.v11 + a.v12*b.v21 + a.v13*b.v31;
     result.v21 = a.v21*b.v11 + a.v22*b.v21 + a.v23*b.v31;
@@ -539,9 +539,9 @@ ModelQuaternionKey matrix::GetRotation() const {
   ModelQuaternionKey result;
   const float trace = ((this->values[0] + 1.0f) + this->values[4]) + this->values[8];
   const float root = SquareRoot(trace);
-  const float w = root * g_depthAverageHalf;
+  const float w = root * 0.5f;
   result.w = w;
-  const float divisor = w * g_effectIconRadius;
+  const float divisor = w * 4.0f;
   result.x = (this->values[7] - this->values[5]) / divisor;
   result.y = (this->values[2] - this->values[6]) / divisor;
   result.z = (this->values[3] - this->values[1]) / divisor;
@@ -751,7 +751,7 @@ void matrix::MakeView(const vector3d& from, const vector3d& viewDir, const vecto
 void matrix::PrependScale(float x, float y, float z) {
   matrix scale;
   scale.SetScale(x, y, z);
-  *this = Multiply(scale, *this);
+  *this = Multiply<0>(scale, *this);
 }
 
 // OFFSET: 0x00555AF0
@@ -759,7 +759,7 @@ void matrix::PrependScale(float x, float y, float z) {
 void matrix::PrependTranslate(const float* position) {
   matrix translation;
   translation.MakeTranslate(position[0], position[1], position[2]);
-  *this = Multiply(translation, *this);
+  *this = Multiply<1>(translation, *this);
 }
 
 // OFFSET: 0x00554900

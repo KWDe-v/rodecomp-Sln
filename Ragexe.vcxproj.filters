@@ -5024,6 +5024,9 @@
     <ClInclude Include="Source\Linkage\Source\Client\Mode\GameModePackets.cpp.h">
       <Filter>Source\Linkage\Source\Client\Mode</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Linkage\Source\Client\Mode\GameModeReplay.cpp.h">
+      <Filter>Source\Linkage\Source\Client\Mode</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Linkage\Source\Client\Mode\GameModeSounds.cpp.h">
       <Filter>Source\Linkage\Source\Client\Mode</Filter>
     </ClInclude>
@@ -6476,9 +6479,6 @@
     <ClInclude Include="Source\Render\Projection\RendererViewport.h">
       <Filter>Source\Render\Projection</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Render\Projection\RenderProjection.h">
-      <Filter>Source\Render\Projection</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Render\Projection\ScreenGeometry.h">
       <Filter>Source\Render\Projection</Filter>
     </ClInclude>
@@ -7785,9 +7785,6 @@
       <Filter>Source\Utility</Filter>
     </ClInclude>
     <ClInclude Include="Source\Utility\Math\AffineMatrix.h">
-      <Filter>Source\Utility\Math</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Utility\Math\ClientAngles.h">
       <Filter>Source\Utility\Math</Filter>
     </ClInclude>
     <ClInclude Include="Source\Utility\Math\Int64Math.h">

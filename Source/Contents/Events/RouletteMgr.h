@@ -26,7 +26,7 @@ struct RouletteSlot {
 
 struct RouletteVertex : RenderVertex {
   // INLINED
-  __forceinline RouletteVertex() {
+  RouletteVertex() {
     this->x = 0;
     this->y = 0;
     this->z = 0;
@@ -38,11 +38,17 @@ struct RouletteVertex : RenderVertex {
   }
 };
 
+template <int Site>
+struct RouletteQuadTag {
+};
+
 struct RouletteQuad {
   /* 0000 */ RouletteVertex vertices[6];
 
   // INLINED
-  __forceinline RouletteQuad() {}
+  template <int Site>
+  RouletteQuad(RouletteQuadTag<Site>) {
+  }
 };
 
 class CRoulletteMgr {

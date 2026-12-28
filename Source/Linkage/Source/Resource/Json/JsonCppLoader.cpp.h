@@ -141,7 +141,7 @@ constexpr __declspec(allocator) int * std::allocator<int>::allocate(const size_t
   return static_cast<int *>(std::_Allocate<std::_New_alignof<value_type>>(std::_Get_size_of_n<sizeof(value_type)>(_Count)));
 }
 
-template __declspec(noinline) jsoncons::json& jsoncons::json::at(const jsoncons::json::string_view_type&);
+extern template jsoncons::json& jsoncons::json::at(const jsoncons::json::string_view_type&);
 template jsoncons::range<jsoncons::json::object_iterator, jsoncons::json::const_object_iterator> jsoncons::json::object_range();
 
 
@@ -584,7 +584,7 @@ constexpr auto std::vector<unsigned char,std::allocator<unsigned char> >::_Empla
 #include <cstdio>
 #include <cstring>
 #include <fstream>
-template __declspec(noinline) void std::vector<char>::_Buy_raw(size_type);
+extern template void std::vector<char>::_Buy_raw(size_type);
 
 template <>
 // OFFSET: 0x00517DE0

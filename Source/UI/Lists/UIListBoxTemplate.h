@@ -494,13 +494,14 @@ public:
       return;
     }
     this->selected = selectedItem->index;
-    if (this->onSelect && this->selected >= 0 && this->selected < this->data.size()) {
-      auto node = this->data.begin();
-      for (int count = this->selected; count > 0; --count) {
-        ++node;
-      }
-      this->onSelect(selectedItem, *node);
+    if (!this->onSelect || this->selected < 0 || this->selected >= this->data.size()) {
+      return;
     }
+    auto node = this->data.begin();
+    for (int count = this->selected; count > 0; --count) {
+      ++node;
+    }
+    this->onSelect(selectedItem, *node);
   }
   // OFFSET: 0x00A43320
   // FUNCTION: fn_51119
@@ -510,7 +511,7 @@ public:
   // FUNCTION: fn_51113
   // OFFSET: 0x00A43200
   // FUNCTION: fn_51110
-  __forceinline bool SelectIndex(int index) {
+  bool SelectIndex(int index) {
     this->scrollBar->SetPosition(this->rowHeight * index);
     auto it = std::find_if(this->items.begin(), this->items.end(), [index](T* item) { return index == item->index; });
     if (it != this->items.end()) {

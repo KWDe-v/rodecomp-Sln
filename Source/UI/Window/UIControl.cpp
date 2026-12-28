@@ -568,10 +568,7 @@ void CUITab::SelectPage(UIWindow* page) {
       static_cast<CUITabButton*>(child)->SetSelected(false);
     }
   } else {
-    if (button->disabled) {
-      return;
-    }
-    if (this->onChanging && !this->onChanging(this->current, button)) {
+    if (button->disabled || (this->onChanging && ![this, button]() { return this->onChanging(this->current, button); }())) {
       return;
     }
 
@@ -608,10 +605,7 @@ bool CUITab::SelectIndex(unsigned int index) {
       static_cast<CUITabButton*>(child)->SetSelected(false);
     }
   } else {
-    if (button->disabled) {
-      return true;
-    }
-    if (this->onChanging && !this->onChanging(this->current, button)) {
+    if (button->disabled || (this->onChanging && ![this, button]() { return this->onChanging(this->current, button); }())) {
       return true;
     }
 
@@ -644,11 +638,13 @@ void CUITabButton::SetSkinColors(int normalColumn, int normalRow, int selectedCo
 // OFFSET: 0x009F1600
 // FUNCTION: fn_14690
 void CUITabButton::OnLBtnDown(int, int) {
-  if (!this->disabled) {
-    g_windowMgr.SetCapture(this);
-    if (this->parent) {
-      static_cast<CUITab*>(this->parent)->Select(this);
-    }
+  if (this->disabled) {
+    return;
+  }
+
+  g_windowMgr.SetCapture(this);
+  if (this->parent) {
+    static_cast<CUITab*>(this->parent)->Select(this);
   }
 }
 
@@ -925,11 +921,13 @@ void CUICheckBox::OnLBtnUp(int, int) {
 // OFFSET: 0x009F01B0
 // FUNCTION: fn_14656
 void CUIListItem::OnLBtnDown(int, int) {
-  if (!this->frozen) {
-    g_windowMgr.SetCapture(this);
-    if (this->onPress) {
-      this->onPress(this);
-    }
+  if (this->frozen) {
+    return;
+  }
+
+  g_windowMgr.SetCapture(this);
+  if (this->onPress) {
+    this->onPress(this);
   }
 }
 
@@ -960,6 +958,24 @@ void CUIListItem::OnMouseMove(int, int) {
 // OFFSET: 0x009F00E0
 // FUNCTION: fn_52399
 void CUIListItem::ChangeState(int state) {
+  if (this->selected == state) {
+    return;
+  }
+
+  this->selected = state;
+  if (!this->frozen) {
+    this->Invalidate();
+  }
+}
+
+// OFFSET: 0x009F0250
+// FUNCTION: fn_14660
+void CUIListItem::SetHighlighted(bool highlighted) {
+  if (this->selected == LIST_ITEM_SELECTED) {
+    return;
+  }
+
+  const int state = highlighted * LIST_ITEM_HIGHLIGHTED;
   if (this->selected != state) {
     this->selected = state;
     if (!this->frozen) {
@@ -968,28 +984,16 @@ void CUIListItem::ChangeState(int state) {
   }
 }
 
-// OFFSET: 0x009F0250
-// FUNCTION: fn_14660
-void CUIListItem::SetHighlighted(bool highlighted) {
-  if (this->selected != LIST_ITEM_SELECTED) {
-    const int state = highlighted * LIST_ITEM_HIGHLIGHTED;
-    if (this->selected != state) {
-      this->selected = state;
-      if (!this->frozen) {
-        this->Invalidate();
-      }
-    }
-  }
-}
-
 // OFFSET: 0x009F0290
 // FUNCTION: fn_14661
 void CUIListItem::SetSelected(bool selected) {
-  if (this->selected != selected) {
-    this->selected = selected;
-    if (!this->frozen) {
-      this->Invalidate();
-    }
+  if (this->selected == selected) {
+    return;
+  }
+
+  this->selected = selected;
+  if (!this->frozen) {
+    this->Invalidate();
   }
 }
 
@@ -1281,8 +1285,8 @@ void CUITextViewer::OnWheel(int value) {
 
   if (!bar->dragging && bar->total > bar->visible) {
     bar->OnWheel(value);
-  } else if (this->parent) {
-    this->parent->OnWheel(value);
+  } else {
+    CUIControl::OnWheel(value);
   }
 }
 
@@ -1575,13 +1579,15 @@ void CUIResizer::OnMouseMove(int x, int y) {
 
   width -= this->startSize.x;
   height -= this->startSize.y;
-  if (width != this->deltaX || height != this->deltaY) {
-    if (this->onResize) {
-      this->onResize(width - this->deltaX, height - this->deltaY);
-    }
-    this->deltaX = width;
-    this->deltaY = height;
+  if (width == this->deltaX && height == this->deltaY) {
+    return;
   }
+
+  if (this->onResize) {
+    this->onResize(width - this->deltaX, height - this->deltaY);
+  }
+  this->deltaX = width;
+  this->deltaY = height;
 }
 
 // OFFSET: 0x009E96B0
@@ -1594,11 +1600,13 @@ void CUIResizer::ResetCursor(int, int) {
 // FUNCTION: fn_14508
 void CUIResizer::LoadSkin(bool resolveSkin) {
   this->image = CResPtr<CBitmapRes>(this->LoadBitmapResource(this->imageName, resolveSkin));
-  if (this->image) {
-    this->Resize(this->image->image.width, this->image->image.height);
-    if (this->parent) {
-      this->Move(this->parent->geometry.width - this->geometry.width, this->parent->geometry.height - this->geometry.height);
-    }
+  if (!this->image) {
+    return;
+  }
+
+  this->Resize(this->image->image.width, this->image->image.height);
+  if (this->parent) {
+    this->Move(this->parent->geometry.width - this->geometry.width, this->parent->geometry.height - this->geometry.height);
   }
 }
 
@@ -1816,41 +1824,6 @@ void CUIStaticText::OnMouseHover(int x, int y) {
   y = -4;
   this->ToScreen(x, y);
   g_modeMgr.currentMode->ShowTooltip(this->tooltip.c_str(), x, y, 0xFFFFFFFFu, 0, 1);
-}
-
-// OFFSET: 0x009F0AE0
-// FUNCTION: fn_14671
-void CUIStaticText::UpdateText() {
-  this->tooltip.clear();
-  if (this->fitText) {
-    this->displayText = this->FitDisplayText(this->geometry.width, this->text.c_str(), this->fontIndex, this->fontHeight, this->bold);
-    if (this->displayText != this->text) {
-      this->tooltip = this->text;
-    }
-  } else {
-    this->displayText = this->text;
-  }
-
-  const SIZE size =
-    this->TextSize(this->displayText.c_str(), 0, this->fontIndex, this->fontHeight, this->bold, 0);
-
-  if (this->horizontalAlign == TA_LEFT) {
-    this->textX = 0;
-  } else if (this->horizontalAlign == TA_CENTER) {
-    this->textX = static_cast<int>(std::round(static_cast<float>(this->geometry.width - size.cx) * 0.5f));
-  } else if (this->horizontalAlign == TA_RIGHT) {
-    this->textX = this->geometry.width - size.cx;
-  }
-
-  if (this->verticalAlign == TA_TOP) {
-    this->textY = 0;
-  } else if (this->verticalAlign == TA_CENTER) {
-    this->textY = static_cast<int>(std::round(static_cast<float>(this->geometry.height - size.cy) * 0.5f));
-  } else if (this->verticalAlign == TA_BOTTOM) {
-    this->textY = this->geometry.height - size.cy;
-  }
-
-  this->Invalidate();
 }
 
 // OFFSET: 0x009F0D40

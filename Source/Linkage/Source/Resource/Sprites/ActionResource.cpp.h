@@ -23,7 +23,7 @@ constexpr auto std::vector<ActionFrame,std::allocator<ActionFrame> >::_Ufill(poi
 #include <algorithm>
 #include <cstring>
 
-template __declspec(noinline) void std::vector<std::string>::resize(const std::vector<std::string>::size_type);
+extern template void std::vector<std::string>::resize(const std::vector<std::string>::size_type);
 template std::string std::operator+(std::string&&, std::string&&);
 
 
@@ -255,3 +255,9 @@ constexpr std::vector<ActionAnimation>::~vector() noexcept {
   this->_Tidy();
 }
 
+template <>
+// OFFSET: 0x00746E40
+// FUNCTION: fn_52947
+constexpr void std::vector<ActionFrame, std::allocator<ActionFrame>>::resize(const size_type _Newsize) {
+  _Resize(_Newsize, std::_Value_init_tag{});
+}

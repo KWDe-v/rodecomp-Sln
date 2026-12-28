@@ -263,18 +263,7 @@ void CChargingPierceEffect::OnProcess() {
       } else {
         FreeParticle(emitter);
         this->emitters[index] = nullptr;
-        if (!this->sparks[index]) {
-          CParticle* spark = CreateParticle(&this->positionVector, 0x101);
-          spark->effectId = this->id;
-          spark->columnIndex = 1;
-          spark->rowIndex = 0;
-          spark->groupIndex = 1;
-          spark->SetTexture("effect\\new_chargingpierce\\cha_orb.bmp");
-          spark->scale = 1.5f;
-          spark->depthOffset = 0.035f;
-          spark->InitParticleQuad(spark->vertices);
-          this->sparks[index] = spark;
-        }
+        this->CreateSpark(index, 0);
       }
     }
   }
@@ -381,13 +370,7 @@ void CChargingPierceNewEffect::OnProcess() {
 void CChargingPierceEffect::Render() {
   for (int index = 0; index < 10; ++index) {
     CParticle* spark = this->sparks[index];
-    if (spark) {
-      const float left = g_textureOffsetX / spark->texture->TextureWidth();
-      const float right = (spark->texture->Width() + g_textureOffsetX) / spark->texture->TextureWidth();
-      const float top = g_textureOffsetY / spark->texture->TextureHeight();
-      const float bottom = (spark->texture->Height() + g_textureOffsetY) / spark->texture->TextureHeight();
-      spark->Render(true, bottom, top, left, right, false, true);
-    }
+    this->RenderSpark(spark);
 
     if (this->emitters[index]) {
       this->emitters[index]->DrawScreen(g_modeMgr.GetGameMode()->camera->frame.view);

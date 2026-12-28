@@ -123,7 +123,7 @@ inline auto std::map<__int64,__int64,std::less<__int64>,std::allocator<std::pair
 #include "Contents/Repute/ReputeMgr.h"
 #include "Contents/Quest/RenewQuestMgr.h"
 template <>
-__declspec(noinline) inline std::pair<unsigned long const ,RenewQuestOngoingInfo>::~pair();
+inline std::pair<unsigned long const ,RenewQuestOngoingInfo>::~pair();
 #include "Contents/Items/BarterMarketItemMgr.h"
 #include "Contents/Skills/SkillInfo.h"
 #include "Contents/Schedule/CheckGDISchedule.h"
@@ -212,18 +212,16 @@ __declspec(noinline) inline std::pair<unsigned long const ,RenewQuestOngoingInfo
 #include "Contents/Effects/Primitives/EffectPrimitiveMotion.h"
 #include "Contents/Effects/Primitives/EffectPrimitiveState.h"
 #include "Contents/Items/ItemId.h"
-#include "Utility/Math/ClientAngles.h"
 #include "Network/Packets/ActorEntryPacket.h"
 #include "Client/Session/MemorialDungeonState.h"
 #include "Contents/Items/ItemDescriptionCopy.h"
-#include "Render/Projection/RenderProjection.h"
 #include "UI/Dialogs/AccountLimitedOperation.h"
 
 extern template std::_Tree_node<std::pair<int const ,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,void *> * std::_Tree_val<std::_Tree_simple_types<std::pair<int const ,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >::_Insert_node(std::_Tree_id<std::_Tree_node<std::pair<int const ,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,void *> *>,std::_Tree_node<std::pair<int const ,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,void *> * const) noexcept;
 extern template std::vector<int>::vector(const std::vector<int>&);
 extern template std::vector<const char*>::vector(const std::vector<const char*>&);
 
-template __declspec(noinline) decltype(auto) std::list<BroadcastBalloonLine>::emplace_back<std::string&, const int&>(std::string&, const int&);
+template decltype(auto) std::list<BroadcastBalloonLine>::emplace_back<std::string&, const int&>(std::string&, const int&);
 template <>
 // OFFSET: 0x00D01210
 // FUNCTION: fn_21524
@@ -238,7 +236,7 @@ std::list<BroadcastBalloonLine>::_Nodeptr std::list<BroadcastBalloonLine>::_Empl
   ++_Mysize;
   return _Op._Transfer_before(_Where);
 }
-template __declspec(noinline) void std::vector<ActiveSkillEffect>::push_back(const ActiveSkillEffect&);
+extern template void std::vector<ActiveSkillEffect>::push_back(const ActiveSkillEffect&);
 template void std::list<BarterMarketItem>::push_back(const BarterMarketItem&);
 template __forceinline bool std::operator==<char, std::char_traits<char>, std::allocator<char>>(const std::string&, const std::string&) noexcept;
 template <>

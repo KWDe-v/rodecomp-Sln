@@ -199,7 +199,7 @@ void WorldSpatialTree::RefreshBounds(int depth) {
     }
 
     WorldSpatialTree* node = this;
-    const float averageHalf = g_depthAverageHalf;
+    const float averageHalf = 0.5f;
     do {
       if (node->minimum.y > this->minimum.y) {
         node->minimum.y = this->minimum.y;
@@ -864,11 +864,7 @@ void CGameMode::SetActorBalloonColor(UINameBalloonText* balloon, CGameActor* act
 // OFFSET: 0x00CD8820
 // FUNCTION: fn_21302
 void CGameMode::ShowGuildEmblem(CGameActor* actor, int guildId, int unused) {
-  if (!actor || !guildId || actor->sceneNameWindow != nullptr) {
-    return;
-  }
-
-  if (IsAdminAccount(actor->render.accountId)) {
+  if (!actor || !guildId || actor->sceneNameWindow != nullptr || IsAdminAccount(actor->render.accountId)) {
     return;
   }
 
@@ -1065,16 +1061,10 @@ void CGameMode::OpenActorMenu(const ActorPickInfo* pick, int handled) {
     }
   }
 
-  if (pick->accountId == g_session.m_aid) {
+  if (pick->accountId == g_session.m_aid || (!g_session.IsPlayerJob(pick->job) && !isAdmin)) {
     return;
   }
-  if (!g_session.IsPlayerJob(pick->job) && !isAdmin) {
-    return;
-  }
-  if (g_session.IsAllyActor(pick->accountId, pick->job) == 1) {
-    return;
-  }
-  if (!this->nameCard.Contains(pick->accountId) && !isAdmin) {
+  if (g_session.IsAllyActor(pick->accountId, pick->job) == 1 || (!this->nameCard.Contains(pick->accountId) && !isAdmin)) {
     return;
   }
   if (this->ActorName(pick->accountId).empty() && !isAdmin) {
@@ -1783,6 +1773,6 @@ void CWorld::AddModel(C3dActor* model) {
 void CWorld::WorldCellCenter(const float& x, const float& z, float& centerX, float& centerZ) const {
   int column = 0;
   int row = 0;
-  g_modeMgr.GetGameMode()->WorldCell(x + g_depthAverageHalf, z + g_depthAverageHalf, column, row);
+  g_modeMgr.GetGameMode()->WorldCell(x + 0.5f, z + 0.5f, column, row);
   g_modeMgr.GetGameMode()->CellCenter(column, row, centerX, centerZ);
 }

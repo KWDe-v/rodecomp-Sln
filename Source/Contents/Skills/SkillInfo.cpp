@@ -2557,12 +2557,7 @@ void CSkillAction_DK_DRAGONIC_PIERCE::OnSkillEffect(int level, CGameActor* sourc
   const int direction = screen.second;
 
   const float scale = source->attackMotion * source->render.speed * 16.0f;
-  bool flip;
-  if (direction == 1 || direction == 2) {
-    flip = false;
-  } else {
-    flip = true;
-  }
+  const bool flip = direction != 1 && direction != 2;
   const bool horizontal = (direction & 1) != 0;
   const std::string name(horizontal ? "dragonic_pierce_horizon" : "dragonic_pierce_vertical");
   CEffectMgr* effects = g_effectMgr;
@@ -3796,9 +3791,10 @@ static EfstActionRegistrar s_efstActionShowEffect2{EFST_SHOW_EFFECT2, NewAction<
 // GLOBAL: gl_25725
 static EfstActionRegistrar s_efstActionShowEffect3{EFST_SHOW_EFFECT3, NewAction<CEfstAction_ShowEffect3, CEfstAction>};
 
+template <int Site>
 struct EfstActionRegistration {
   // INLINED
-  __forceinline EfstActionRegistration(int efstId, std::function<CEfstAction*()> factory) {
+  EfstActionRegistration(int efstId, std::function<CEfstAction*()> factory) {
     CSkillActionMgr::GetInstance()->RegisterEfstAction(efstId, factory);
   }
 };
@@ -3812,7 +3808,7 @@ struct SkillActionRegistration {
 
 // OFFSET: 0x00453F10
 // FUNCTION: fn_45562
-static EfstActionRegistration s_efstActionRegistered722(EFST_UNLIMIT, NewAction<CEfstAction_UNLIMIT, CEfstAction>);
+static EfstActionRegistration<0> s_efstActionRegistered722(EFST_UNLIMIT, NewAction<CEfstAction_UNLIMIT, CEfstAction>);
 // OFFSET: 0x00453FE0
 // FUNCTION: fn_45563
 static SkillActionRegistration s_skillActionRegistered5002(5002, NewAction<CSkillAction_RA_UNLIMIT, CSkillAction>);
@@ -3892,7 +3888,7 @@ static SkillActionRegistrar s_skillActionIqBlazingFlameBlast{IQ_BLAZING_FLAME_BL
 
 // OFFSET: 0x00457500
 // FUNCTION: fn_45564
-static EfstActionRegistration s_efstActionRegistered1665(EFST_MYSTERY_POWDER, NewAction<CEfstAction_MYSTERY_POWDER, CEfstAction>);
+static EfstActionRegistration<1> s_efstActionRegistered1665(EFST_MYSTERY_POWDER, NewAction<CEfstAction_MYSTERY_POWDER, CEfstAction>);
 
 // OFFSET: 0x004575D0
 // FUNCTION: fn_48315

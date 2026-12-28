@@ -144,35 +144,48 @@ EquipmentProperties::CEquipmentPropertiesMgr::CEquipmentPropertiesMgr()
     : loadValid(1), unknown_0010(-1), shopId(-1), store(new EquipmentPropertyStore), currentEquipment(0), notifyWindow(0) {
 }
 
-// INLINED
-static __forceinline void ClearEquipment(EquipmentProperties::CEquipmentPropertiesMgr* manager) {
-  manager->currentEquipment = 0;
-  manager->activeItems.clear();
-  for (auto& property : manager->wearables) {
-    delete property.second;
-  }
-  manager->wearables.clear();
-  for (auto& property : manager->expansions) {
-    delete property.second;
-  }
-  manager->expansions.clear();
-  for (auto& property : manager->combinations) {
-    delete property.second;
-  }
-  manager->combinations.clear();
-  manager->store->Clear();
-}
-
 // OFFSET: 0x006ABE90
 // FUNCTION: fn_06170
-__declspec(noinline) void EquipmentProperties::CEquipmentPropertiesMgr::Clear() {
-  ClearEquipment(this);
+void EquipmentProperties::CEquipmentPropertiesMgr::Clear() {
+  [](EquipmentProperties::CEquipmentPropertiesMgr* manager) {
+    manager->currentEquipment = 0;
+    manager->activeItems.clear();
+    for (auto& property : manager->wearables) {
+      delete property.second;
+    }
+    manager->wearables.clear();
+    for (auto& property : manager->expansions) {
+      delete property.second;
+    }
+    manager->expansions.clear();
+    for (auto& property : manager->combinations) {
+      delete property.second;
+    }
+    manager->combinations.clear();
+    manager->store->Clear();
+  }(this);
 }
 
 // OFFSET: 0x006A56C0
 // FUNCTION: fn_06044
 EquipmentProperties::CEquipmentPropertiesMgr::~CEquipmentPropertiesMgr() {
-  ClearEquipment(this);
+  [](EquipmentProperties::CEquipmentPropertiesMgr* manager) {
+    manager->currentEquipment = 0;
+    manager->activeItems.clear();
+    for (auto& property : manager->wearables) {
+      delete property.second;
+    }
+    manager->wearables.clear();
+    for (auto& property : manager->expansions) {
+      delete property.second;
+    }
+    manager->expansions.clear();
+    for (auto& property : manager->combinations) {
+      delete property.second;
+    }
+    manager->combinations.clear();
+    manager->store->Clear();
+  }(this);
   this->store->Clear();
   delete this->store;
 }
@@ -944,8 +957,6 @@ int GetEquipLocationIndex(const int& mask) {
     index = EQUIP_LOCATION_COSTUME_HEAD_MID;
     break;
   case (EQP_COSTUME_HEAD_TOP | EQP_COSTUME_HEAD_MID):
-    index = EQUIP_LOCATION_COSTUME_HEAD_TOP;
-    break;
   case (EQP_COSTUME_HEAD_TOP | EQP_COSTUME_HEAD_LOW):
     index = EQUIP_LOCATION_COSTUME_HEAD_TOP;
     break;
@@ -2771,7 +2782,7 @@ void CSession::AddPartyMember(MessengerMember& member) {
 
   CGameMode* mode = g_modeMgr.GetGameMode();
   if (mode && (mode->scene->isPKZone != 0 || mode->scene->isEventPVPMode != 0)) {
-    CAbleToMakeEffect* actor = static_cast<CAbleToMakeEffect*>(mode->scene->GetGameActorByAID(member.accountId));
+    CAbleToMakeEffect* actor = mode->scene->GetGameActorByAID(member.accountId);
     if (actor && !actor->HasId(EF_PARTY)) {
       actor->LaunchEffect(EF_PARTY, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
     }
@@ -3170,10 +3181,7 @@ int CLuaInstance::GetUInt(unsigned int& value, int index) {
 // FUNCTION: fn_51441
 bool CGameMode::IsCellClear(int x, int y) {
   const TerrainHeightCell* cell = this->scene->terrain->CellAt(x, y);
-  if (cell == nullptr || cell->type == TERRAIN_CELL_CLIFF || cell->type != TERRAIN_CELL_BLOCKED) {
-    return true;
-  }
-  return false;
+  return cell == nullptr || cell->type == TERRAIN_CELL_CLIFF || cell->type != TERRAIN_CELL_BLOCKED;
 }
 
 // OFFSET: 0x00CD6F00
@@ -3301,20 +3309,14 @@ bool CGameMode::IsWithinRange(const int& x1, const int& y1, const int& x2, const
 // FUNCTION: fn_51445
 bool CGameMode::IsWalkableCell(int x, int y) {
   const TerrainHeightCell* cell = this->scene->terrain->CellAt(x, y);
-  if (cell == nullptr || cell->type == TERRAIN_CELL_BLOCKED || cell->type == TERRAIN_CELL_CLIFF) {
-    return false;
-  }
-  return true;
+  return !(cell == nullptr || cell->type == TERRAIN_CELL_BLOCKED || cell->type == TERRAIN_CELL_CLIFF);
 }
 
 // OFFSET: 0x00CD7450
 // FUNCTION: fn_51448
 bool CGameMode::IsUnwalkableCell(int x, int y) {
   const TerrainHeightCell* cell = this->scene->terrain->CellAt(x, y);
-  if (cell == nullptr || cell->type == TERRAIN_CELL_BLOCKED || cell->type == TERRAIN_CELL_CLIFF) {
-    return true;
-  }
-  return false;
+  return cell == nullptr || cell->type == TERRAIN_CELL_BLOCKED || cell->type == TERRAIN_CELL_CLIFF;
 }
 
 // OFFSET: 0x00CD74B0
@@ -3367,16 +3369,6 @@ bool CGameMode::IsValidCell(int x, int y) {
   return this->CanFindPath(column, row, subColumn, subRow, x, y) && !this->IsRegisterCell(x, y);
 }
 
-// OFFSET: 0x00DD85B0
-// FUNCTION: fn_23309
-void CSession::ResetEquipment() {
-  for (int index = 0; index < 10; ++index) {
-    this->equippedItems[index].Reset();
-  }
-  this->RequestBasicInfoRefresh();
-  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->Clear();
-  g_windowMgr.InvalidateFrames();
-}
 
 // OFFSET: 0x00DDF8B0
 // FUNCTION: fn_23428

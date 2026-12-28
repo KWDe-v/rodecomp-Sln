@@ -623,7 +623,8 @@ void CUIEquipmentPropertiesWnd::BindLine(EquipmentPropertiesWnd::CUIItemEquipmen
     line->valueText->SetText(parts[1]);
   } else {
     line->labelText->SetText("");
-    line->valueText->SetText(parts[0].c_str(), parts[0].size());
+    const std::string& value = parts[0];
+    line->valueText->SetText(value.c_str(), value.size());
   }
 }
 
@@ -680,20 +681,6 @@ void EquipmentPropertiesWnd::CUIItemEquipmentPropertiesLine::LoadSkin(bool resol
   this->evenRowColor = RGB(red, green, blue);
   g_skinInfo.PaletteChannels(2, 10, red, green, blue);
   this->oddRowColor = RGB(red, green, blue);
-}
-
-// OFFSET: 0x00A0F370
-// FUNCTION: fn_15171
-void CUIEquipmentPropertiesWnd::SetTab(const int& tab) {
-  this->currentTab = tab;
-  std::list<std::string> lines;
-  EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->GetDescriptions(static_cast<int>(this->currentTab), lines);
-
-  if (this->list->data != lines) {
-    auto* listBox = this->list;
-    std::swap(listBox->data, lines);
-    listBox->UpdateScrollBar();
-  }
 }
 
 // OFFSET: 0x00A0F550

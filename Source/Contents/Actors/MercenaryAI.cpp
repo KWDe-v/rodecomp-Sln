@@ -84,10 +84,7 @@ CMercenaryAI::CMercenaryAI(int kind) : state(nullptr), actionStarted(0), actionD
 // OFFSET: 0x00D9E430
 // FUNCTION: fn_22328
 CMercenaryAI::~CMercenaryAI() {
-  if (this->state) {
-    lua_close(this->state);
-    this->state = nullptr;
-  }
+  this->Shutdown();
 }
 
 // OFFSET: 0x00D9E500
@@ -95,9 +92,7 @@ CMercenaryAI::~CMercenaryAI() {
 int ClampTargetAttackRange(std::uint32_t aid, int distance) {
   CGameActor* actor = g_modeMgr.GetGameMode()->scene->GetGameActorByAID(aid);
   if (actor) {
-    CGameActor* target = static_cast<CGameActor*>(
-      g_modeMgr.GetGameMode()->scene->GetGameActorByAID(static_cast<std::uint32_t>(actor->homunMsg.target))
-    );
+    CGameActor* target = g_modeMgr.GetGameMode()->scene->GetGameActorByAID(static_cast<std::uint32_t>(actor->homunMsg.target));
     if (target) {
       if (distance < target->GetNpcLocationRadius()) {
         distance = target->GetNpcLocationRadius();
@@ -123,10 +118,7 @@ int CMercenaryAI::Load(const char* path) {
     return 1;
   }
 
-  if (this->state) {
-    lua_close(this->state);
-    this->state = nullptr;
-  }
+  this->Shutdown();
 
   this->state = luaL_newstate();
   if (!this->state) {
@@ -262,43 +254,6 @@ void CMercenaryAI::RegisterFunctions() {
 void CMercenaryAI::SetMyEnemy(int id) {
   lua_pushnumber(this->state, id);
   lua_setglobal(this->state, "MyEnumy");
-}
-
-// OFFSET: 0x00D9EAF0
-// FUNCTION: fn_22335
-int AiHomunAttack(lua_State* state) {
-  if (static_cast<int>(g_session.m_options.Get(SESSION_OPTION_ZONE_ENTER_PENDING)) > 0) {
-    return 0;
-  }
-
-  std::uint32_t aid = static_cast<std::uint32_t>(luaL_checknumber(state, 1));
-  std::uint32_t target = static_cast<std::uint32_t>(luaL_checknumber(state, 2));
-  if (!g_session.IsHomunAid(aid) || (g_session.m_mercenaryAid != 0 && g_session.IsMercenaryAid(target))) {
-    return 0;
-  }
-
-  CGameMode* mode = g_modeMgr.GetGameMode();
-  CGameActor* actor = mode->scene->GetGameActorByAID(aid);
-  CGameActor* targetActor = mode->scene->GetGameActorByAID(target);
-  if (
-    !actor || !targetActor || IsInvisible(targetActor->GetStateFlags()) || IsHiding(targetActor->GetStateFlags()) || IsCloaking(targetActor->GetStateFlags())
-  ) {
-    return 0;
-  }
-
-  // GLOBAL: gl_24908
-  static std::uint32_t lastHomunAttackTime;
-  if (g_session.m_homunStats[7] + lastHomunAttackTime < timeGetTime()) {
-    ActionRequestPacket packet;
-    packet.opcode = ID_CZ_REQUEST_ACTNPC;
-    packet.aid = aid;
-    packet.target = target;
-    packet.action = 0;
-    GetRagConnection().Send(GetRagConnection().GetPacketSize(packet.opcode), &packet);
-    lastHomunAttackTime = timeGetTime();
-  }
-
-  return 0;
 }
 
 // OFFSET: 0x00D9ECA0

@@ -71,7 +71,7 @@ constexpr void std::vector<std::pair<unsigned int,unsigned int>,std::allocator<s
   }
 }
 
-template __declspec(noinline) bool std::string_view::_Equal(const std::string_view) const noexcept;
+extern template bool std::string_view::_Equal(const std::string_view) const noexcept;
 extern template std::list<std::string>::const_iterator std::find<std::list<std::string>::const_iterator, std::string_view>(std::list<std::string>::const_iterator, const std::list<std::string>::const_iterator, const std::string_view&); 
 template <>
 // OFFSET: 0x0067D3C0
@@ -449,9 +449,7 @@ inline void std::_Tree_val<std::_Tree_simple_types<std::pair<unsigned long const
 #include <utility>
 template <>
 template <>
-inline __declspec(noinline) std::string* std::vector<std::string>::_Ucopy<std::string*>(std::string* _First, std::string* _Last, std::string* _Dest) {
-  return std::_Uninitialized_copy(_First, _Last, _Dest, _Getal());
-}
+std::string* std::vector<std::string>::_Ucopy<std::string*>(std::string* _First, std::string* _Last, std::string* _Dest);
 
 template <>
 template <>

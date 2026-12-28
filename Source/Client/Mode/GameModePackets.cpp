@@ -16,7 +16,6 @@
 #include "Contents/Items/ItemType.h"
 #include "Contents/Skills/SkillId.h"
 #include "Contents/Skills/SkillUnitId.h"
-#include "Utility/Math/ClientAngles.h"
 #include "Network/Packets/NoticeEnums.h"
 #include "Network/Packets/ActorEntryPacket.h"
 #include "Network/Packets/PacketId.h"
@@ -573,8 +572,8 @@ namespace {
   }
 
   // INLINED
-  template <typename AddItem>
-  __forceinline void AddStoreEquipItem(
+  template <int Site, typename AddItem>
+  void AddStoreEquipItem(
     unsigned char type, std::uint32_t location, std::int16_t index, std::uint32_t wearState, std::uint32_t card0, std::uint32_t card1, std::uint32_t card2,
     std::uint32_t card3, int itemId, bool identified, bool damaged, unsigned char refine, std::uint32_t expireTime, std::uint16_t bindOnEquip,
     std::uint16_t sprite, bool placeEtcTab, PickupItemOptions options, std::int16_t grade, AddItem addItem
@@ -606,7 +605,8 @@ namespace {
   }
 
   // INLINED
-  __forceinline void AddCartEquipItem(
+  template <int Site>
+  void AddCartEquipItem(
     unsigned char type, std::uint32_t location, std::int16_t index, std::uint32_t wearState, std::uint32_t card0, std::uint32_t card1, std::uint32_t card2,
     std::uint32_t card3, int itemId, bool identified, bool damaged, unsigned char refine, std::uint32_t expireTime, std::uint16_t bindOnEquip,
     std::uint16_t sprite, bool placeEtcTab, PickupItemOptions options
@@ -983,35 +983,6 @@ void CGameMode::ReceiveNpcDialogEnd(const unsigned char* packet) {
   }
 }
 
-namespace {
-#pragma pack(push, 1)
-  struct PACKET_ZC_COMBODELAY {
-    /* 0000 */ std::uint16_t packetType;
-    /* 0002 */ std::uint32_t aid;
-    /* 0006 */ std::uint32_t delay;
-  };
-#pragma pack(pop)
-
-#if defined(_WIN32) && !defined(_WIN64)
-  static_assert(sizeof(PACKET_ZC_COMBODELAY) == 0xA);
-#endif
-}
-
-// OFFSET: 0x00D26600
-// FUNCTION: fn_21680
-__declspec(noinline) void CGameMode::ReceiveActorSequenceDeadline(const unsigned char* packet) {
-  const auto* p = reinterpret_cast<const PACKET_ZC_COMBODELAY*>(packet);
-  g_session.InsertPair(p->aid, p->delay);
-  const std::uint32_t aid = p->aid;
-  if (aid == g_session.m_aid) {
-    this->scene->player->SetSequenceDeadline(p->delay);
-    return;
-  }
-  if (CRenderObject* actor = this->scene->GetGameActorByAID(aid)) {
-    actor->SetSequenceDeadline(p->delay);
-  }
-}
-
 // OFFSET: 0x00D26E50
 // FUNCTION: fn_21685
 void CGameMode::ReceiveDevotionList(const unsigned char* packet) {
@@ -1210,7 +1181,7 @@ void CGameMode::ReceiveItem1738EquipList(const unsigned char* data) {
   PickupItemOptions options = {0};
   for (int i = 0; i < count; ++i) {
     const StoreEquipRecord* record = &records[i];
-    AddCartEquipItem(
+    AddCartEquipItem<0>(
       record->type, record->location, record->index, record->wearState, record->cards[0], record->cards[1], record->cards[2], record->cards[3], record->itemId,
       record->identified, record->damaged, record->refine, record->expireTime, record->bindOnEquip, record->sprite, record->placeEtcTab, options
     );
@@ -1232,7 +1203,7 @@ void CGameMode::ReceiveItem1738EquipListOptions(const unsigned char* data) {
   const StoreEquipOptionRecord* records = reinterpret_cast<const StoreEquipOptionRecord*>(packet + 1);
   for (int index = 0; index < count; ++index) {
     const StoreEquipOptionRecord* record = &records[index];
-    AddCartEquipItem(
+    AddCartEquipItem<1>(
       record->type, record->location, record->index, record->wearState, record->cards[0], record->cards[1], record->cards[2], record->cards[3], record->itemId,
       record->flags & 1, (record->flags >> 1) & 1, record->refine, record->expireTime, record->bindOnEquip, record->sprite, (record->flags >> 2) & 1,
       record->options
@@ -1744,28 +1715,6 @@ void CGameMode::IgnoreRemovedPacket7(const unsigned char*) {
 
 namespace {
 #pragma pack(push, 1)
-  struct PACKET_ZC_OVERWEIGHT_PERCENT {
-    /* 0000 */ std::uint16_t packetType;
-    /* 0002 */ int percent;
-  };
-#pragma pack(pop)
-
-#if defined(_WIN32) && !defined(_WIN64)
-  static_assert(sizeof(PACKET_ZC_OVERWEIGHT_PERCENT) == 0x6);
-#endif
-}
-
-// OFFSET: 0x00D79420
-// FUNCTION: fn_22167
-__declspec(noinline) void CGameMode::ReceiveOverweightThreshold(const unsigned char* packet) {
-  const auto* p = reinterpret_cast<const PACKET_ZC_OVERWEIGHT_PERCENT*>(packet);
-  if (p->percent > 0) {
-    g_session.m_overweightThresholdPercent = p->percent;
-  }
-}
-
-namespace {
-#pragma pack(push, 1)
   struct PACKET_ZC_PRNPC_STATE {
     /* 0000 */ std::uint16_t packetType;
     /* 0002 */ signed char state;
@@ -1844,13 +1793,6 @@ void CGameMode::ReceiveSwapEquipItemResult(const unsigned char* packet) {
     g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_SWAP_FAIL_SWAP)), 0xFF, 0, 0, 0);
     return;
   }
-}
-
-// OFFSET: 0x00D89CA0
-// FUNCTION: fn_22213
-__declspec(noinline) void CGameMode::ResetItemLists(const unsigned char*) {
-  g_session.ResetSwapCostumeItems();
-  g_session.ResetSwapEquippedItems();
 }
 
 namespace {
@@ -2241,25 +2183,26 @@ void CGameMode::ReceiveActorStatusBlock(const unsigned char* packet) {
 // FUNCTION: fn_21689
 void CGameMode::ReceiveActorStatusUpdate(const unsigned char* packet) {
   const auto* p = reinterpret_cast<const HomunculusPropertyPacket*>(packet);
-  if (g_session.elementalGid != -1) {
-    const unsigned int field = p->type - SP_HP;
-    switch (field) {
-    case SP_HP - SP_HP:
-      g_session.elementalHp = p->value;
-      break;
-    case SP_SP - SP_HP:
-      g_session.elementalSp = p->value;
-      break;
-    case SP_MAXHP - SP_HP:
-      g_session.elementalMaxHp = p->value;
-      break;
-    case SP_MAXSP - SP_HP:
-      g_session.elementalMaxSp = p->value;
-      break;
-    }
-    if (CRenderObject* actor = this->scene->GetGameActorByAID(g_session.elementalGid)) {
-      actor->SendMsg(nullptr, AM_UPDATEGAGE, 0, 0, 0, 0, 0, 0);
-    }
+  if (g_session.elementalGid == -1) {
+    return;
+  }
+  const unsigned int field = p->type - SP_HP;
+  switch (field) {
+  case SP_HP - SP_HP:
+    g_session.elementalHp = p->value;
+    break;
+  case SP_SP - SP_HP:
+    g_session.elementalSp = p->value;
+    break;
+  case SP_MAXHP - SP_HP:
+    g_session.elementalMaxHp = p->value;
+    break;
+  case SP_MAXSP - SP_HP:
+    g_session.elementalMaxSp = p->value;
+    break;
+  }
+  if (CRenderObject* actor = this->scene->GetGameActorByAID(g_session.elementalGid)) {
+    actor->SendMsg(nullptr, AM_UPDATEGAGE, 0, 0, 0, 0, 0, 0);
   }
 }
 
@@ -2349,7 +2292,7 @@ void CGameMode::ReceiveItem1740EquipList(const unsigned char* packet) {
   PickupItemOptions options = {0};
   for (int i = 0; i < count; ++i) {
     const StoreEquipRecord* record = &records[i];
-    AddStoreEquipItem(
+    AddStoreEquipItem<0>(
       record->type, record->location, record->index, record->wearState, record->cards[0], record->cards[1], record->cards[2], record->cards[3], record->itemId,
       record->identified, record->damaged, record->refine, record->expireTime, record->bindOnEquip, record->sprite, record->placeEtcTab, options, 0,
       [](const ITEM_INFO& item) {
@@ -2369,7 +2312,7 @@ void CGameMode::ReceiveItem1740EquipListOptions(const unsigned char* packet) {
   const StoreEquipOptionRecord* records = reinterpret_cast<const StoreEquipOptionRecord*>(p + 1);
   for (int i = 0; i < count; ++i) {
     const StoreEquipOptionRecord* record = &records[i];
-    AddStoreEquipItem(
+    AddStoreEquipItem<1>(
       record->type, record->location, record->index, record->wearState, record->cards[0], record->cards[1], record->cards[2], record->cards[3], record->itemId,
       record->flags & 1, (record->flags >> 1) & 1, record->refine, record->expireTime, record->bindOnEquip, record->sprite, (record->flags >> 2) & 1,
       record->options, 0,
@@ -2707,15 +2650,16 @@ void CGameMode::ProcessBuyingStorePurchase(int updateTime, int itemId, int amoun
   if (g_windowMgr.itemWnd != nullptr) {
     g_windowMgr.itemWnd->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
   }
-  if (shopWnd != nullptr) {
-    shopWnd->SendMsg(nullptr, UM_SET_BUYING_SHOP_ZENY, zenyLimit, 0, 0, 0);
-    shopWnd->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
-    if (g_session.m_muteSellSound) {
-      g_soundMgr->PlayWave("effect\\ef_steal.wav", 0.0f, 0.0f, 0.0f, 250, 40, 1.0f, 0);
-    }
-    if (g_session.GetNumMerchantPurchaseItems() == 0) {
-      shopWnd->SendMsg(nullptr, UM_COMMAND, ID_CLOSE, 0, 0, 0);
-    }
+  if (shopWnd == nullptr) {
+    return;
+  }
+  shopWnd->SendMsg(nullptr, UM_SET_BUYING_SHOP_ZENY, zenyLimit, 0, 0, 0);
+  shopWnd->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
+  if (g_session.m_muteSellSound) {
+    g_soundMgr->PlayWave("effect\\ef_steal.wav", 0.0f, 0.0f, 0.0f, 250, 40, 1.0f, 0);
+  }
+  if (g_session.GetNumMerchantPurchaseItems() == 0) {
+    shopWnd->SendMsg(nullptr, UM_COMMAND, ID_CLOSE, 0, 0, 0);
   }
 }
 
@@ -3071,42 +3015,6 @@ void CGameMode::ReceiveActorMessage7(const unsigned char* packet) {
   const std::int64_t value = reinterpret_cast<std::intptr_t>(text);
   actor->SendMsg(nullptr, AM_CHAT, value, 0, 0, 0, 0, 0);
 }
-// OFFSET: 0x00D7AEB0
-// FUNCTION: fn_22194
-__declspec(noinline) void CGameMode::Zc_Start_Baby(const unsigned char*) {
-  this->skillId = TARGET_SELECTION_SKILL_BABY;
-  this->skillAttackRange = 5;
-  this->skillUseLevel = 0;
-  this->skillUseType = SUT_TO_CHARACTER;
-}
-
-// OFFSET: 0x00D7AEE0
-// FUNCTION: fn_22195
-__declspec(noinline) void CGameMode::Zc_Start_Capture(const unsigned char*) {
-  this->skillId = TARGET_SELECTION_SKILL_CAPTURE;
-  this->skillAttackRange = 5;
-  this->skillUseLevel = 0;
-  this->skillUseType = SUT_TO_CHARACTER;
-}
-
-// OFFSET: 0x00D7AF10
-// FUNCTION: fn_22196
-__declspec(noinline) void CGameMode::Zc_Start_Collection(const unsigned char*) {
-  this->skillId = TARGET_SELECTION_SKILL_COLLECTION;
-  this->skillAttackRange = 1;
-  this->skillUseLevel = 0;
-  this->skillUseType = SUT_TO_CHARACTER;
-}
-
-// OFFSET: 0x00D7AF40
-// FUNCTION: fn_22197
-__declspec(noinline) void CGameMode::Zc_Start_Couple(const unsigned char*) {
-  this->skillId = TARGET_SELECTION_SKILL_COUPLE;
-  this->skillAttackRange = 5;
-  this->skillUseLevel = 0;
-  this->skillUseType = SUT_TO_CHARACTER;
-}
-
 // OFFSET: 0x00D591A0
 // FUNCTION: fn_21959
 void CGameMode::ApplyActorStatusEffects(std::uint32_t aid, int state, int flag, int options) {
@@ -3321,34 +3229,6 @@ void CGameMode::ReceivePlayerRouteClear(const unsigned char*) {
 
 namespace {
 #pragma pack(push, 1)
-  struct PACKET_ZC_NPC_SHOWEFST_UPDATE {
-    /* 0000 */ std::uint16_t packetType;
-    /* 0002 */ std::uint32_t gid;
-    /* 0006 */ int effectState;
-    /* 000A */ int level;
-    /* 000E */ int showEfst;
-  };
-#pragma pack(pop)
-
-#if defined(_WIN32) && !defined(_WIN64)
-  static_assert(sizeof(PACKET_ZC_NPC_SHOWEFST_UPDATE) == 0x12);
-#endif
-}
-
-// OFFSET: 0x00D78010
-// FUNCTION: fn_22156
-__declspec(noinline) void CGameMode::ReceiveActorStatusEffects(const unsigned char* packet) {
-  const auto* p = reinterpret_cast<const PACKET_ZC_NPC_SHOWEFST_UPDATE*>(packet);
-  this->ApplyActorStatusEffects(
-    p->gid,
-    p->effectState,
-    p->level,
-    p->showEfst
-  );
-}
-
-namespace {
-#pragma pack(push, 1)
   struct PACKET_ZC_ADD_MEMBER_TO_GROUP {
     /* 0000 */ std::uint16_t packetType;
     /* 0002 */ int aid;
@@ -3445,34 +3325,6 @@ void CGameMode::ReceiveLapineUpgradeBoxValue(int value) {
 
 namespace {
 #pragma pack(push, 1)
-  struct PACKET_ZC_TRYCAPTURE_MONSTER {
-    /* 0000 */ std::uint16_t packetType;
-    /* 0002 */ unsigned char result;
-  };
-#pragma pack(pop)
-
-#if defined(_WIN32) && !defined(_WIN64)
-  static_assert(sizeof(PACKET_ZC_TRYCAPTURE_MONSTER) == 0x3);
-#endif
-}
-
-// OFFSET: 0x00D7B420
-// FUNCTION: fn_22203
-__declspec(noinline) void CGameMode::Zc_Trycapture_Monster(const unsigned char* packet) {
-  const auto* p = reinterpret_cast<const PACKET_ZC_TRYCAPTURE_MONSTER*>(packet);
-  if (p->result != 0) {
-    if (g_windowMgr.petTamingDeceiveWnd) {
-      g_windowMgr.petTamingDeceiveWnd->SendMsg(nullptr, UM_SET_TARGET, 1, 7, 0, 0);
-    }
-  } else {
-    if (g_windowMgr.petTamingDeceiveWnd) {
-      g_windowMgr.petTamingDeceiveWnd->SendMsg(nullptr, UM_SET_TARGET, 1, 3, 0, 0);
-    }
-  }
-}
-
-namespace {
-#pragma pack(push, 1)
   struct PACKET_ZC_TRYCOLLECTION {
     /* 0000 */ std::uint16_t packetType;
     /* 0002 */ unsigned char result;
@@ -3488,12 +3340,14 @@ namespace {
 // FUNCTION: fn_22204
 void CGameMode::Zc_Trycollection(const unsigned char* packet) {
   const auto* p = reinterpret_cast<const PACKET_ZC_TRYCOLLECTION*>(packet);
-  if (UIWindow* window = g_windowMgr.LookupWindow(WID_COLLECTIONSYSTEMWND)) {
-    if (p->result != 0) {
-      window->SendMsg(nullptr, UM_SET_TARGET, 1, 7, 0, 0);
-    } else {
-      window->SendMsg(nullptr, UM_SET_TARGET, 1, 3, 0, 0);
-    }
+  UIWindow* window = g_windowMgr.LookupWindow(WID_COLLECTIONSYSTEMWND);
+  if (window == nullptr) {
+    return;
+  }
+  if (p->result != 0) {
+    window->SendMsg(nullptr, UM_SET_TARGET, 1, 7, 0, 0);
+  } else {
+    window->SendMsg(nullptr, UM_SET_TARGET, 1, 3, 0, 0);
   }
 }
 
@@ -3655,13 +3509,14 @@ void CGameMode::ReceiveAntiBotChallenge(int value) {
 // OFFSET: 0x00D79E10
 // FUNCTION: fn_22182
 void CGameMode::ReceiveCashShopBanner(int cashPoints, int kafraPoints, int tab) {
-  if (!g_windowMgr.CloseWindow(WID_CASHSHOP_WND)) {
-    if (UIWindow* window = g_windowMgr.EnsureWindow(WID_CASHSHOP_WND)) {
-      window->SendMsg(nullptr, UM_SELECT_CASHSHOP_TAB, tab, 0, 0, 0);
-      window->SendMsg(nullptr, UM_SET_CASHSHOP_BALANCE, cashPoints, kafraPoints, 0, 0);
-    } else {
-      g_modeMgr.currentMode->SendMsg(MM_REQUEST_CASH_SHOP, tab, 0, 0, 0);
-    }
+  if (g_windowMgr.CloseWindow(WID_CASHSHOP_WND)) {
+    return;
+  }
+  if (UIWindow* window = g_windowMgr.EnsureWindow(WID_CASHSHOP_WND)) {
+    window->SendMsg(nullptr, UM_SELECT_CASHSHOP_TAB, tab, 0, 0, 0);
+    window->SendMsg(nullptr, UM_SET_CASHSHOP_BALANCE, cashPoints, kafraPoints, 0, 0);
+  } else {
+    g_modeMgr.currentMode->SendMsg(MM_REQUEST_CASH_SHOP, tab, 0, 0, 0);
   }
 }
 
@@ -3858,12 +3713,13 @@ void CGameMode::OpenWindow154() {
 // OFFSET: 0x00D2D990
 // FUNCTION: fn_21722
 void CGameMode::ReceiveMemorialDungeonError(const unsigned char*) {
-  if (g_windowMgr.memorialDunWnd) {
-    g_windowMgr.CloseWindow(WID_MEMORIALDUNWND);
-    GetRagConnection().Close();
-    if (g_windowMgr.Confirm(LookupMessage(MSI_MEMORIAL_DUN_ERROR), 0, true, true, 0, "메시지", 280, 120, 0) != ID_CONNECTION_FAILED_UNUSED_269) {
-      this->SendMsg(MM_QUIT_TO_IDENTRY, 0, 0, 0, 0);
-    }
+  if (!g_windowMgr.memorialDunWnd) {
+    return;
+  }
+  g_windowMgr.CloseWindow(WID_MEMORIALDUNWND);
+  GetRagConnection().Close();
+  if (g_windowMgr.Confirm(LookupMessage(MSI_MEMORIAL_DUN_ERROR), 0, true, true, 0, "메시지", 280, 120, 0) != ID_CONNECTION_FAILED_UNUSED_269) {
+    this->SendMsg(MM_QUIT_TO_IDENTRY, 0, 0, 0, 0);
   }
 }
 
@@ -6127,20 +5983,6 @@ void CGameMode::ReceiveParChange(unsigned char* data) {
   }
 }
 
-// INLINED
-static __forceinline void SpawnSpellFistEffects(CGameActor* actor, int value3) {
-  const int element = value3 & 0xFF;
-  if (element == MG_FIREBOLT) {
-    g_effectMgr->Spawn(actor->render.accountId, EF_NEW_SPELLFIST_FIRE, vector3d(), 0, -1, 0, 0);
-    g_effectMgr->Spawn(actor->render.accountId, EF_NEW_SPELLFIST_FIRE_BOTTOM, vector3d(), 0, -1, 0, 0);
-  } else if (element == MG_LIGHTNINGBOLT) {
-    g_effectMgr->Spawn(actor->render.accountId, EF_NEW_SPELLFIST_WIND, vector3d(), 0, -1, 0, 0);
-  } else if (element == MG_COLDBOLT) {
-    g_effectMgr->Spawn(actor->render.accountId, EF_NEW_SPELLFIST_WATER, vector3d(), 0, -1, 0, 0);
-    g_effectMgr->Spawn(actor->render.accountId, EF_NEW_SPELLFIST_WATER_BOTTOM, vector3d(), 0, -1, 0, 0);
-  }
-}
-
 // OFFSET: 0x00D55AB0
 // FUNCTION: fn_21953
 void CGameMode::ApplyStatusChange(
@@ -6164,7 +6006,18 @@ void CGameMode::ApplyStatusChange(
     }
 
     if (type == EFST_SPELLFIST && actor) {
-      SpawnSpellFistEffects(actor, value3);
+      [](CGameActor* actor, int value3) {
+        const int element = value3 & 0xFF;
+        if (element == MG_FIREBOLT) {
+          g_effectMgr->Spawn(actor->render.accountId, EF_NEW_SPELLFIST_FIRE, vector3d(), 0, -1, 0, 0);
+          g_effectMgr->Spawn(actor->render.accountId, EF_NEW_SPELLFIST_FIRE_BOTTOM, vector3d(), 0, -1, 0, 0);
+        } else if (element == MG_LIGHTNINGBOLT) {
+          g_effectMgr->Spawn(actor->render.accountId, EF_NEW_SPELLFIST_WIND, vector3d(), 0, -1, 0, 0);
+        } else if (element == MG_COLDBOLT) {
+          g_effectMgr->Spawn(actor->render.accountId, EF_NEW_SPELLFIST_WATER, vector3d(), 0, -1, 0, 0);
+          g_effectMgr->Spawn(actor->render.accountId, EF_NEW_SPELLFIST_WATER_BOTTOM, vector3d(), 0, -1, 0, 0);
+        }
+      }(actor, value3);
     }
   }
 
@@ -7023,7 +6876,18 @@ void CGameMode::ApplyStatusChange(
       {
         CGameActor* actor = this->scene->GetGameActorByAidIncludeMe(aid);
         if (actor) {
-          SpawnSpellFistEffects(actor, value3);
+          [](CGameActor* actor, int value3) {
+        const int element = value3 & 0xFF;
+        if (element == MG_FIREBOLT) {
+          g_effectMgr->Spawn(actor->render.accountId, EF_NEW_SPELLFIST_FIRE, vector3d(), 0, -1, 0, 0);
+          g_effectMgr->Spawn(actor->render.accountId, EF_NEW_SPELLFIST_FIRE_BOTTOM, vector3d(), 0, -1, 0, 0);
+        } else if (element == MG_LIGHTNINGBOLT) {
+          g_effectMgr->Spawn(actor->render.accountId, EF_NEW_SPELLFIST_WIND, vector3d(), 0, -1, 0, 0);
+        } else if (element == MG_COLDBOLT) {
+          g_effectMgr->Spawn(actor->render.accountId, EF_NEW_SPELLFIST_WATER, vector3d(), 0, -1, 0, 0);
+          g_effectMgr->Spawn(actor->render.accountId, EF_NEW_SPELLFIST_WATER_BOTTOM, vector3d(), 0, -1, 0, 0);
+        }
+      }(actor, value3);
         }
         break;
       }
@@ -8312,16 +8176,17 @@ void CGameMode::ReceivePartyLeaderChange(const unsigned char* packet) {
   const auto* p = reinterpret_cast<const packet_party_leader_changed*>(packet);
   char text[500];
   MessengerMember member = g_session.PartyByAccount(p->newLeaderAid);
-  if (member.valid != 0) {
-    g_session.SetPartyLeader(p->prevLeaderAid, 1);
-    g_session.SetPartyLeader(p->newLeaderAid, 0);
-    g_session.partyLeader = p->newLeaderAid == g_session.m_aid;
-    std::sprintf(text, LookupMessage(MSI_NOTIFY_PARTY_ROLE_MASTER), member.name.c_str());
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF, 12, 0, 0);
-    g_session.RefreshPartyWindows();
-    if (g_windowMgr.memorialDunWnd) {
-      g_windowMgr.memorialDunWnd->SendMsg(nullptr, UM_REFRESH, 0, 0, 0, 0);
-    }
+  if (member.valid == 0) {
+    return;
+  }
+  g_session.SetPartyLeader(p->prevLeaderAid, 1);
+  g_session.SetPartyLeader(p->newLeaderAid, 0);
+  g_session.partyLeader = p->newLeaderAid == g_session.m_aid;
+  std::sprintf(text, LookupMessage(MSI_NOTIFY_PARTY_ROLE_MASTER), member.name.c_str());
+  g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0xFFFF, 12, 0, 0);
+  g_session.RefreshPartyWindows();
+  if (g_windowMgr.memorialDunWnd) {
+    g_windowMgr.memorialDunWnd->SendMsg(nullptr, UM_REFRESH, 0, 0, 0, 0);
   }
 }
 
@@ -8705,12 +8570,13 @@ void CGameMode::ReceiveReputeOpen(std::uint64_t groupId, std::uint64_t reputeId)
 // OFFSET: 0x00D7B550
 // FUNCTION: fn_22206
 void CGameMode::ReceiveUiOpen(unsigned char type, std::uint64_t data) {
-  if (type == OUT_UI_ENCHANT) {
-    if (!CEnchantMgr::s_instance) {
-      CEnchantMgr::s_instance = new (std::nothrow) CEnchantMgr;
-    }
-    CEnchantMgr::s_instance->OpenEnchant(data);
+  if (type != OUT_UI_ENCHANT) {
+    return;
   }
+  if (!CEnchantMgr::s_instance) {
+    CEnchantMgr::s_instance = new (std::nothrow) CEnchantMgr;
+  }
+  CEnchantMgr::s_instance->OpenEnchant(data);
 }
 
 // OFFSET: 0x00D17AD0
@@ -8760,26 +8626,27 @@ namespace {
 void CGameMode::ReceivePartyItemPickupNotice(const unsigned char* packet) {
   const auto* p = reinterpret_cast<const PACKET_ZC_ITEM_PICKUP_PARTY*>(packet);
   MessengerMember member = g_session.PartyByAccount(p->aid);
-  if (p->aid != g_session.m_aid && member.valid) {
-    ITEM_INFO item;
-    item.itemType = p->itemType;
-    item.location = p->location;
-    item.itemIndex = p->itemId;
-    item.wearLocation = 0;
-    item.SetItemId(p->itemId);
-    for (int card = 0; card < 4; ++card) {
-      item.cards[card] = p->cards[card];
-    }
-    item.identified = p->identified;
-    item.damaged = p->damaged;
-    item.refiningLevel = p->refine;
-
-    g_windowMgr.SendNotice(
-      UIM_PUSHINTOCHATHISTORY,
-      reinterpret_cast<std::intptr_t>(FormatOwnedString(LookupMessage(MSI_ITEM_PICKUP_PARTY), member.name.c_str(), item.DisplayName(0).c_str()).c_str()),
-      0xFFFF00, 9, 0, 0
-    );
+  if (p->aid == g_session.m_aid || !member.valid) {
+    return;
   }
+  ITEM_INFO item;
+  item.itemType = p->itemType;
+  item.location = p->location;
+  item.itemIndex = p->itemId;
+  item.wearLocation = 0;
+  item.SetItemId(p->itemId);
+  for (int card = 0; card < 4; ++card) {
+    item.cards[card] = p->cards[card];
+  }
+  item.identified = p->identified;
+  item.damaged = p->damaged;
+  item.refiningLevel = p->refine;
+
+  g_windowMgr.SendNotice(
+    UIM_PUSHINTOCHATHISTORY,
+    reinterpret_cast<std::intptr_t>(FormatOwnedString(LookupMessage(MSI_ITEM_PICKUP_PARTY), member.name.c_str(), item.DisplayName(0).c_str()).c_str()),
+    0xFFFF00, 9, 0, 0
+  );
 }
 
 namespace {
@@ -9710,7 +9577,7 @@ void CGameMode::ReceiveEquipWindowMicroscope4(const unsigned char* packet) {
   const StoreEquipOptionRecord* records = reinterpret_cast<const StoreEquipOptionRecord*>(p + 1);
   for (int index = 0; index < count; ++index) {
     const StoreEquipOptionRecord* record = &records[index];
-    AddStoreEquipItem(
+    AddStoreEquipItem<2>(
       record->type, record->location, record->index, record->wearState, record->cards[0], record->cards[1], record->cards[2], record->cards[3], record->itemId,
       record->flags & 1, (record->flags >> 1) & 1, record->refine, record->expireTime, record->bindOnEquip, record->sprite, (record->flags >> 2) & 1,
       record->options, 0, EquipWindowItem
@@ -9769,7 +9636,7 @@ void CGameMode::ReceiveEquipWindowMicroscope5(const unsigned char* packet) {
   const StoreEquipOptionRecord* records = reinterpret_cast<const StoreEquipOptionRecord*>(p + 1);
   for (int index = 0; index < count; ++index) {
     const StoreEquipOptionRecord* record = &records[index];
-    AddStoreEquipItem(
+    AddStoreEquipItem<3>(
       record->type, record->location, record->index, record->wearState, record->cards[0], record->cards[1], record->cards[2], record->cards[3], record->itemId,
       record->flags & 1, (record->flags >> 1) & 1, record->refine, record->expireTime, record->bindOnEquip, record->sprite, (record->flags >> 2) & 1,
       record->options, 0, EquipWindowItem
@@ -9805,7 +9672,7 @@ void CGameMode::ReceiveEquipWindowMicroscope6(const unsigned char* packet) {
   const EquipWindowGradeRecord* records = reinterpret_cast<const EquipWindowGradeRecord*>(p + 1);
   for (int index = 0; index < count; ++index) {
     const EquipWindowGradeRecord* record = &records[index];
-    AddStoreEquipItem(
+    AddStoreEquipItem<4>(
       record->type, record->location, record->index, record->wearState, record->cards[0], record->cards[1], record->cards[2], record->cards[3], record->itemId,
       record->flags & 1, (record->flags >> 1) & 1, record->refine, record->expireTime, record->bindOnEquip, record->sprite, (record->flags >> 2) & 1,
       record->options, record->grade, EquipWindowItem
@@ -9877,7 +9744,7 @@ void CGameMode::ReceiveInventoryEquipList(const unsigned char* packet) {
   PickupItemOptions options = {0};
   for (int index = 0; index < count; ++index) {
     const StoreEquipRecord* record = &records[index];
-    AddStoreEquipItem(
+    AddStoreEquipItem<5>(
       record->type, record->location, record->index, record->wearState, record->cards[0], record->cards[1], record->cards[2], record->cards[3], record->itemId,
       record->identified, record->damaged, record->refine, record->expireTime, record->bindOnEquip, record->sprite, record->placeEtcTab, options, 0,
       AddInventoryEquipItem
@@ -9899,7 +9766,7 @@ void CGameMode::ReceiveInventoryEquipList2(const unsigned char* packet) {
   const StoreEquipOptionRecord* records = reinterpret_cast<const StoreEquipOptionRecord*>(p + 1);
   for (int index = 0; index < count; ++index) {
     const StoreEquipOptionRecord* record = &records[index];
-    AddStoreEquipItem(
+    AddStoreEquipItem<6>(
       record->type, record->location, record->index, record->wearState, record->cards[0], record->cards[1], record->cards[2], record->cards[3], record->itemId,
       record->flags & 1, (record->flags >> 1) & 1, record->refine, record->expireTime, record->bindOnEquip, record->sprite, (record->flags >> 2) & 1,
       record->options, 0, AddInventoryEquipItem
@@ -10106,7 +9973,7 @@ void CGameMode::ReceiveInventoryEquipList3(const unsigned char* packet) {
   const EquipWindowGradeRecord* records = reinterpret_cast<const EquipWindowGradeRecord*>(p + 1);
   for (int index = 0; index < count; ++index) {
     const EquipWindowGradeRecord* record = &records[index];
-    AddStoreEquipItem(
+    AddStoreEquipItem<7>(
       record->type, record->location, record->index, record->wearState, record->cards[0], record->cards[1], record->cards[2], record->cards[3], record->itemId,
       record->flags & 1, (record->flags >> 1) & 1, record->refine, record->expireTime, record->bindOnEquip, record->sprite, (record->flags >> 2) & 1,
       record->options, record->grade, AddInventoryEquipItem
@@ -11156,7 +11023,8 @@ namespace {
 }
 
 // INLINED
-static __forceinline void PushSkillFailureNotice(int messageId) {
+template <int Site>
+static void PushSkillFailureNotice(int messageId) {
   const char* notice = LookupMessage(messageId);
   g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(notice), 0xFF, 0xB, 0, 0);
 }
@@ -11173,7 +11041,7 @@ void CGameMode::ReceiveSkillFailure(const unsigned char* data) {
   const unsigned char showMessage = g_serviceOptions.Get(TT_SKILLFAIL_ON_OFF);
   switch (packet->cause) {
   case USESKILL_FAIL_SH_TEMPORARY_COMMUNION:
-    PushSkillFailureNotice(packet->value);
+    PushSkillFailureNotice<0>(packet->value);
     break;
   case USESKILL_FAIL:
     if (
@@ -11188,61 +11056,61 @@ void CGameMode::ReceiveSkillFailure(const unsigned char* data) {
     if (!showMessage) {
       return;
     }
-    PushSkillFailureNotice(MSI_USESKILL_FAIL);
+    PushSkillFailureNotice<1>(MSI_USESKILL_FAIL);
     break;
   case USESKILL_FAIL_REDJAMSTONE:
-    PushSkillFailureNotice(MSI_NEED_REDJAMSTONE);
+    PushSkillFailureNotice<2>(MSI_NEED_REDJAMSTONE);
     break;
   case USESKILL_FAIL_BLUEJAMSTONE:
-    PushSkillFailureNotice(MSI_NEED_BLUEJAMSTONE);
+    PushSkillFailureNotice<3>(MSI_NEED_BLUEJAMSTONE);
     break;
   case USESKILL_FAIL_THIS_WEAPON:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_NOT_SUITABLE_WEAPON);
+    PushSkillFailureNotice<4>(MSI_USESKILL_FAIL_NOT_SUITABLE_WEAPON);
     break;
   case USESKILL_FAIL_SP_INSUFFICIENT:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_SP_INSUFFICIENT);
+    PushSkillFailureNotice<5>(MSI_USESKILL_FAIL_SP_INSUFFICIENT);
     break;
   case USESKILL_FAIL_HP_INSUFFICIENT:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_HP_INSUFFICIENT);
+    PushSkillFailureNotice<6>(MSI_USESKILL_FAIL_HP_INSUFFICIENT);
     break;
   case USESKILL_FAIL_MONEY:
-    PushSkillFailureNotice(MSI_SKILL_FAIL_MONEY);
+    PushSkillFailureNotice<7>(MSI_SKILL_FAIL_MONEY);
     break;
   case USESKILL_FAIL_STUFF_INSUFFICIENT:
-    PushSkillFailureNotice(MSI_NOT_ENOUGH_SOURCE);
+    PushSkillFailureNotice<8>(MSI_NOT_ENOUGH_SOURCE);
     break;
   case USESKILL_FAIL_LEVEL:
     g_windowMgr.SendNotice(UIM_OPENCHATWND, 0, 0, 0, 0, 0);
     if (packet->skillId == NV_BASIC) {
       switch (packet->value) {
       case ZCSK_ITEMEXCHANGE:
-        PushSkillFailureNotice(MSI_NOT_ENOUGH_SKILLLEVE1);
+        PushSkillFailureNotice<9>(MSI_NOT_ENOUGH_SKILLLEVE1);
         return;
       case ZCSK_EMOTION:
         this->isEmotionRequested = 0;
-        PushSkillFailureNotice(MSI_NOT_ENOUGH_SKILLLEVE2);
+        PushSkillFailureNotice<10>(MSI_NOT_ENOUGH_SKILLLEVE2);
         return;
       case ZCSK_SIT:
-        PushSkillFailureNotice(MSI_NOT_ENOUGH_SKILLLEVE3);
+        PushSkillFailureNotice<11>(MSI_NOT_ENOUGH_SKILLLEVE3);
         return;
       case ZCSK_CHAT:
-        PushSkillFailureNotice(MSI_NOT_ENOUGH_SKILLLEVE4);
+        PushSkillFailureNotice<12>(MSI_NOT_ENOUGH_SKILLLEVE4);
         return;
       case ZCSK_PARTY:
-        PushSkillFailureNotice(MSI_NOT_ENOUGH_SKILLLEVE5);
+        PushSkillFailureNotice<13>(MSI_NOT_ENOUGH_SKILLLEVE5);
         return;
       case ZCSK_SHOUT:
-        PushSkillFailureNotice(MSI_NOT_ENOUGH_SKILLLEVE6);
+        PushSkillFailureNotice<14>(MSI_NOT_ENOUGH_SKILLLEVE6);
         return;
       case ZCSK_PK:
-        PushSkillFailureNotice(MSI_NOT_ENOUGH_SKILLLEVE7);
+        PushSkillFailureNotice<15>(MSI_NOT_ENOUGH_SKILLLEVE7);
         return;
       case ZCSK_MANNERPOINT: {
-        PushSkillFailureNotice(MSI_NOT_ENOUGH_FOR_MANNER_POINT);
+        PushSkillFailureNotice<16>(MSI_NOT_ENOUGH_FOR_MANNER_POINT);
       }
         [[fallthrough]];
       case ZCSK_JOINPARTY:
-        PushSkillFailureNotice(MSI_NOT_ENOUGH_SKILLLEVE5_2);
+        PushSkillFailureNotice<17>(MSI_NOT_ENOUGH_SKILLLEVE5_2);
         return;
       default:
         return;
@@ -11250,94 +11118,94 @@ void CGameMode::ReceiveSkillFailure(const unsigned char* data) {
     } else {
       switch (packet->skillId) {
       case AL_WARP:
-        PushSkillFailureNotice(MSI_NOTENOUGHSKILLLEVEL);
+        PushSkillFailureNotice<18>(MSI_NOTENOUGHSKILLLEVEL);
         return;
       case TF_STEAL:
-        PushSkillFailureNotice(MSI_FAIL_STEAL);
+        PushSkillFailureNotice<19>(MSI_FAIL_STEAL);
         return;
       case TF_POISON:
-        PushSkillFailureNotice(MSI_FAIL_POISON);
+        PushSkillFailureNotice<20>(MSI_FAIL_POISON);
         return;
       default:
         if (!showMessage) {
           return;
         }
-        PushSkillFailureNotice(MSI_NOT_ENOUGH_SKILLLEVE8);
+        PushSkillFailureNotice<21>(MSI_NOT_ENOUGH_SKILLLEVE8);
         return;
       }
     }
     break;
   case USESKILL_FAIL_WEIGHTOVER:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_WEIGHTOVER);
+    PushSkillFailureNotice<22>(MSI_USESKILL_FAIL_WEIGHTOVER);
     break;
   case USESKILL_FAIL_TOTARGET:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_TOTARGET);
+    PushSkillFailureNotice<23>(MSI_USESKILL_FAIL_TOTARGET);
     break;
   case USESKILL_FAIL_ANCILLA_NUMOVER:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_ANCILLA_NUMOVER);
+    PushSkillFailureNotice<24>(MSI_USESKILL_FAIL_ANCILLA_NUMOVER);
     break;
   case USESKILL_FAIL_HOLYWATER:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_HOLYWATER);
+    PushSkillFailureNotice<25>(MSI_USESKILL_FAIL_HOLYWATER);
     break;
   case USESKILL_FAIL_ANCILLA:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_ANCILLA);
+    PushSkillFailureNotice<26>(MSI_USESKILL_FAIL_ANCILLA);
     break;
   case USESKILL_FAIL_DUPLICATE_RANGEIN:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_DUPLICATE_RANGEIN);
+    PushSkillFailureNotice<27>(MSI_USESKILL_FAIL_DUPLICATE_RANGEIN);
     break;
   case USESKILL_FAIL_NEED_OTHER_SKILL:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_NEED_OTHER_SKILL);
+    PushSkillFailureNotice<28>(MSI_USESKILL_FAIL_NEED_OTHER_SKILL);
     break;
   case USESKILL_FAIL_NEED_HELPER:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_NEED_HELPER);
+    PushSkillFailureNotice<29>(MSI_USESKILL_FAIL_NEED_HELPER);
     break;
   case USESKILL_FAIL_INVALID_DIR:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_INVALID_DIR);
+    PushSkillFailureNotice<30>(MSI_USESKILL_FAIL_INVALID_DIR);
     break;
   case USESKILL_FAIL_SUMMON:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_SUMMON);
+    PushSkillFailureNotice<31>(MSI_USESKILL_FAIL_SUMMON);
     break;
   case USESKILL_FAIL_SUMMON_NONE:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_SUMMON_NONE);
+    PushSkillFailureNotice<32>(MSI_USESKILL_FAIL_SUMMON_NONE);
     break;
   case USESKILL_FAIL_IMITATION_SKILL_NONE:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_IMITATION_SKILL_NONE);
+    PushSkillFailureNotice<33>(MSI_USESKILL_FAIL_IMITATION_SKILL_NONE);
     break;
   case USESKILL_FAIL_DUPLICATE:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_DUPLICATE);
+    PushSkillFailureNotice<34>(MSI_USESKILL_FAIL_DUPLICATE);
     break;
   case USESKILL_FAIL_CONDITION:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_CONDITION);
+    PushSkillFailureNotice<35>(MSI_USESKILL_FAIL_CONDITION);
     break;
   case USESKILL_FAIL_PAINTBRUSH:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_PAINTBRUSH);
+    PushSkillFailureNotice<36>(MSI_USESKILL_FAIL_PAINTBRUSH);
     break;
   case USESKILL_FAIL_POS:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_POS);
+    PushSkillFailureNotice<37>(MSI_USESKILL_FAIL_POS);
     break;
   case USESKILL_FAIL_HELPER_SP_INSUFFICIENT:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_HELPER_SP_INSUFFICIENT);
+    PushSkillFailureNotice<38>(MSI_USESKILL_FAIL_HELPER_SP_INSUFFICIENT);
     break;
   case USESKILL_FAIL_GC_WEAPONBLOCKING:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_GC_WEAPONBLOCKING);
+    PushSkillFailureNotice<39>(MSI_USESKILL_FAIL_GC_WEAPONBLOCKING);
     break;
   case USESKILL_FAIL_NEED_WEAPON_BLOCKING:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_GC_WEAPONBLOCK_ON);
+    PushSkillFailureNotice<40>(MSI_USESKILL_FAIL_GC_WEAPONBLOCK_ON);
     break;
   case USESKILL_FAIL_GC_POISONINGWEAPON:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_GC_POISONINGWEAPON);
+    PushSkillFailureNotice<41>(MSI_USESKILL_FAIL_GC_POISONINGWEAPON);
     break;
   case USESKILL_FAIL_MADOGEAR:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_MADOGEAR);
+    PushSkillFailureNotice<42>(MSI_USESKILL_FAIL_MADOGEAR);
     break;
   case USESKILL_FAIL_CANONBALL:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_CANONBALL);
+    PushSkillFailureNotice<43>(MSI_USESKILL_FAIL_CANONBALL);
     break;
   case USESKILL_FAIL_MADOGEAR_HOVERING:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_MADOGEAR_HOVERING);
+    PushSkillFailureNotice<44>(MSI_USESKILL_FAIL_MADOGEAR_HOVERING);
     break;
   case USESKILL_FAIL_GUILLONTINE_POISON:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_GUILLONTINE_POISON);
+    PushSkillFailureNotice<45>(MSI_USESKILL_FAIL_GUILLONTINE_POISON);
     break;
   case USESKILL_FAIL_SKILLINTERVAL: {
     if (HidesUseFailureMessage(packet->skillId) || !showMessage) {
@@ -11349,25 +11217,25 @@ void CGameMode::ReceiveSkillFailure(const unsigned char* data) {
     return;
   }
   case USESKILL_FAIL_MADOGEAR_RIDE:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_MADOGEAR_RIDE);
+    PushSkillFailureNotice<46>(MSI_USESKILL_FAIL_MADOGEAR_RIDE);
     break;
   case USESKILL_FAIL_SPELLBOOK:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_SPELLBOOK);
+    PushSkillFailureNotice<47>(MSI_USESKILL_FAIL_SPELLBOOK);
     break;
   case USESKILL_FAIL_SPELLBOOK_DIFFICULT_SLEEP:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_SPELLBOOK_DIFFICULT_SLEEP);
+    PushSkillFailureNotice<48>(MSI_USESKILL_FAIL_SPELLBOOK_DIFFICULT_SLEEP);
     break;
   case USESKILL_FAIL_SPELLBOOK_PRESERVATION_POINT:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_SPELLBOOK_PRESERVATION_POINT);
+    PushSkillFailureNotice<49>(MSI_USESKILL_FAIL_SPELLBOOK_PRESERVATION_POINT);
     break;
   case USESKILL_FAIL_SPELLBOOK_READING:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_SPELLBOOK_READING);
+    PushSkillFailureNotice<50>(MSI_USESKILL_FAIL_SPELLBOOK_READING);
     break;
   case USESKILL_FAIL_CART:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_CART);
+    PushSkillFailureNotice<51>(MSI_USESKILL_FAIL_CART);
     break;
   case USESKILL_FAIL_NO_MORE_SPELL:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_NO_MORE_SPELL);
+    PushSkillFailureNotice<52>(MSI_USESKILL_FAIL_NO_MORE_SPELL);
     break;
   case USESKILL_FAIL_NEED_ITEM: {
     ITEM_INFO item;
@@ -11412,84 +11280,84 @@ void CGameMode::ReceiveSkillFailure(const unsigned char* data) {
   case USESKILL_FAIL_NEED_EQUIPPED_WEAPON_CLASS: {
     const int reason = packet->value;
     if (reason == 0x15) {
-      PushSkillFailureNotice(MSI_FAIL_NEED_EQUIPPED_GUN_GRANADE);
+      PushSkillFailureNotice<53>(MSI_FAIL_NEED_EQUIPPED_GUN_GRANADE);
       return;
     }
     if (reason == 0x11) {
-      PushSkillFailureNotice(MSI_FAIL_NEED_EQUIPPED_GUN_HANDGUN);
+      PushSkillFailureNotice<54>(MSI_FAIL_NEED_EQUIPPED_GUN_HANDGUN);
       return;
     }
     if (reason == 0x12) {
-      PushSkillFailureNotice(MSI_FAIL_NEED_EQUIPPED_GUN_RIFLE);
+      PushSkillFailureNotice<55>(MSI_FAIL_NEED_EQUIPPED_GUN_RIFLE);
       return;
     }
     if (reason == 0x14) {
-      PushSkillFailureNotice(MSI_FAIL_NEED_EQUIPPED_GUN_SHOTGUN);
+      PushSkillFailureNotice<56>(MSI_FAIL_NEED_EQUIPPED_GUN_SHOTGUN);
       return;
     }
     if (reason == 0x13) {
-      PushSkillFailureNotice(MSI_FAIL_NEED_EQUIPPED_GUN_GATLING);
+      PushSkillFailureNotice<57>(MSI_FAIL_NEED_EQUIPPED_GUN_GATLING);
       return;
     }
     if (reason == 0xB) {
-      PushSkillFailureNotice(MSI_FAIL_NEED_EQUIPPED_BOW);
+      PushSkillFailureNotice<58>(MSI_FAIL_NEED_EQUIPPED_BOW);
       return;
     }
     if (reason == 0xD || reason == 0xE) {
-      PushSkillFailureNotice(MSI_FAIL_NEED_EQUIPPED_INSTRUMENT_WHIP);
+      PushSkillFailureNotice<59>(MSI_FAIL_NEED_EQUIPPED_INSTRUMENT_WHIP);
       return;
     }
     if (reason == 4) {
-      PushSkillFailureNotice(MSI_FAIL_NEED_EQUIPPED_SPEAR);
+      PushSkillFailureNotice<60>(MSI_FAIL_NEED_EQUIPPED_SPEAR);
       return;
     }
     if (reason == 0x16) {
-      PushSkillFailureNotice(MSI_FAIL_NEED_EQUIPPED_SYURIKEN);
+      PushSkillFailureNotice<61>(MSI_FAIL_NEED_EQUIPPED_SYURIKEN);
       return;
     }
     return;
   }
   case USESKILL_FAIL_EL_SUMMON:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_EL_SUMMON);
+    PushSkillFailureNotice<62>(MSI_USESKILL_FAIL_EL_SUMMON);
     break;
   case USESKILL_FAIL_RELATIONGRADE:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_RELATIONGRADE);
+    PushSkillFailureNotice<63>(MSI_USESKILL_FAIL_RELATIONGRADE);
     break;
   case USESKILL_FAIL_STYLE_CHANGE_FIGHTER:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_STYLE_CHANGE_FIGHTER);
+    PushSkillFailureNotice<64>(MSI_USESKILL_FAIL_STYLE_CHANGE_FIGHTER);
     break;
   case USESKILL_FAIL_STYLE_CHANGE_GRAPPLER:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_STYLE_CHANGE_GRAPPLER);
+    PushSkillFailureNotice<65>(MSI_USESKILL_FAIL_STYLE_CHANGE_GRAPPLER);
     break;
   case USESKILL_FAIL_DRAGON:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_DRAGON);
+    PushSkillFailureNotice<66>(MSI_USESKILL_FAIL_DRAGON);
     break;
   case USESKILL_FAIL_NEER_WALL:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_NEER_WALL);
+    PushSkillFailureNotice<67>(MSI_USESKILL_FAIL_NEER_WALL);
     break;
   case USESKILL_FAIL_NEED_EXP_1PERCENT:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_NEED_EXP_1PERCENT);
+    PushSkillFailureNotice<68>(MSI_USESKILL_FAIL_NEED_EXP_1PERCENT);
     break;
   case USESKILL_FAIL_CHORUS_SP_INSUFFICIENT:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_CHORUS_SP_INSUFFICIENT);
+    PushSkillFailureNotice<69>(MSI_USESKILL_FAIL_CHORUS_SP_INSUFFICIENT);
     break;
   case USESKILL_FAIL_NEED_EQUIPMENT_KUNAI:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_NEED_EQUIPMENT_KUNAI);
+    PushSkillFailureNotice<70>(MSI_USESKILL_FAIL_NEED_EQUIPMENT_KUNAI);
     break;
   case USESKILL_FAIL_SIZE:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_SIZE);
+    PushSkillFailureNotice<71>(MSI_USESKILL_FAIL_SIZE);
     break;
   case USESKILL_FAIL_TOTARGET_PLAYER:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_TOTARGET_PLAYER);
+    PushSkillFailureNotice<72>(MSI_USESKILL_FAIL_TOTARGET_PLAYER);
     break;
   case USESKILL_FAIL_THERE_ARE_NPC_AROUND:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_THERE_ARE_NPC_AROUND);
+    PushSkillFailureNotice<73>(MSI_USESKILL_FAIL_THERE_ARE_NPC_AROUND);
     break;
   case USESKILL_FAIL_NEED_MORE_BULLET:
-    PushSkillFailureNotice(MSI_NEED_MORE_BULLET);
+    PushSkillFailureNotice<74>(MSI_NEED_MORE_BULLET);
     break;
   case USESKILL_FAIL_MAP:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_MAP);
+    PushSkillFailureNotice<75>(MSI_USESKILL_FAIL_MAP);
     break;
   case USESKILL_FAIL_COINS: {
     char text[256];
@@ -11503,10 +11371,10 @@ void CGameMode::ReceiveSkillFailure(const unsigned char* data) {
     return;
   }
   case USESKILL_FAIL_NEED_SUMMON_SP:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_SUMMON_SP_INSUFFICIENT);
+    PushSkillFailureNotice<76>(MSI_USESKILL_FAIL_SUMMON_SP_INSUFFICIENT);
     break;
   case USESKILL_FAIL_SAME_VEND:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_EXIST_STORE_ASSISTANT);
+    PushSkillFailureNotice<77>(MSI_USESKILL_FAIL_EXIST_STORE_ASSISTANT);
     break;
   case USESKILL_FAIL_NEED_BULLETS: {
     g_windowMgr.SendNotice(
@@ -11530,16 +11398,16 @@ void CGameMode::ReceiveSkillFailure(const unsigned char* data) {
     return;
   }
   case USESKILL_FAIL_NEED_PARTY_LEADER:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_NOT_PARTY_MASTER);
+    PushSkillFailureNotice<78>(MSI_USESKILL_FAIL_NOT_PARTY_MASTER);
     break;
   case USESKILL_FAIL_NEED_PARTNER_SP:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_ENSEMBLE_PARTYNER);
+    PushSkillFailureNotice<79>(MSI_USESKILL_FAIL_ENSEMBLE_PARTYNER);
     break;
   case USESKILL_FAIL_NEED_WEAPON:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_NEED_EQUIPPED_WEAPONE);
+    PushSkillFailureNotice<80>(MSI_USESKILL_FAIL_NEED_EQUIPPED_WEAPONE);
     break;
   case USESKILL_FAIL_NEED_ENERGY_SPHERE:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_EMPTY_SOUL_ENERGY);
+    PushSkillFailureNotice<81>(MSI_USESKILL_FAIL_EMPTY_SOUL_ENERGY);
     break;
   case USESKILL_FAIL_MAX_TRAPS: {
     g_windowMgr.SendNotice(
@@ -11549,10 +11417,10 @@ void CGameMode::ReceiveSkillFailure(const unsigned char* data) {
     return;
   }
   case USESKILL_FAIL_NEED_MAGIC_SPELLBOOK:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_SPELLBOOK_NONE);
+    PushSkillFailureNotice<82>(MSI_USESKILL_FAIL_SPELLBOOK_NONE);
     break;
   case USESKILL_FAIL_AP_INSUFFICIENT:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_AP_INSUFFICIENT);
+    PushSkillFailureNotice<83>(MSI_USESKILL_FAIL_AP_INSUFFICIENT);
     break;
   case USESKILL_FAIL_NEED_SERVANT_WEAPON: {
     g_windowMgr.SendNotice(
@@ -11562,50 +11430,50 @@ void CGameMode::ReceiveSkillFailure(const unsigned char* data) {
     return;
   }
   case USESKILL_FAIL_NEED_TWINKLING_GALAXY:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_NEED_TWINKLING_GALAXY_AREA);
+    PushSkillFailureNotice<84>(MSI_USESKILL_FAIL_NEED_TWINKLING_GALAXY_AREA);
     break;
   case USESKILL_FAIL_NEED_SOUL_ENGERY:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_NEED_SOULCOLLECT);
+    PushSkillFailureNotice<85>(MSI_USESKILL_FAIL_NEED_SOULCOLLECT);
     break;
   case USESKILL_FAIL_NEED_AMULET:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_NEED_CHARMS);
+    PushSkillFailureNotice<86>(MSI_USESKILL_FAIL_NEED_CHARMS);
     break;
   case USESKILL_FAIL_NEED_GATLING_SHOTGUT:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_NEED_GATLING_OR_SHOTGUN);
+    PushSkillFailureNotice<87>(MSI_USESKILL_FAIL_NEED_GATLING_OR_SHOTGUN);
     break;
   case USESKILL_FAIL_NEED_RIFLE_REVOLVER:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_NEED_RIFLE_OR_HANDGUN);
+    PushSkillFailureNotice<88>(MSI_USESKILL_FAIL_NEED_RIFLE_OR_HANDGUN);
     break;
   case USESKILL_FAIL_NEED_GLAUNCHER_RIFLE:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_NEED_GRANADE_OR_RIFLE);
+    PushSkillFailureNotice<89>(MSI_USESKILL_FAIL_NEED_GRANADE_OR_RIFLE);
     break;
   case USESKILL_FAIL_NEED_GATLING_REVOLVER:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_NEED_GATLING_OR_HANDGUN);
+    PushSkillFailureNotice<90>(MSI_USESKILL_FAIL_NEED_GATLING_OR_HANDGUN);
     break;
   case USESKILL_FAIL_NEED_SHOTGUN_GLAUNCHER:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_NEED_SHOTGUN_OR_GRANADE);
+    PushSkillFailureNotice<91>(MSI_USESKILL_FAIL_NEED_SHOTGUN_OR_GRANADE);
     break;
   case USESKILL_FAIL_NEED_SHIELD:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_NEED_SHIELD_WEAPON);
+    PushSkillFailureNotice<92>(MSI_USESKILL_FAIL_NEED_SHIELD_WEAPON);
     break;
   case USESKILL_FAIL_TARGET_SHADOW_SPACE:
-    PushSkillFailureNotice(MSI_FAIL_NO_SPACE_BEHIND_THE_TARGET);
+    PushSkillFailureNotice<93>(MSI_FAIL_NO_SPACE_BEHIND_THE_TARGET);
     break;
   case USESKILL_FAIL_CALLHOMUN_INVALID_JOBTYPE:
-    PushSkillFailureNotice(MSI_FAIL_CALLHOMUN_INVALID_JOBTYPE);
+    PushSkillFailureNotice<94>(MSI_FAIL_CALLHOMUN_INVALID_JOBTYPE);
     break;
   case USESKILL_FAIL_CALLHOMUN_OVER_100LEVEL:
-    PushSkillFailureNotice(MSI_FAIL_CALLHOMUN_OVER_100LEVEL);
+    PushSkillFailureNotice<95>(MSI_FAIL_CALLHOMUN_OVER_100LEVEL);
     break;
   case USESKILL_FAIL_STRIPSHADOW_TO_MADO:
-    PushSkillFailureNotice(MSI_FAIL_STRIPSHADOW_TO_MADO_NOTICE);
+    PushSkillFailureNotice<96>(MSI_FAIL_STRIPSHADOW_TO_MADO_NOTICE);
     break;
   case USESKILL_FAIL_NEED_SHOTGUN_GATLING_GLAUNCHER:
-    PushSkillFailureNotice(MSI_USESKILL_FAIL_NEED_SHOTGUN_OR_GATLING_OR_GRANADE);
+    PushSkillFailureNotice<97>(MSI_USESKILL_FAIL_NEED_SHOTGUN_OR_GATLING_OR_GRANADE);
     break;
   case USESKILL_FAIL_UNKNOWN_116:
   case USESKILL_FAIL_UNKNOWN_117:
-    PushSkillFailureNotice(packet->value == 0 ? static_cast<int>(MSI_USESKILL_FAIL_COMMON_MESSAGE) : packet->value);
+    PushSkillFailureNotice<98>(packet->value == 0 ? static_cast<int>(MSI_USESKILL_FAIL_COMMON_MESSAGE) : packet->value);
     break;
   default:
     return;
@@ -13359,12 +13227,12 @@ void CGameMode::NotifySkillCasting(
   std::uint32_t sourceAid, std::uint32_t targetAid, std::uint16_t x, std::uint16_t y, std::uint16_t skillId, int property, std::uint32_t delay,
   unsigned char silent, int
 ) {
-  CGameActor* source = static_cast<CGameActor*>(this->scene->GetGameActorByAidIncludeMe(sourceAid));
+  CGameActor* source = this->scene->GetGameActorByAidIncludeMe(sourceAid);
   if (!source) {
     return;
   }
 
-  CGameActor* target = static_cast<CGameActor*>(this->scene->GetGameActorByAidIncludeMe(targetAid));
+  CGameActor* target = this->scene->GetGameActorByAidIncludeMe(targetAid);
   NoticeSkillUse(source, target, skillId, silent);
 
   if (delay == 0 && skillId == RL_FALLEN_ANGEL) {
@@ -13457,12 +13325,12 @@ void CGameMode::ReceiveExpChange(const unsigned char* packet) {
     }
     exp = p->value;
     g_session.InvalidateWindowFrames();
-    static_cast<UIINT64BarGraph*>(g_windowMgr.basicInfoWnd->baseExpBar)->SetValues(exp, nextExp);
+    g_windowMgr.basicInfoWnd->baseExpBar->SetValues(exp, nextExp);
     break;
   case SP_JOBEXP:
     jobExp = p->value;
     g_session.InvalidateWindowFrames();
-    static_cast<UIINT64BarGraph*>(g_windowMgr.basicInfoWnd->jobExpBar)->SetValues(jobExp, nextJobExp);
+    g_windowMgr.basicInfoWnd->jobExpBar->SetValues(jobExp, nextJobExp);
     break;
   case SP_ZENY:
     if (this->isWaitingCancelExchangeItem) {
@@ -13476,12 +13344,12 @@ void CGameMode::ReceiveExpChange(const unsigned char* packet) {
   case SP_NEXTBASEEXP:
     nextExp = p->value;
     g_session.InvalidateWindowFrames();
-    static_cast<UIINT64BarGraph*>(g_windowMgr.basicInfoWnd->baseExpBar)->SetValues(exp, nextExp);
+    g_windowMgr.basicInfoWnd->baseExpBar->SetValues(exp, nextExp);
     break;
   case SP_NEXTJOBEXP:
     nextJobExp = p->value;
     g_session.InvalidateWindowFrames();
-    static_cast<UIINT64BarGraph*>(g_windowMgr.basicInfoWnd->jobExpBar)->SetValues(jobExp, nextJobExp);
+    g_windowMgr.basicInfoWnd->jobExpBar->SetValues(jobExp, nextJobExp);
     break;
   }
 }
@@ -14338,7 +14206,7 @@ static_assert(sizeof(ActorTypedEntryPacket) == 0x37);
 static_assert(sizeof(NpcStandEntryPacket) == 0x2C);
 
 // INLINED
-static __forceinline bool IsMonsterOrCompanionJob(short job) {
+static inline bool IsMonsterOrCompanionJob(short job) {
   const int id = job;
   return (JT_MON_BEGIN < job && JT_MONSTER_LAST > job) ||
          static_cast<std::uint16_t>(job - JT_EXTENDED_JOB_NAME_START) <= JT_EXTENDED_JOB_NAME_END - JT_EXTENDED_JOB_NAME_START - 1 ||
@@ -17783,29 +17651,30 @@ void CGameMode::ReceivePartyMemberList(const unsigned char* data) {
   g_session.partyName = partyName;
 
   const int length = packet->length;
-  if (length != sizeof(PartyMemberListHeader)) {
-    const int count = (length - static_cast<int>(sizeof(PartyMemberListHeader))) / static_cast<int>(sizeof(PartyMemberListEntry));
-    for (int index = 0; index < count; ++index) {
-      const PartyMemberListEntry entry = reinterpret_cast<const PartyMemberListEntry*>(packet + 1)[index];
-      char name[25];
-      name[24] = '\0';
-      std::memcpy(name, entry.name, sizeof(entry.name));
-      char map[17];
-      map[16] = '\0';
-      std::memcpy(map, entry.mapName, sizeof(entry.mapName));
-      MessengerMember member;
-      member.accountId = entry.accountId;
-      member.name = name;
-      member.map = map;
-      member.leader = entry.leader;
-      member.offline = entry.offline;
-      g_session.AddPartyMember(member);
-      if (member.accountId == g_session.m_aid && member.leader == 0) {
-        g_session.partyLeader = 1;
-      }
-    }
-    g_session.RefreshPartyWindows();
+  if (length == sizeof(PartyMemberListHeader)) {
+    return;
   }
+  const int count = (length - static_cast<int>(sizeof(PartyMemberListHeader))) / static_cast<int>(sizeof(PartyMemberListEntry));
+  for (int index = 0; index < count; ++index) {
+    const PartyMemberListEntry entry = reinterpret_cast<const PartyMemberListEntry*>(packet + 1)[index];
+    char name[25];
+    name[24] = '\0';
+    std::memcpy(name, entry.name, sizeof(entry.name));
+    char map[17];
+    map[16] = '\0';
+    std::memcpy(map, entry.mapName, sizeof(entry.mapName));
+    MessengerMember member;
+    member.accountId = entry.accountId;
+    member.name = name;
+    member.map = map;
+    member.leader = entry.leader;
+    member.offline = entry.offline;
+    g_session.AddPartyMember(member);
+    if (member.accountId == g_session.m_aid && member.leader == 0) {
+      g_session.partyLeader = 1;
+    }
+  }
+  g_session.RefreshPartyWindows();
 }
 
 // OFFSET: 0x00D5EEF0
@@ -17995,16 +17864,16 @@ void LaunchSkillActorEffect(CGameActor* actor, short x, short y, std::uint16_t s
     break;
   case NC_ARMSCANNON: {
     float angle = g_modeMgr.GetGameMode()->CameraDesiredYaw() + actor->render.angle;
-    if (angle >= g_fullCircleAngle) {
-      angle -= g_fullCircleAngle;
+    if (angle >= 360.0f) {
+      angle -= 360.0f;
     }
 
     int id;
-    if (angle > 0.0f && angle < g_cameraYawOffset) {
+    if (angle > 0.0f && angle < 90.0f) {
       id = EF_NEW_ARMSCANNON_05_UP;
-    } else if (angle >= g_cameraYawOffset && angle < g_angleDivisor) {
+    } else if (angle >= 90.0f && angle < 180.0f) {
       id = EF_NEW_ARMSCANNON_01_UP;
-    } else if (angle >= g_angleDivisor && angle < 270.0f) {
+    } else if (angle >= 180.0f && angle < 270.0f) {
       id = EF_NEW_ARMSCANNON_11_UP;
     } else {
       id = EF_NEW_ARMSCANNON_07_UP;
@@ -19371,7 +19240,7 @@ void CGameMode::ReceiveSkillUse(std::uint16_t skillId, int level, std::uint32_t 
       }
       for (int i = 0; i < 4; ++i) {
         vector3d position = target->placement.position;
-        position.z -= g_fireflyModeFive;
+        position.z -= 5.0f;
         if (i == 0) {
           position.x += static_cast<float>(RandomScatterOffset());
           position.z += static_cast<float>(RandomScatterOffset());
@@ -19414,7 +19283,7 @@ void CGameMode::ReceiveSkillUse(std::uint16_t skillId, int level, std::uint32_t 
       }
       for (int i = 0; i < 4; ++i) {
         vector3d position = target->placement.position;
-        position.z -= g_fireflyModeFive;
+        position.z -= 5.0f;
         if (i == 0) {
           position.x += static_cast<float>(RandomScatterOffset());
           position.z += static_cast<float>(RandomScatterOffset());
@@ -19457,7 +19326,7 @@ void CGameMode::ReceiveSkillUse(std::uint16_t skillId, int level, std::uint32_t 
       }
       for (int i = 0; i < 4; ++i) {
         vector3d position = target->placement.position;
-        position.z -= g_fireflyModeFive;
+        position.z -= 5.0f;
         if (i == 0) {
           position.x += static_cast<float>(RandomScatterOffset());
           position.z += static_cast<float>(RandomScatterOffset());
@@ -19500,7 +19369,7 @@ void CGameMode::ReceiveSkillUse(std::uint16_t skillId, int level, std::uint32_t 
       }
       for (int i = 0; i < 4; ++i) {
         vector3d position = target->placement.position;
-        position.z -= g_fireflyModeFive;
+        position.z -= 5.0f;
         if (i == 0) {
           position.x += static_cast<float>(RandomScatterOffset());
           position.z += static_cast<float>(RandomScatterOffset());
@@ -19750,12 +19619,12 @@ void CGameMode::ReceiveSkillUse(std::uint16_t skillId, int level, std::uint32_t 
   case RK_WINDCUTTER:
     if (source != nullptr) {
       float angle = g_modeMgr.GetGameMode()->CameraDesiredYaw() + source->render.angle;
-      if (angle >= g_fullCircleAngle) {
-        angle -= g_fullCircleAngle;
+      if (angle >= 360.0f) {
+        angle -= 360.0f;
       }
       int effectId;
-      if ((angle > 0.0f && angle < g_cameraYawOffset) ||
-          (!(angle >= g_cameraYawOffset && angle < g_angleDivisor) && angle >= g_angleDivisor && angle < 270.0f)) {
+      if ((angle > 0.0f && angle < 90.0f) ||
+          (!(angle >= 90.0f && angle < 180.0f) && angle >= 180.0f && angle < 270.0f)) {
         effectId = EF_NEW_WINDCUTTER_BOTTOM_05;
       } else {
         effectId = EF_NEW_WINDCUTTER_BOTTOM_01;
@@ -21116,7 +20985,7 @@ void CGameMode::ReceiveSkillUse(std::uint16_t skillId, int level, std::uint32_t 
       vector3d position = source->placement.position;
       float scale = 1.0f;
       if (effectLevel == 1 || effectLevel == 2) {
-        scale = g_depthAverageHalf;
+        scale = 0.5f;
       } else if (effectLevel == 3 || effectLevel == 4) {
         scale = 0.7f;
       } else if (effectLevel == 5) {
@@ -24190,11 +24059,13 @@ void CGameMode::ReceivePlayerMessage82(const unsigned char* packet) {
 // OFFSET: 0x00D3D340
 // FUNCTION: fn_48644
 void CGameMode::ReceiveProgressCancel(const unsigned char* data) {
-  if (CPlayer* player = this->scene->player) {
-    player->SendMsg(nullptr, AM_DELETE_SKILL_RECHARGEGAGE, 0, 0, 0, 0, 0, 0);
-    if (player->render.state == ST_BEGIN_SKILL) {
-      player->SetState(ST_STAND, 1);
-    }
+  CPlayer* player = this->scene->player;
+  if (player == nullptr) {
+    return;
+  }
+  player->SendMsg(nullptr, AM_DELETE_SKILL_RECHARGEGAGE, 0, 0, 0, 0, 0, 0);
+  if (player->render.state == ST_BEGIN_SKILL) {
+    player->SetState(ST_STAND, 1);
   }
 }
 
@@ -24319,15 +24190,17 @@ void CGameMode::ReceiveBattlefieldCampInfo(const unsigned char* data) {
     g_session.playerTeam = packet->camp;
     return;
   }
-  if (CGameActor *actor = static_cast<CGameActor *>(this->scene->GetGameActorByAID(packet->aid))) {
-    const unsigned char team = packet->camp;
-    actor->render.battleTeam = team;
-    if (team != g_session.playerTeam) {
-      OpenWordDisplay(actor);
-    } else if (actor->actorTitleWindow) {
-      g_windowMgr.Schedule(actor->actorTitleWindow);
-      actor->actorTitleWindow = nullptr;
-    }
+  CGameActor *actor = static_cast<CGameActor *>(this->scene->GetGameActorByAID(packet->aid));
+  if (actor == nullptr) {
+    return;
+  }
+  const unsigned char team = packet->camp;
+  actor->render.battleTeam = team;
+  if (team != g_session.playerTeam) {
+    OpenWordDisplay(actor);
+  } else if (actor->actorTitleWindow) {
+    g_windowMgr.Schedule(actor->actorTitleWindow);
+    actor->actorTitleWindow = nullptr;
   }
 }
 
@@ -25079,14 +24952,15 @@ void CGameMode::ReceiveInventoryNormalListOld(const unsigned char* data) {
   const NormalItemRecord *records = reinterpret_cast<const NormalItemRecord*>(packet + 1);
   for (int i = 0; i < count; ++i) {
     ITEM_INFO item;
-    item.itemType = records[i].type;
+    const auto& record = records[i];
+    item.itemType = record.type;
     item.location = 0;
-    item.itemIndex = records[i].index;
-    item.wearLocation = records[i].wearState;
-    item.quantity = records[i].amount;
+    item.itemIndex = record.index;
+    item.wearLocation = record.wearState;
+    item.quantity = record.amount;
     std::memset(item.cards, 0, sizeof(item.cards));
-    item.SetItemId(records[i].itemId);
-    item.identified = records[i].identified;
+    item.SetItemId(record.itemId);
+    item.identified = record.identified;
     item.damaged = 0;
     item.refiningLevel = 0;
     g_session.UpdateInventoryItem(item, 0);
@@ -25224,11 +25098,12 @@ void CGameMode::ReceiveOpenStoreAck2(unsigned char result) {
 void CGameMode::ReceiveActorNameAck(const unsigned char* data) {
   const ActorNamePacket *packet = reinterpret_cast<const ActorNamePacket *>(data);
   this->nameCard.SetName(packet->aid, std::string(packet->name, packet->name + 24).c_str());
-  if (packet->aid == g_session.petGid) {
-    sprintf(g_session.petName, packet->name);
-    if (UIPetInfoWnd *window = g_windowMgr.petInfoWnd) {
-      window->nameEdit->SetText(packet->name);
-    }
+  if (packet->aid != g_session.petGid) {
+    return;
+  }
+  sprintf(g_session.petName, packet->name);
+  if (UIPetInfoWnd *window = g_windowMgr.petInfoWnd) {
+    window->nameEdit->SetText(packet->name);
   }
 }
 
@@ -25466,16 +25341,17 @@ void CGameMode::ReceiveGuildEmblemImage(const unsigned char* data) {
     reinterpret_cast<const unsigned char*>(packet + 1), packet->length - static_cast<int>(sizeof(PACKET_ZC_GUILD_EMBLEM_IMG)), packet->guildId,
     packet->emblemVersion
   );
-  if (g_guildInfo.m_guildId == packet->guildId) {
-    this->scene->player->SetGuildInfo(packet->guildId, packet->emblemVersion);
-    if (g_windowMgr.guildInfoManageWnd) {
-      g_windowMgr.guildInfoManageWnd->SendMsg(nullptr, UM_REFRESH, 0, 0, 0, 0);
-    }
+  if (g_guildInfo.m_guildId != packet->guildId) {
+    return;
+  }
+  this->scene->player->SetGuildInfo(packet->guildId, packet->emblemVersion);
+  if (g_windowMgr.guildInfoManageWnd) {
+    g_windowMgr.guildInfoManageWnd->SendMsg(nullptr, UM_REFRESH, 0, 0, 0, 0);
   }
 }
 
 // INLINED
-static __forceinline EquipmentProperties::CEquipmentWearable* FindEquippedProperty(EquipmentProperties::CEquipmentPropertiesMgr* manager, int location) {
+static inline EquipmentProperties::CEquipmentWearable* FindEquippedProperty(EquipmentProperties::CEquipmentPropertiesMgr* manager, int location) {
   return manager->FindProperty1(GetEquipLocationIndex(location));
 }
 
@@ -25483,10 +25359,9 @@ static __forceinline EquipmentProperties::CEquipmentWearable* FindEquippedProper
 // FUNCTION: fn_48426
 void CGameMode::ReceiveEquipArrow(const unsigned char* data) {
   const auto* packet = reinterpret_cast<const PACKET_ZC_EQUIP_ARROW*>(data);
-  if (0 == packet->index && 0 != g_session.equippedArrowIndex) {
-    if (FindEquippedProperty(EquipmentProperties::CEquipmentPropertiesMgr::GetInstance(), EQP_AMMO)) {
-      EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->UnequipWearable(EQP_AMMO);
-    }
+  if (0 == packet->index && 0 != g_session.equippedArrowIndex &&
+      FindEquippedProperty(EquipmentProperties::CEquipmentPropertiesMgr::GetInstance(), EQP_AMMO)) {
+    EquipmentProperties::CEquipmentPropertiesMgr::GetInstance()->UnequipWearable(EQP_AMMO);
   }
   g_session.SetEquippedArrowIndex(packet->index);
   this->waitingWearEquipAck = timeGetTime() - 2000;
@@ -25699,21 +25574,22 @@ void CGameMode::ReceiveAcceptEnterPosition(const unsigned char* data) {
   g_modeMgr.Switch(1, mapName);
   GetRagConnection().SetBlock(0);
 
-  if (g_pingLogEnabled) {
-    FILE *file = fopen("PingLog.txt", "at");
-    if (file) {
-      __time32_t now;
-      _time32(&now);
-      fprintf(file, "\n");
-      fprintf(file, "server:%s\n", g_session.m_worldName.c_str());
-      fprintf(file, "ip:%s\n", g_zoneServerEndpoint.address);
-      fprintf(file, "map:%s.gat\n", g_session.m_navigationPlayerMap);
-      fprintf(file, "time:%s\n\n", _ctime32(&now));
-      fclose(file);
-    }
-    g_pingLogTicks.clear();
-    g_pingLogFirstTick = 0;
+  if (!g_pingLogEnabled) {
+    return;
   }
+  FILE *file = fopen("PingLog.txt", "at");
+  if (file) {
+    __time32_t now;
+    _time32(&now);
+    fprintf(file, "\n");
+    fprintf(file, "server:%s\n", g_session.m_worldName.c_str());
+    fprintf(file, "ip:%s\n", g_zoneServerEndpoint.address);
+    fprintf(file, "map:%s.gat\n", g_session.m_navigationPlayerMap);
+    fprintf(file, "time:%s\n\n", _ctime32(&now));
+    fclose(file);
+  }
+  g_pingLogTicks.clear();
+  g_pingLogFirstTick = 0;
 }
 
 // OFFSET: 0x00D1BC30
@@ -25997,15 +25873,16 @@ void CGameMode::ReceiveRestartAck(const unsigned char* data) {
 // FUNCTION: fn_51060
 void CGameMode::ReceiveCashShopOpen2(const unsigned char* data) {
   const auto* packet = reinterpret_cast<const PACKET_ZC_SE_CASHSHOP_OPEN2*>(data);
-  if (!g_windowMgr.CloseWindow(WID_CASHSHOP_WND)) {
-    if (UIWindow *window = g_windowMgr.EnsureWindow(WID_CASHSHOP_WND)) {
-      window->SendMsg(nullptr, UM_SET_CASHSHOP_BALANCE, packet->cashPoints, packet->kafraPoints,
-                      0, 0);
-    } else {
-      std::int16_t request[1];
-      request[0] = ID_CZ_SE_CASHSHOP_OPEN;
-      GetRagConnection().Send(GetRagConnection().GetPacketSize(request[0]), request);
-    }
+  if (g_windowMgr.CloseWindow(WID_CASHSHOP_WND)) {
+    return;
+  }
+  if (UIWindow *window = g_windowMgr.EnsureWindow(WID_CASHSHOP_WND)) {
+    window->SendMsg(nullptr, UM_SET_CASHSHOP_BALANCE, packet->cashPoints, packet->kafraPoints,
+                    0, 0);
+  } else {
+    std::int16_t request[1];
+    request[0] = ID_CZ_SE_CASHSHOP_OPEN;
+    GetRagConnection().Send(GetRagConnection().GetPacketSize(request[0]), request);
   }
 }
 
@@ -30256,18 +30133,20 @@ void CGameMode::ReceiveActorHonor(const unsigned char* data) {
 // FUNCTION: fn_51396
 void CGameMode::ReceiveActorSkillUpdate(const unsigned char* data) {
   const auto* packet = reinterpret_cast<const DispelPacket*>(data);
-  if (CGameActor *skill = static_cast<CGameActor *>(this->scene->GetSkillByAID(packet->aid))) {
-    if (skill->GetEffectiveJob(-1) > JT_TRAP && skill->GetEffectiveJob(-1) <= JT_TRAP_TALKIEBOX) {
-      skill->SendMsg(nullptr, AM_SKILL_UPDATE, 0, 0, 0, 0, 0, 0);
-    }
-    switch (skill->GetEffectiveJob(-1)) {
-    case UNT_DEEPBLINDTRAP:
-    case UNT_SOLIDTRAP:
-    case UNT_SWIFTTRAP:
-    case UNT_FLAMETRAP:
-      skill->SendMsg(nullptr, AM_SKILL_UPDATE, 0, 0, 0, 0, 0, 0);
-      break;
-    }
+  CGameActor *skill = static_cast<CGameActor *>(this->scene->GetSkillByAID(packet->aid));
+  if (skill == nullptr) {
+    return;
+  }
+  if (skill->GetEffectiveJob(-1) > JT_TRAP && skill->GetEffectiveJob(-1) <= JT_TRAP_TALKIEBOX) {
+    skill->SendMsg(nullptr, AM_SKILL_UPDATE, 0, 0, 0, 0, 0, 0);
+  }
+  switch (skill->GetEffectiveJob(-1)) {
+  case UNT_DEEPBLINDTRAP:
+  case UNT_SOLIDTRAP:
+  case UNT_SWIFTTRAP:
+  case UNT_FLAMETRAP:
+    skill->SendMsg(nullptr, AM_SKILL_UPDATE, 0, 0, 0, 0, 0, 0);
+    break;
   }
 }
 
@@ -30290,12 +30169,14 @@ void CGameMode::ReceiveSkillSelectRequest(const unsigned char* data) {
   if (count == 0) {
     return;
   }
-  if (UIWindow* window = g_windowMgr.EnsureWindow(WID_SPELLLISTWND)) {
-    window->SendMsg(nullptr, UM_SETCHOOSE, packet->why, 0, 0, 0);
-    const std::uint16_t* skills = reinterpret_cast<const std::uint16_t*>(packet + 1);
-    for (; count; --count, ++skills) {
-      window->SendMsg(nullptr, UM_ADDITEM, *skills, 0, 0, 0);
-    }
+  UIWindow* window = g_windowMgr.EnsureWindow(WID_SPELLLISTWND);
+  if (window == nullptr) {
+    return;
+  }
+  window->SendMsg(nullptr, UM_SETCHOOSE, packet->why, 0, 0, 0);
+  const std::uint16_t* skills = reinterpret_cast<const std::uint16_t*>(packet + 1);
+  for (; count; --count, ++skills) {
+    window->SendMsg(nullptr, UM_ADDITEM, *skills, 0, 0, 0);
   }
 }
 
@@ -30391,7 +30272,7 @@ void CGameMode::ReceiveActorHighJump(const unsigned char* data) {
     CPlayer* player = this->scene->player;
     player->damageDest = {position.x, position.z};
     this->scene->player->placement.position = position;
-  } else if (CGameActor* actor = static_cast<CGameActor*>(this->scene->GetGameActorByAID(packet->aid))) {
+  } else if (CGameActor* actor = this->scene->GetGameActorByAID(packet->aid)) {
     actor->damageDest = {position.x, position.z};
     actor->placement.position = position;
   }

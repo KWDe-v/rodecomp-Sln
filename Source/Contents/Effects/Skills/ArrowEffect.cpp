@@ -7,7 +7,6 @@
 #include "Resource/ResourceMgr.h"
 #include "Resource/Sprites/ActionResource.h"
 #include "Utility/Math/AffineMatrix.h"
-#include "Render/Projection/RenderProjection.h"
 
 #include <windows.h>
 #include <timeapi.h>
@@ -30,9 +29,7 @@ void CArrowEffect::Reset() {
   this->render.animation = 0;
   this->startPos = this->placement.position;
   this->startFrame = 0.0f;
-  this->velocity.x = 0.0f;
-  this->velocity.y = 0.0f;
-  this->velocity.z = 0.0f;
+  this->velocity = vector3d{};
   this->render.curMotion = 0;
   this->frameCount = 0;
 }
@@ -60,7 +57,7 @@ __declspec(safebuffers) bool CArrowEffect::OnProcess() {
       target = this->targetPos;
     }
 
-    target.y -= g_projectionDepthOffset;
+    target.y -= 10.0f;
     vector3d delta{target.x - this->placement.position.x, target.y - this->placement.position.y, target.z - this->placement.position.z};
     this->velocity.x = delta.x;
     this->velocity.y = delta.y;

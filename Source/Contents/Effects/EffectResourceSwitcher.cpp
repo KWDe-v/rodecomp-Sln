@@ -166,16 +166,7 @@ void EffectResourceSwitcher::OnProcess() {
     return;
   }
 
-  CEZ2STREffectEx* previous = this->effect;
-  this->sourceName = this->targetName;
-  this->targetName = "";
-  CEffectMgr* effectMgr = g_effectMgr;
-  this->effect =
-    static_cast<CEZ2STREffectEx*>(effectMgr->Spawn(0, CEZ2STREffectMgr::GetInstance()->EffectId(this->sourceName), this->spawnPosition, 0, -1, 0, 0));
-  this->active = 0;
-  if (previous) {
-    previous->EndLoop(0);
-  }
+  this->Switch();
 }
 
 // OFFSET: 0x005A2430
@@ -286,7 +277,7 @@ void EffectResourceSwitcher::Switch() {
 void CEZ2STREffectEx::Open() {
   CEZ2STREffectMgr* manager = CEZ2STREffectMgr::s_instance;
   if (!manager) {
-    manager = new (std::nothrow) CEZ2STREffectMgr;
+    manager = []() { return new (std::nothrow) CEZ2STREffectMgr; }();
     CEZ2STREffectMgr::s_instance = manager;
   }
 
@@ -446,9 +437,9 @@ void CEZ2STREffectEx::Render() {
   }
 
   if (this->alternateRender) {
-    static_cast<CEZ2STRParticle*>(this->emitter)->DrawGround(g_modeMgr.GetGameMode()->camera->frame.view);
+    this->emitter->DrawGround(g_modeMgr.GetGameMode()->camera->frame.view);
   } else {
-    static_cast<CEZ2STRParticle*>(this->emitter)->DrawScreen(g_modeMgr.GetGameMode()->camera->frame.view);
+    this->emitter->DrawScreen(g_modeMgr.GetGameMode()->camera->frame.view);
   }
 }
 

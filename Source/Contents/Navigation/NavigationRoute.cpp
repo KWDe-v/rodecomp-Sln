@@ -149,24 +149,10 @@ bool CNavigationManager::IsCurrentTarget(const char* name) const {
     return false;
   }
 
-  void* object = this->currentTarget.object;
-  if (object == nullptr) {
+  const CNaviInfo* info = this->GetTargetMap(this->currentTarget);
+  if (info == nullptr) {
     return false;
   }
-
-  const int type = this->currentTarget.type;
-  if (type != NAVIGATION_TARGET_CELL && type != NAVIGATION_TARGET_MAP) {
-    if (type != NAVIGATION_TARGET_NPC && type != NAVIGATION_TARGET_MOB && type != NAVIGATION_TARGET_ROUTE_NODE) {
-      return false;
-    }
-
-    object = static_cast<CNavi_Object*>(object)->GetInfo();
-    if (object == nullptr) {
-      return false;
-    }
-  }
-
-  const CNaviInfo* info = static_cast<CNaviInfo*>(object);
   if (std::strcmp(info->GetName(), name) == 0) {
     return true;
   }
@@ -985,15 +971,17 @@ void CNavigationManager::ResetCurrentTarget() {
 // OFFSET: 0x00B94E90
 // FUNCTION: fn_19570
 void CNavigationManager::CheckArrival(int cellX, int cellY) {
-  if (this->viewMode == NAVIGATION_VIEW_ROUTE) {
-    if (g_windowMgr.navigationWnd != nullptr) {
-      g_windowMgr.navigationWnd->Invalidate();
-    }
-    if (this->routeFlag) {
-      const std::pair<int, int> cell = this->data.GetCell();
-      if (std::abs(cell.first - cellX) <= 5 && std::abs(cell.second - cellY) <= 5) {
-        this->CancelRoute();
-      }
+  if (this->viewMode != NAVIGATION_VIEW_ROUTE) {
+    return;
+  }
+
+  if (g_windowMgr.navigationWnd != nullptr) {
+    g_windowMgr.navigationWnd->Invalidate();
+  }
+  if (this->routeFlag) {
+    const std::pair<int, int> cell = this->data.GetCell();
+    if (std::abs(cell.first - cellX) <= 5 && std::abs(cell.second - cellY) <= 5) {
+      this->CancelRoute();
     }
   }
 }
@@ -1570,8 +1558,9 @@ void CNavigationManager::DrawRoute(const float* matrix) {
   const int blink = static_cast<int>(timeGetTime() % 1000 / 100);
 
   for (unsigned index = 0; index < this->movementRoute.points.size() - 1; index += 2) {
-    const int x = this->movementRoute.points[index].x;
-    const int y = this->movementRoute.points[index].y;
+    const PathCell& point = this->movementRoute.points[index];
+    const int x = point.x;
+    const int y = point.y;
     if (minX < x && maxX > x && minY < y && maxY > y) {
       ++visible;
       CTexture* texture = g_texMgr.Load(this->labels[this->movementRoute.points[index + 1].metadata].c_str(), 0, false, true, false);
@@ -1695,7 +1684,7 @@ void CNavigationManager::RequestPrivateAirship(std::string mapName, int itemId) 
 
 // OFFSET: 0x00B97DD0
 // FUNCTION: fn_51527
-__forceinline std::pair<int, int> CNavigationManager::MapCellToView(CNaviInfo* info, int cellX, int cellY, float size) const {
+std::pair<int, int> CNavigationManager::MapCellToView(CNaviInfo* info, int cellX, int cellY, float size) const {
   std::pair<int, int> view(-1, -1);
   if (info == nullptr) {
     return view;
@@ -2267,7 +2256,7 @@ std::vector<char> CNavigationManager::WriteStates() {
     reinterpret_cast<NaviStateDataRecord*>(buffer.data() + offset)->y = it->cell.second;
     const int length = static_cast<int>(it->name.size());
     reinterpret_cast<NaviStateDataRecord*>(buffer.data() + offset)->nameLength = length;
-    offset += 0x20;
+    offset += sizeof(NaviStateDataRecord);
     if (length > 0) {
       std::memcpy(buffer.data() + offset, it->name.c_str(), length);
       offset += length;
@@ -2651,12 +2640,48 @@ bool CNavigationManager::LoadTargetPreview() {
       if (targetType == NAVIGATION_TARGET_NPC || targetType == NAVIGATION_TARGET_ROUTE_NODE || targetType == NAVIGATION_TARGET_CELL) {
         if (targetType == NAVIGATION_TARGET_NPC || targetType == NAVIGATION_TARGET_ROUTE_NODE) {
           CNavi_Object* target = static_cast<CNavi_Object*>(this->currentTarget.object);
-          this->previewCell = this->MapCellToView(target->GetInfo(), target->GetCell().first, target->GetCell().second, 126.0f);
+          this->previewCell = [&, this](CNaviInfo* info, int cellX, int cellY, float size) {
+  std::pair<int, int> view(-1, -1);
+  if (info == nullptr) {
+    return view;
+  }
+
+  int offsetX;
+  int offsetY;
+  const float scale = this->FitToSquare(&offsetX, &offsetY, info->GetCellX(), info->GetCellY(), size);
+  view.first = static_cast<int>(cellX * scale + offsetX);
+  view.second = static_cast<int>(static_cast<int>(size) - (cellY * scale + offsetY));
+  return view;
+}(target->GetInfo(), target->GetCell().first, target->GetCell().second, 126.0f);
         } else if (this->currentTarget.cell.first < 0) {
-          this->previewCell = this->MapCellToView(this->data.GetInfo(), this->data.GetCell().first, this->data.GetCell().second, 126.0f);
+          this->previewCell = [&, this](CNaviInfo* info, int cellX, int cellY, float size) {
+  std::pair<int, int> view(-1, -1);
+  if (info == nullptr) {
+    return view;
+  }
+
+  int offsetX;
+  int offsetY;
+  const float scale = this->FitToSquare(&offsetX, &offsetY, info->GetCellX(), info->GetCellY(), size);
+  view.first = static_cast<int>(cellX * scale + offsetX);
+  view.second = static_cast<int>(static_cast<int>(size) - (cellY * scale + offsetY));
+  return view;
+}(this->data.GetInfo(), this->data.GetCell().first, this->data.GetCell().second, 126.0f);
         } else {
           this->previewCell =
-            this->MapCellToView(static_cast<CNaviInfo*>(this->currentTarget.object), this->currentTarget.cell.first, this->currentTarget.cell.second, 126.0f);
+            [&, this](CNaviInfo* info, int cellX, int cellY, float size) {
+  std::pair<int, int> view(-1, -1);
+  if (info == nullptr) {
+    return view;
+  }
+
+  int offsetX;
+  int offsetY;
+  const float scale = this->FitToSquare(&offsetX, &offsetY, info->GetCellX(), info->GetCellY(), size);
+  view.first = static_cast<int>(cellX * scale + offsetX);
+  view.second = static_cast<int>(static_cast<int>(size) - (cellY * scale + offsetY));
+  return view;
+}(static_cast<CNaviInfo*>(this->currentTarget.object), this->currentTarget.cell.first, this->currentTarget.cell.second, 126.0f);
         }
       }
     }
@@ -3116,9 +3141,7 @@ bool CNavigationManager::IsPlayerAtTarget(std::pair<int, int> cell) {
     CNavi_Object* object = static_cast<CNavi_Object*>(this->savedTarget.object);
     info = object->GetInfo();
     target = object->GetCell();
-  } else if (type == NAVIGATION_TARGET_MOB) {
-    return false;
-  } else if (type == NAVIGATION_TARGET_MAP) {
+  } else if (type == NAVIGATION_TARGET_MOB || type == NAVIGATION_TARGET_MAP) {
     return false;
   } else if (type == NAVIGATION_TARGET_CELL) {
     info = static_cast<CNaviInfo*>(this->savedTarget.object);

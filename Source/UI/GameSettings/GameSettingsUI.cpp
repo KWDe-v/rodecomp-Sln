@@ -13,6 +13,7 @@
 #include "Contents/Skin/SkinMgr.h"
 #include "Contents/Sound/SoundMgr.h"
 #include "Network/Connection/Connection.h"
+#include "Network/Packets/PacketId.h"
 #include "Network/Packets/PacketLengths.h"
 #include "Network/Packets/NoticeEnums.h"
 #include "Render/DeviceContext/DCSurface.h"
@@ -337,7 +338,14 @@ template <class T, class D> void SetScrollStep(CUIListBoxEx<T, D>* list, int ste
 // OFFSET: 0x00A431A0
 // FUNCTION: fn_51118
 template <class T, class D> bool CUIComboBox<T, D>::SelectIndex(int index) {
-  return this->listBox->SelectIndex(index);
+  CUIListBoxEx<T, D>* listBox = this->listBox;
+  listBox->scrollBar->SetPosition(listBox->rowHeight * index);
+  auto it = std::find_if(listBox->items.begin(), listBox->items.end(), [index](T* item) { return index == item->index; });
+  if (it != listBox->items.end()) {
+    listBox->SelectItem(*it);
+    return true;
+  }
+  return false;
 }
 
 // OFFSET: 0x00A1EF40
@@ -583,8 +591,7 @@ void CUIGroupLogInOut::Apply() {
 // OFFSET: 0x00A404F0
 // FUNCTION: fn_15974
 void CUIGroupRodexSpam::Apply() {
-  RodexSpamOptionPacket packet = {0x0B93, USER_CONFIG_RODEX_SPAM_FILTER, 1};
-  GetRagConnection().Send(GetRagConnection().GetPacketSize(static_cast<std::int16_t>(packet.id)), &packet);
+  this->SetSpamAllowed(false);
 }
 
 // OFFSET: 0x00A40550
@@ -722,12 +729,13 @@ void CUIGroupGraphics::LoadModes() {
 // FUNCTION: fn_15951
 void CUIGroupGraphics::OnAdapterSelect(CUIComboItem* item, const RenderAdapterInfo& adapter) {
   CUIListBoxEx<CUIComboItem, RenderAdapterInfo>* list = this->m_adapterCombo->listBox;
-  if (list->selected >= 0 && list->selected < list->data.size()) {
-    auto node = list->data.begin();
-    std::advance(node, list->selected);
-    this->m_pendingAdapter = *node;
-    this->LoadModes();
+  if (list->selected < 0 || list->selected >= list->data.size()) {
+    return;
   }
+  auto node = list->data.begin();
+  std::advance(node, list->selected);
+  this->m_pendingAdapter = *node;
+  this->LoadModes();
 }
 
 // OFFSET: 0x00A436E0
@@ -762,12 +770,13 @@ void CUIGroupGraphicsAPI::LoadBackends() {
 // FUNCTION: fn_15955
 void CUIGroupGraphicsAPI::OnSelect(CUIComboItem* item, const RenderSystemInfo& backend) {
   CUIListBoxEx<CUIComboItem, RenderSystemInfo>* list = this->m_combo->listBox;
-  if (list->selected >= 0 && list->selected < list->data.size()) {
-    auto node = list->data.begin();
-    std::advance(node, list->selected);
-    this->m_pendingBackend = node->identity;
-    static_cast<CUIGraphicsPage*>(this->parent)->LoadAdapters();
+  if (list->selected < 0 || list->selected >= list->data.size()) {
+    return;
   }
+  auto node = list->data.begin();
+  std::advance(node, list->selected);
+  this->m_pendingBackend = node->identity;
+  static_cast<CUIGraphicsPage*>(this->parent)->LoadAdapters();
 }
 
 // OFFSET: 0x00A436F0
@@ -835,7 +844,7 @@ void CUIGroupProcessPriority::SetPriority(int priorityClass) {
 // OFFSET: 0x00A3F640
 // FUNCTION: fn_52230
 void CUIGroupRodexSpam::SetSpamAllowed(bool allowed) {
-  RodexSpamOptionPacket packet = {0x0B93, USER_CONFIG_RODEX_SPAM_FILTER, !allowed};
+  RodexSpamOptionPacket packet = {ID_CZ_SET_USERCONFIG, USER_CONFIG_RODEX_SPAM_FILTER, !allowed};
   GetRagConnection().Send(GetRagConnection().GetPacketSize(static_cast<std::int16_t>(packet.id)), &packet);
 }
 
@@ -930,8 +939,7 @@ void CUIGroupProcessPriority::OnSelect(CUIRadioButton* button) {
 // OFFSET: 0x00A41F30
 // FUNCTION: fn_16007
 void CUIGroupRodexSpam::OnSelect(CUIRadioButton* button) {
-  RodexSpamOptionPacket packet = {0x0B93, USER_CONFIG_RODEX_SPAM_FILTER, this->m_offButton != button};
-  GetRagConnection().Send(GetRagConnection().GetPacketSize(static_cast<std::int16_t>(packet.id)), &packet);
+  this->SetSpamAllowed(this->m_offButton == button);
 }
 
 // OFFSET: 0x00A42FE0

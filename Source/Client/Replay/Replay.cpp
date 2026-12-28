@@ -603,11 +603,7 @@ bool Replay::ReadRecord(unsigned char* buffer, std::uint16_t& id, bool force) {
 // OFFSET: 0x00B854C0
 // FUNCTION: fn_19324
 bool Replay::AllowsEvent(int event) const {
-  if (!g_replayAnimationScaling) {
-    return false;
-  }
-
-  if (event == 271 || event == 510 || event == 201 || event == 286 || event == 580) {
+  if (!g_replayAnimationScaling || event == 271 || event == 510 || event == 201 || event == 286 || event == 580) {
     return false;
   }
 
@@ -1050,17 +1046,6 @@ void Replay::RestartClock() {
   }
 }
 
-// OFFSET: 0x00B86440
-// FUNCTION: fn_19329
-void Replay::CachePacket(std::int16_t id, std::uint16_t size, const unsigned char* data) {
-  if (0 < size && 0 <= id && id <= 3142 && data != nullptr) {
-    if (this->cachedPackets[id].enabled) {
-      this->cachedPackets[id].bytes.resize(size);
-      this->cachedPackets[id].bytes.assign(data, data + size);
-    }
-  }
-}
-
 // OFFSET: 0x00B83CB0
 // FUNCTION: fn_46521
 ReplayCachedPacket::~ReplayCachedPacket() {
@@ -1257,4 +1242,18 @@ std::vector<unsigned char> BuildRenewQuestReplayRecords() {
   return g_session.BuildRenewQuestReplayRecords();
 }
 
-template __declspec(noinline) void std::vector<char>::assign<const unsigned char*, 0>(const unsigned char*, const unsigned char*);
+template void std::vector<char>::assign<const unsigned char*, 0>(const unsigned char*, const unsigned char*);
+
+// OFFSET: 0x0090C8C0
+// FUNCTION: fn_12450
+std::vector<unsigned char> MakeFramedMessage(std::uint16_t type, const std::vector<unsigned char>& body) {
+  std::vector<unsigned char> message(body.size() + sizeof(ReplayTaggedRecordHeader), 0);
+  ReplayTaggedRecordHeader* header = reinterpret_cast<ReplayTaggedRecordHeader*>(message.data());
+  header->id = type;
+  header->bytes = static_cast<std::uint32_t>(body.size());
+  if (body.size() != 0) {
+    std::memcpy(message.data() + sizeof(ReplayTaggedRecordHeader), body.data(), body.size());
+  }
+  return message;
+}
+

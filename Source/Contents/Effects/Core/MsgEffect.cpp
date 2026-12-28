@@ -78,9 +78,7 @@ void CMsgEffect::Initialize() {
 // OFFSET: 0x00E4A9B0
 // FUNCTION: fn_24258
 CMsgEffect::~CMsgEffect() {
-  if (this->m_owner != nullptr) {
-    this->m_owner->SendMsg(this, AM_MSGEFFECT_DEAD, 0, 0, 0, 0, 0, 0);
-  }
+  this->NotifyOwner();
 }
 
 // OFFSET: 0x00E4B960
@@ -421,7 +419,7 @@ bool CMsgEffect::OnProcess() {
       CActRes* action = this->GetActRes();
       if (this->render.curMotion < action->FrameCount(this->render.previousAnimation) - 1) {
         const int frames = action->FrameCount(this->render.previousAnimation);
-        this->render.curMotion = static_cast<int>(elapsed * g_depthAverageHalf) % frames;
+        this->render.curMotion = static_cast<int>(elapsed * 0.5f) % frames;
       }
       this->SetColor(static_cast<int>(255.0f - elapsed * 3.45f), -1, -1, -1);
       if (elapsed > 70.0f) {

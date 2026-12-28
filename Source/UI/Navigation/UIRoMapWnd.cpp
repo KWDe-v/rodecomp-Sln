@@ -1,8 +1,10 @@
 #include "Client/Mode/ModeMessage.h"
 #include "UI/Window/WindowId.h"
 #include "UI/Navigation/UIRoMapWnd.h"
+#include "UI/EntryQueue/UIEntryQueueWnd.h"
 #include "UI/Window/UIEnums.h"
 #include "Script/LuaScript.h"
+#include "Script/MiniMapPosition.h"
 #include "Client/Mode/CMode.h"
 #include "Client/Mode/CGameMode.h"
 #include "Client/Mode/ModeMgr.h"
@@ -37,6 +39,9 @@
 #include <cstring>
 #include <new>
 #include <vector>
+#include "Contents/Effects/Skills/ClimaxEffect.h"
+#include "Contents/Effects/Core/EffectMemoryMgr.h"
+#include "Contents/Effects/Particles/Particle.h"
 
 enum FlyingShipRouteType : int {
   FLYING_SHIP_ROUTE_IZLUDE = 0,
@@ -60,8 +65,8 @@ void SetRoMapMarker(std::string name, const WorldViewArea& area, RoMapMarker& ma
 void SetRoMapMarker(std::string name, const WorldViewArea& area, RoMapMarker& marker) {
   const float width = static_cast<float>(area.right - area.left);
   const float height = static_cast<float>(area.bottom - area.top);
-  const float centerX = width * g_depthAverageHalf + static_cast<float>(area.left);
-  const float centerY = height * g_depthAverageHalf + static_cast<float>(area.top);
+  const float centerX = width * 0.5f + static_cast<float>(area.left);
+  const float centerY = height * 0.5f + static_cast<float>(area.top);
 
   marker.name = name;
   marker.area = area;
@@ -139,7 +144,7 @@ bool UIRoMapWnd::PopulateFieldNames(int x, int y) {
 // OFFSET: 0x00917070
 // FUNCTION: fn_51100
 int UIRoMapWnd::CenteredTextX(std::string text, int fontHeight, int bold, int left, int right) {
-  return std::abs(static_cast<int>(static_cast<float>(this->TextWidth(text.c_str(), 0, 0, fontHeight, bold, 0) - left - right) * g_depthAverageHalf));
+  return std::abs(static_cast<int>(static_cast<float>(this->TextWidth(text.c_str(), 0, 0, fontHeight, bold, 0) - left - right) * 0.5f));
 }
 
 // OFFSET: 0x00919B50
@@ -433,12 +438,12 @@ void UIRoMapWnd::DrawMarks() {
       const int* previous = g_worldViewMgr.MarkAreaAt(index - 1, true);
       if (previous != nullptr) {
         const ScreenPoint start(
-          static_cast<float>(previous[2] - previous[0]) * g_depthAverageHalf + static_cast<float>(previous[0]),
-          static_cast<float>(previous[3] - previous[1]) * g_depthAverageHalf + static_cast<float>(previous[1])
+          static_cast<float>(previous[2] - previous[0]) * 0.5f + static_cast<float>(previous[0]),
+          static_cast<float>(previous[3] - previous[1]) * 0.5f + static_cast<float>(previous[1])
         );
         const ScreenPoint end(
-          static_cast<float>(area[2] - area[0]) * g_depthAverageHalf + static_cast<float>(area[0]),
-          static_cast<float>(area[3] - area[1]) * g_depthAverageHalf + static_cast<float>(area[1])
+          static_cast<float>(area[2] - area[0]) * 0.5f + static_cast<float>(area[0]),
+          static_cast<float>(area[3] - area[1]) * 0.5f + static_cast<float>(area[1])
         );
         DrawScreenLine(start, end, 5, g_texMgr.Load("유저인터페이스\\worldview_interface\\wv_Airf2.bmp", 0, false, true, false), 0x99FFFFFF);
       }
@@ -456,10 +461,10 @@ void UIRoMapWnd::DrawMarks() {
             const std::uint32_t textureHeight = texture->Height();
             const std::uint32_t textureWidth = texture->Width();
             const int drawY = static_cast<int>(
-              static_cast<float>(height) * g_depthAverageHalf + static_cast<float>(y) - static_cast<float>(texture->Height())
+              static_cast<float>(height) * 0.5f + static_cast<float>(y) - static_cast<float>(texture->Height())
             );
             const int drawX = static_cast<int>(
-              static_cast<float>(width) * g_depthAverageHalf + static_cast<float>(x) - static_cast<float>(texture->Width())
+              static_cast<float>(width) * 0.5f + static_cast<float>(x) - static_cast<float>(texture->Width())
             );
             DrawTexturedRectangle(drawX, drawY, textureWidth, textureHeight, 0xCCFFFFFF, texture);
           }
@@ -1136,7 +1141,7 @@ bool CFlyingShipRouteInfo::UpdateRoute(WorldViewRecord* record) {
 
 // OFFSET: 0x00932BA0
 // FUNCTION: fn_45685
-__forceinline void CFlyingShipRouteInfo::UpdateAnimation(UIRoMapWnd* wnd, float elapsed) {
+void CFlyingShipRouteInfo::UpdateAnimation(UIRoMapWnd* wnd, float elapsed) {
   const int last = static_cast<int>(this->entries.size()) - 1;
   if (last > 0) {
     this->m_moving = 1;
@@ -1160,21 +1165,17 @@ __forceinline void CFlyingShipRouteInfo::UpdateAnimation(UIRoMapWnd* wnd, float 
   }
 }
 
-// INLINED
-__forceinline void CFlyingShipRouteInfo::Update(UIRoMapWnd* wnd, float elapsed) {
-  if (!this->UpdateRoute(wnd->selectedRecord)) {
-    return;
-  }
-
-  this->UpdateAnimation(wnd, elapsed);
-  this->Draw(wnd);
-}
 
 // OFFSET: 0x00940400
 // FUNCTION: fn_45686
 void UIRoMapWnd::UpdateFlyingShipRoute(CFlyingShipRouteInfo* route, float elapsed) {
   if (this != nullptr) {
-    route->Update(this, elapsed);
+    if (!route->UpdateRoute(this->selectedRecord)) {
+      return;
+    }
+
+    route->UpdateAnimation(this, elapsed);
+    route->Draw(this);
   }
 }
 
@@ -1300,8 +1301,62 @@ void UIRoMapWnd::DrawWorld() {
   this->m_lastTime = now;
   const float elapsed = static_cast<float>(delta) / 1000.0f;
   this->DrawKafraMarkers(elapsed);
-  this->m_einbrochRoute.Update(this, elapsed);
-  this->m_izludeRoute.Update(this, elapsed);
+  [this](CFlyingShipRouteInfo& route, float elapsed) {
+    if (!route.UpdateRoute(this->selectedRecord)) {
+      return;
+    }
+
+    const int last = static_cast<int>(route.entries.size()) - 1;
+    if (last > 0) {
+      route.m_moving = 1;
+      if (route.travelledDistance > route.segmentLength) {
+        if (route.segmentIndex >= last - 1) {
+          this->Invalidate();
+          route.segmentIndex = -1;
+        }
+        route.travelledDistance = 0.0f;
+        ++route.segmentIndex;
+      }
+
+      const float dy = route.entries[route.segmentIndex].center.y - route.entries[route.segmentIndex + 1].center.y;
+      const float dx = route.entries[route.segmentIndex].center.x - route.entries[route.segmentIndex + 1].center.x;
+      const float distance = SquareRoot(dx * dx + dy * dy);
+      if (route.travelledDistance == 0.0f) {
+        route.segmentLength = distance;
+      }
+      route.travelledDistance = elapsed * 200.0f + route.travelledDistance;
+      route.segmentProgress = route.travelledDistance / route.segmentLength;
+    }
+    route.Draw(this);
+  }(this->m_einbrochRoute, elapsed);
+  [this](CFlyingShipRouteInfo& route, float elapsed) {
+    if (!route.UpdateRoute(this->selectedRecord)) {
+      return;
+    }
+
+    const int last = static_cast<int>(route.entries.size()) - 1;
+    if (last > 0) {
+      route.m_moving = 1;
+      if (route.travelledDistance > route.segmentLength) {
+        if (route.segmentIndex >= last - 1) {
+          this->Invalidate();
+          route.segmentIndex = -1;
+        }
+        route.travelledDistance = 0.0f;
+        ++route.segmentIndex;
+      }
+
+      const float dy = route.entries[route.segmentIndex].center.y - route.entries[route.segmentIndex + 1].center.y;
+      const float dx = route.entries[route.segmentIndex].center.x - route.entries[route.segmentIndex + 1].center.x;
+      const float distance = SquareRoot(dx * dx + dy * dy);
+      if (route.travelledDistance == 0.0f) {
+        route.segmentLength = distance;
+      }
+      route.travelledDistance = elapsed * 200.0f + route.travelledDistance;
+      route.segmentProgress = route.travelledDistance / route.segmentLength;
+    }
+    route.Draw(this);
+  }(this->m_izludeRoute, elapsed);
 }
 
 // INLINED
@@ -1402,3 +1457,149 @@ void UIRoMapWnd::OnCreate(int, int) {
 
   this->RefreshPartyRecords();
 }
+
+// OFFSET: 0x009160A0
+// FUNCTION: fn_49059
+void UIRoMapWnd::ApplyExceptionMiniMapOffset(WorldViewRecord* record) {
+  if (g_exceptionMiniMapPosList.find(record->name) != g_exceptionMiniMapPosList.end()) {
+    const MiniMapPosition offset = g_exceptionMiniMapPosList[record->name];
+    record->area.left = static_cast<int>(record->area.left + offset.x);
+    record->area.top = static_cast<int>(record->area.top + offset.y);
+    record->area.right = static_cast<int>(record->area.right + offset.x);
+    record->area.bottom = static_cast<int>(record->area.bottom + offset.y);
+  }
+}
+
+// OFFSET: 0x00918D70
+// FUNCTION: fn_12596
+void UIRoMapWnd::DrawSelectedMapPreview() {
+  if (this->selectedRecord == nullptr) {
+    return;
+  }
+
+  if (this->selectedRecord->mapIndex < 100) {
+    const WorldViewRecord* record = this->selectedRecord;
+    const int right = record->screenArea.right;
+    const int left = record->screenArea.left;
+    const int top = record->screenArea.top;
+    const int bottom = record->screenArea.bottom;
+    this->DrawRoundedOutline(left, top, right - left, bottom - top, g_worldViewMgr.dungeonSelectTextColor);
+  }
+
+  {
+    const WorldViewRecord* record = this->selectedRecord;
+    const int right = record->area.right;
+    const int left = record->area.left;
+    const int top = record->area.top;
+    const int bottom = record->area.bottom;
+    this->DrawRoundedOutline(left, top, right - left, bottom - top, g_worldViewMgr.dungeonSelectTextColor);
+  }
+
+  {
+    WorldViewRecord* record = this->selectedRecord;
+    const WorldViewArea savedArea = record->area;
+
+    bool hasKafraService;
+    {
+      const std::string mapName = record->name;
+      hasKafraService = g_kafraServiceMapList.find(mapName) != g_kafraServiceMapList.end();
+    }
+    if (hasKafraService) {
+      this->ApplyExceptionMiniMapOffset(this->selectedRecord);
+    }
+
+    this->selectedRecord->area = savedArea;
+  }
+
+  WorldViewRecord* record = this->selectedRecord;
+  int x = record->area.right + 10;
+  int y = record->area.top + 10;
+  if (x + 130 > g_renderer->viewport.width) {
+    x = record->area.left - 140;
+  }
+  if (y + 130 > g_renderer->viewport.height) {
+    y = g_renderer->viewport.height - 130;
+  }
+
+  WorldViewArea* previous = this->previewArea;
+  this->previewArea = new WorldViewArea(x, y, x + 130, y + 130);
+  if (previous != nullptr) {
+    delete previous;
+  }
+
+  {
+    tagRECT area = {x, y, x + 130, y + 130};
+    this->FillSurface(0xFFFF00FF, &area);
+    std::string name = this->selectedRecord->name;
+    if (name.size() > 4) {
+      name.resize(name.size() - 4);
+    }
+
+    this->DrawOutlinedText(x + 3, y + 115, name.c_str(), 0, 0xFFFFFF, 0x5C5C5C, 0, 12, 1, 0);
+    {
+      std::string path = "유저인터페이스\\map\\";
+      path += name;
+      path += ".bmp";
+      this->previewTexture = g_texMgr.Load(path.c_str(), 0, true, true, false);
+    }
+
+    name = g_session.GetMapDisplayName(this->selectedRecord->name.c_str());
+    this->DrawOutlinedText(x + 3, y + 3, name.c_str(), 0, 0xD2FF, 0, 0, 12, 1, 0);
+  }
+}
+
+// OFFSET: 0x00BA4490
+// FUNCTION: fn_19686
+void UIEntryQueueListBox::AddEntry(const char* name, int value) {
+  const auto result = this->m_entries.insert(std::map<std::string, int>::value_type(name, value));
+  if (result.second) {
+    this->AddLine(name);
+  }
+}
+
+// OFFSET: 0x00BA46A0
+// FUNCTION: fn_19687
+int UIEntryQueueListBox::EntryValue(int index) {
+  const std::string name = this->lines[index];
+  const auto it = this->m_entries.find(name);
+  if (it != this->m_entries.end()) {
+    return it->second;
+  }
+
+  return -1;
+}
+
+// OFFSET: 0x00706B00
+// FUNCTION: fn_07050
+void CClimaxEffect::Open() {
+  this->retained = 1;
+
+  CEZ2STRParticle* particle = static_cast<CEZ2STRParticle*>(CreateEZ2STRParticle(&this->positionVector, 5));
+  particle->Load("climax\\climax\\climax.str");
+  particle->m_loop = true;
+  this->particles[0] = particle;
+
+  CEZ2STRParticle* bottom = static_cast<CEZ2STRParticle*>(CreateEZ2STRParticle(&this->positionVector, 13));
+  switch (this->effectLevel) {
+    case 1:
+      bottom->Load("climax\\climax_bottom\\climax_bottom_1.str");
+      break;
+    case 2:
+      bottom->Load("climax\\climax_bottom\\climax_bottom_2.str");
+      break;
+    case 3:
+      bottom->Load("climax\\climax_bottom\\climax_bottom_3.str");
+      break;
+    case 4:
+      bottom->Load("climax\\climax_bottom\\climax_bottom_4.str");
+      break;
+    case 5:
+      bottom->Load("climax\\climax_bottom\\climax_bottom_5.str");
+      break;
+  }
+
+  bottom->m_loop = true;
+  this->particles[1] = bottom;
+  this->AddEvent(EFFECT_EVENT_SOUND, "effect\\AG_CLIMAX.wav", 0, 0);
+}
+

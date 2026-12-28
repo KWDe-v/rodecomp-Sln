@@ -119,7 +119,6 @@ inline auto std::list<BroadcastBalloonLine,std::allocator<BroadcastBalloonLine> 
 #include "UI/Shop/UInCash_CallWnd.h"
 #include "Contents/Effects/Primitives/EffectPrimitiveState.h"
 #include "Contents/Models/ModelAnimation.h"
-#include "Utility/Math/ClientAngles.h"
 #include "Contents/Camera/Camera.h"
 #include "UI/Items/UIItemStoreWnd.h"
 #include "UI/Shop/UIMerchantShopMakeWnd.h"
@@ -437,7 +436,6 @@ constexpr void std::vector<GuildStorageLogEntry,std::allocator<GuildStorageLogEn
 #include "UI/Shortcuts/UIShortCutWnd.h"
 #include "Contents/Effects/Primitives/EffectPrimitiveState.h"
 #include "Contents/Models/ModelAnimation.h"
-#include "Utility/Math/ClientAngles.h"
 #include "Contents/Camera/Camera.h"
 #include "UI/Rodex/UIRodexInboxWnd.h"
 #include "Network/Packets/PacketId.h"
@@ -564,3 +562,5 @@ inline decltype(auto) std::list<BroadcastBalloonLine,std::allocator<BroadcastBal
 
   return _Result;
 }
+
+extern template void std::_Hash_vec<std::allocator<std::_List_unchecked_const_iterator<std::_List_val<std::_List_simple_types<unsigned int>>, std::_Iterator_base0>>>::_Assign_grow(const std::size_t, const std::_List_unchecked_const_iterator<std::_List_val<std::_List_simple_types<unsigned int>>, std::_Iterator_base0>);

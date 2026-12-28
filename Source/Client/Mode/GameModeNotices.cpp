@@ -116,7 +116,6 @@
 #include "UI/Shortcuts/UIShortCutWnd.h"
 #include "Contents/Effects/Primitives/EffectPrimitiveState.h"
 #include "Contents/Models/ModelAnimation.h"
-#include "Utility/Math/ClientAngles.h"
 #include "Contents/Camera/Camera.h"
 
 // OFFSET: 0x004CCFF0
@@ -380,7 +379,7 @@ void CGameMode::ReceiveStatus(const unsigned char* data) {
   g_session.InvalidateWindowFrames();
   g_session.m_plusAspd = packet->values[13];
   g_session.InvalidateWindowFrames();
-  if (UIWindow* window = static_cast<UIWindow*>(g_windowMgr.statusWnd)) {
+  if (UIWindow* window = g_windowMgr.statusWnd) {
     window->SendMsg(nullptr, UM_REFRESHBUTTON, 0, 0, 0, 0);
   }
 }
@@ -440,7 +439,7 @@ void CGameMode::ReceiveStatusChange(const unsigned char* data) {
     break;
   }
 
-  if (UIWindow* window = static_cast<UIWindow*>(g_windowMgr.statusWnd)) {
+  if (UIWindow* window = g_windowMgr.statusWnd) {
     window->SendMsg(nullptr, UM_REFRESHBUTTON, 0, 0, 0, 0);
   }
 }
@@ -456,7 +455,7 @@ void CGameMode::ReceiveStatusChangeEffect(const unsigned char* data) {
 // FUNCTION: fn_21841
 void CGameMode::ReceiveStatusChangeAck(const unsigned char* data) {
   this->waitingReqStatusAck = 0;
-  UIWindow* window = static_cast<UIWindow*>(g_windowMgr.statusWnd);
+  UIWindow* window = g_windowMgr.statusWnd;
   const auto* packet = reinterpret_cast<const StatusChangeAckPacket*>(data);
   if (!packet->result) {
     return;
@@ -653,7 +652,7 @@ void CGameMode::ReceiveRodexMailDeleted(const unsigned char* packet) {
   }
 
   if (g_windowMgr.rodexInboxWnd) {
-    static_cast<UIWindow*>(g_windowMgr.rodexInboxWnd)->Invalidate();
+    g_windowMgr.rodexInboxWnd->Invalidate();
   }
 }
 
@@ -1109,7 +1108,7 @@ void CGameMode::ReceiveWindow154Close(std::int16_t value) {
 void CGameMode::SetWindow16Align(unsigned char align) {
   UISayDialogWnd* window = static_cast<UISayDialogWnd*>(g_windowMgr.LookupWindow(WID_SAYDIALOGWND));
   if (window) {
-    static_cast<UITagTextViewer*>(window->m_viewer)->SetAlign(align);
+    window->m_viewer->SetAlign(align);
   }
 }
 
@@ -1149,7 +1148,7 @@ void CGameMode::ReceiveExtraInventorySlots(const unsigned char* data) {
   if (100 >= packet->value) {
     g_session.extraInventorySlots = packet->value;
     if (g_windowMgr.itemWnd) {
-      static_cast<UIWindow*>(g_windowMgr.itemWnd)->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
+      g_windowMgr.itemWnd->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
     }
   }
 }
@@ -2688,7 +2687,7 @@ void CGameMode::ReceiveActorStatusValuePacket(const unsigned char* data) {
 // FUNCTION: fn_22145
 void CGameMode::ReceivePartyMemberEffect(const unsigned char* data) {
   const auto* packet = reinterpret_cast<const PartyMemberEffectPacket*>(data);
-  auto* actor = static_cast<CAbleToMakeEffect*>(this->scene->GetGameActorByAID(packet->aid));
+  CAbleToMakeEffect* actor = this->scene->GetGameActorByAID(packet->aid);
   if (!actor) {
     return;
   }
@@ -4368,9 +4367,9 @@ void CGameMode::ReceiveNotifyGroundSkill(const unsigned char* data) {
       int delay = 0;
       for (int degrees = 0; degrees < 1080; degrees += 72) {
         const int spread = std::rand() % 20;
-        const float radius = static_cast<float>(spread >= 0 ? spread : 0) + g_fireflyModeFive;
+        const float radius = static_cast<float>(spread >= 0 ? spread : 0) + 5.0f;
         matrix rotation;
-        rotation.MakeYRotation(static_cast<float>(degrees) / g_angleDivisor * 3.141592f);
+        rotation.MakeYRotation(static_cast<float>(degrees) / 180.0f * 3.141592f);
         vector3d position;
         position.x = rotation.values[0] * radius + rotation.values[3] * 0.0f + rotation.values[6] * 0.0f + rotation.values[9] + center.x;
         position.y = rotation.values[1] * radius + rotation.values[4] * 0.0f + rotation.values[7] * 0.0f + rotation.values[10] + center.y;
@@ -8438,3 +8437,13 @@ AdventureGuide::CUICharacterInfo::CUICharacterInfo() : CUIControl(), jobIcon(nul
 AdventureGuide::CUIIntro::CUIIntro() : CUIPage(), banner(nullptr), image(nullptr), contents(nullptr) {
 }
 
+
+// OFFSET: 0x00CED190
+// FUNCTION: fn_21363
+void CGameMode::UpdatePetFriendlyNoticeIds(std::uint32_t id, bool add) {
+  if (add == true) {
+    this->petFriendlyNoticeIds.insert(id);
+  } else {
+    this->petFriendlyNoticeIds.erase(id);
+  }
+}

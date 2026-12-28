@@ -1,4 +1,23 @@
 #pragma once
+#include <cstddef>
+#include <string>
+#include <vector>
+#include "Client/Mode/ModeMessage.h"
+#include "Contents/World/WorldViewData.h"
+#include "Client/Application/ApplicationWindow.h"
+#include "Client/Mode/CMode.h"
+#include "Client/Mode/CGameMode.h"
+#include "Client/Mode/ModeMgr.h"
+#include "Client/Session/Session.h"
+#include "Contents/Tables/MessageTable.h"
+#include "Render/Renderer.h"
+#include "Render/Textures/Texture.h"
+#include "Render/Textures/TextureCache.h"
+#include "Script/LuaScript.h"
+#include "UI/Navigation/UIRoMapWnd.h"
+#include "Resource/MSGSTRINGID.h"
+#include <cstdio>
+#include <cstring>
 
 #include <cstddef>
 #include <list>
@@ -10,7 +29,6 @@
 #include "Contents/Items/ItemNaming.h"
 
 template __declspec(noinline) bool std::_Traits_equal<std::char_traits<char>>(const char*, std::size_t, const char*, std::size_t) noexcept;
-template __declspec(noinline) int std::_Traits_compare<std::char_traits<char>>(const char*, std::size_t, const char*, std::size_t) noexcept;
 extern template void std::vector<unsigned char>::_Buy_raw(const std::size_t);
 template void std::vector<unsigned char>::_Change_array(unsigned char* const, const std::size_t, const std::size_t);
 extern template void std::string::reserve(std::size_t);

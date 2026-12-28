@@ -82,27 +82,6 @@ int UIEntryQueueHelpWnd::SendMsg(UIWindow* sender, int message, std::intptr_t a,
 UIEntryQueueListBox::~UIEntryQueueListBox() {
 }
 
-// OFFSET: 0x00BA4490
-// FUNCTION: fn_19686
-void UIEntryQueueListBox::AddEntry(const char* name, int value) {
-  const auto result = this->m_entries.insert(std::map<std::string, int>::value_type(name, value));
-  if (result.second) {
-    this->AddLine(name);
-  }
-}
-
-// OFFSET: 0x00BA46A0
-// FUNCTION: fn_19687
-int UIEntryQueueListBox::EntryValue(int index) {
-  const std::string name = this->lines[index];
-  const auto it = this->m_entries.find(name);
-  if (it != this->m_entries.end()) {
-    return it->second;
-  }
-
-  return -1;
-}
-
 // OFFSET: 0x00BA4770
 // FUNCTION: fn_19688
 void UIEntryQueueListBox::OnLBtnUp(int x, int y) {
@@ -195,8 +174,7 @@ void UIEntryQueueRequestWnd::Paint() {
   this->DrawTitleBar(true, LookupMessage(MSI_BATTLEFIELD_REQUEST_JOIN), 0);
   this->DrawPanelBackground(17, 0, "");
 
-  char text[100];
-  std::memset(text, 0, sizeof(text));
+  char text[100] = {};
   const int remaining = 20 - static_cast<int>(this->m_elapsed / 1000 % 60);
   if (remaining <= 0) {
     this->SendMsg(nullptr, UM_COMMAND, 1, 0, 0, 0);

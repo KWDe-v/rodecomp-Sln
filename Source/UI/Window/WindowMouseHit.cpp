@@ -33,53 +33,6 @@ static MessengerMember PartyMember(UIMiniPartyWnd* window) {
   return window->m_member;
 }
 
-// INLINED
-static __forceinline void PromoteWindowId(UIWindowMgr* manager, int id) {
-  for (auto entry = manager->rendered.begin(); entry != manager->rendered.end(); ++entry) {
-    if ((*entry)->geometry.id == id) {
-      UIWindow* value = *entry;
-      manager->rendered.erase(entry);
-      manager->rendered.push_back(value);
-      break;
-    }
-  }
-}
-
-// INLINED
-static __forceinline void PromoteWindow(UIWindowMgr* manager, UIWindow* window) {
-  if (!window || (manager->roMapWnd != nullptr && manager->navigationWnd != window)) {
-    return;
-  }
-
-  if (
-    manager->LookupWindow(WID_NEWMAKECHARWND) || manager->LookupWindow(WID_MAKECHARWND) || manager->LookupWindow(WID_SECONDPASSWORDINPUTWND) ||
-    manager->LookupWindow(WID_SECONDPASSWORDEDITWND)
-  ) {
-    return;
-  }
-
-  int companion = -1;
-
-  if (window->geometry.id == WID_ITEMCOLLECTIONWND) {
-    companion = 234;
-  }
-  if (window->geometry.id == WID_COMBINEDCARDITEMCOLLECTIONWND) {
-    companion = 250;
-  }
-
-  if (companion != -1) {
-    PromoteWindowId(manager, companion);
-  }
-
-  for (auto entry = manager->rendered.begin(); entry != manager->rendered.end(); ++entry) {
-    if (*entry == window) {
-      manager->rendered.erase(entry);
-      manager->rendered.push_back(window);
-      break;
-    }
-  }
-}
-
 // OFFSET: 0x00A91B70
 // FUNCTION: fn_45428
 void __stdcall WindowScreenPosition(const UIWindow* window, int& x, int& y) {
@@ -103,16 +56,7 @@ void __stdcall WindowScreenBounds(const UIWindow* window, int& left, int& top, i
   top = 0;
   left = 0;
 
-  int horizontal = 0;
-  int vertical = 0;
-
-  for (const UIWindow* node = window; node; node = node->parent) {
-    horizontal = (horizontal + node->geometry.x);
-    vertical = (vertical + node->geometry.y);
-  }
-
-  left = horizontal;
-  top = vertical;
+  WindowScreenPosition(window, left, top);
   if (window) {
     right = (window->geometry.width + left);
     bottom = (window->geometry.height + top);
@@ -208,7 +152,43 @@ int UIWindowMgr::ProcessMouse() {
     if (g_mouse.buttons[0] == 1) {
       UIWindow* root = this->inputWindow->Root();
       if (root && root->IsFrameWnd()) {
-        PromoteWindow(this, root);
+        [](UIWindowMgr* manager, UIWindow* window) {
+    if (!window || (manager->roMapWnd != nullptr && manager->navigationWnd != window)) {
+      return;
+    }
+    if (
+      manager->LookupWindow(WID_NEWMAKECHARWND) || manager->LookupWindow(WID_MAKECHARWND) || manager->LookupWindow(WID_SECONDPASSWORDINPUTWND) ||
+      manager->LookupWindow(WID_SECONDPASSWORDEDITWND)
+    ) {
+      return;
+    }
+    int companion = -1;
+    if (window->geometry.id == WID_ITEMCOLLECTIONWND) {
+      companion = 234;
+    }
+    if (window->geometry.id == WID_COMBINEDCARDITEMCOLLECTIONWND) {
+      companion = 250;
+    }
+    if (companion != -1) {
+      [](UIWindowMgr* manager, int id) {
+        for (auto entry = manager->rendered.begin(); entry != manager->rendered.end(); ++entry) {
+          if ((*entry)->geometry.id == id) {
+            UIWindow* value = *entry;
+            manager->rendered.erase(entry);
+            manager->rendered.push_back(value);
+            break;
+          }
+        }
+      }(manager, companion);
+    }
+    for (auto entry = manager->rendered.begin(); entry != manager->rendered.end(); ++entry) {
+      if (*entry == window) {
+        manager->rendered.erase(entry);
+        manager->rendered.push_back(window);
+        break;
+      }
+    }
+  }(this, root);
       }
 
       this->inputWindow->OnLBtnDown(x - left, y - top);
@@ -272,7 +252,43 @@ int UIWindowMgr::ProcessMouse() {
       if (g_mouse.buttons[0] == 1) {
         UIWindow* root = window->Root();
         if (root && root->IsFrameWnd()) {
-          PromoteWindow(this, root);
+          [](UIWindowMgr* manager, UIWindow* window) {
+    if (!window || (manager->roMapWnd != nullptr && manager->navigationWnd != window)) {
+      return;
+    }
+    if (
+      manager->LookupWindow(WID_NEWMAKECHARWND) || manager->LookupWindow(WID_MAKECHARWND) || manager->LookupWindow(WID_SECONDPASSWORDINPUTWND) ||
+      manager->LookupWindow(WID_SECONDPASSWORDEDITWND)
+    ) {
+      return;
+    }
+    int companion = -1;
+    if (window->geometry.id == WID_ITEMCOLLECTIONWND) {
+      companion = 234;
+    }
+    if (window->geometry.id == WID_COMBINEDCARDITEMCOLLECTIONWND) {
+      companion = 250;
+    }
+    if (companion != -1) {
+      [](UIWindowMgr* manager, int id) {
+        for (auto entry = manager->rendered.begin(); entry != manager->rendered.end(); ++entry) {
+          if ((*entry)->geometry.id == id) {
+            UIWindow* value = *entry;
+            manager->rendered.erase(entry);
+            manager->rendered.push_back(value);
+            break;
+          }
+        }
+      }(manager, companion);
+    }
+    for (auto entry = manager->rendered.begin(); entry != manager->rendered.end(); ++entry) {
+      if (*entry == window) {
+        manager->rendered.erase(entry);
+        manager->rendered.push_back(window);
+        break;
+      }
+    }
+  }(this, root);
         }
 
         CUIDropDownBox* popup = this->dropDownBoxWnd;
@@ -286,7 +302,43 @@ int UIWindowMgr::ProcessMouse() {
       if (g_mouse.buttons[1] == 1) {
         UIWindow* root = window->Root();
         if (root && root->IsFrameWnd()) {
-          PromoteWindow(this, root);
+          [](UIWindowMgr* manager, UIWindow* window) {
+    if (!window || (manager->roMapWnd != nullptr && manager->navigationWnd != window)) {
+      return;
+    }
+    if (
+      manager->LookupWindow(WID_NEWMAKECHARWND) || manager->LookupWindow(WID_MAKECHARWND) || manager->LookupWindow(WID_SECONDPASSWORDINPUTWND) ||
+      manager->LookupWindow(WID_SECONDPASSWORDEDITWND)
+    ) {
+      return;
+    }
+    int companion = -1;
+    if (window->geometry.id == WID_ITEMCOLLECTIONWND) {
+      companion = 234;
+    }
+    if (window->geometry.id == WID_COMBINEDCARDITEMCOLLECTIONWND) {
+      companion = 250;
+    }
+    if (companion != -1) {
+      [](UIWindowMgr* manager, int id) {
+        for (auto entry = manager->rendered.begin(); entry != manager->rendered.end(); ++entry) {
+          if ((*entry)->geometry.id == id) {
+            UIWindow* value = *entry;
+            manager->rendered.erase(entry);
+            manager->rendered.push_back(value);
+            break;
+          }
+        }
+      }(manager, companion);
+    }
+    for (auto entry = manager->rendered.begin(); entry != manager->rendered.end(); ++entry) {
+      if (*entry == window) {
+        manager->rendered.erase(entry);
+        manager->rendered.push_back(window);
+        break;
+      }
+    }
+  }(this, root);
         }
 
         window->OnRBtnDown(x - left, y - top);

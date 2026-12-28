@@ -645,7 +645,8 @@ std::string CTagMgr::FormatMessageArguments(std::string value, int messageId) {
         const std::string remainder = result.substr(end);
         char buffer[164] = {};
 
-        if (_mbsstr(reinterpret_cast<const unsigned char*>(conversion), reinterpret_cast<const unsigned char*>("s"))) {
+        const unsigned char* conversionBytes = reinterpret_cast<const unsigned char*>(conversion);
+        if (_mbsstr(conversionBytes, reinterpret_cast<const unsigned char*>("s"))) {
           if (arguments[index].find("MsgStr(") != std::string::npos) {
             StripMessageString(arguments, index);
             const std::string nested = LookupMessage(std::atoi(arguments[index].c_str()));
@@ -653,9 +654,9 @@ std::string CTagMgr::FormatMessageArguments(std::string value, int messageId) {
           } else {
             std::sprintf(buffer, format.c_str(), arguments[index].c_str());
           }
-        } else if (_mbsstr(reinterpret_cast<const unsigned char*>(conversion), reinterpret_cast<const unsigned char*>("d"))) {
+        } else if (_mbsstr(conversionBytes, reinterpret_cast<const unsigned char*>("d"))) {
           std::sprintf(buffer, format.c_str(), std::atoi(arguments[index].c_str()));
-        } else if (_mbsstr(reinterpret_cast<const unsigned char*>(conversion), reinterpret_cast<const unsigned char*>("f"))) {
+        } else if (_mbsstr(conversionBytes, reinterpret_cast<const unsigned char*>("f"))) {
           std::sprintf(buffer, format.c_str(), std::atof(arguments[index].c_str()));
         }
 
@@ -1377,11 +1378,7 @@ void CCreateLineInfo::ParseText() {
 // OFFSET: 0x0083B6B0
 // FUNCTION: fn_10483
 void ShowTextButtonItem(UITextButton* button) {
-  if (!button) {
-    return;
-  }
-
-  if (button->m_lines.size() == 0) {
+  if (!button || button->m_lines.size() == 0) {
     return;
   }
 
@@ -1400,11 +1397,7 @@ void ShowTextButtonItem(UITextButton* button) {
 // OFFSET: 0x0083BB50
 // FUNCTION: fn_10486
 void ShowTextButtonTip(UITextButton* button) {
-  if (!button) {
-    return;
-  }
-
-  if (button->m_lines.size() == 0) {
+  if (!button || button->m_lines.size() == 0) {
     return;
   }
 
@@ -1418,11 +1411,7 @@ void ShowTextButtonTip(UITextButton* button) {
 // OFFSET: 0x0083BBC0
 // FUNCTION: fn_10487
 void OpenTextButtonLink(UITextButton* button) {
-  if (!button) {
-    return;
-  }
-
-  if (button->m_lines.size() == 0) {
+  if (!button || button->m_lines.size() == 0) {
     return;
   }
 
@@ -1930,8 +1919,7 @@ void UIItemImage::OnMouseHover(int, int) {
   int y = -17;
   this->ToScreen(x, y);
 
-  if (g_modeMgr.currentMode) {
-    CMode* tooltip = g_modeMgr.currentMode;
+  if (CMode* tooltip = g_modeMgr.currentMode) {
     const std::uint32_t color = g_session.GetItemNameColor(item);
     tooltip->ShowTooltip(item.DisplayName(0).c_str(), x, y, color, 0, 1);
   }
@@ -2012,11 +2000,7 @@ inline UIItemImage::UIItemImage() : UIWindow(0), m_itemId("") {
 // OFFSET: 0x0083B7F0
 // FUNCTION: fn_10484
 void OpenTextButtonNavigation(UITextButton* button) {
-  if (!button) {
-    return;
-  }
-
-  if (button->m_lines.size() == 0) {
+  if (!button || button->m_lines.size() == 0) {
     return;
   }
 
@@ -2059,11 +2043,7 @@ void OpenTextButtonNavigation(UITextButton* button) {
 // OFFSET: 0x0083BAF0
 // FUNCTION: fn_10485
 void RequestTextButtonService(UITextButton* button) {
-  if (!button) {
-    return;
-  }
-
-  if (button->m_lines.size() == 0) {
+  if (!button || button->m_lines.size() == 0) {
     return;
   }
 

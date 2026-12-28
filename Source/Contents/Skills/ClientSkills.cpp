@@ -306,28 +306,7 @@ void CSession::UpdateGroupedSkill(CSkillInfo value, unsigned char notify) {
       this->NotifySkillWindows();
     }
   } else if (value.available) {
-    if (CSkillInfo* extra = this->m_skillBundle.FindExtra(value.id)) {
-      extra->level = value.level;
-      extra->spCost = value.spCost;
-      extra->range = value.range;
-      extra->upgradable = value.upgradable;
-      extra->type = value.type;
-      extra->apCost = value.apCost;
-      if (notify == 1) {
-        this->NotifySkillWindows();
-      }
-    } else if (value.available) {
-      value.treePosition = -1;
-      value.canPlanLevel = 0;
-      this->m_skillBundle.AddExtra(value);
-    }
-
-    if (CSkillInfo::UsesLevel(value.id) && value.level != 0) {
-      const int saved = this->UseLevel(value.id);
-      if (saved <= 0 || saved > value.level) {
-        this->m_skillBundle.SetSkillValue(value.id, value.level);
-      }
-    }
+    this->UpdateExtraSkill(value, notify);
   }
 }
 
@@ -362,15 +341,8 @@ std::string CSession::GetDefaultOptionValue(const char* name, const char* fallba
 // OFFSET: 0x00E08640
 // FUNCTION: fn_51073
 bool CSession::IsSameShortcut(NormalItemSlot slot, unsigned char enabled, int itemId, int value, int) const {
-  if (itemId == slot.itemId && value == slot.value && enabled == slot.enabled) {
-    return true;
-  }
-
-  if (!CSkillInfo::UsesLevel(slot.itemId) && itemId == slot.itemId && enabled == slot.enabled) {
-    return true;
-  }
-
-  return false;
+  return (itemId == slot.itemId && value == slot.value && enabled == slot.enabled) ||
+         (!CSkillInfo::UsesLevel(slot.itemId) && itemId == slot.itemId && enabled == slot.enabled);
 }
 
 // OFFSET: 0x00E07520
@@ -503,7 +475,7 @@ void CSession::AddStackedItem(ITEM_INFO item) {
     }
   }
 
-  if (UIWindow* window = static_cast<UIWindow*>(g_windowMgr.rodexComposeWnd)) {
+  if (UIWindow* window = g_windowMgr.rodexComposeWnd) {
     window->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
   }
 }
@@ -667,33 +639,6 @@ std::int64_t CSession::FindSummonMaxHp(std::int64_t key) const {
   }
 
   return -1;
-}
-
-// INLINED
-static inline void SplitDate(const __time32_t& time, std::int16_t& year, std::int16_t& month, std::int16_t& day) {
-  const std::tm local = *_localtime32(&time);
-  year = static_cast<std::int16_t>(local.tm_year + 1900);
-  month = static_cast<std::int16_t>(local.tm_mon + 1);
-  day = static_cast<std::int16_t>(local.tm_mday);
-}
-
-// OFFSET: 0x00E06FD0
-// FUNCTION: fn_23738
-void CSession::UpdateAchievementRecord(const AchievementRecordPacket& packet) {
-  auto found = this->achievements.find(packet.id);
-  if (found != this->achievements.end()) {
-    found->second.completed = packet.completed;
-    std::memcpy(found->second.objectives, packet.objectives, sizeof(found->second.objectives));
-    found->second.completedAt = packet.completedAt;
-    found->second.rewarded = packet.rewarded;
-    found->second.SplitDate(packet.completedAt, found->second.year, found->second.month, found->second.day);
-    return;
-  }
-
-  SessionRecord6144 record(packet);
-  __time32_t time = record.completedAt > 0 ? record.completedAt : 0;
-  ::SplitDate(time, record.year, record.month, record.day);
-  this->achievements.insert(std::make_pair(packet.id, record));
 }
 
 // OFFSET: 0x00E08A00
@@ -1033,7 +978,7 @@ void CSession::ReturnStackedItem(int index, int count) {
     }
   }
 
-  if (UIWindow* window = static_cast<UIWindow*>(g_windowMgr.rodexComposeWnd)) {
+  if (UIWindow* window = g_windowMgr.rodexComposeWnd) {
     window->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
   }
 }

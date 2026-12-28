@@ -89,12 +89,12 @@ void CUIListBoxEx<EnchantUI::CUITargetItem, ITEM_INFO>::SelectItem(CUIListItem* 
 template <>
 std::optional<EnchantUI::CEnchantItemData*> CUIListBoxEx<EnchantUI::CUIEnchantItem, EnchantUI::CEnchantItemData>::SelectedData() {
   const int index = this->selected;
-  if (index >= 0 && index < this->data.size()) {
-    auto node = this->data.begin();
-    std::advance(node, index);
-    return &*node;
+  if (index < 0 || index >= this->data.size()) {
+    return std::nullopt;
   }
-  return std::nullopt;
+  auto node = this->data.begin();
+  std::advance(node, index);
+  return &*node;
 }
 
 // OFFSET: 0x009F9AE0
@@ -102,12 +102,12 @@ std::optional<EnchantUI::CEnchantItemData*> CUIListBoxEx<EnchantUI::CUIEnchantIt
 template <>
 std::optional<ITEM_INFO*> CUIListBoxEx<EnchantUI::CUITargetItem, ITEM_INFO>::SelectedData() {
   const int index = this->selected;
-  if (index >= 0 && index < this->data.size()) {
-    auto node = this->data.begin();
-    std::advance(node, index);
-    return &*node;
+  if (index < 0 || index >= this->data.size()) {
+    return std::nullopt;
   }
-  return std::nullopt;
+  auto node = this->data.begin();
+  std::advance(node, index);
+  return &*node;
 }
 
 // OFFSET: 0x009F9B40
@@ -370,16 +370,6 @@ void CUITargetItem::OnCreate(int width, int height) {
 // OFFSET: 0x009F9880
 // FUNCTION: fn_14809
 void CUIEnchantPage::OnSelectSlot(int) {
-}
-
-// OFFSET: 0x009F99B0
-// FUNCTION: fn_14812
-CUIIngredient* CUIEnchantPage::CreateIngredient() {
-  CUIIngredient* ingredient = new CUIIngredient();
-  ingredient->SetSize(70, 50);
-  ingredient->Move(4, 200);
-  this->AddChild(ingredient);
-  return ingredient;
 }
 
 // OFFSET: 0x009FB800
@@ -1041,15 +1031,16 @@ void CUITargetItem::SetSelected(bool selected) {
 // FUNCTION: fn_14965
 void CUINormalPerfect::RequestEnchant() {
   CUIListBoxEx<CUIEnchantItem, CEnchantItemData>* list = this->enchantList;
-  if (list->selected >= 0 && list->selected < list->data.size()) {
-    auto it = list->data.begin();
-    for (int i = list->selected; i > 0; --i) {
-      ++it;
-    }
-    CEnchantMgr::GetInstance()->RequestPerfectEnchant(
-      this->group, static_cast<int16_t>(this->gameItem->GetItemInfo()->itemIndex), static_cast<int16_t>(this->selectedSlot), it->itemId
-    );
+  if (list->selected < 0 || list->selected >= list->data.size()) {
+    return;
   }
+  auto it = list->data.begin();
+  for (int i = list->selected; i > 0; --i) {
+    ++it;
+  }
+  CEnchantMgr::GetInstance()->RequestPerfectEnchant(
+    this->group, static_cast<int16_t>(this->gameItem->GetItemInfo()->itemIndex), static_cast<int16_t>(this->selectedSlot), it->itemId
+  );
 }
 
 // OFFSET: 0x00A04E60
@@ -1077,13 +1068,14 @@ void CUIUpgradePerfect::RequestEnchant() {
   }
 
   CUIListBoxEx<CUIEnchantItem, CEnchantItemData>* list = this->enchantList;
-  if (list->selected >= 0 && list->selected < list->data.size()) {
-    auto it = list->data.begin();
-    std::advance(it, list->selected);
-    Singleton<CEnchantMgr>::GetInstance()->RequestUpgradePerfectEnchant(
-      this->group, static_cast<int16_t>(this->gameItem->GetItemInfo()->itemIndex), static_cast<int16_t>(this->selectedSlot), it->itemId
-    );
+  if (list->selected < 0 || list->selected >= list->data.size()) {
+    return;
   }
+  auto it = list->data.begin();
+  std::advance(it, list->selected);
+  Singleton<CEnchantMgr>::GetInstance()->RequestUpgradePerfectEnchant(
+    this->group, static_cast<int16_t>(this->gameItem->GetItemInfo()->itemIndex), static_cast<int16_t>(this->selectedSlot), it->itemId
+  );
 }
 
 // OFFSET: 0x00A050E0
@@ -1324,11 +1316,14 @@ void CUIEnchantPage::UpdateEnchantInfo() {
   }
 
   const bool ready = this->LoadEnchantList();
-  if (CUIMainPage* mainPage = dynamic_cast<CUIMainPage*>(this->parent)) {
-    if (CUITabButton* button = mainPage->tab->FindButton(this)) {
-      button->disabled = !ready;
-      button->Invalidate();
-    }
+  CUIMainPage* mainPage = dynamic_cast<CUIMainPage*>(this->parent);
+  if (!mainPage) {
+    return;
+  }
+
+  if (CUITabButton* button = mainPage->tab->FindButton(this)) {
+    button->disabled = !ready;
+    button->Invalidate();
   }
 }
 
@@ -1490,9 +1485,11 @@ void CUINormalPerfect::OnSelectEnchant(CUIEnchantItem* item, const CEnchantItemD
   if (option && (*option)->perfectEnchants.size() != 0) {
     const int itemId = item->GetItemId();
     auto it = (*option)->perfectEnchants.find(itemId);
-    if (it != (*option)->perfectEnchants.end()) {
-      this->SetCost(it->second);
+    if (it == (*option)->perfectEnchants.end()) {
+      return;
     }
+
+    this->SetCost(it->second);
   }
 }
 
@@ -1513,9 +1510,11 @@ void CUIUpgradePerfect::OnSelectEnchant(CUIEnchantItem* item, const CEnchantItem
       auto& enchants = base->second.enchants;
       const int itemId = item->GetItemId();
       auto it = enchants.find(itemId);
-      if (it != enchants.end()) {
-        this->SetCost(it->second);
+      if (it == enchants.end()) {
+        return;
       }
+
+      this->SetCost(it->second);
     }
   }
 }

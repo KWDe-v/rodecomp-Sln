@@ -81,7 +81,6 @@
 #include "Contents/Map/MapSkyMgr.h"
 #include "Resource/MSGSTRINGID.h"
 #include "Render/DeviceContext/DeviceContext.h"
-#include "Render/Projection/RenderProjection.h"
 #include "Render/Textures/SpriteAtlas.h"
 #include "Utility/Math/AffineMatrix.h"
 #include "Utility/Text/TextTokens.h"
@@ -681,13 +680,13 @@ void UIWindow::RefreshSnap() {
 int UIWindow::SendMsg(UIWindow*, int message, std::intptr_t, std::intptr_t, std::intptr_t, std::intptr_t) {
   switch (message) {
   case UM_DEFPUSH:
-    if (this->parent) {
-      this->Parent()->SendMsg(this, UM_DEFPUSH, 0, 0, 0, 0);
+    if (UIWindow* parentWindow = this->Parent()) {
+      parentWindow->SendMsg(this, UM_DEFPUSH, 0, 0, 0, 0);
     }
     break;
   case UM_CANCELPUSH:
-    if (this->parent) {
-      this->Parent()->SendMsg(this, UM_CANCELPUSH, 0, 0, 0, 0);
+    if (UIWindow* parentWindow = this->Parent()) {
+      parentWindow->SendMsg(this, UM_CANCELPUSH, 0, 0, 0, 0);
     }
     break;
   }
@@ -699,8 +698,9 @@ int UIWindow::SendMsg(UIWindow*, int message, std::intptr_t, std::intptr_t, std:
 // FUNCTION: fn_16983
 void UIWindow::Invalidate() {
   this->m_dirty = 1;
-  if (this->parent && this->Parent()->m_cached == 1) {
-    this->Parent()->Invalidate();
+  UIWindow* parentWindow = this->Parent();
+  if (parentWindow && parentWindow->m_cached == 1) {
+    parentWindow->Invalidate();
   }
 }
 
@@ -794,11 +794,11 @@ bool UIWindow::Update(int redraw) {
       }
 
       if (width > 0 && height > 0) {
-        this->parent->geometry.surface->CopyFrom(x, y, sourceX, sourceY, width, height, *static_cast<CDCBitmap*>(this->geometry.surface));
+        this->parent->geometry.surface->CopyFrom(x, y, sourceX, sourceY, width, height, *this->geometry.surface);
       }
     } else {
       this->parent->geometry.surface->BlendFrom(
-        this->geometry.x, this->geometry.y, this->geometry.width, this->geometry.height, *static_cast<CDCBitmap*>(this->geometry.surface)
+        this->geometry.x, this->geometry.y, this->geometry.width, this->geometry.height, *this->geometry.surface
       );
     }
     return true;
@@ -940,7 +940,7 @@ void UIWindow::ToScreen(int& x, int& y) const {
   x += this->geometry.x;
   y += this->geometry.y;
 
-  for (const UIWindow* node = this->parent; node; node = node->parent) {
+  for (const UIWindow* node = this->Parent(); node; node = node->Parent()) {
     x += node->geometry.x;
     y += node->geometry.y;
   }
@@ -952,7 +952,7 @@ POINT UIWindow::ScreenToParent(int x, int y) const {
   int left = 0;
   int top = 0;
 
-  for (const UIWindow* node = this->parent; node; node = node->parent) {
+  for (const UIWindow* node = this->Parent(); node; node = node->Parent()) {
     left += node->geometry.x;
     top += node->geometry.y;
   }
@@ -990,7 +990,7 @@ void UIWindow::PlaceBeside(UIWindow* anchor) {
 
   int parentX = 0;
   int parentY = 0;
-  for (UIWindow* node = this->parent; node; node = node->parent) {
+  for (UIWindow* node = this->Parent(); node; node = node->Parent()) {
     parentX += node->geometry.x;
     parentY += node->geometry.y;
   }
@@ -1122,8 +1122,8 @@ UIWindow* UIWindow::FindUid(std::uint32_t uid) {
 UIWindow* UIWindow::Root() {
   UIWindow* root = this;
 
-  while (root->parent) {
-    root = root->parent;
+  while (root->Parent()) {
+    root = root->Parent();
   }
 
   return root;
@@ -1534,7 +1534,7 @@ static int AlignedTextLeft(int x, int width, int textWidth, int align) {
     x -= textWidth;
     break;
   case TA_CENTER:
-    x = static_cast<int>((width - textWidth) * g_depthAverageHalf + x);
+    x = static_cast<int>((width - textWidth) * 0.5f + x);
     break;
   }
 
@@ -2998,7 +2998,7 @@ std::list<int> UIWindow::WrapText(std::string text, std::list<std::string>* line
 // OFFSET: 0x00A81C90
 // FUNCTION: fn_16985
 bool UIWindow::IsDescendantOf(const UIWindow* ancestor) const {
-  for (const UIWindow* node = this->parent; node; node = node->parent) {
+  for (const UIWindow* node = this->Parent(); node; node = node->Parent()) {
     if (node == ancestor) {
       return true;
     }

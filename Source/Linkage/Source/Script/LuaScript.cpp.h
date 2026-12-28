@@ -42,10 +42,9 @@ extern "C" {
 #include "UI/GameSettings/TalkType.h"
 
 template __declspec(noinline) std::string& std::string::insert(std::string::size_type, const char*, std::string::size_type);
-template __declspec(noinline) std::_Tree_find_result<std::map<int, std::int64_t>::_Mybase::_Nodeptr> std::map<int, std::int64_t>::_Mybase::_Find_lower_bound<int>(const int&) const;
 template SubChatWndInfo& std::map<int, SubChatWndInfo>::operator[](int&&);
-template __declspec(noinline) std::vector<std::string>& std::map<std::string, std::vector<std::string>>::operator[](const std::string&);
-template __declspec(noinline) MiniMapPosition& std::map<std::string, MiniMapPosition>::operator[](const std::string&);
+extern template std::vector<std::string>& std::map<std::string, std::vector<std::string>>::operator[](const std::string&);
+extern template MiniMapPosition& std::map<std::string, MiniMapPosition>::operator[](const std::string&);
 
 extern template void std::vector<std::string>::_Tidy() noexcept;
 
@@ -126,7 +125,7 @@ inline std::_Tree_val<std::_Tree_simple_types<std::pair<const int,UIWindow *>>>:
   _Head->_Parent->_Color = _Black;
   return _Newnode;
 }
-template __declspec(noinline) std::_Tree_val<std::_Tree_simple_types<std::pair<const int,UIWindow *>>>::_Nodeptr std::_Tree_val<std::_Tree_simple_types<std::pair<const int,UIWindow *>>>::_Insert_node(const std::_Tree_id<_Nodeptr> _Loc, const _Nodeptr _Newnode) noexcept;
+template std::_Tree_val<std::_Tree_simple_types<std::pair<const int,UIWindow *>>>::_Nodeptr std::_Tree_val<std::_Tree_simple_types<std::pair<const int,UIWindow *>>>::_Insert_node(const std::_Tree_id<_Nodeptr> _Loc, const _Nodeptr _Newnode) noexcept;
 
 template <>
 // OFFSET: 0x00BA3710
@@ -197,8 +196,8 @@ inline std::_Tree_val<std::_Tree_simple_types<std::pair<const unsigned int,Entry
   return _Newnode;
 }
 
-template __declspec(noinline) std::string* std::allocator<std::string>::allocate(const std::size_t);
-template __declspec(noinline) void std::vector<std::string>::_Change_array(std::string* const, const std::size_t, const std::size_t);
+extern template std::string* std::allocator<std::string>::allocate(const std::size_t);
+extern template void std::vector<std::string>::_Change_array(std::string* const, const std::size_t, const std::size_t);
 
 
 template <>
@@ -325,7 +324,7 @@ constexpr auto std::vector<std::pair<char const *,int>,std::allocator<std::pair<
 #include <utility>
 #include <vector>
 #include <windows.h>
-template __declspec(noinline) int std::_Traits_compare<std::char_traits<char>>(const char* const, const std::size_t, const char* const, const std::size_t) noexcept;
+template int std::_Traits_compare<std::char_traits<char>>(const char* const, const std::size_t, const char* const, const std::size_t) noexcept;
 
 template <>
 template <>
@@ -370,7 +369,7 @@ constexpr auto std::vector<std::pair<std::basic_string<char,std::char_traits<cha
   return _Newvec + _Whereoff;
 }
 
-template __forceinline std::pair<std::_Tree_node<std::pair<const std::string, std::vector<std::string>>, void*>*, bool> std::map<std::string, std::vector<std::string>>::_Try_emplace<const std::string&>(const std::string&);
-template __forceinline std::_Tree_temp_node<std::map<std::string, std::vector<std::string>>::_Mybase::_Alnode>::_Tree_temp_node(
+template inline std::pair<std::_Tree_node<std::pair<const std::string, std::vector<std::string>>, void*>*, bool> std::map<std::string, std::vector<std::string>>::_Try_emplace<const std::string&>(const std::string&);
+template inline std::_Tree_temp_node<std::map<std::string, std::vector<std::string>>::_Mybase::_Alnode>::_Tree_temp_node(
   std::map<std::string, std::vector<std::string>>::_Mybase::_Alnode&, std::map<std::string, std::vector<std::string>>::_Mybase::_Nodeptr, const std::piecewise_construct_t&, std::tuple<const std::string&>&&, std::tuple<>&&
 );

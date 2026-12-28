@@ -1045,15 +1045,17 @@ void CGameMode::ReceivePetAct(unsigned char* packet) {
   char talk[256];
   std::memset(talk, 0, sizeof(talk));
   g_session.GetPetTalkText(pet->data / 10, value % 10, pet->data % 10, talk);
-  if (talk[0]) {
-    char speech[256];
-    g_session.FormatMonsterSpeech(talk, speech, pet->GID, 1 - kind);
-    if (std::strcmp(speech, "") != 0) {
-      const std::int64_t text = reinterpret_cast<std::intptr_t>(speech);
-      actor->SendMsg(nullptr, AM_CHAT, text, 0, 0, 0, 0, 0);
-      if (!g_serviceOptions.Get(TT_NOTALKMSG_ON_OFF) && !g_serviceOptions.Get(TT_NOTALKMSG2_ON_OFF)) {
-        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(speech), 0xFAFAFA, 0, 0, 0);
-      }
+  if (!talk[0]) {
+    return;
+  }
+
+  char speech[256];
+  g_session.FormatMonsterSpeech(talk, speech, pet->GID, 1 - kind);
+  if (std::strcmp(speech, "") != 0) {
+    const std::int64_t text = reinterpret_cast<std::intptr_t>(speech);
+    actor->SendMsg(nullptr, AM_CHAT, text, 0, 0, 0, 0, 0);
+    if (!g_serviceOptions.Get(TT_NOTALKMSG_ON_OFF) && !g_serviceOptions.Get(TT_NOTALKMSG2_ON_OFF)) {
+      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(speech), 0xFAFAFA, 0, 0, 0);
     }
   }
 }
@@ -1293,11 +1295,13 @@ void CGameMode::ReceiveMinimapMarker(const unsigned char* data) {
   this->minimapMarkers[packet->key].y = y;
   this->minimapMarkers[packet->key].effectType = packet->type;
   this->minimapMarkers[packet->key].questIconId = packet->questIconId;
-  if (g_windowMgr.miniMapWnd) {
-    for (auto it = this->minimapMarkers.begin(); it != this->minimapMarkers.end(); ++it) {
-      if (0 != it->second.questIconId) {
-        g_windowMgr.miniMapWnd->SendMsg(nullptr, UM_MINIMAP_ADD_QUEST_MARK, it->second.effectType, it->second.questIconId, it->second.x, it->second.y);
-      }
+  if (!g_windowMgr.miniMapWnd) {
+    return;
+  }
+
+  for (auto it = this->minimapMarkers.begin(); it != this->minimapMarkers.end(); ++it) {
+    if (0 != it->second.questIconId) {
+      g_windowMgr.miniMapWnd->SendMsg(nullptr, UM_MINIMAP_ADD_QUEST_MARK, it->second.effectType, it->second.questIconId, it->second.x, it->second.y);
     }
   }
 }
@@ -1476,7 +1480,7 @@ void CGameMode::ReceivePartySetting(const unsigned char* packet) {
   g_session.partyItemCollect = value->itemPickupRule;
   g_session.partyItemDistribute = value->itemShareRule;
   if (g_windowMgr.partySettingWnd) {
-    static_cast<UIWindow*>(g_windowMgr.partySettingWnd)->SendMsg(nullptr, UM_REFRESH, 0, 0, 0, 0);
+    g_windowMgr.partySettingWnd->SendMsg(nullptr, UM_REFRESH, 0, 0, 0, 0);
   }
 
   char text[128];
@@ -2093,7 +2097,8 @@ void CGameMode::ReceiveRuneSetGrades(const unsigned char* data) {
   }
 
   for (int i = 0; i < count; ++i) {
-    g_runeSystemMgr->SetRuneGrade(packet->tagId, 0, packet->entries[i].id, packet->entries[i].grade, packet->entries[i].gradeLevel);
+    const auto& entry = packet->entries[i];
+    g_runeSystemMgr->SetRuneGrade(packet->tagId, 0, entry.id, entry.grade, entry.gradeLevel);
   }
 
   CTagData* tag = g_runeSystemMgr->GetTag(packet->tagId);
@@ -2176,7 +2181,7 @@ void CGameMode::ReceiveRuneRewardSteps(const unsigned char* data) {
 void CGameMode::ReceiveRodexMailDeleteResult(int mailId, int result) {
   if (result == 0) {
     if (g_windowMgr.rodexContentsWnd) {
-      static_cast<UIWindow*>(g_windowMgr.rodexContentsWnd)->SendMsg(nullptr, UM_COMMAND, ID_CLOSE, 0, 0, 0);
+      g_windowMgr.rodexContentsWnd->SendMsg(nullptr, UM_COMMAND, ID_CLOSE, 0, 0, 0);
     }
 
     CRodexSystemMgr* store = g_rodexMailStore;
@@ -3389,5 +3394,155 @@ void CGameMode::ReceiveSearchStoreItemsOld(const unsigned char* packet) {
   }
   if (window) {
     window->SendMsg(nullptr, UM_REFRESH, 1, 184, 0, 0);
+  }
+}
+
+// OFFSET: 0x00D7AEB0
+// FUNCTION: fn_22194
+void CGameMode::Zc_Start_Baby(const unsigned char*) {
+  this->skillId = TARGET_SELECTION_SKILL_BABY;
+  this->skillAttackRange = 5;
+  this->skillUseLevel = 0;
+  this->skillUseType = SUT_TO_CHARACTER;
+}
+
+namespace {
+#pragma pack(push, 1)
+  struct PACKET_ZC_COMBODELAY {
+    /* 0000 */ std::uint16_t packetType;
+    /* 0002 */ std::uint32_t aid;
+    /* 0006 */ std::uint32_t delay;
+  };
+#pragma pack(pop)
+
+#if defined(_WIN32) && !defined(_WIN64)
+  static_assert(sizeof(PACKET_ZC_COMBODELAY) == 0xA);
+#endif
+}
+
+namespace {
+#pragma pack(push, 1)
+  struct PACKET_ZC_OVERWEIGHT_PERCENT {
+    /* 0000 */ std::uint16_t packetType;
+    /* 0002 */ int percent;
+  };
+#pragma pack(pop)
+
+#if defined(_WIN32) && !defined(_WIN64)
+  static_assert(sizeof(PACKET_ZC_OVERWEIGHT_PERCENT) == 0x6);
+#endif
+}
+
+namespace {
+#pragma pack(push, 1)
+  struct PACKET_ZC_NPC_SHOWEFST_UPDATE {
+    /* 0000 */ std::uint16_t packetType;
+    /* 0002 */ std::uint32_t gid;
+    /* 0006 */ int effectState;
+    /* 000A */ int level;
+    /* 000E */ int showEfst;
+  };
+#pragma pack(pop)
+
+#if defined(_WIN32) && !defined(_WIN64)
+  static_assert(sizeof(PACKET_ZC_NPC_SHOWEFST_UPDATE) == 0x12);
+#endif
+}
+
+namespace {
+#pragma pack(push, 1)
+  struct PACKET_ZC_TRYCAPTURE_MONSTER {
+    /* 0000 */ std::uint16_t packetType;
+    /* 0002 */ unsigned char result;
+  };
+#pragma pack(pop)
+
+#if defined(_WIN32) && !defined(_WIN64)
+  static_assert(sizeof(PACKET_ZC_TRYCAPTURE_MONSTER) == 0x3);
+#endif
+}
+
+// OFFSET: 0x00D26600
+// FUNCTION: fn_21680
+void CGameMode::ReceiveActorSequenceDeadline(const unsigned char* packet) {
+  const auto* p = reinterpret_cast<const PACKET_ZC_COMBODELAY*>(packet);
+  g_session.InsertPair(p->aid, p->delay);
+  const std::uint32_t aid = p->aid;
+  if (aid == g_session.m_aid) {
+    this->scene->player->SetSequenceDeadline(p->delay);
+    return;
+  }
+  if (CRenderObject* actor = this->scene->GetGameActorByAID(aid)) {
+    actor->SetSequenceDeadline(p->delay);
+  }
+}
+
+// OFFSET: 0x00D79420
+// FUNCTION: fn_22167
+void CGameMode::ReceiveOverweightThreshold(const unsigned char* packet) {
+  const auto* p = reinterpret_cast<const PACKET_ZC_OVERWEIGHT_PERCENT*>(packet);
+  if (p->percent > 0) {
+    g_session.m_overweightThresholdPercent = p->percent;
+  }
+}
+
+// OFFSET: 0x00D89CA0
+// FUNCTION: fn_22213
+void CGameMode::ResetItemLists(const unsigned char*) {
+  g_session.ResetSwapCostumeItems();
+  g_session.ResetSwapEquippedItems();
+}
+
+// OFFSET: 0x00D7AEE0
+// FUNCTION: fn_22195
+void CGameMode::Zc_Start_Capture(const unsigned char*) {
+  this->skillId = TARGET_SELECTION_SKILL_CAPTURE;
+  this->skillAttackRange = 5;
+  this->skillUseLevel = 0;
+  this->skillUseType = SUT_TO_CHARACTER;
+}
+
+// OFFSET: 0x00D7AF10
+// FUNCTION: fn_22196
+void CGameMode::Zc_Start_Collection(const unsigned char*) {
+  this->skillId = TARGET_SELECTION_SKILL_COLLECTION;
+  this->skillAttackRange = 1;
+  this->skillUseLevel = 0;
+  this->skillUseType = SUT_TO_CHARACTER;
+}
+
+// OFFSET: 0x00D7AF40
+// FUNCTION: fn_22197
+void CGameMode::Zc_Start_Couple(const unsigned char*) {
+  this->skillId = TARGET_SELECTION_SKILL_COUPLE;
+  this->skillAttackRange = 5;
+  this->skillUseLevel = 0;
+  this->skillUseType = SUT_TO_CHARACTER;
+}
+
+// OFFSET: 0x00D78010
+// FUNCTION: fn_22156
+void CGameMode::ReceiveActorStatusEffects(const unsigned char* packet) {
+  const auto* p = reinterpret_cast<const PACKET_ZC_NPC_SHOWEFST_UPDATE*>(packet);
+  this->ApplyActorStatusEffects(
+    p->gid,
+    p->effectState,
+    p->level,
+    p->showEfst
+  );
+}
+
+// OFFSET: 0x00D7B420
+// FUNCTION: fn_22203
+void CGameMode::Zc_Trycapture_Monster(const unsigned char* packet) {
+  const auto* p = reinterpret_cast<const PACKET_ZC_TRYCAPTURE_MONSTER*>(packet);
+  if (p->result != 0) {
+    if (g_windowMgr.petTamingDeceiveWnd) {
+      g_windowMgr.petTamingDeceiveWnd->SendMsg(nullptr, UM_SET_TARGET, 1, 7, 0, 0);
+    }
+  } else {
+    if (g_windowMgr.petTamingDeceiveWnd) {
+      g_windowMgr.petTamingDeceiveWnd->SendMsg(nullptr, UM_SET_TARGET, 1, 3, 0, 0);
+    }
   }
 }

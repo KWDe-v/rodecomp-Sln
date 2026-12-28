@@ -38,9 +38,6 @@
 #include <list>
 #include <string>
 
-// GLOBAL: gl_26176
-extern const char g_gradeBLiteral[] = "B";
-
 #pragma pack(push, 1)
 struct RefiningSelectPacket {
   /* 0000 */ std::int16_t id;
@@ -440,9 +437,9 @@ void UIRefiningWnd::ApplyResult() {
 // FUNCTION: fn_09909
 void UIRefining_BtnAgain::Paint() {
   UIBitmapButton::Paint();
-  if (this->m_disabled == 1) {
+  if (this->Disabled() == 1) {
     int width = this->TextWidth(LookupMessage(MSI_AGAIN), 0, 0, 12, 1, 0);
-    std::uint32_t color = this->success == 1 ? 0xE1C1F : (this->m_disabled == 1 ? 0x6F4333 : 0x3E1B12);
+    std::uint32_t color = this->success == 1 ? 0xE1C1F : (this->Disabled() == 1 ? 0x6F4333 : 0x3E1B12);
     this->DrawTextAt(static_cast<int>(static_cast<float>(this->geometry.width - width) * 0.5f),
       (this->geometry.state == BUTTON_STATE_PRESSED) + 14, LookupMessage(MSI_AGAIN), 0, 0, 12, color, 1, 0
     );
@@ -450,7 +447,7 @@ void UIRefining_BtnAgain::Paint() {
   }
 
   int width = this->TextWidth(LookupMessage(MSI_AGAIN), 0, 0, 12, 1, 0);
-  std::uint32_t color = this->success == 1 ? 0xE1C1F : (this->m_disabled == 1 ? 0x6F4333 : 0x3E1B12);
+  std::uint32_t color = this->success == 1 ? 0xE1C1F : (this->Disabled() == 1 ? 0x6F4333 : 0x3E1B12);
   this->DrawTextAt(static_cast<int>(static_cast<float>(this->geometry.width - width) * 0.5f),
     (this->geometry.state == BUTTON_STATE_PRESSED) + 9, LookupMessage(MSI_AGAIN), 0, 0, 12, color, 1, 0
   );
@@ -472,12 +469,12 @@ void UIRefining_BtnAgain::Paint() {
 void UIRefining_BtnRefining::Paint() {
   UIBitmapButton::Paint();
   int width = this->TextWidth(LookupMessage(MSI_REFINING), 0, 0, 13, 1, 0);
-  std::uint32_t color = this->m_disabled == 1 ? 0x94644A : 0x3E1B12;
+  std::uint32_t color = this->Disabled() == 1 ? 0x94644A : 0x3E1B12;
   this->DrawTextAt(static_cast<int>(static_cast<float>(this->geometry.width - width) * 0.5f),
     (this->geometry.state == BUTTON_STATE_PRESSED) + 11, LookupMessage(MSI_REFINING), 0, 0, 12, color, 1, 0
   );
 
-  if (this->m_disabled == 0) {
+  if (this->Disabled() == 0) {
     width = this->TextWidth(IntToString(this->cost, 0).c_str(), 0, 0, 12, 1, 0);
     this->DrawTextAt(83 - width, (this->geometry.state == BUTTON_STATE_PRESSED) + 28, IntToString(this->cost, 0).c_str(), 0, 0, 12, 0xFFFFFF, 1, 0
     );
@@ -1161,13 +1158,13 @@ void UIRefiningWnd::Paint() {
     break;
   case REFINING_STATE_READY:
     background = static_cast<const std::string&>(
-      FormatOwnedString("유저인터페이스\\refining_renewal\\bg_refining%s_ready_%02d.bmp", this->catalystCount > 0 ? "A" : g_gradeBLiteral, this->frame)
+      FormatOwnedString("유저인터페이스\\refining_renewal\\bg_refining%s_ready_%02d.bmp", this->catalystCount > 0 ? "A" : "B", this->frame)
     );
     break;
   case REFINING_STATE_PROCESS:
     if (this->frame <= 8) {
       background = static_cast<const std::string&>(
-        FormatOwnedString("유저인터페이스\\refining_renewal\\bg_refining%s_process_%02d.bmp", this->catalystEnabled == 1 ? "A" : g_gradeBLiteral, this->frame)
+        FormatOwnedString("유저인터페이스\\refining_renewal\\bg_refining%s_process_%02d.bmp", this->catalystEnabled == 1 ? "A" : "B", this->frame)
       );
     } else {
       background = static_cast<const std::string&>(FormatOwnedString("유저인터페이스\\refining_renewal\\bg_refining_process_%02d.bmp", this->frame));
