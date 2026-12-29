@@ -3467,7 +3467,7 @@
       <ObjectFileName>$(IntDir)Source_UI_Window_UIFrameWnd.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\UI\Window\UIImageTextButtonControl.cpp">
-      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/TP -DJSON_NO_AUTOLINK -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_ITERATOR_DEBUG_LEVEL=0 /I"$(SolutionDir)Source" /I"$(SolutionDir)ThirdParty\fmt\include" /I"$(SolutionDir)ThirdParty\jsoncons\include" /I"$(SolutionDir)ThirdParty\libpng" /I"$(SolutionDir)ThirdParty\zlib" /I"$(SolutionDir)ThirdParty\lua\src" /I"$(SolutionDir)ThirdParty\jsoncpp\include" /DWIN32 /D_WINDOWS /EHa /O2 /Ob2 /Oy- /DNDEBUG -std:c++20 -MD /FS /source-charset:utf-8 /execution-charset:.949 /FI"$(SolutionDir)Source\Linkage\Source\UI\Window\UIImageTextButtonControl.cpp.h" %(AdditionalOptions)</AdditionalOptions>
       <ObjectFileName>$(IntDir)Source_UI_Window_UIImageTextButtonControl.cpp.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="Source\UI\Window\UIRadioItem.cpp">
@@ -4771,6 +4771,7 @@
     <ClInclude Include="Source\Linkage\Source\UI\Window\UIBitmapTab.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Window\UIControl.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Window\UIFrameWnd.cpp.h" />
+    <ClInclude Include="Source\Linkage\Source\UI\Window\UIImageTextButtonControl.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Window\UIRadioItem.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Window\UIRegisterMgr.cpp.h" />
     <ClInclude Include="Source\Linkage\Source\UI\Window\UITextButtonControl.cpp.h" />

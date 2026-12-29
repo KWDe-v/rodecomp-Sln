@@ -1,5 +1,13 @@
 #pragma once
 #include <map>
+struct ExtendedListLine;
+template <>
+// OFFSET: 0x0086F690
+// FUNCTION: fn_49419
+inline std::map<int, ExtendedListLine>::_Mybase::~_Tree() noexcept {
+  const auto scary = this->_Get_scary();
+  scary->_Erase_head(this->_Getal());
+}
 struct IdListLine;
 template <>
 template <>
@@ -110,8 +118,8 @@ ExtendedListLineTree::_Find_lower_bound<int>(const int&) const;
 extern template UITextButton** std::allocator<UITextButton*>::allocate(const std::size_t);
 extern template UIString** std::allocator<UIString*>::allocate(const std::size_t);
 extern template std::string std::format<const std::string&>(const std::_Fmt_string<const std::string&>, const std::string&);
-template __declspec(noinline) std::string::basic_string(std::_String_constructor_concat_tag, const std::string&, const char*, std::size_t, const char*, std::size_t);
-template __declspec(noinline) std::_Tree_find_result<std::_Tree_node<std::pair<const int, int>, void*>*>
+template std::string::basic_string(std::_String_constructor_concat_tag, const std::string&, const char*, std::size_t, const char*, std::size_t);
+template std::_Tree_find_result<std::_Tree_node<std::pair<const int, int>, void*>*>
 IntIntTree::_Find_lower_bound<int>(const int&) const;
 template __declspec(noinline) std::_Tree_find_result<std::_Tree_node<std::pair<const int, ExtendedListLine>, void*>*>
 ExtendedListLineTree::_Find_lower_bound<int>(const int&) const;
@@ -1064,3 +1072,162 @@ constexpr std::pair<
                         std::allocator<std::pair<unsigned int const, EquipmentProperties::CEquipmentProperties*>>>>::
   pair(std::piecewise_construct_t, std::tuple<unsigned int const&> _Val1, std::tuple<> _Val2)
     : pair(_Val1, _Val2, std::index_sequence_for<unsigned int const &>{}, std::index_sequence_for<>{}) {}
+
+#include <map>
+
+struct ExtendedListLine;
+
+
+#include <cstddef>
+#include <string>
+#include "UI/Buttons/UIBitmapButton.h"
+#include "UI/Items/UIItemStoreComboBox.h"
+#include "UI/Text/UIStaticText.h"
+#include "UI/Window/UIEnums.h"
+#include "UI/Window/UIWindow.h"
+#include <cstdio>
+
+
+class UIString;
+struct ExtendedListLine;
+template <>
+template <>
+constexpr auto std::vector<UIString *,std::allocator<UIString *> >::_Emplace_reallocate<UIString * const &>(const pointer _Whereptr, UIString * const & _Val) -> pointer;
+template <>
+constexpr __declspec(allocator) UIString ** std::allocator<UIString *>::allocate(const size_t _Count);
+template <>
+constexpr __declspec(allocator) std::_Tree_node<std::pair<int const ,ExtendedListLine>,void *>* std::allocator<std::_Tree_node<std::pair<int const ,ExtendedListLine>,void *> >::allocate(const size_t _Count);
+
+#include "UI/Lists/UIComboBoxWnd.h"
+#include "Contents/Sprites/SpriteRidingOffset.h"
+#include "Render/DeviceContext/DCSurface.h"
+#include "Render/Textures/SpriteAtlas.h"
+#include "Render/Textures/Texture.h"
+#include "Resource/Sprites/ImfResource.h"
+#include "Resource/Sprites/ActionResource.h"
+#include "Resource/Sprites/SpriteResource.h"
+#include <timeapi.h>
+
+
+#include "Contents/Sprites/SpriteLayerOrder.h"
+
+
+template <>
+// OFFSET: 0x00872230
+// FUNCTION: fn_11115
+inline ExtendedListLine & std::map<int,ExtendedListLine,std::less<int>,std::allocator<std::pair<int const ,ExtendedListLine> > >::operator[](int const & _Keyval) {
+  return _Try_emplace(_Keyval).first->_Myval.second;
+}
+
+extern template std::size_t std::_Traits_find<std::char_traits<char>>(const char* const, const std::size_t, const std::size_t, const char* const, const std::size_t) noexcept;
+
+#include "Contents/Sprites/SpriteLayerOrder.h"
+#include "UI/Lists/UIComboBoxWnd.h"
+#include "Contents/Sprites/SpriteRidingOffset.h"
+#include "Render/DeviceContext/DCSurface.h"
+#include "Render/Textures/SpriteAtlas.h"
+#include "Render/Textures/Texture.h"
+#include "Resource/Sprites/ImfResource.h"
+#include "Resource/Sprites/ActionResource.h"
+#include "Resource/Sprites/SpriteResource.h"
+#include <timeapi.h>
+
+template <>
+template <>
+// OFFSET: 0x0086B8F0
+// FUNCTION: fn_11008
+constexpr auto std::vector<std::vector<UIString *,std::allocator<UIString *> >,std::allocator<std::vector<UIString *,std::allocator<UIString *> > > >::_Emplace_reallocate<std::vector<UIString *,std::allocator<UIString *> > >(const pointer _Whereptr, std::vector<UIString *,std::allocator<UIString *> >&& _Val0) -> pointer {
+  _Alty& _Al = _Getal();
+  auto& _My_data = _Mypair._Myval2;
+  pointer& _Myfirst = _My_data._Myfirst;
+  pointer& _Mylast = _My_data._Mylast;
+
+  const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
+  const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
+  if (_Oldsize == max_size()) {
+    _Xlength();
+  }
+
+  const size_type _Newsize = _Oldsize + 1;
+  const size_type _Newcapacity = _Calculate_growth(_Newsize);
+  const pointer _Newvec = _Al.allocate(_Newcapacity);
+  const pointer _Constructed_last = _Newvec + _Whereoff + 1;
+  pointer _Constructed_first = _Constructed_last;
+
+  _TRY_BEGIN
+  _Alty_traits::construct(_Al, std::_Unfancy(_Newvec + _Whereoff), std::forward<std::vector<UIString *,std::allocator<UIString *> >>(_Val0));
+  _Constructed_first = _Newvec + _Whereoff;
+
+  if (_Whereptr == _Mylast) {
+    _Umove_if_noexcept(_Myfirst, _Mylast, _Newvec);
+  } else {
+    _Umove(_Myfirst, _Whereptr, _Newvec);
+    _Constructed_first = _Newvec;
+    _Umove(_Whereptr, _Mylast, _Newvec + _Whereoff + 1);
+  }
+  _CATCH_ALL
+  _Destroy(_Constructed_first, _Constructed_last);
+  _Al.deallocate(_Newvec, _Newcapacity);
+  _RERAISE;
+  _CATCH_END
+
+  _Change_array(_Newvec, _Newsize, _Newcapacity);
+  return _Newvec + _Whereoff;
+}
+
+template <>
+template <>
+// OFFSET: 0x0086B640
+// FUNCTION: fn_11006
+constexpr auto std::vector<UIString *,std::allocator<UIString *> >::_Emplace_reallocate<UIString * const &>(const pointer _Whereptr, UIString * const & _Val) -> pointer {
+  _Alty& _Al = _Getal();
+  auto& _My_data = _Mypair._Myval2;
+  pointer& _Myfirst = _My_data._Myfirst;
+  pointer& _Mylast = _My_data._Mylast;
+
+  const auto _Whereoff = static_cast<size_type>(_Whereptr - _Myfirst);
+  const auto _Oldsize = static_cast<size_type>(_Mylast - _Myfirst);
+  if (_Oldsize == max_size()) {
+    _Xlength();
+  }
+
+  const size_type _Newsize = _Oldsize + 1;
+  const size_type _Newcapacity = _Calculate_growth(_Newsize);
+  const pointer _Newvec = _Al.allocate(_Newcapacity);
+  const pointer _Constructed_last = _Newvec + _Whereoff + 1;
+  pointer _Constructed_first = _Constructed_last;
+
+  _TRY_BEGIN
+  _Alty_traits::construct(_Al, std::_Unfancy(_Newvec + _Whereoff), std::forward<UIString * const &>(_Val));
+  _Constructed_first = _Newvec + _Whereoff;
+
+  if (_Whereptr == _Mylast) {
+    _Umove_if_noexcept(_Myfirst, _Mylast, _Newvec);
+  } else {
+    _Umove(_Myfirst, _Whereptr, _Newvec);
+    _Constructed_first = _Newvec;
+    _Umove(_Whereptr, _Mylast, _Newvec + _Whereoff + 1);
+  }
+  _CATCH_ALL
+  _Destroy(_Constructed_first, _Constructed_last);
+  _Al.deallocate(_Newvec, _Newcapacity);
+  _RERAISE;
+  _CATCH_END
+
+  _Change_array(_Newvec, _Newsize, _Newcapacity);
+  return _Newvec + _Whereoff;
+}
+
+template <>
+// OFFSET: 0x0089F3E0
+// FUNCTION: fn_11618
+constexpr __declspec(allocator) UIString ** std::allocator<UIString *>::allocate(const size_t _Count) {
+  return static_cast<UIString **>(std::_Allocate<std::_New_alignof<value_type>>(std::_Get_size_of_n<sizeof(value_type)>(_Count)));
+}
+
+template <>
+// OFFSET: 0x0089F560
+// FUNCTION: fn_11622
+constexpr __declspec(allocator) std::_Tree_node<std::pair<int const ,ExtendedListLine>,void *>* std::allocator<std::_Tree_node<std::pair<int const ,ExtendedListLine>,void *> >::allocate(const size_t _Count) {
+  return static_cast<std::_Tree_node<std::pair<int const ,ExtendedListLine>,void *>*>(std::_Allocate<std::_New_alignof<value_type>>(std::_Get_size_of_n<sizeof(value_type)>(_Count)));
+}

@@ -6179,6 +6179,9 @@
     <ClInclude Include="Source\Linkage\Source\UI\Window\UIFrameWnd.cpp.h">
       <Filter>Source\Linkage\Source\UI\Window</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Linkage\Source\UI\Window\UIImageTextButtonControl.cpp.h">
+      <Filter>Source\Linkage\Source\UI\Window</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Linkage\Source\UI\Window\UIRadioItem.cpp.h">
       <Filter>Source\Linkage\Source\UI\Window</Filter>
     </ClInclude>

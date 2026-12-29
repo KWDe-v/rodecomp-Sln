@@ -112,9 +112,20 @@ namespace LineCutter {
   };
 }
 
+template <int Site>
+struct UIEmotionTag {};
+
 class UIEmotion : public UIWindow {
 public:
   explicit UIEmotion(const char* sprite, const char* action);
+
+  // INLINED
+  template <int Site>
+  UIEmotion(UIEmotionTag<Site>, const char* sprite, const char* action) : UIWindow(0), m_animation(0), m_frame(0), m_maxLoops(0) {
+    this->m_sprite = static_cast<CSprRes*>(ResourceMgr::Instance().Load(sprite));
+    this->m_action = static_cast<CActRes*>(ResourceMgr::Instance().Load(action));
+    this->m_startTime = timeGetTime();
+  }
   explicit UIEmotion();
   ~UIEmotion() override;
 
@@ -929,7 +940,7 @@ int CCreateLineInfo::LayoutEmotion(int x, const std::string& text) {
       if (sprite) {
         const char* action = g_cashEmotionMgr->GetPackName(data->sprId);
         if (action) {
-          UIEmotion* emotion = new UIEmotion(sprite, action);
+          UIEmotion* emotion = new UIEmotion(UIEmotionTag<0>{}, sprite, action);
           emotion->SetSize(50, 50);
           emotion->m_animation = data->actionIndex;
           emotion->Invalidate();
@@ -1301,7 +1312,7 @@ UIWindow* CCreateLineInfo::CreateEmotionWindow(int group, int id, int loops) {
     return nullptr;
   }
 
-  UIEmotion* emotion = new UIEmotion(sprite, action);
+  UIEmotion* emotion = new UIEmotion(UIEmotionTag<1>{}, sprite, action);
   emotion->SetSize(50, 50);
   emotion->m_animation = data->actionIndex;
   emotion->Invalidate();
@@ -1958,7 +1969,7 @@ bool CTagMgr::HasUnownedItemLink(std::string text) {
         continue;
       }
     }
-    if (!(g_session.LookupClientItem(itemId, 0).itemIndex > 0 || g_session.HasItemId(itemId) || g_session.HasItem1740Number(itemId))) {
+    if (!(g_session.LookupClientItem(itemId, 0).itemIndex > 0 || g_session.HasItemId(itemId) || g_session.HasMerchantShopItemId(itemId))) {
       g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(LookupMessage(MSI_MSG_IS_ILLEGAL_TAG_MSG)), 0xFF, 0, 0, 0);
       break;
     }
@@ -1977,7 +1988,7 @@ UIItemImage::~UIItemImage() = default;
 
 // OFFSET: 0x00836D40
 // FUNCTION: fn_10435
-__forceinline UIEmotion::UIEmotion(const char* sprite, const char* action) : UIWindow(0), m_animation(0), m_frame(0), m_maxLoops(0) {
+UIEmotion::UIEmotion(const char* sprite, const char* action) : UIWindow(0), m_animation(0), m_frame(0), m_maxLoops(0) {
   this->m_sprite = static_cast<CSprRes*>(ResourceMgr::Instance().Load(sprite));
   this->m_action = static_cast<CActRes*>(ResourceMgr::Instance().Load(action));
   this->m_startTime = timeGetTime();
@@ -2048,7 +2059,7 @@ void RequestTextButtonService(UITextButton* button) {
   }
 
   const int value = std::atoi(button->GetLine(0).c_str());
-  g_modeMgr.GetGameMode()->ReceiveServiceRequest(6, value);
+  g_modeMgr.GetGameMode()->ReceiveUiOpen2(6, value);
 }
 
 // OFFSET: 0x00909D20
