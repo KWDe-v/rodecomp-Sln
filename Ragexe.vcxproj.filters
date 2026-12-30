@@ -1041,7 +1041,10 @@
     <ClCompile Include="Source\Client\Browser\WebEventReceiver.cpp">
       <Filter>Source\Client\Browser</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Client\Input\ImeHelper.cpp">
+    <ClCompile Include="Source\Client\Input\SecureGamePack.cpp">
+      <Filter>Source\Client\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Client\Input\VietnameseIme.cpp">
       <Filter>Source\Client\Input</Filter>
     </ClCompile>
     <ClCompile Include="Source\Client\Input\ImeInput.cpp">
@@ -3962,7 +3965,10 @@
     <ClInclude Include="Source\Client\Browser\WebEventReceiver.h">
       <Filter>Source\Client\Browser</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Client\Input\ImeHelper.h">
+    <ClInclude Include="Source\Client\Input\SecureGamePack.h">
+      <Filter>Source\Client\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Client\Input\VietnameseIme.h">
       <Filter>Source\Client\Input</Filter>
     </ClInclude>
     <ClInclude Include="Source\Client\Input\InputCharset.h">
