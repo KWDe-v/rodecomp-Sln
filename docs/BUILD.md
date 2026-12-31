@@ -1,31 +1,39 @@
-# Guia de compilação
+# Compilar o cliente
 
-Abra `Ragexe.sln` no Visual Studio e compile em **Release | x86**.
-O MSBuild compila o projeto C++ e gera `build/exe/Ragexe.exe`.
+A solução [`Ragexe.sln`](../Ragexe.sln), na raiz do repositório, compila o
+cliente para Windows x86 com o MSBuild.
 
 ## Pré-requisitos
 
-No Visual Studio Installer, selecione a carga **Desenvolvimento para desktop com
-C++** e os componentes:
+No Visual Studio Installer, instale a carga **Desenvolvimento para desktop com
+C++** e os seguintes componentes.
 
-- **MSVC v142 – ferramentas de compilação C++ x64/x86 do VS 2019 (v14.29-16.11)**.
-- **C++ ATL v14.29 (16.11) para as ferramentas de compilação v142 (x86 e x64)**.
-- **Windows 11 SDK (10.0.26100.0)**.
+- **MSVC v142** com as ferramentas x64/x86 do Visual Studio 2019 (v14.29-16.11).
+  O projeto seleciona `VCToolsVersion=14.29.30133`.
+- **C++ ATL para v142 (x86 e x64)**.
+- **Windows SDK 10.0.26100.0**.
 
-A solução usa o toolset v142 porque o código recebido do rodecomp depende da
-versão da biblioteca padrão fornecida com ele.
+## Visual Studio
 
-## Compilar pela linha de comando
+Abra [`Ragexe.sln`](../Ragexe.sln), selecione **Release | x86** e compile a
+solução. Ela mapeia `x86` para a plataforma `Win32` do projeto C++.
 
-No Developer Command Prompt do Visual Studio, execute:
+## Linha de comando
+
+No Developer Command Prompt do Visual Studio, execute na raiz do repositório.
 
 ```powershell
 msbuild Ragexe.sln /t:Build /p:Configuration=Release /p:Platform=x86 /m
 ```
 
-A solução mapeia a plataforma `x86` para `Win32` no projeto C++. Os artefatos
-intermediários ficam em `build/vs`.
+O executável é gerado em `build/exe/Ragexe.exe`. Os arquivos intermediários
+ficam em `build/vs`.
 
-O projeto versionado incorpora os arquivos e flags de `data/compile.json` e os
-headers de inclusão forçada definidos em `data/decomp.json`. As bibliotecas de
-importação usadas pelo MSBuild ficam em `ThirdParty/ImportLibs`.
+Por padrão, o MSBuild procura os headers e bibliotecas do ATL na pasta
+`atlmfc` do toolset selecionado. Se o ATL estiver em outro diretório, passe
+`/p:RagexeAtlDir="<pasta atlmfc>"`. Esse diretório deve conter `include` e
+`lib/x86`. As bibliotecas de importação de DLLs usadas na linkedição ficam em
+`ThirdParty/ImportLibs`.
+
+O fluxo do upstream também está disponível em [`scripts/exe`](../scripts/exe).
+O gerador `gen_ide.py` cria uma solução em `build/Ragexe.sln` para esse fluxo.

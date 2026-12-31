@@ -1,32 +1,24 @@
-# Convenções de desenvolvimento
+# Manutenção da solução e do código
 
-Apenas o que é **tecnicamente necessário** para o código compilar e funcionar.
+## Código do cliente
 
-## Linguagem e alvo
-- **C++20**, compilado com **MSVC (toolset v145, VS 2026)**, alvo **x86 (32-bit)**.
-- Os flags de cada arquivo estão embutidos no [`../Ragexe.vcxproj`](../Ragexe.vcxproj)
-  (em `AdditionalOptions`), que é a única fonte da verdade do build.
+O código decompilado segue as regras do rodecomp. Preserve as anotações de
+funções, símbolos e endereços conforme o [guia de contribuição](../AGENTS.md) e
+as [regras de código](../CODING_RULES.md). Use a organização existente em
+[`Source/`](../Source) para localizar os arquivos de cada subsistema.
 
-## Restrições técnicas reais (manter)
-- **Charsets:** código em `utf-8` (`/source-charset:utf-8`); execução em code page
-  **949** (`/execution-charset:.949`). Strings com caracteres não-ASCII dependem disso.
-- **Imports de DLLs de terceiros** são validados no link contra `ThirdParty/ImportLibs/*.lib`.
-  Uma declaração que não casa com o export real da DLL **falha no link**.
-- **Flags do build** (`/O2 /Ob2 /Oy- /EHa -MD -D_ITERATOR_DEBUG_LEVEL=0`) fazem parte
-  do contrato de ABI com as libs vendorizadas; não altere sem motivo.
-- **IntelliSense** vem do próprio Visual Studio (a partir do `Ragexe.sln`).
-- **`.clang-format`** define o estilo (o VS respeita este arquivo ao formatar);
-  rode-o em código novo para consistência.
+## Sincronização com o upstream
 
-## Comentários e anotações
-- **Comentários são permitidos.** Documente código novo normalmente.
-- **Anotações `// OFFSET:` / `// FUNCTION:` / `// GLOBAL:` / `// VTABLE:`** nos arquivos
-  existentes são herdadas e inofensivas; podem ficar ou ser removidas quando um arquivo
-  for reescrito. Não é preciso adicioná-las em código novo.
+Quando o rodecomp adicionar, remover ou mover arquivos, atualize
+[`Ragexe.vcxproj`](../Ragexe.vcxproj) e
+[`Ragexe.vcxproj.filters`](../Ragexe.vcxproj.filters) em conjunto.
 
-## Recomendações para o novo código
-- Siga a organização por subsistema de `Source/` (ver [`ARCHITECTURE.md`](ARCHITECTURE.md)).
-- Reaproveite estruturas existentes antes de criar novas (ver [`MODULES.md`](MODULES.md)).
-- Prefira adaptar sistemas que funcionam a reescrevê-los.
-- Mantenha o build verde: compile pelo `Ragexe.sln` (ou `msbuild Ragexe.vcxproj -p:Configuration=Release -p:Platform=x86`) após mudanças estruturais.
-- Ao adicionar/remover arquivos, edite o projeto direto no Visual Studio (o `Ragexe.vcxproj` é versionado).
+- Use [`data/compile.json`](../data/compile.json) para conferir as unidades de
+  compilação e as opções associadas a cada arquivo.
+- Confira a propriedade `unitPrelude` em
+  [`data/decomp.json`](../data/decomp.json). As unidades com um header
+  correspondente precisam da opção `/FI` no projeto nativo.
+- Mantenha as opções por arquivo, inclusive o charset quando especificado.
+  O projeto define essas opções em `AdditionalOptions`.
+- Depois de alterações no projeto, valide a configuração **Release | x86**
+  conforme o [guia de compilação](BUILD.md).
