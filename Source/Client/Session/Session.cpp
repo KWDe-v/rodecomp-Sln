@@ -86,7 +86,7 @@ inline std::map<int, PartyBookingEntry>::_Mybase::~_Tree() noexcept {
 template <>
 // OFFSET: 0x00DC4BF0
 // FUNCTION: fn_49418
-inline std::map<int, SessionShop>::_Mybase::~_Tree() noexcept {
+inline std::map<int, ModifiedItemSkillList>::_Mybase::~_Tree() noexcept {
   const auto scary = this->_Get_scary();
   scary->_Erase_head(this->_Getal());
 }
@@ -439,7 +439,7 @@ void CSession::LoadOptionInfo() {
   this->m_whisperOpenSound = this->GetOptionInteger("PlaySound_Open1to1Window", 1);
   this->m_simplifiedSkillList = this->GetOptionInteger("Simplicity_SkillList", 0);
   this->m_showSkillDescription = this->GetOptionInteger("Show_SkillDescript", 0);
-  g_windowMgr.chatModeChanged = this->GetOptionInteger("ChangeChatMode", 1) != 0;
+  g_windowMgr.chatModeEnabled = this->GetOptionInteger("ChangeChatMode", 1) != 0;
   this->m_lockMouse = this->GetOptionInteger("LockMouse", 0) != 0;
   this->m_channelCopId = this->GetOptionInteger("ChannelCopID", CHANNEL_COP_GRAVITY);
 
